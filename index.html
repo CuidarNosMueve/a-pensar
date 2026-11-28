@@ -501,6 +501,30 @@ body.room .mwrap.full{background:none}
 #fx.empty{display:none}
 body.room .mwrap{will-change:transform}
 .crasher{position:absolute;left:0;top:0;width:140px;height:140px;will-change:transform}
+/* retos en escena */
+#mghint{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 92px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fffcf6;color:#3a2a1e;font-weight:900;font-size:19px;padding:8px 8px 8px 20px;border-radius:24px;box-shadow:0 8px 20px rgba(26,14,4,.3);max-width:92vw;z-index:3}
+#mghint[hidden]{display:none}
+#mgx{width:40px;height:40px;border-radius:50%;background:#efe5d4;font-weight:900;flex:none}
+#mgcatch{position:absolute;inset:0;z-index:9;touch-action:none}#mgcatch[hidden]{display:none}
+.mgs{z-index:4}.mgs.tap{cursor:pointer}.mgs.tap>svg{position:absolute;overflow:visible}
+.mgs .pot{transition:transform .35s}.mgs.up .pot{transform:translateY(-60px) rotate(-8deg)}
+.mgs.keyfly{animation:keyfly .7s ease-in forwards}
+@keyframes keyfly{to{translate:0 -80px;scale:1.4}}
+.mgs.oar b{position:absolute;left:-36px;top:-140px;width:72px;text-align:center;background:#fff;border-radius:10px;font-size:14px;font-weight:900;color:#3a2a1e}
+.mgs.oar.pull svg{animation:pull .3s}
+@keyframes pull{50%{transform:rotate(-20deg)}}
+.mglensw{position:absolute;left:-110px;top:-110px;width:220px;height:220px;border-radius:50%;overflow:hidden;border:10px solid #e2b64e;background:#1f2a4a}
+.mglensw svg{width:100%;height:100%;display:block}
+.mgzonew{position:absolute;left:-75px;top:-85px;width:150px;height:170px;border-radius:50%;border:10px solid rgba(52,199,89,.5)}
+.mgbalw{position:absolute;left:-65px;top:-75px;width:130px;height:150px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0392b 60%);border:3px solid #3b2416;transform-origin:50% 90%}
+#barrel{transition:none}
+.fgl2{z-index:2}
+
+/* palanca flotante: aparece donde se toca en la mitad izquierda */
+#joyzone{position:absolute;left:0;top:96px;bottom:0;width:50%;touch-action:none}
+#catch.on ~ #hud #joyzone,body.room #joyzone,body.mg #joyzone{display:none}
+#joy{transition:left .18s,top .18s,opacity .2s}
+#joy.float{transition:none;z-index:2}
 
 </style>
 </head>
@@ -520,7 +544,7 @@ body.room .mwrap{will-change:transform}
 <div id="app">
  <div id="game"><div id="sky"></div><div id="para"><div class="paraimg" style="background-image:url(&quot;data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%20600%22%20width%3D%221600%22%20height%3D%22600%22%3E%3Cg%20opacity%3D%220.55%22%3E%3Crect%20x%3D%2230%22%20y%3D%22253%22%20width%3D%22297%22%20height%3D%22306%22%20rx%3D%2226%22%20fill%3D%22%23cdd3ee%22/%3E%3Crect%20x%3D%2230%22%20y%3D%22253%22%20width%3D%22297%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23b7bfe3%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%22270%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%22270%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%22270%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%2254%22%20y%3D%22309%22%20width%3D%22211%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2254%22%20y%3D%22343%22%20width%3D%22128%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2254%22%20y%3D%22377%22%20width%3D%22112%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.55%22%3E%3Crect%20x%3D%22404%22%20y%3D%22138%22%20width%3D%22225%22%20height%3D%22382%22%20rx%3D%2226%22%20fill%3D%22%23cdd3ee%22/%3E%3Crect%20x%3D%22404%22%20y%3D%22138%22%20width%3D%22225%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23b7bfe3%22/%3E%3Ccircle%20cx%3D%22426%22%20cy%3D%22155%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22446%22%20cy%3D%22155%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22466%22%20cy%3D%22155%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%22428%22%20y%3D%22194%22%20width%3D%22104%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22428%22%20y%3D%22228%22%20width%3D%22164%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22428%22%20y%3D%22262%22%20width%3D%2274%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.55%22%3E%3Crect%20x%3D%22745%22%20y%3D%22151%22%20width%3D%22353%22%20height%3D%22417%22%20rx%3D%2226%22%20fill%3D%22%23cdd3ee%22/%3E%3Crect%20x%3D%22745%22%20y%3D%22151%22%20width%3D%22353%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23b7bfe3%22/%3E%3Ccircle%20cx%3D%22767%22%20cy%3D%22168%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22787%22%20cy%3D%22168%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22807%22%20cy%3D%22168%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%22769%22%20y%3D%22207%22%20width%3D%22175%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22769%22%20y%3D%22241%22%20width%3D%22149%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22769%22%20y%3D%22275%22%20width%3D%22132%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.55%22%3E%3Crect%20x%3D%221225%22%20y%3D%22137%22%20width%3D%22274%22%20height%3D%22517%22%20rx%3D%2226%22%20fill%3D%22%23cdd3ee%22/%3E%3Crect%20x%3D%221225%22%20y%3D%22137%22%20width%3D%22274%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23b7bfe3%22/%3E%3Ccircle%20cx%3D%221247%22%20cy%3D%22154%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221267%22%20cy%3D%22154%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221287%22%20cy%3D%22154%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%221249%22%20y%3D%22193%22%20width%3D%22188%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221249%22%20y%3D%22227%22%20width%3D%22164%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221249%22%20y%3D%22261%22%20width%3D%22185%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.6%22%3E%3Crect%20x%3D%2234%22%20y%3D%22339%22%20width%3D%22269%22%20height%3D%22282%22%20rx%3D%2226%22%20fill%3D%22%23e8d9ef%22/%3E%3Crect%20x%3D%2234%22%20y%3D%22339%22%20width%3D%22269%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23d2bde0%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%22356%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%22356%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22356%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22395%22%20width%3D%22117%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22429%22%20width%3D%22160%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22463%22%20width%3D%22191%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.6%22%3E%3Crect%20x%3D%22458%22%20y%3D%22127%22%20width%3D%22242%22%20height%3D%22456%22%20rx%3D%2226%22%20fill%3D%22%23e8d9ef%22/%3E%3Crect%20x%3D%22458%22%20y%3D%22127%22%20width%3D%22242%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23d2bde0%22/%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22144%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22144%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22144%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%22482%22%20y%3D%22183%22%20width%3D%22115%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22482%22%20y%3D%22217%22%20width%3D%22157%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22482%22%20y%3D%22251%22%20width%3D%22121%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.6%22%3E%3Crect%20x%3D%22889%22%20y%3D%22344%22%20width%3D%22283%22%20height%3D%22285%22%20rx%3D%2226%22%20fill%3D%22%23e8d9ef%22/%3E%3Crect%20x%3D%22889%22%20y%3D%22344%22%20width%3D%22283%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23d2bde0%22/%3E%3Ccircle%20cx%3D%22911%22%20cy%3D%22361%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22931%22%20cy%3D%22361%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22951%22%20cy%3D%22361%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%22913%22%20y%3D%22400%22%20width%3D%22205%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22913%22%20y%3D%22434%22%20width%3D%22155%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22913%22%20y%3D%22468%22%20width%3D%22106%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.6%22%3E%3Crect%20x%3D%221372%22%20y%3D%22382%22%20width%3D%22296%22%20height%3D%22241%22%20rx%3D%2226%22%20fill%3D%22%23e8d9ef%22/%3E%3Crect%20x%3D%221372%22%20y%3D%22382%22%20width%3D%22296%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23d2bde0%22/%3E%3Ccircle%20cx%3D%221394%22%20cy%3D%22399%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221414%22%20cy%3D%22399%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221434%22%20cy%3D%22399%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%221396%22%20y%3D%22438%22%20width%3D%22167%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221396%22%20y%3D%22472%22%20width%3D%22218%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221396%22%20y%3D%22506%22%20width%3D%22137%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.7%22%3E%3Crect%20x%3D%2254%22%20y%3D%22360%22%20width%3D%22373%22%20height%3D%22273%22%20rx%3D%2226%22%20fill%3D%22%23f6e6d6%22/%3E%3Crect%20x%3D%2254%22%20y%3D%22360%22%20width%3D%22373%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23e9cfb6%22/%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%22377%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%22377%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%22377%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%2278%22%20y%3D%22416%22%20width%3D%22226%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2278%22%20y%3D%22450%22%20width%3D%22152%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%2278%22%20y%3D%22484%22%20width%3D%22170%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.7%22%3E%3Crect%20x%3D%22565%22%20y%3D%22201%22%20width%3D%22286%22%20height%3D%22408%22%20rx%3D%2226%22%20fill%3D%22%23f6e6d6%22/%3E%3Crect%20x%3D%22565%22%20y%3D%22201%22%20width%3D%22286%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23e9cfb6%22/%3E%3Ccircle%20cx%3D%22587%22%20cy%3D%22218%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22607%22%20cy%3D%22218%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%22627%22%20cy%3D%22218%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%22589%22%20y%3D%22257%22%20width%3D%2296%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22589%22%20y%3D%22291%22%20width%3D%22105%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%22589%22%20y%3D%22325%22%20width%3D%2296%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3Cg%20opacity%3D%220.7%22%3E%3Crect%20x%3D%221029%22%20y%3D%22356%22%20width%3D%22380%22%20height%3D%22271%22%20rx%3D%2226%22%20fill%3D%22%23f6e6d6%22/%3E%3Crect%20x%3D%221029%22%20y%3D%22356%22%20width%3D%22380%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22%23e9cfb6%22/%3E%3Ccircle%20cx%3D%221051%22%20cy%3D%22373%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221071%22%20cy%3D%22373%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%221091%22%20cy%3D%22373%22%20r%3D%226%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22/%3E%3Crect%20x%3D%221053%22%20y%3D%22412%22%20width%3D%22250%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221053%22%20y%3D%22446%22%20width%3D%22279%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3Crect%20x%3D%221053%22%20y%3D%22480%22%20width%3D%22234%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3C/svg%3E&quot;)"></div></div><div id="world"></div></div>
  <div id="modal"></div>
- <div id="catch"></div>
+ <div id="catch"></div><div id="mgcatch" hidden></div>
  <div id="hud">
   <div class="appbar">
    <div class="hleft"><div id="avatar"></div><div class="hwho"><span id="who"></span><span class="coin"><svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#b98a30"/><circle cx="20" cy="20" r="14" fill="#e2b64e"/></svg><span id="coins">0</span></span></div><span id="held"></span></div>
@@ -533,7 +557,9 @@ body.room .mwrap{will-change:transform}
    </div>
   </div>
   <div id="crychip" hidden></div>
+  <div id="mghint" hidden><span id="mght"></span><button id="mgx" aria-label="Salir del reto">✕</button></div>
   <div id="toolchip" hidden><span id="ticon"></span><b id="tname"></b><span class="tip2">toca la pantalla</span><button id="tdrop">Soltar</button></div>
+  <div id="joyzone" aria-hidden="true"></div>
   <div id="joy" role="slider" aria-label="Palanca: mueve el dedo a los lados para caminar o correr"><div id="joyb"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" stroke="#8a7a68" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" stroke="#8a7a68" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div id="joyk"></div></div></div>
   <button class="ctl" id="bj" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M5 15 L12 7 L19 15" stroke="#fbf6ec" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="bact" hidden><span id="actL">Entrar</span></button>
@@ -1732,7 +1758,7 @@ function worldStaticSVG() {
   // casa con puerta
   o.push(shd(`<g><rect x="1520" y="-260" width="240" height="260" fill="#f29e4c"/><path d="M1500 -250 L1640 -360 L1780 -250Z" fill="#8a1f28"/><rect x="1540" y="-210" width="50" height="50" fill="#a3dceb"/><rect x="1690" y="-210" width="50" height="50" fill="#a3dceb"/><rect x="1596" y="-116" width="78" height="116" fill="#4a3220"/><circle cx="1690" cy="-70" r="7" fill="#e2b64e"/></g>`));
   // cañón y nube diana
-  fg.push(shd(`<g transform="translate(3010 0)"><g transform="rotate(-38 0 -40)"><rect x="-20" y="-70" width="120" height="56" rx="16" fill="#5d6a74"/><rect x="88" y="-76" width="22" height="68" rx="6" fill="#3e4850"/></g><circle cx="-14" cy="-26" r="30" fill="#6b4a2b"/><circle cx="-14" cy="-26" r="10" fill="#d4af37"/></g>`));
+  fg.push(shd(`<g transform="translate(3010 0)"><circle cx="-14" cy="-26" r="30" fill="#6b4a2b"/><circle cx="-14" cy="-26" r="10" fill="#d4af37"/></g>`));
   o.push(shd(`<g transform="translate(3270 -430)"><path d="M-90 20 Q-88 -20 -50 -16 Q-34 -50 4 -34 Q40 -50 60 -16 Q96 -10 90 20Z" fill="#fbf8f1"/><circle cx="0" cy="0" r="22" fill="#c0392b"/><circle cx="0" cy="0" r="13" fill="#fbf8f1"/><circle cx="0" cy="0" r="5" fill="#c0392b"/></g>`));
   // muelle
   o.push(`<rect x="3440" y="-6" width="60" height="12" fill="#6b4a2b"/>`);
@@ -1823,12 +1849,14 @@ function buildWorld() {
     M.solids.filter(s => s.plat).forEach((s, k) => { live += liveSVG(s.x - 6, s.y - 6, s.w + 12, s.h + 18, uiPlatSVG(s, k)); });
     UI.forEach(u => { live += liveSVG(u.x - 10, u.y - 34, u.w + 30, u.h + 64, `<g id="ui-${u.i}" filter="url(#stk)">${uiOne(u)}</g>`); });
     live += liveSVG(5000, -2540, 84, 90, BLOCKG);
-    live += `<div class="spr"><svg class="swirlS" style="left:5250px;top:-2910px" width="100" height="100" viewBox="5250 -2910 100 100">${spiral(5300, -2860, 46, '#5b2a6e', '#c79be0')}</svg><svg class="swirlS" style="left:3846px;top:-3094px" width="108" height="108" viewBox="3846 -3094 108 108">${spiral(3900, -3040, 50, '#c0392b', '#f3d27c')}</svg></div>`;
+    live += `<div class="spr" id="lidS"><svg class="lsvg" style="left:0;top:-4px;overflow:visible" width="120" height="22" viewBox="0 -4 120 22"><rect x="0" y="-4" width="120" height="20" rx="4" fill="#c58f57" stroke="#3b2416" stroke-width="3"/><path d="M10 6 H110" stroke="#9c6a3c" stroke-width="3"/></svg></div>`;
+    live += `<div class="spr"><svg class="swirlS" style="left:5250px;top:-2910px" width="100" height="100" viewBox="5250 -2910 100 100">${spiral(5300, -2860, 46, '#5b2a6e', '#c79be0')}</svg><svg class="swirlS" style="left:3846px;top:-3094px" width="108" height="108" viewBox="3846 -3094 108 108">${spiral(3900, -3040, 50, '#c0392b', '#f3d27c')}</svg><svg class="lsvg" id="swirl2w" style="left:3840px;top:-3100px" width="120" height="120" viewBox="3840 -3100 120 120"><g id="swirl2" style="transform-origin:3900px -3040px">${spiral(3900, -3040, 56, '#c0392b', '#f3d27c')}</g></svg></div>`;
   }
   elWorld.innerHTML = `<div id="tilesB"></div>${live}
     <div class="spr" id="baby"></div><div class="spr" id="guide" hidden><div class="gsign">¡AQUÍ!</div><svg class="garrow" viewBox="0 0 60 70" width="70" height="80"><path d="M18 0 H42 V34 H58 L30 68 L2 34 H18Z" fill="#c0392b" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round"/></svg></div><div class="spr" id="boatS"></div><div id="pets"></div><div class="spr" id="friend"></div><div class="spr" id="player"></div><div class="spr" id="dwell" hidden><i></i></div><div id="beams"></div>`;
   $('#tilesB').replaceWith(TL.el); TL.el.id = 'tilesB';
   if (TF) { elWorld.insertBefore(TF.el, $('#beams')); }
+  if (MAP === 'world') elWorld.insertAdjacentHTML('beforeend', `<div class="spr fgl2"><svg class="lsvg" style="left:2960px;top:-140px;overflow:visible" width="200" height="160" viewBox="2960 -140 200 160"><g transform="translate(3010 -40)"><g id="barrel" style="transform:rotate(-38deg)"><rect x="-20" y="-30" width="120" height="56" rx="16" fill="#5d6a74" stroke="#3b2416" stroke-width="3"/><rect x="88" y="-36" width="22" height="68" rx="6" fill="#3e4850" stroke="#3b2416" stroke-width="3"/></g></g></svg></div>`);
   elPlayer = $('#player'); elFriend = $('#friend'); elPets = $('#pets'); elBaby = $('#baby'); elBoat = $('#boatS');
   dressAll();
   if (MAP === 'world') { renderBaby(); renderBoat(); uiMount(); btMount(); }
@@ -1896,6 +1924,8 @@ function frame(ts) {
   const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts;
   P.t += dt;
   if (!P.lock && !modalOpen()) physics(dt);
+  if (MG) mgFrame(dt);
+  if (MAP === 'world') lidFrame();
   if (R.on) roomFrame(dt);
   triggers();
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
@@ -2100,12 +2130,15 @@ function fallToStart() {
 }
 
 /* ---------- entrar a actividades ---------- */
-function enterAct(i) {
-  if (P.lock) return;
-  const A = ACTS[i]; P.lock = true; P.vx = 0;
-  const ret = { x: P.x, y: P.y, grav: P.grav };
+function enterAct(i, o = {}) {
+  if (P.lock && !o.skipMG) return;
+  const A = ACTS[i];
+  if (!o.skipMG && SCENE_HINT[A.kind]) { const ret0 = { x: P.x, y: P.y, grav: P.grav }; sceneGame(A.kind, () => enterAct(i, { skipMG: true, ret: ret0, skipAnim: ['cannon', 'boat', 'balloon'].includes(A.kind) }), () => { P.lock = false; P.hidden = false; P.rot = 0; P.noDwell = A.kind; if (A.kind !== 'cannon') Object.assign(P, ret0); P.vy = 0; }); return; }
+  P.lock = true; P.vx = 0;
+  const ret = o.ret || { x: P.x, y: P.y, grav: P.grav };
   const back = () => { P.hidden = false; P.sc = 1; P.rot = 0; Object.assign(P, ret); if (A.kind === 'hole') { P.x = 2410; P.y = 0; } if (A.kind === 'balloon') { P.x = 4830; P.y = -1900; } if (A.kind === 'swirl') { P.x = 3990; } P.vy = 0; P.noPlate = P.t + 1.5; P.noDwell = A.kind; setTimeout(() => emerge(A.kind), 0); if (A.kind === 'boat') { const bt = solids().find(s => s.id === 'boat'); bt.x = 3530; placeBoat(); P.x = 3605; P.y = -14; } };
-  const go = () => miniGame(A.kind, () => openActivity(A.g, A.upside, back), () => { back(); });
+  const go = () => openActivity(A.g, A.upside, back);
+  if (o.skipAnim) { P.hidden = true; return go(); }
   const k = A.kind;
   if (k === 'tube') { snd('tube', .6) || (tone(600, .3, 'sine', .1), tone(300, .4, 'sine', .1, .15)); const y0 = P.y; tween(.8, p => { P.y = y0 + 120 * ease(p); P.sc = 1 - .3 * p; }, () => { P.hidden = true; go(); }); }
   else if (k === 'door') { snd('bell', .6) || (tone(880, .3, 'sine', .14), tone(660, .5, 'sine', .14, .35)); const x0 = P.x; tween(1.1, p => { P.x = x0 + (1635 - x0) * p; P.sc = 1 - .2 * p; }, () => { P.hidden = true; go(); }); }
@@ -2454,7 +2487,7 @@ function helpPages() {
     { t: 'Lecturas', d: 'A la izquierda de la cuna está la sección de Lecturas. Salta sobre un botón rojo para leer un cuento. Los bombillos son acertijos: salta y tócalos con la cabeza.', a: `<ellipse cx="150" cy="150" rx="60" ry="10" fill="#8a1f28"/><rect x="95" y="128" width="110" height="22" rx="8" fill="#c0392b"/><path d="M128 136 L150 132 L172 136 L172 146 L150 142 L128 146Z" fill="#fbf8f1"/>${pup(.5, 126, 30)}<path d="M150 20 L150 0" stroke="#fff" stroke-width="0"/>` },
     { t: 'Premios y tienda', d: 'Al ganar eliges sorpresa o monedas. En la Tienda compras ropa, mascotas, armas y más. Lo que te alcanza brilla.', a: `<g transform="translate(20 40) scale(1.1)">${itemIcon('corona')}</g><g transform="translate(140 60)"><circle cx="30" cy="30" r="30" fill="#b98a30"/><circle cx="30" cy="30" r="23" fill="#e2b64e"/></g><g transform="translate(200 40) scale(.9)">${itemIcon('perro')}</g>` },
     { t: 'Cosas para saltar', d: 'Por el camino hay cosas fijas: pintura, tomates, un botón rojo, un ventilador, un trampolín y una caja TNT. Salta encima y mira qué le pasa a la pantalla.', a: `<g transform="translate(0 40)">${PROPS.slice(0, 4).map((p, i) => `<g transform="translate(${20 + i * 70 - p.x} ${110})">${propSVG(p)}</g>`).join('')}</g>` },
-    { t: 'Para entrar', d: 'Antes de cada juego hay un minijuego: empujar en el tubo, buscar la llave de la puerta, apuntar el cañón, remar, enfocar el telescopio, inflar el globo…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
+    { t: 'Para entrar', d: 'Para entrar a cada juego hay un reto ahí mismo: hundirse en el tubo, buscar la llave en las materas, dispararse con el cañón, remar, enfocar el telescopio, inflar el globo, saltar al hueco cuando se abre la tapa…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
     { t: 'La mochila', d: `Elige una herramienta en la Mochila y toca la pantalla para usarla. ${fr} arregla lo que rompas.`, a: `<g transform="translate(14 30) scale(1.1)">${itemIcon('bazuca')}</g><g transform="translate(140 40)">${itemIcon('tomate')}</g><circle cx="262" cy="70" r="26" fill="none" stroke="#3a2a1e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="262" cy="70" r="5" fill="#c0392b"/>${pup(.42, 236, 96, other())}` },
     { t: 'El bebé', d: 'Si el bebé llora, sigue la flecha. No se calma solo: no puedes seguir jugando hasta que le des tetero, le cambies el pañal o lo cargues.', a: `<g transform="translate(80 50) scale(1.25)">${babySVG('cry')}</g><path d="M100 4 H130 V40 H150 L115 78 L80 40 H100Z" fill="#c0392b" transform="translate(30 0) scale(.9)"/><g transform="translate(230 70) scale(.6)">${BOTTLE}</g>` },
   ];
@@ -2545,16 +2578,30 @@ function bindControls() {
     const off = (e) => { e.preventDefault(); keys[k] = false; el.classList.remove('on'); };
     el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
   };
-  const joy = $('#joy'), knob = $('#joyk'); let jid = null, jx = 0;
+  const joy = $('#joy'), knob = $('#joyk'), zone = $('#joyzone'); let jid = null, jx = 0;
   const jset = (v) => { keys.ax = v; knob.style.transform = `translateX(${v * 62}px)`; joy.classList.toggle('fast', Math.abs(v) > 0.72); joy.classList.toggle('on', v !== 0); };
   const jmv = (e) => { if (e.pointerId !== jid) return; let v = clampN((e.clientX - jx) / 62, -1, 1); if (Math.abs(v) < 0.12) v = 0; jset(v); };
-  joy.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch (er) { } const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; jmv(e); });
-  joy.addEventListener('pointermove', jmv);
-  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(0); } };
-  joy.addEventListener('pointerup', jup); joy.addEventListener('pointercancel', jup);
+  const grab = (e, el, float) => {
+    e.preventDefault(); ac(); jid = e.pointerId; try { el.setPointerCapture(jid); } catch (er) { }
+    if (float) { joy.classList.add('float'); joy.style.left = (e.clientX - 120) + 'px'; joy.style.top = (e.clientY - 65) + 'px'; joy.style.bottom = 'auto'; jx = e.clientX; }
+    else { const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; }
+    jmv(e);
+  };
+  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(0); joy.classList.remove('float'); joy.style.left = joy.style.top = joy.style.bottom = ''; } };
+  joy.addEventListener('pointerdown', (e) => grab(e, joy, false));
+  zone.addEventListener('pointerdown', (e) => {
+    zone.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); zone.style.pointerEvents = '';
+    if (under && (under.tagName === 'INPUT' || under.closest('.tap,.bti,button,a'))) { if (under.tagName === 'INPUT') under.focus(); else under.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId })); return; }
+    grab(e, zone, true);
+  });
+  [joy, zone].forEach(el => { el.addEventListener('pointermove', jmv); el.addEventListener('pointerup', jup); el.addEventListener('pointercancel', jup); });
   addEventListener('keydown', (e) => { if (e.key === 'Shift') keys.shift = true; if (e.target.tagName !== 'INPUT' && (e.key === 'ArrowDown' || e.key === 'Enter')) keys.enter = true; });
   addEventListener('keyup', (e) => { if (e.key === 'Shift') keys.shift = false; });
-  $('#bj').addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); keys.j = true; });
+  $('#bj').addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); keys.j = true; keys.jh = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#bj').addEventListener(ev, () => { keys.jh = false; }));
+  addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') keys.jh = true; });
+  addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') keys.jh = false; });
+  $('#mgx').onclick = () => { sfx.tap(); mgCancel(); };
   elAction.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); if (actionFn) { const f = actionFn; actionFn = null; f(); } });
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
@@ -3114,6 +3161,127 @@ function crashEvent() {
     else { FX.impact(tx, ty, kind); setMood(P, 'o', 2); setMood(F, 'o', 2); setTimeout(() => d.remove(), 120); }
   };
   requestAnimationFrame(step);
+}
+
+/* ===== Minijuegos dentro de la escena (sin ventanas) ===== */
+const SCENE_HINT = {
+  tube: 'Toca SALTAR muchas veces para hundirte en el tubo',
+  door: 'La llave está debajo de una matera. Toca las materas',
+  cannon: 'El cañón sube y baja. Toca SALTAR para dispararte a la nube',
+  boat: 'Toca un remo y luego el otro para cruzar el agua',
+  tele: 'Mueve la palanca hasta que las estrellas se vean claras',
+  balloon: 'Mantén SALTAR para inflar el globo. Suelta en la zona verde',
+  swirl: 'Dibuja círculos con el dedo para girar el remolino',
+};
+let MG = null;
+function mgLayer() { let L = $('#mgL'); if (!L) { L = document.createElement('div'); L.id = 'mgL'; elWorld.appendChild(L); } return L; }
+function mgSprite(html, x, y, cls = '') { const d = document.createElement('div'); d.className = 'spr mgs ' + cls; d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = html; mgLayer().appendChild(d); MG.sprites.push(d); return d; }
+function mgHint(t) { const h = $('#mghint'); if (!t) { h.hidden = true; return; } h.hidden = false; $('#mght').textContent = t; }
+function sceneGame(kind, win, cancel) {
+  if (!SCENE_HINT[kind]) return win();
+  MG = { kind, win, cancel, t: 0, p: 0, sprites: [], done: false };
+  document.body.classList.toggle('mg', kind === 'door' || kind === 'boat' || kind === 'swirl');
+  P.lock = true; P.vx = 0; keys.j = false;
+  mgHint(SCENE_HINT[kind]);
+  const L = 'stroke="#3b2416" stroke-width="3" stroke-linejoin="round"';
+  if (kind === 'door') {
+    MG.key = Math.floor(Math.random() * 3);
+    [1555, 1715, 1795].forEach((x, i) => {
+      const s = mgSprite(`<svg viewBox="0 0 120 150" width="96" height="120" style="left:-48px;top:-120px"><g class="pot"><path d="M20 60 L100 60 L90 148 L30 148Z" fill="#d4573a" ${L}/><rect x="14" y="50" width="92" height="18" rx="6" fill="#e8705f" ${L}/>${[[-26, 0], [0, -14], [26, 0]].map(([dx, dy]) => `<ellipse cx="${60 + dx}" cy="${30 + dy}" rx="12" ry="26" fill="#3f9a4a" ${L}/>`).join('')}</g></svg>`, x, 0, 'tap');
+      s.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); if (MG && !MG.done) potTap(s, i, x); });
+    });
+  }
+  if (kind === 'cannon') { P.hidden = true; MG.ang = 20; MG.d = 1; $('#barrel').classList.add('aim'); }
+  if (kind === 'boat') {
+    MG.last = ''; MG.n = 0;
+    const oar = (side) => `<svg viewBox="0 0 80 120" width="80" height="120" style="left:-40px;top:-110px"><g transform="rotate(${side === 'L' ? 25 : -25} 40 20)"><rect x="35" y="0" width="10" height="80" rx="5" fill="#9c6a3c" ${L}/><ellipse cx="40" cy="96" rx="16" ry="26" fill="#c58f57" ${L}/></g></svg><b>${side === 'L' ? 'Remo 1' : 'Remo 2'}</b>`;
+    MG.oars = ['L', 'R'].map(side => { const s = mgSprite(oar(side), 0, 0, 'tap oar'); s.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); if (MG && !MG.done) row(side, s); }); return s; });
+  }
+  if (kind === 'tele') {
+    MG.tgt = 0.15 + Math.random() * 0.7; MG.f = MG.tgt > .5 ? .02 : .98; MG.hold = 0;
+    MG.lens = mgSprite(`<div class="mglensw"><svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#1f2a4a"/><circle cx="130" cy="70" r="28" fill="#f4efe6"/>${[[40, 40], [80, 150], [160, 160], [30, 120], [170, 30], [110, 120]].map(([x, y]) => `<polygon points="${starPts(10, 4, x, y)}" fill="#ffd23f"/>`).join('')}</svg></div>`, 5040, -1020);
+  }
+  if (kind === 'balloon') { MG.s = .35; MG.bal = mgSprite(`<div class="mgzonew"></div><div class="mgbalw"></div>`, 4669, -2190); }
+  if (kind === 'swirl') {
+    MG.tot = 0; MG.la = null;
+    const c = $('#mgcatch'); c.hidden = false;
+    const pa = (e) => { const sx = (3900 - camX) * Z + VW / 2, sy = (-3040 - camY) * Z + VH / 2; return Math.atan2(e.clientY - sy, e.clientX - sx); };
+    c.onpointerdown = (e) => { e.preventDefault(); ac(); MG.la = pa(e); };
+    c.onpointermove = (e) => { if (!MG || MG.la === null || MG.done) return; const a = pa(e); let d = a - MG.la; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; MG.la = a; MG.tot += Math.abs(d); $('#swirl2').style.transform = `rotate(${MG.tot * 57}deg)`; if (MG.tot > Math.PI * 4) mgWin(); };
+    c.onpointerup = () => { if (MG) MG.la = null; };
+  }
+}
+function potTap(s, i, x) {
+  s.classList.add('up'); snd('pop', .45);
+  if (i === MG.key) {
+    mgSprite(`<svg viewBox="0 0 100 100" width="70" height="70" style="left:-35px;top:-60px">${drawItem({ k: 'key', c: '#e2b64e' })}</svg>`, x, -10, 'keyfly');
+    toast('¡La llave!'); setTimeout(() => { snd('bell', .6); mgWin(); }, 700);
+  } else { sfx.bad(); toast('Aquí no está…'); }
+}
+function row(side, s) {
+  s.classList.remove('pull'); void s.offsetWidth; s.classList.add('pull');
+  if (side === MG.last) { sfx.bad(); toast('¡Alterna los remos!'); return; }
+  MG.last = side; MG.n++; snd('splash', .3, 1.4);
+  MG.bx = (MG.bx || 0) + 19;
+  if (MG.n >= 10) mgWin();
+}
+function mgWin() { if (!MG || MG.done) return; MG.done = true; sfx.ok(); setMood(P, 'laugh', 2); const m = MG; setTimeout(() => mgEnd(true, m), 450); }
+function mgEnd(won, m = MG) {
+  if (!m) return; m.sprites.forEach(s => s.remove()); mgHint(null);
+  const c = $('#mgcatch'); c.hidden = true; c.onpointerdown = c.onpointermove = c.onpointerup = null;
+  $('#barrel').classList.remove('aim');
+  if (MG === m) MG = null;
+  document.body.classList.remove('mg');
+  won ? m.win() : m.cancel();
+}
+function mgCancel() { if (!MG) return; const m = MG; m.done = true; if (m.kind === 'boat') { const bt = solids().find(s => s.id === 'boat'); bt.x = 3530; placeBoat(); } mgEnd(false, m); }
+function mgFrame(dt) {
+  const m = MG; if (!m || m.done) { keys.j = false; return; }
+  m.t += dt;
+  const jp = keys.j; keys.j = false;
+  if (m.kind === 'tube') {
+    if (jp) { m.p += .11; snd('click', .35, .8 + m.p * .5); }
+    m.p = Math.max(0, m.p - dt * .25);
+    P.y = -130 + 100 * m.p; posePuppet(elPlayer, P.t, false, true, false);
+    if (m.p >= 1) mgWin();
+  }
+  if (m.kind === 'cannon') {
+    if (!m.fly) {
+      m.ang += m.d * dt * 70; if (m.ang > 80 || m.ang < 10) { m.d = -m.d; m.ang = clampN(m.ang, 10, 80); }
+      $('#barrel').style.transform = `rotate(${-m.ang}deg)`;
+      if (jp) { const a = m.ang * Math.PI / 180; m.fly = { x: 3010 + Math.cos(a) * 100, y: -40 - Math.sin(a) * 100, vx: Math.cos(a) * 1250, vy: -Math.sin(a) * 1250, best: 1e9 }; snd('boom_big', .7); P.hidden = false; }
+    } else {
+      const f = m.fly; f.vy += G * 0.5 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+      P.x = f.x; P.y = f.y + 50; P.rot = (P.rot || 0) + dt * 700;
+      const dcl = Math.hypot(f.x - 3270, f.y - -430); f.best = Math.min(f.best, dcl);
+      if (dcl < 80) { P.hidden = true; P.rot = 0; mgWin(); }
+      else if (f.y > 0 || f.x > 3480) { P.rot = 0; P.y = 0; P.x = clampN(f.x, 3070, 3430); P.hidden = false; toast(f.best < 220 ? '¡Casi! Otra vez' : 'No llegó a la nube. Intenta otra vez'); sfx.bad(); m.done = true; mgEnd(false, m); }
+    }
+  }
+  if (m.kind === 'boat') {
+    const bt = solids().find(s => s.id === 'boat'), goal = 3530 + (m.bx || 0);
+    bt.x += (goal - bt.x) * Math.min(1, dt * 6); placeBoat(); P.x = bt.x + 75; P.y = bt.y;
+    m.oars[0].style.transform = `translate(${bt.x + 10}px, ${bt.y + 30}px)`; m.oars[1].style.transform = `translate(${bt.x + 140}px, ${bt.y + 30}px)`;
+  }
+  if (m.kind === 'tele') {
+    m.f = clampN(m.f + (keys.ax || 0) * dt * .5, 0, 1);
+    const e = Math.abs(m.f - m.tgt); m.lens.querySelector('svg').style.filter = `blur(${Math.min(14, e * 40).toFixed(1)}px)`;
+    if (e < .04) { m.hold += dt; if (m.hold > .6) mgWin(); } else m.hold = 0;
+  }
+  if (m.kind === 'balloon') {
+    if (keys.jh) { m.s += dt * .38; if (m.s > 1.35) { m.s = .35; snd('boom_small', .5, 1.6); sfx.bad(); toast('¡PUM! Se reventó. Otra vez'); keys.jh = false; } }
+    else if (m.was && !keys.jh) { if (m.s >= .95 && m.s <= 1.15) mgWin(); else if (m.s < .95) toast('Le falta aire'); }
+    m.was = keys.jh; m.bal.querySelector('.mgbalw').style.transform = `scale(${m.s})`;
+  }
+}
+/* tapa del hueco que se abre y se cierra */
+const LID = { x: 2240, y: 0, w: 120, h: 16, id: 'lid' };
+MAPS.world.solids.push(LID);
+function lidFrame() {
+  const ph = (P.t % 3.2) / 3.2, open = ph < .35 ? 0 : ph < .45 ? (ph - .35) / .1 : ph < .75 ? 1 : ph < .85 ? 1 - (ph - .75) / .1 : 0;
+  const nx = 2240 - 120 * open, dx = nx - LID.x; LID.x = nx;
+  if (P.ground === LID) P.x += dx;
+  const el = $('#lidS'); if (el) el.style.transform = `translate(${LID.x}px, 0px)`;
 }
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
