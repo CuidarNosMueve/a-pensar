@@ -1934,7 +1934,7 @@ function render() {
   // amigo: otro niño que juega por su cuenta
   friendStep(1 / 60);
   elFriend.style.transform = `translate(${F.x}px, ${F.y}px) scale(${F.face * 0.94 * SIZE(other()) * (F.sc ?? 1)}, ${F.grav * 0.94 * SIZE(other()) * (F.sc ?? 1)})`;
-  elFriend.style.display = FX.friendBusy ? 'none' : '';
+  elFriend.style.display = F.hidden ? 'none' : '';
   F.wp += (1 / 60) * (Math.abs(F.vx) > SPEED * 1.2 ? 1.6 : 1);
   posePuppet(elFriend, F.wp, Math.abs(F.vx) > 30, !F.ground, Math.abs(F.vx) > SPEED * 1.2);
   const h = hist[Math.max(0, hist.length - 28)] || { x: P.x - 100, y: P.y, g: 1, f: 1 };
@@ -1967,26 +1967,59 @@ function bodyStep(B, dir, jump, dt, spd) {
 }
 function groundAhead(x, y) { if (P.grav < 0) return true; return solids().some(s => x > s.x && x < s.x + s.w && s.y >= y - 2 && s.y < y + 150); }
 function friendTeleport() { F.x = P.x - P.face * 90; F.y = P.y; F.vy = 0; F.vx = 0; F.grav = P.grav; F.sc = .2; tween(.35, p => { F.sc = .2 + .8 * ease(p); }, () => { F.sc = 1; }); }
+function friendRepair(dt) {
+  const r = F.rep, VWz = VW / Z, edgeL = camX - VWz / 2, edgeR = camX + VWz / 2;
+  r.t += dt;
+  const toScreen = (wx, wy) => [(wx - camX) * Z + VW / 2, (wy - camY) * Z + VH / 2];
+  const toWorldX = (sx) => camX + (sx - VW / 2) / Z;
+  if (r.ph === 'out') {
+    if (!r.side) r.side = F.x < camX ? -1 : 1;
+    const dir = r.side; bodyStep(F, dir, F.blocked && F.ground || (F.ground && !groundAhead(F.x + dir * 50, F.y)), dt, SPEED * 1.5); F.face = dir;
+    if ((dir < 0 && F.x < edgeL - 90) || (dir > 0 && F.x > edgeR + 90) || r.t > 4) { r.ph = 'gone'; r.t = 0; F.hidden = true; }
+  } else if (r.ph === 'gone') {
+    if (r.t > 0.9) { r.ph = 'back'; r.t = 0; F.hidden = false; F.hold = 'cinta'; F.x = r.side < 0 ? edgeL - 60 : edgeR + 60; F.y = P.y; F.vy = 0; F.grav = P.grav; dressFriendHold(); snd('pop', .4); }
+  } else if (r.ph === 'back') {
+    r.m = FX.pending(); if (!r.m) { F.rep = null; F.hold = null; dressFriendHold(); FX.setBusy(false); return; }
+    const [sx] = FX.markXY(r.m), wx = clampN(toWorldX(sx), edgeL + 60, edgeR - 60), dir = Math.abs(wx - F.x) > 30 ? Math.sign(wx - F.x) : 0;
+    bodyStep(F, dir, (F.blocked && F.ground) || (dir && F.ground && !groundAhead(F.x + dir * 50, F.y)), dt, SPEED * 1.5); if (dir) F.face = dir;
+    if ((!dir && F.ground) || r.t > 5) { r.ph = 'leap'; r.t = 0; r.from = toScreen(F.x, F.y); r.to = FX.markXY(r.m); F.hidden = true; leapShow(true); snd('jump', .5, .8); }
+  } else if (r.ph === 'leap') {
+    const D1 = .75, D2 = .55, el = $('#fxfriend'), k0 = 0.94 * SIZE(other()) * Z;
+    let x, y, sc, p;
+    if (r.t < D1) { p = ease(r.t / D1); x = r.from[0] + (r.to[0] - r.from[0]) * p; y = r.from[1] + (r.to[1] + 60 - r.from[1]) * p - Math.sin(p * Math.PI) * 140; sc = k0 + (2.3 - k0) * p; }
+    else { if (!r.fixed) { r.fixed = true; FX.fixMark(r.m); setMood(F, 'laugh', 2); } p = Math.min(1, (r.t - D1) / D2); x = r.to[0] + (r.from[0] - r.to[0]) * p; y = r.to[1] + 60 + (r.from[1] - r.to[1] - 60) * p * p; sc = 2.3 + (k0 - 2.3) * p; }
+    el.style.transform = `translate(${x}px, ${y}px) scale(${(r.to[0] >= r.from[0] ? 1 : -1) * sc}, ${sc})`;
+    posePuppet(el, P.t, false, true, false);
+    if (r.t >= D1 + D2) { leapShow(false); F.hidden = false; r.fixed = false; F.land = P.t; if (FX.pending()) { r.ph = 'back'; r.t = 0; } else { F.rep = null; F.hold = null; dressFriendHold(); FX.setBusy(false); } }
+  }
+}
+function leapShow(on) {
+  const el = $('#fxfriend');
+  if (on) { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="position:absolute;left:-80px;top:-200px;overflow:visible">${puppetSVG(DEF(other()), S.eq[other()] || {})}<g transform="translate(80 -40) scale(.5)">${itemIcon('cinta')}</g></svg>`; el.dataset.ex = 'o'; el.hidden = false; $('#fx').classList.remove('empty'); }
+  else { el.hidden = true; el.innerHTML = ''; }
+}
+function dressFriendHold() { const h = elFriend && elFriend.querySelector('.held'); if (h) h.innerHTML = F.hold ? `<svg viewBox="0 0 100 100" width="70" height="70">${itemIcon(F.hold)}</svg>` : ''; }
 function friendStep(dt) {
-  if (FX.friendBusy) return;
-  const dx = P.x - F.x, dy = Math.abs(P.y - F.y), far = Math.abs(dx) > 1300 || dy > 650 || F.grav !== P.grav || F.y > 900 || F.y < -3700;
+  if (F.rep) return friendRepair(dt);
+  if (FX.wantRepair() && MAP && !P.lock && !modalOpen()) { F.rep = { ph: 'out', t: 0 }; FX.setBusy(true); setMood(F, 'o', 1); return friendRepair(dt); }
+  const dx = P.x - F.x, dy = Math.abs(P.y - F.y), far = Math.abs(dx) > 1900 || dy > 800 || F.grav !== P.grav || F.y > 900 || F.y < -3700;
   if (far && !P.lock) { friendTeleport(); F.st = 'idle'; F.t = 0; F.dur = 1; return; }
   if (P.lock && P.hidden) { bodyStep(F, 0, false, dt, SPEED); return; }
   F.t += dt;
   let dir = 0, jump = false, spd = SPEED * 0.75;
   const babyCry = MAP === 'world' && (BABY.state === 'cry' || BABY.state === 'chaos') && Math.abs(F.x - 160) < 1400 && F.grav > 0;
   if (babyCry) { const gx = 330; if (Math.abs(F.x - gx) > 30) dir = Math.sign(gx - F.x); else F.face = -1; spd = SPEED * 1.2; }
-  else if (Math.abs(dx) > 420 || (dy > 160 && Math.abs(dx) < 260 && P.ground)) {
+  else if (Math.abs(dx) > 950 || (dy > 260 && Math.abs(dx) < 260 && P.ground && P.grav > 0 && P.y < -300)) {
     F.st = 'follow'; dir = Math.sign(dx); spd = Math.abs(dx) > 700 ? SPEED * 1.45 : SPEED * 0.95;
     if ((F.blocked || (P.y * P.grav < F.y * F.grav - 60 && Math.abs(dx) < 220)) && F.ground) jump = true;
   } else {
     if (F.st === 'follow' || F.t > F.dur) {
       const r = Math.random(); F.t = 0;
       if (r < .42) { F.st = 'idle'; F.dur = 1.5 + Math.random() * 3; }
-      else if (r < .78) { F.st = 'wander'; F.tx = P.x + (Math.random() * 2 - 1) * 300; F.dur = 4; }
+      else if (r < .82) { F.st = 'wander'; const spots = [...PROPS.map(p => p.x + p.w / 2), ...BT_SPOTS.filter(b => !b.up && b.y > -400).map(b => b.x), ...UI.map(u => u.x + u.w / 2)].filter(x => Math.abs(x - F.x) < 800); F.tx = spots.length && Math.random() < .6 ? spots[Math.floor(Math.random() * spots.length)] : F.x + (Math.random() * 2 - 1) * 600; F.dur = 7; F.hopAt = true; }
       else { F.st = 'hop'; F.hops = 1 + Math.floor(Math.random() * 3); F.dur = 3; }
     }
-    if (F.st === 'wander') { if (Math.abs(F.tx - F.x) > 20) { dir = Math.sign(F.tx - F.x); if (F.blocked && F.ground) jump = true; } else { F.st = 'idle'; F.t = 0; F.dur = 1 + Math.random() * 2; } }
+    if (F.st === 'wander') { if (Math.abs(F.tx - F.x) > 20) { dir = Math.sign(F.tx - F.x); if (F.blocked && F.ground) jump = true; } else { if (F.hopAt && F.ground) { jump = true; F.hopAt = false; } F.st = 'hop'; F.hops = Math.floor(Math.random() * 2); F.t = 0; F.dur = 2.5; } }
     if (F.st === 'hop' && F.ground && F.hops > 0 && Math.random() < .05) { jump = true; F.hops--; }
     if (F.st === 'idle' && Math.random() < .004) F.face = -F.face;
   }
@@ -3254,26 +3287,7 @@ const FX = (() => {
   function update(dt) {
     now += dt;
     { const e = !marks.length && !tool && !friendBusy && !$('#fxl').childElementCount; if (e !== update.e) { update.e = e; $('#fx').classList.toggle('empty', e); } }
-    const f = $('#fxfriend');
-    if (!friendBusy) {
-      const pend = marks.filter(m => !m.rep);
-      if (pend.length && now - lastHit > 2.4 && !ritualOpen) {
-        friendBusy = true; target = pend[0]; friendT = 0;
-        f.innerHTML = `<svg viewBox="-30 -30 160 210" width="120" height="158">${puppetSVG(DEF(other()), S.eq[other()] || {})}</svg><svg class="ftape" viewBox="0 0 100 100" width="44" height="44">${itemIcon('cinta')}</svg>`;
-        f.style.transition = 'none'; f.style.transform = `translate(${-140}px, ${H - 170}px)`; f.hidden = false; void f.offsetWidth;
-        f.style.transition = 'transform .9s cubic-bezier(.34,1.3,.64,1)';
-        const [tx, ty] = target.pts ? target.pts[Math.floor(target.pts.length / 2)] : [target.x, target.y];
-        f.style.transform = `translate(${clampN(tx - 60, 0, W - 120)}px, ${clampN(ty - 80, 60, H - 160)}px)`;
-      } else if (!pend.length && repaired >= offerAt && !ritualOpen && !modalOpen()) offerRitual();
-    } else {
-      friendT += dt;
-      if (friendT > 1.1 && target) { target.rep = true; target.fix = 'cinta'; repaired++; target = null; redraw(); snd('tape', .45) || (tone(480, .08, 'triangle', .08), flap()); }
-      if (friendT > 1.5) {
-        const pend = marks.filter(m => !m.rep);
-        if (pend.length && now - lastHit > 1) { target = pend[0]; friendT = 0; const [tx, ty] = target.pts ? target.pts[Math.floor(target.pts.length / 2)] : [target.x, target.y]; f.style.transform = `translate(${clampN(tx - 60, 0, W - 120)}px, ${clampN(ty - 80, 60, H - 160)}px)`; }
-        else { friendBusy = false; f.style.transform = `translate(${W + 40}px, ${H - 170}px)`; setTimeout(() => { if (!friendBusy) f.hidden = true; }, 900); }
-      }
-    }
+    if (!friendBusy) { const pend = marks.filter(m => !m.rep); if (!pend.length && repaired >= offerAt && !ritualOpen && !modalOpen()) offerRitual(); }
   }
 
   /* ---------- ritual ---------- */
@@ -3315,7 +3329,12 @@ const FX = (() => {
 
   function use(id, x, y) { const prev = tool; tool = id; const k = KIND(id); try { if (k === 'sucio') { splat(x, y, id); snd('splat', .6, .85 + Math.random() * .3); lastHit = now; } else if (k === 'limpio') { clean(x, y, id); if (Math.random() < .2) snd('scrub', .3); } else if (k === 'arma') weaponTap(x, y); } finally { tool = prev; } }
   function impact(x, y, kind) { flash(x, y, kind === 'blast' ? 260 : 120); boom(kind === 'blast'); shakeScreen(kind === 'blast' ? 1.4 : .7); if (kind === 'blast') addMark({ t: 'blast', x, y, r: 130 }); else { addMark({ t: 'crack', x, y, r: kind === 'crack' ? 110 : 90 }); if (kind === 'hole') addMark({ t: 'hole', x, y, r: 34 }); } snd('crack', .6); lastHit = now; }
-  return { init, setTool, update, redraw, use, impact, get friendBusy() { return friendBusy; } };
+  function wantRepair() { return !ritualOpen && now - lastHit > 2.2 && marks.some(m => !m.rep); }
+  function pending() { return marks.find(m => !m.rep) || null; }
+  function markXY(m) { return m.pts ? m.pts[Math.floor(m.pts.length / 2)] : [m.x, m.y]; }
+  function fixMark(m) { if (!m || m.rep) return; m.rep = true; m.fix = 'cinta'; repaired++; redraw(); snd('tape', .5) || (tone(480, .08, 'triangle', .08), flap()); }
+  function setBusy(v) { friendBusy = v; }
+  return { init, setTool, update, redraw, use, impact, wantRepair, pending, markXY, fixMark, setBusy, get friendBusy() { return friendBusy; } };
 })();
 
 window.__dbg = { BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
