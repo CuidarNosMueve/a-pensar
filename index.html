@@ -566,6 +566,13 @@ body.room .mwrap{will-change:transform}
 .tries.bt{position:absolute;left:120px;top:12px;box-shadow:none;background:#efe5d4}
 
 .rboss>svg{transform-origin:70px 120px}.rboss.up .bname{top:130px}.rboss.up .bhp{top:156px}
+.chant.big{font-size:clamp(24px,3.6vw,34px)}
+.rlight{width:min(520px,86vw);display:flex;flex-direction:column;gap:8px;align-items:center}.rlight[hidden]{display:none}
+.rbar{width:100%;height:14px;border-radius:7px;background:#efe5d4;overflow:hidden}.rbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#f29e4c)}
+.rpad{position:relative;width:100%;height:min(300px,40dvh);border-radius:20px;background:#2b2540;overflow:hidden;touch-action:none}
+.rdot{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#ffe36b 45%,rgba(255,210,63,0) 70%);box-shadow:0 0 30px #ffd23f}
+.rdot.ok{box-shadow:0 0 50px #fff,0 0 90px #ffd23f}
+.rfing{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.6)}.rfing[hidden]{display:none}
 
 </style>
 </head>
@@ -3878,27 +3885,44 @@ const FX = (() => {
   function offerRitual() {
     ritualOpen = true; setTool(null);
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const m = openModal(`<div class="wbox ritual"><div class="rfriend"><svg viewBox="-30 -30 160 210" width="110" height="145">${puppetSVG(DEF(other()), S.eq[other()] || {})}</svg>
-      <p class="dmsg"><b>${esc(S.names[other()])}:</b> ¡Todo está roto y sucio! Con una magia lo arreglamos todo de una vez: léela en voz alta.</p></div>
-      <div class="chant">${CHANT.map((l, i) => `<span data-i="${i}">${l}</span>`).join('')}</div>
-      <div class="wbtns">${SR ? `<button class="btn" id="rmic">Decirla con el micrófono</button>` : ''}<button class="btn ${SR ? 'ghost' : ''}" id="rhold"><span class="hfill"></span><span class="hl">Mantén presionado mientras la dices</span></button></div>
-      <p class="dmsg small" id="rstat"></p><div class="wbtns"><button class="link" id="rno">Ahora no</button></div></div>`, 'center');
-    const lines = [...m.querySelectorAll('.chant span')];
-    $('#rno', m).onclick = () => { closeModal(); ritualOpen = false; offerAt = repaired + 8; };
-    let hold = null, hp = 0;
-    const hb = $('#rhold', m);
-    const step = () => { hp += 0.016 / 6; $('.hfill', hb).style.width = Math.min(100, hp * 100) + '%'; lines.forEach((l, i) => l.classList.toggle('lit', hp * lines.length > i)); if (hp >= 1) { clearInterval(hold); hold = null; doMagic(); } };
-    hb.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!hold) hold = setInterval(step, 16); });
-    const stop = () => { if (hold) { clearInterval(hold); hold = null; } };
-    hb.addEventListener('pointerup', stop); hb.addEventListener('pointerleave', stop); hb.addEventListener('pointercancel', stop);
+    const m = openModal(`<div class="wbox ritual"><div class="rfriend"><svg viewBox="-30 -30 160 210" width="100" height="132">${puppetSVG(DEF(other()), S.eq[other()] || {})}</svg>
+      <p class="dmsg"><b>${esc(S.names[other()])}:</b> ¡Hagamos la magia! Primero di en voz alta:</p></div>
+      <div class="chant big"><span id="rph">¡Papel, papel, vuelve a nacer!</span></div>
+      <div class="wbtns" id="rstep1">${SR ? `<button class="btn" id="rmic">Decirla con el micrófono</button>` : ''}<button class="btn ${SR ? 'ghost' : ''}" id="rsaid">Ya la dije</button></div>
+      <p class="dmsg small" id="rstat"></p>
+      <div class="rlight" id="rlight" hidden><p class="dmsg small">Ahora sigue la luz con el dedo sin soltarla</p><div class="rbar"><i id="rbar"></i></div><div class="rpad" id="rpad"><div class="rdot" id="rdot"></div><div class="rfing" id="rfing" hidden></div></div></div>
+      <div class="wbtns"><button class="link" id="rno">Ahora no</button></div></div>`, 'center');
+    $('#rno', m).onclick = () => { done = true; closeModal(); ritualOpen = false; offerAt = repaired + 8; };
+    let done = false;
+    const phase2 = () => {
+      $('#rph', m).classList.add('lit'); $('#rstep1', m).style.display = 'none'; $('#rstat', m).textContent = ''; $('#rlight', m).hidden = false; snd('magic', .4, 1.4);
+      const pad = $('#rpad', m), dot = $('#rdot', m), fing = $('#rfing', m), bar = $('#rbar', m);
+      let fx = -999, fy = -999, on = false, prog = 0, t = 0, last = performance.now();
+      const pos = (e) => { const r = pad.getBoundingClientRect(); fx = e.clientX - r.left; fy = e.clientY - r.top; fing.style.transform = `translate(${fx}px, ${fy}px)`; };
+      pad.addEventListener('pointerdown', (e) => { e.preventDefault(); on = true; try { pad.setPointerCapture(e.pointerId); } catch (er) { } pos(e); fing.hidden = false; });
+      pad.addEventListener('pointermove', (e) => { if (on) pos(e); });
+      const up = () => { on = false; fing.hidden = true; }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+      const loop = (now) => {
+        if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+        const r = pad.getBoundingClientRect(), W2 = r.width, H2 = r.height;
+        const near = on && Math.hypot(fx - parseFloat(dot.dataset.x || 0), fy - parseFloat(dot.dataset.y || 0)) < 46;
+        if (near) { t += dt; prog += dt / 6; } else prog = Math.max(0, prog - dt * .05);
+        const x = W2 / 2 + Math.sin(t * 1.3) * (W2 / 2 - 40) * Math.cos(t * .4), y = H2 / 2 + Math.sin(t * 2.1 + 1) * (H2 / 2 - 34);
+        dot.dataset.x = x; dot.dataset.y = y; dot.style.transform = `translate(${x}px, ${y}px) scale(${near ? 1.25 : 1})`; dot.classList.toggle('ok', near);
+        bar.style.width = Math.min(100, prog * 100) + '%';
+        if (prog >= 1) { done = true; doMagic(); return; }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    };
+    $('#rsaid', m).onclick = () => { sfx.tap(); phase2(); };
     if (SR) $('#rmic', m).onclick = () => {
       try {
-        const rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = true; let txt = '';
-        $('#rstat').textContent = 'Te escucho… di la magia completa';
-        rec.onresult = (ev) => { txt = [...ev.results].map(r => r[0].transcript).join(' ').toLowerCase(); const got = KEYW.filter(k => txt.includes(k)); lines.forEach((l, i) => l.classList.toggle('lit', got.length >= (i + 1) * 2)); if (got.length >= 6) { rec.stop(); doMagic(); } };
-        rec.onerror = () => { $('#rstat').textContent = 'No pude usar el micrófono. Usa el botón de mantener presionado.'; };
+        const rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = true; $('#rstat', m).textContent = 'Te escucho…';
+        rec.onresult = (ev) => { const txt = [...ev.results].map(r => r[0].transcript).join(' ').toLowerCase(); if (txt.includes('papel') || txt.includes('nacer')) { try { rec.stop(); } catch (e) { } phase2(); } };
+        rec.onerror = () => { $('#rstat', m).textContent = 'No pude usar el micrófono. Dila en voz alta y toca «Ya la dije».'; };
         rec.start();
-      } catch (e) { $('#rstat').textContent = 'No pude usar el micrófono. Usa el botón de mantener presionado.'; }
+      } catch (e) { $('#rstat', m).textContent = 'No pude usar el micrófono. Dila en voz alta y toca «Ya la dije».'; }
     };
   }
   function doMagic() {
