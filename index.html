@@ -585,6 +585,27 @@ body.room #bshoot{display:grid}
 @keyframes gustA{from{opacity:1}to{opacity:0}}
 #app.shake{animation:shakeA .5s}
 @keyframes shakeA{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+/* teclado del juego */
+#kbd{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 20px));padding:8px 8px 10px;background:#fffcf6;border:3px solid #3b2416;border-radius:22px;box-shadow:0 10px 0 rgba(59,36,22,.18),0 14px 30px rgba(26,14,4,.35);font-family:Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;animation:kbIn .18s ease-out}
+#kbd[hidden]{display:none}
+@keyframes kbIn{from{transform:translate(-50%,30px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.kbtop{display:flex;align-items:center;gap:8px;margin:0 2px 6px}
+.kbtxt{flex:1;min-height:34px;display:flex;align-items:center;padding:0 12px;background:#f4ead8;border:2px solid #3b2416;border-radius:12px;font-weight:900;font-size:18px;color:#3a2a1e;overflow:hidden;white-space:pre}
+.kbtxt i{color:#a8957f;font-style:normal;font-weight:700}
+.kbcar{display:inline-block;width:2px;height:20px;background:#e5483a;margin-left:2px;animation:kbBlink 1s steps(1) infinite}
+@keyframes kbBlink{50%{opacity:0}}
+.kbx{width:34px;height:34px;border-radius:50%;border:2px solid #3b2416;background:#fff;font-weight:900;color:#3b2416}
+.kbrow{display:flex;justify-content:center;gap:5px;margin-top:5px}
+.kbk{flex:1;min-width:0;height:40px;border:2px solid #3b2416;border-radius:10px;background:#fff;color:#3a2a1e;font-family:"Archivo Black",Nunito,sans-serif;font-size:17px;box-shadow:0 3px 0 #3b2416;padding:0;transition:transform .05s}
+.kbk.hit{animation:kbHit .15s}
+@keyframes kbHit{50%{transform:translateY(3px);box-shadow:0 0 0 #3b2416}}
+.kbrow.r1{padding:0 10px}
+.kbw{flex:1.5;background:#f4ead8;font-size:16px}
+.kbk.on{background:#f2c14e}
+.kbsp{flex:5;font-family:Nunito,system-ui;font-weight:900;font-size:15px;color:#8a7a68}
+.kbok{flex:2;background:#3f9a4a;color:#fff;font-size:16px}
+.kb123{flex:1.6}
+input.kbon{outline:3px solid #f2c14e;outline-offset:2px}
 
 </style>
 </head>
@@ -2373,7 +2394,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) posKe
 
 /* ===== Ventanas: actividades, premios, tienda, lecturas, bebé ===== */
 const elModal = () => $('#modal');
-const modalOpen = () => !!$('#modal').firstElementChild;
+const modalOpen = () => !!$('#modal').firstElementChild || (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden);
 function openModal(html, cls = '') {
   const m = elModal(); m.innerHTML = `<div class="mwrap ${cls}">${html}</div>`; m.classList.add('on'); document.body.classList.add('modal');
   keys.l = keys.r = false; return m.firstElementChild;
@@ -4164,6 +4185,60 @@ const FX = (() => {
   }
   return { init, setTool, update, redraw, use, impact, fingerHit, fingerRub, get tool() { return tool; }, wantRepair, pending, markXY, fixMark, setBusy, count, offerRitual: () => { if (!ritualOpen) offerRitual(); }, get friendBusy() { return friendBusy; } };
 })();
+
+/* ===== Teclado pequeño del juego (no usa el teclado del iPad) ===== */
+const KBD = { el: null, inp: null, num: false, caps: true };
+const KB_ROWS = [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'], ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '⌫']];
+const KB_NUM = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['á', 'é', 'í', 'ó', 'ú', '¿', '?', '¡', '!', '-'], ['⇧', '.', ',', ':', '(', ')', '@', '#', '⌫']];
+function kbTextInput(t) { return t && t.tagName === 'INPUT' && (!t.type || t.type === 'text' || t.type === 'search') && !t.dataset.realkb; }
+function kbPrep(root) { (root.querySelectorAll ? root.querySelectorAll('input') : []).forEach(i => { if (kbTextInput(i)) { i.readOnly = true; i.setAttribute('inputmode', 'none'); } }); }
+function kbBuild() {
+  if (KBD.el) return KBD.el;
+  const d = document.createElement('div'); d.id = 'kbd'; d.hidden = true;
+  d.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); const k = e.target.closest('[data-k]'); if (k) kbPress(k.dataset.k, k); });
+  document.body.appendChild(d); KBD.el = d; return d;
+}
+function kbDraw() {
+  const d = KBD.el, rows = KBD.num ? KB_NUM : KB_ROWS, v = KBD.inp ? KBD.inp.value : '';
+  const lab = (k) => k === '⇧' ? (KBD.num ? '⇧' : KBD.caps ? '⬆' : '⇧') : (KBD.caps && !KBD.num && k.length === 1 ? k.toUpperCase() : k);
+  d.innerHTML = `<div class="kbtop"><span class="kbtxt">${v ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;') : `<i>${(KBD.inp && KBD.inp.placeholder) || 'Escribe…'}</i>`}<b class="kbcar"></b></span><button class="kbx" data-k="close" aria-label="Cerrar teclado">✕</button></div>`
+    + rows.map((r, ri) => `<div class="kbrow r${ri}">${r.map(k => `<button class="kbk${k === '⇧' || k === '⌫' ? ' kbw' : ''}${k === '⇧' && KBD.caps && !KBD.num ? ' on' : ''}" data-k="${k}">${lab(k)}</button>`).join('')}</div>`).join('')
+    + `<div class="kbrow"><button class="kbk kbw kb123" data-k="num">${KBD.num ? 'abc' : '123'}</button><button class="kbk kbsp" data-k=" ">espacio</button><button class="kbk kbok" data-k="ok">Listo</button></div>`;
+}
+function kbOpen(inp) {
+  kbBuild(); if (KBD.inp && KBD.inp !== inp) KBD.inp.classList.remove('kbon');
+  KBD.inp = inp; KBD.num = false; KBD.caps = !inp.value; inp.classList.add('kbon');
+  KBD.el.hidden = false; kbDraw(); snd('pop', .3, 1.4);
+}
+function kbClose() { if (!KBD.el || KBD.el.hidden) return; KBD.el.hidden = true; if (KBD.inp) KBD.inp.classList.remove('kbon'); KBD.inp = null; }
+function kbSet(v) { const i = KBD.inp; if (!i) return; const max = +i.getAttribute('maxlength') || 40; i.value = v.slice(0, max); i.dispatchEvent(new Event('input', { bubbles: true })); }
+function kbPress(k, btn) {
+  const i = KBD.inp; if (!i) return kbClose();
+  if (btn) { btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); }
+  if (k === 'close') { kbClose(); return; }
+  if (k === 'ok') { i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); kbClose(); snd('click', .4, 1.2); return; }
+  if (k === 'num') { KBD.num = !KBD.num; kbDraw(); return; }
+  if (k === '⇧') { KBD.caps = !KBD.caps; KBD.num = false; kbDraw(); return; }
+  snd('click', .25, 1.5 + Math.random() * .3);
+  if (k === '⌫') kbSet(i.value.slice(0, -1));
+  else { kbSet(i.value + (KBD.caps && !KBD.num ? k.toUpperCase() : k)); if (KBD.caps && k !== ' ') KBD.caps = false; }
+  kbDraw();
+}
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target;
+  if (kbTextInput(t)) { e.preventDefault(); e.stopPropagation(); t.readOnly = true; t.setAttribute('inputmode', 'none'); kbOpen(t); return; }
+  if (KBD.el && !KBD.el.hidden && !KBD.el.contains(t)) kbClose();
+}, true);
+document.addEventListener('focusin', (e) => { if (kbTextInput(e.target)) { e.target.readOnly = true; e.target.blur(); } });
+/* teclado físico (computador) mientras está abierto */
+addEventListener('keydown', (e) => {
+  if (!KBD.el || KBD.el.hidden || !KBD.inp) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.key === 'Enter') kbPress('ok'); else if (e.key === 'Escape') kbClose(); else if (e.key === 'Backspace') kbPress('⌫');
+  else if (e.key.length === 1) { const c = KBD.caps; KBD.caps = false; kbSet(KBD.inp.value + e.key); KBD.caps = c && false; kbDraw(); }
+}, true);
+new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (kbTextInput(n)) { n.readOnly = true; n.setAttribute('inputmode', 'none'); } else kbPrep(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
+kbPrep(document);
 
 window.__dbg = { get MG() { return MG; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
 start();
