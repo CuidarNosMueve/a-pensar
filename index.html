@@ -448,6 +448,13 @@ body.room .appbar,body.room #crychip,body.room #toolchip,body.room #bact{display
 body.room .act{padding-bottom:140px}
 body.room .act.upside{padding-bottom:24px;padding-top:140px}
 .btin.up{transform:none}.btin.up svg{transform:rotate(180deg)}
+/* rendimiento: sin efectos sobre personajes ni desenfoques */
+.pupsvg,.pet svg,.float,#fxfriend,.watchers,.cpup,.rspr>svg,.btin,#guide .garrow{filter:none!important}
+.appbar,.ctl,#joyb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.appbar{background:#fffcf6}.ctl{background:#fffcf6}#joyb{background:#fffcf6}
+.btin::before{content:"";position:absolute;left:-14px;top:-6px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,110,.55),rgba(255,226,110,0) 65%);z-index:-1}
+.btb.done .btin::before{display:none}
+#para{will-change:transform}
 
 </style>
 </head>
@@ -1143,9 +1150,9 @@ function puppetSVG(d, eq = {}, opt = {}) {
   if (eq.acc === 'gafas') face += `<rect x="52.5" y="35" width="15.5" height="10" rx="3.5" fill="#1b1416"/><rect x="71.5" y="35" width="10" height="10" rx="3" fill="#1b1416"/><path d="M68 39 L71.5 39 M52.5 39 L30 38" stroke="#1b1416" stroke-width="2"/><path d="M55 38 L60 38" stroke="#fff" stroke-width="1.4" opacity=".5"/>`;
   if (eq.acc === 'bufanda') face += `<path d="M38 60 Q52 69 66 60 L68 69 Q52 77 36 69Z" fill="#d4573a" ${o}/><path d="M40 67 L36 94 L44 94 L47 69Z" fill="#d4573a" ${o}/>`;
   if (eq.casco) face += `<g transform="translate(${eq.casco === 'espacial' ? 12 : 21} ${eq.casco === 'espacial' ? -4 : -25}) scale(${eq.casco === 'espacial' ? .8 : .62})">${itemIcon(eq.casco)}</g>`;
-  if (opt.head) return `<g class="pup" filter="url(#cut)"><g class="head">${face}</g></g>`;
+  if (opt.head) return `<g class="pup"><g class="head">${face}</g></g>`;
   const aura = eq.acc === 'aura' ? `<g class="aura">${[[0, -70], [44, -40], [40, 30], [-40, 30], [-44, -40]].map(([x, y]) => `<polygon points="${starPts(7, 3, 50 + x, 90 + y)}" fill="#f3d27c"/>`).join('')}</g>` : '';
-  return `<g class="pup" filter="url(#cut)">${aura}${capa}${back}
+  return `<g class="pup">${aura}${capa}${back}
     <g class="armB" transform="translate(68 72)">${arm(false)}</g>
     <g class="legB" transform="translate(59 108)">${leg(false)}</g>
     <g class="legF" transform="translate(44 108)">${leg(true)}</g>
@@ -1178,7 +1185,7 @@ const bDot = (x, y, r, f = BSK, s = BSKO) => `<circle cx="${x}" cy="${y}" r="${r
 const bTuft = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-8 6 Q-8 -6 6 -8 Q14 -8 16 -4 Q10 -5 8 -1 Q6 -4 2 -2 Q4 2 0 6 Q-4 3 -8 6Z" fill="${BHAIR}" stroke="${BHAIR}" stroke-width="1" stroke-linejoin="round"/>`;
 function babySVG(mode) {
   if (mode === 'cry' || mode === 'laugh') return babySitSVG(mode);
-  return `<g class="baby" filter="url(#cut)">
+  return `<g class="baby">
     <ellipse cx="116" cy="66" rx="12" ry="8" fill="${BON}" stroke="${BONO}" stroke-width="2"/>
     <path d="M46 46 Q60 30 88 33 Q114 35 122 52 Q126 70 108 73 L58 73 Q44 70 46 46Z" fill="${BON}" stroke="${BONO}" stroke-width="2" stroke-linejoin="round"/>
     <path d="M88 35 Q94 54 90 72" stroke="${BONO}" stroke-width="1.6" fill="none"/><path d="M104 56 Q112 52 118 58" stroke="${BONO}" stroke-width="1.6" fill="none"/>
@@ -1193,7 +1200,7 @@ function babySitSVG(mode) {
   const eyes = `<path d="M36 32 Q40 26 44 32 M56 32 Q60 26 64 32" stroke="#3a2414" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   const mouth = cry ? `<ellipse cx="50" cy="43" rx="8" ry="7.5" fill="#8a2a22" stroke="#6a1d16" stroke-width="1.4"/><ellipse cx="50" cy="47" rx="5" ry="3" fill="#d0544a"/><path d="M38 34 Q37 41 38 46 M62 34 Q63 41 62 46" stroke="#5aaee0" stroke-width="3" fill="none" stroke-linecap="round"/>`
     : `<path d="M40 38 Q50 39 60 37 Q58 49 50 49 Q42 49 40 38Z" fill="#b83a2e" stroke="#7a2418" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="50" cy="45.5" rx="5" ry="2.6" fill="#e0675a"/>`;
-  return `<g class="baby" filter="url(#cut)">
+  return `<g class="baby">
     ${bLimb('M40 76 Q30 84 22 86', 13)}${bLimb('M60 76 Q70 84 78 86', 13)}
     <ellipse cx="17" cy="87" rx="11" ry="8" fill="${BON}" stroke="${BONO}" stroke-width="2"/><ellipse cx="83" cy="87" rx="11" ry="8" fill="${BON}" stroke="${BONO}" stroke-width="2"/>
     <path d="M30 54 Q50 46 70 54 Q78 72 71 86 Q50 92 29 86 Q22 72 30 54Z" fill="${BON}" stroke="${BONO}" stroke-width="2" stroke-linejoin="round"/><path d="M50 52 Q52 70 50 90" stroke="${BONO}" stroke-width="1.6" fill="none"/>
@@ -1204,7 +1211,7 @@ function babySitSVG(mode) {
 /* Bebé levitando, de pie (caja 90x130). Ojos en (33,44) y (57,44) */
 const BABY_EYES = [[33, 44], [57, 44]];
 function babyFloatSVG() {
-  return `<g class="bfloat" filter="url(#cut)">
+  return `<g class="bfloat">
     ${bLimb('M26 80 Q12 70 7 56', 11)}${bLimb('M64 80 Q78 70 83 56', 11)}${bDot(6, 52, 7.5)}${bDot(84, 52, 7.5)}
     ${bLimb('M36 104 L33 118', 13)}${bLimb('M54 104 L57 118', 13)}
     <ellipse cx="31" cy="122" rx="10" ry="7" fill="${BON}" stroke="${BONO}" stroke-width="2"/><ellipse cx="59" cy="122" rx="10" ry="7" fill="${BON}" stroke="${BONO}" stroke-width="2"/>
@@ -1806,8 +1813,8 @@ function render() {
   elWorld.style.transform = `translate(${VW / 2 - camX * Z}px, ${VH / 2 - camY * Z}px) scale(${Z})`;
   // fondo
   const hgt = clampN(-camY / 3200, 0, 1);
-  document.documentElement.style.setProperty('--night', MAP === 'world' ? hgt.toFixed(3) : 0);
-  $('#para').style.transform = `translate(${-camX * 0.18 % 1600}px, ${clampN(-camY * 0.12, -400, 600)}px)`;
+  const nv = MAP === 'world' ? (Math.round(hgt * 50) / 50).toFixed(2) : '0'; if (nv !== render.nv) { render.nv = nv; document.documentElement.style.setProperty('--night', nv); }
+  render.para = render.para || $('#para'); render.para.style.transform = `translate(${-camX * 0.18 % 1600}px, ${clampN(-camY * 0.12, -400, 600)}px)`;
   // jugador
   const moving = Math.abs(P.vx) > 30, sq = 0.14 * Math.max(0, 1 - (P.t - (P.land ?? -9)) / 0.16);
   elPlayer.style.transform = `translate(${P.x}px, ${P.y}px) scale(${P.face * (P.sc ?? 1) * SIZE(S.char) * (1 + sq * .5)}, ${P.grav * (P.sc ?? 1) * SIZE(S.char) * (1 - sq)}) rotate(${P.rot || 0}deg)`;
@@ -2066,7 +2073,7 @@ const BABY_ZONE = 1250;
 const NEED_TXT = { tetero: 'Tiene hambre: busca el tetero', panal: 'Está sucio: busca un pañal', cargar: 'Quiere que lo cargues' };
 function guideBaby() {
   const st = BABY.state, on = MAP === 'world' && (st === 'cry' || st === 'chaos');
-  document.body.classList.toggle('babyalert', on);
+  if (document.body.classList.contains('babyalert') !== on) document.body.classList.toggle('babyalert', on);
   const chip = $('#crychip'), g = $('#guide');
   chip.hidden = !on; if (g) g.hidden = !on;
   if (!on) return;
@@ -2135,10 +2142,13 @@ function renderBaby() {
 function cryTone(angry) { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), l = a.createOscillator(), lg = a.createGain(); o.type = 'sawtooth'; o.frequency.value = angry ? 520 : 440; l.frequency.value = 6; lg.gain.value = 40; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(angry ? .07 : .05, a.currentTime + .1); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1.2); o.frequency.exponentialRampToValueAtTime(angry ? 380 : 330, a.currentTime + 1.2); o.connect(g).connect(a.destination); o.start(); l.start(); o.stop(a.currentTime + 1.25); l.stop(a.currentTime + 1.25); }
 function giggle() { [0, .12, .24, .36, .5].forEach((t, i) => tone(700 + (i % 2) * 180, .1, 'sine', .1, t)); }
 function applyMelt(m, chaos) {
-  document.body.classList.toggle('melt', m > 0.01);
-  const d = $('#meltD'); if (d) d.setAttribute('scale', (m * 90).toFixed(1));
-  const g = $('#game');
-  if (m > 0.01) g.style.transform = `skewX(${Math.sin(performance.now() / 700) * m * 6}deg) scaleY(${1 + m * 0.08})`; else if (!g.style.transform.startsWith('scale(')) g.style.transform = '';
+  if (m > 0.01 || applyMelt.was) {
+    document.body.classList.toggle('melt', m > 0.01);
+    const d = $('#meltD'); if (d) d.setAttribute('scale', (m * 90).toFixed(1));
+    const g = $('#game');
+    if (m > 0.01) g.style.transform = `skewX(${Math.sin(performance.now() / 700) * m * 6}deg) scaleY(${1 + m * 0.08})`; else if (!g.style.transform.startsWith('scale(')) g.style.transform = '';
+    applyMelt.was = m > 0.01;
+  }
   const beams = $('#beams');
   if (beams) {
     if (chaos) {
@@ -2495,7 +2505,7 @@ const BT_SPOTS = (() => {
   g.push([3300, -3100, 1], [4650, -3100, 1]);
   return g.map(([x, y, up]) => ({ x, y, up: !!up }));
 })();
-const bulbSVG = (done) => `<svg viewBox="0 0 70 96" width="62" height="85"><g filter="url(#stk)">${done ? '' : [[-1, -1], [1, -1], [-1.3, .2], [1.3, .2]].map(([a, b]) => `<path d="M${35 + a * 28} ${36 + b * 22} l${a * 9} ${b * 7}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`).join('')}
+const bulbSVG = (done) => `<svg viewBox="0 0 70 96" width="62" height="85"><g>${done ? '' : [[-1, -1], [1, -1], [-1.3, .2], [1.3, .2]].map(([a, b]) => `<path d="M${35 + a * 28} ${36 + b * 22} l${a * 9} ${b * 7}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`).join('')}
   <path d="M35 8 C16 8 8 24 12 38 C15 48 24 52 24 62 L46 62 C46 52 55 48 58 38 C62 24 54 8 35 8Z" fill="${done ? '#fff4c2' : '#ffd23f'}" stroke="#7a5a12" stroke-width="3"/>
   <path d="M26 22 Q30 16 36 15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
   <rect x="24" y="62" width="22" height="16" rx="4" fill="#9aa3ad" stroke="#4b5560" stroke-width="2.5"/><path d="M24 69 H46" stroke="#4b5560" stroke-width="2"/>
