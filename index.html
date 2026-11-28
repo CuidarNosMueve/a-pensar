@@ -712,6 +712,38 @@ body.arena #daily,body.arena #bact,body.arena #crychip,body.arena #toolchip{disp
 .mapbox svg{width:100%;height:auto;display:block;font-family:Nunito,system-ui}
 .mcp.go{cursor:pointer}.mcp.go path{animation:gateA 1.5s infinite}
 .maplegend{display:flex;flex-wrap:wrap;gap:12px;font-weight:800;font-size:13px;color:#5a4a3a;margin-top:6px}.maplegend i{display:inline-block;width:12px;height:12px;border:2px solid #2b1d16;margin-right:4px;vertical-align:-2px}
+/* jugar juntos */
+.mpw{max-width:620px}.mpbtns{display:flex;gap:12px;flex-wrap:wrap}
+.mpbig{flex:1;min-width:220px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffcf6;border:3px solid #2b1d16;border-radius:20px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.mpbig b{font-family:"Archivo Black";font-size:22px;color:#2b1d16}.mpbig small{font-weight:800;color:#8a7a68}
+.mpjoin{display:flex;gap:8px;margin-top:8px}.mpjoin input{width:120px;font-family:"Archivo Black";font-size:26px;text-align:center;letter-spacing:.15em;border:3px solid #2b1d16;border-radius:14px;padding:4px;text-transform:uppercase}
+.mpst{margin-top:12px;text-align:center;font-weight:900;color:#3a2a1e;font-size:18px}.mpst.err{color:#c0392b}
+.mpcode{font-family:"Archivo Black";font-size:56px;letter-spacing:.2em;color:#2f7cf6;margin:6px 0}
+.mpwait{display:block;color:#8a7a68;animation:pulse 1.2s infinite}
+#chatb{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 92px);display:flex;align-items:center;gap:8px;background:#2f7cf6;color:#fff;border:3px solid #2b1d16;border-radius:20px;padding:6px 14px 6px 8px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#chatb[hidden]{display:none}#chatb #chatu{position:absolute;right:-8px;top:-8px;min-width:24px;height:24px;border-radius:12px;background:#e5483a;font-style:normal;font-size:14px;line-height:24px;text-align:center;border:2px solid #fff}#chatb #chatu[hidden]{display:none}
+#mparrow{position:absolute;left:-22px;top:-22px;pointer-events:none}#mparrow[hidden]{display:none}#mparrow svg{display:block}
+.mpname{z-index:3}.mpname[hidden]{display:none}
+.mpname::before{content:attr(data-x)}
+#mpname{font-weight:900;font-size:16px;color:#fff;background:#2f7cf6;border:2px solid #2b1d16;border-radius:10px;padding:2px 10px;white-space:nowrap;transform-origin:0 0;width:auto;height:auto;margin-left:-40px}
+.bub{z-index:6;width:auto!important;height:auto!important}.bub[hidden]{display:none}
+.bub{background:#fff;border:3px solid #2b1d16;border-radius:20px;padding:10px 14px;font-weight:900;font-size:19px;color:#2b1d16;max-width:280px;min-width:120px;margin-left:-70px;box-shadow:0 5px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.bub::after{content:"";position:absolute;left:56px;bottom:-16px;border:10px solid transparent;border-top:12px solid #2b1d16}
+.bub.mine{background:#fff3c4}.bub.pop{animation:bubA .3s}@keyframes bubA{from{opacity:0;margin-top:20px}}
+.bubr{align-self:flex-start;background:#2f7cf6;color:#fff;border:2px solid #2b1d16;border-radius:12px;padding:4px 12px;font-weight:900;font-size:15px}
+#chatp{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 150px);width:min(380px,90vw);max-height:60vh;display:flex;flex-direction:column;background:#fffcf6;border:3px solid #2b1d16;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.3);overflow:hidden;z-index:12}
+#chatp[hidden]{display:none}
+.chh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid #e8dcc6}.chh b{flex:1;font-family:"Archivo Black";font-size:16px}
+.chgo{background:#f2c14e;border:2px solid #2b1d16;border-radius:12px;padding:4px 10px;font-weight:900;font-size:13px}
+.chlog{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.chm{align-self:flex-start;max-width:85%;background:#e8f4fa;border-radius:14px 14px 14px 4px;padding:6px 10px}.chm.mine{align-self:flex-end;background:#fff3c4;border-radius:14px 14px 4px 14px}
+.chm small{display:block;font-weight:900;color:#8a7a68;font-size:11px}.chm span{font-weight:800;color:#2b1d16}
+.chempty{color:#a8957f;font-weight:800;text-align:center}
+.chq{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;border-top:2px solid #e8dcc6}.chq button{background:#fff;border:2px solid #2b1d16;border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px}
+.chin{display:flex;gap:6px;padding:8px 10px}.chin input{flex:1;border:3px solid #2b1d16;border-radius:14px;padding:6px 10px;font-weight:800;font-size:16px;min-width:0}.chin .btn{min-height:40px;padding:0 14px}
+.chh b{color:#2b1d16}.chq button{color:#2b1d16}.chgo{color:#2b1d16}#chatp .xbtn{color:#2b1d16}
+#chatp .xbtn{position:static;flex:none}
+.mpjoin input,.chin input{background:#fff;color:#2b1d16}
 
 </style>
 </head>
@@ -2256,6 +2288,7 @@ function frame(ts) {
   if (R.on) roomFrame(dt);
   if (typeof ARENA !== 'undefined' && ARENA.on) arenaFrame(dt);
   if (typeof w3Frame === 'function') w3Frame(dt);
+  if (typeof mpTick === 'function') mpTick();
   posKeep();
   triggers();
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
@@ -2821,6 +2854,7 @@ function openMenu() {
   const it = (id, ic, t, sub) => `<button class="mitem" id="${id}"><span class="mic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   const ico = (c, p) => `<svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="${c}"/><path d="${p}" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const m = openModal(`<div class="sheet menu"><div class="shead"><b>Menú</b><button class="xbtn" id="m4" aria-label="Cerrar">✕</button></div><div class="mlist">
+    ${it('m10', ico('#2f7cf6', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0 M11 12 H13'), 'Jugar juntos', typeof MP !== 'undefined' && MP.on ? 'Conectado con ' + esc(MP.rname) : 'Cada uno en su iPad, con chat')}
     ${it('m5', ico('#2aa58c', 'M12 17 v.5 M9.5 9.5 a2.5 2.5 0 1 1 3.5 2.3 c-.7.4-1 1-1 1.7'), 'Cómo se juega', 'Instrucciones paso a paso')}
     ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de niño', 'Jugar con ' + esc(S.names[other()]))}
     ${it('m6', ico('#f29e4c', 'M5 12 a7 7 0 1 0 2-5 M5 4 v4 h4'), 'Restablecer personaje', 'Quitar ropa y accesorios, nombre original')}
@@ -2834,6 +2868,7 @@ function openMenu() {
   $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
   $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
   $('#m4', m).onclick = closeModal;
+  $('#m10', m).onclick = () => { closeModal(); openTogether(); };
   $('#m9', m).onclick = () => { S.noLaser = !S.noLaser; save(); sfx.tap(); toast(S.noLaser ? 'Bebé láser apagado' : 'Bebé láser encendido'); openMenu(); };
   $('#m5', m).onclick = () => openHelp(false);
   $('#m6', m).onclick = resetChar;
@@ -5103,6 +5138,172 @@ function openMap() {
   $('#mx', m).onclick = closeModal;
   if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
 }
+
+/* ===== Jugar juntos: cada niño en su iPad, conectados con un código ===== */
+const MP = { on: false, conn: null, peer: null, code: '', rs: null, rname: '', rchar: null, req: {}, log: [], unread: 0, sendT: 0 };
+const MP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const MP_LOCAL = /mplocal/.test(location.search);
+const QUICK = ['¡Ven aquí!', '¡Ayuda!', '¡Lo logré!', 'Vamos al jefe', '¡Mira esto!', 'Espérame', '¡Bien hecho!', 'Ja ja ja'];
+function mpCode() { return Array.from({ length: 4 }, () => MP_ABC[Math.floor(Math.random() * MP_ABC.length)]).join(''); }
+function loadPeer(cb) {
+  if (window.Peer || MP_LOCAL) return cb(true);
+  const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload = () => cb(true); s.onerror = () => cb(false); document.head.appendChild(s);
+}
+function mpStatus(t, err) { const e = $('#mpst'); if (e) { e.innerHTML = t; e.classList.toggle('err', !!err); } }
+function mpHost() {
+  MP.code = mpCode(); mpStatus('Preparando…');
+  loadPeer(ok => {
+    if (!ok) return mpStatus('No hay internet. Conéctate a internet para jugar juntos.', true);
+    if (MP_LOCAL) { mpLocal(); return; }
+    try { MP.peer && MP.peer.destroy(); } catch (e) { }
+    const peer = new Peer('apensar-' + MP.code); MP.peer = peer;
+    peer.on('open', () => mpShowCode());
+    peer.on('connection', c => mpSetup(c));
+    peer.on('error', e => { if (e.type === 'unavailable-id') { MP.code = mpCode(); mpHost(); } else mpStatus('No se pudo conectar (' + e.type + '). Revisa el internet.', true); });
+  });
+}
+function mpShowCode() { mpStatus(`Dile a tu hermano este código:<div class="mpcode">${MP.code}</div><span class="mpwait">Esperando que se una…</span>`); }
+function mpJoin(code) {
+  code = (code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) return mpStatus('El código tiene 4 letras', true);
+  MP.code = code; mpStatus('Conectando…');
+  loadPeer(ok => {
+    if (!ok) return mpStatus('No hay internet. Conéctate a internet para jugar juntos.', true);
+    if (MP_LOCAL) { mpLocal(); return; }
+    try { MP.peer && MP.peer.destroy(); } catch (e) { }
+    const peer = new Peer(); MP.peer = peer;
+    peer.on('open', () => mpSetup(peer.connect('apensar-' + code, { reliable: true })));
+    peer.on('error', e => mpStatus(e.type === 'peer-unavailable' ? 'No encontramos ese código. Revísalo y vuelve a intentar.' : 'No se pudo conectar (' + e.type + ').', true));
+  });
+}
+/* prueba en un solo computador: dos pestañas con ?mplocal */
+function mpLocal() {
+  const bc = new BroadcastChannel('apensar-' + MP.code); let open = false;
+  const c = { send: (o) => bc.postMessage(o), close: () => bc.close(), handlers: {} };
+  c.on = (ev, fn) => { c.handlers[ev] = fn; };
+  bc.onmessage = (e) => { if (!open) { open = true; c.handlers.open && c.handlers.open(); } c.handlers.data && c.handlers.data(e.data); };
+  mpSetup(c); setTimeout(() => { bc.postMessage({ t: 'ping' }); }, 200); mpShowCode();
+}
+function mpSetup(c) {
+  MP.conn = c;
+  c.on('open', () => { mpSend(mpHello()); });
+  c.on('data', mpData);
+  c.on('close', () => mpLost());
+  if (c.open) mpSend(mpHello());
+}
+function mpHello() { return { t: 'hi', name: S.names[S.char] || DEF(S.char).name, char: S.char, eq: S.eq[S.char] || {} }; }
+function mpSend(o) { try { MP.conn && MP.conn.send(o); } catch (e) { } }
+function mpData(d) {
+  if (!d || !d.t) return;
+  if (d.t === 'ping') { mpSend(mpHello()); return; }
+  if (d.t === 'hi') {
+    const first = !MP.on; MP.on = true; MP.rname = d.name; MP.rchar = d.char; MP.req = d.eq || {};
+    if (first) { mpSend(mpHello()); snd('win', .5, 1.3); toast(`¡${MP.rname} se unió! Ya juegan juntos`); if ($('#mpst')) closeModal(); }
+    dressAll(); mpUI(); return;
+  }
+  if (d.t === 'st') { MP.rs = d; MP.rsT = P.t; return; }
+  if (d.t === 'msg') { mpAddMsg(MP.rname, d.text, false); mpBubble('r', d.text); snd('pop', .6, 1.5); if (!$('#chatp') || $('#chatp').hidden) { MP.unread++; mpUI(); } return; }
+  if (d.t === 'bye') mpLost(true);
+}
+function mpLost(bye) {
+  if (!MP.on && !MP.conn) return;
+  MP.on = false; MP.rs = null; try { MP.conn && MP.conn.close(); } catch (e) { } MP.conn = null;
+  toast(bye ? `${MP.rname} se salió del juego` : `Se perdió la conexión con ${MP.rname || 'tu hermano'}`);
+  dressAll(); mpUI(); const cp = $('#chatp'); if (cp) cp.hidden = true;
+}
+function mpLeave() { mpSend({ t: 'bye' }); setTimeout(() => { try { MP.peer && MP.peer.destroy(); } catch (e) { } MP.peer = null; mpLost(true); }, 150); }
+
+/* ---------- ventana para conectarse ---------- */
+function openTogether() {
+  if (MP.on) {
+    const m = openModal(`<div class="sheet" style="max-width:480px;align-items:center;text-align:center"><div class="shead"><b>Jugar juntos</b><button class="xbtn" id="tx">✕</button></div><p class="pinfo" style="font-size:20px">Estás jugando con <b>${esc(MP.rname)}</b> 🎉</p><div class="wbtns"><button class="btn ghost" id="tl">Desconectar</button><button class="btn" id="tc">Abrir chat</button></div></div>`, 'center');
+    $('#tx', m).onclick = closeModal; $('#tl', m).onclick = () => { closeModal(); mpLeave(); }; $('#tc', m).onclick = () => { closeModal(); chatOpen(); };
+    return;
+  }
+  const m = openModal(`<div class="sheet mpw"><div class="shead"><b>Jugar juntos</b><button class="xbtn" id="tx">✕</button></div>
+    <p class="pinfo">Cada uno juega en su iPad y se ven en el mismo mundo. Los dos iPads necesitan internet.</p>
+    <div class="mpbtns"><button class="mpbig" id="th"><b>Crear partida</b><small>Te damos un código</small></button>
+    <div class="mpbig join"><b>Unirme</b><small>Escribe el código de tu hermano</small><div class="mpjoin"><input type="text" id="tcode" maxlength="4" placeholder="ABCD"><button class="btn" id="tj">Conectar</button></div></div></div>
+    <div class="mpst" id="mpst"></div></div>`, 'center');
+  $('#tx', m).onclick = () => { closeModal(); if (!MP.on) { try { MP.peer && MP.peer.destroy(); } catch (e) { } MP.peer = null; } };
+  $('#th', m).onclick = () => { sfx.tap(); mpHost(); };
+  $('#tj', m).onclick = () => { sfx.tap(); mpJoin($('#tcode', m).value); };
+  $('#tcode', m).addEventListener('keydown', (e) => { if (e.key === 'Enter') mpJoin($('#tcode', m).value); });
+}
+
+/* ---------- el otro niño en mi mundo ---------- */
+const _fs0 = friendStep;
+friendStep = function (dt) {
+  if (!MP.on) return _fs0(dt);
+  const r = MP.rs;
+  if (!r || r.map !== MAP || r.ar || P.t - (MP.rsT || 0) > 6) { F.hidden = true; return; }
+  F.hidden = false; F.rep = null;
+  const far = Math.hypot(r.x - F.x, r.y - F.y) > 600;
+  F.x = far ? r.x : F.x + (r.x - F.x) * Math.min(1, dt * 14); F.y = far ? r.y : F.y + (r.y - F.y) * Math.min(1, dt * 14);
+  F.grav = r.g; F.face = r.f; F.vx = r.vx; F.ground = r.gr ? {} : null; F.sc = 1; F.wp = (F.wp || 0) + dt * (Math.abs(r.vx) > SPEED * 1.2 ? 1.6 : 1);
+  if (r.mood) setMood(F, r.mood, .3);
+};
+const _da0 = dressAll;
+dressAll = function () {
+  _da0();
+  if (MP.on && MP.rchar && elFriend) {
+    elFriend.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><div class="held"></div>`;
+    elPets && elPets.querySelectorAll(`[data-who="${other()}"]`).forEach(e => e.remove());
+  }
+  if (MP.on && !dressAll.inHi) { dressAll.inHi = true; mpSend(mpHello()); dressAll.inHi = false; }
+};
+function mpTick() {
+  if (!MP.on) return;
+  if (P.t - MP.sendT > .08) { MP.sendT = P.t; mpSend({ t: 'st', x: Math.round(P.x), y: Math.round(P.y), g: P.grav, f: P.face, vx: Math.round(P.vx), gr: P.ground ? 1 : 0, map: MAP, ar: typeof ARENA !== 'undefined' && ARENA.on ? 1 : 0, mood: P.mood && P.t < P.moodT ? P.mood : '' }); }
+  // nombre y burbujas siguen a cada uno
+  const nm = $('#mpname'); if (nm) { nm.hidden = F.hidden; nm.style.transform = `translate(${F.x}px, ${F.y - (F.grav > 0 ? 232 : -232)}px)`; }
+  for (const [id, X, Y, g] of [['#bub-r', F.x, F.y, F.grav], ['#bub-m', P.x, P.y, P.grav]]) { const b = $(id); if (b && !b.hidden) b.style.transform = `translate(${X}px, ${Y - (g > 0 ? 250 : -250)}px) translateY(-100%)`; }
+  // si el otro está lejos, una flechita en el borde
+  const ar = $('#mparrow'), r = MP.rs;
+  if (ar) { const show = r && !F.hidden && (Math.abs(F.x - camX) * Z > VW / 2 - 40 || Math.abs(F.y - camY) * Z > VH / 2 - 40); ar.hidden = !show; if (show) { const a = Math.atan2(F.y - camY, F.x - camX); const R0 = Math.min(VW, VH) / 2 - 70; ar.style.transform = `translate(${VW / 2 + Math.cos(a) * R0}px, ${VH / 2 + Math.sin(a) * R0}px)`; ar.querySelector('svg').style.transform = `rotate(${a}rad)`; } }
+}
+function mpUI() {
+  let b = $('#chatb');
+  if (!b) {
+    b = document.createElement('button'); b.id = 'chatb'; b.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 5 H20 V16 H11 L6 20 V16 H4Z" fill="#fff" stroke="#2b1d16" stroke-width="2" stroke-linejoin="round"/><path d="M8 9 H16 M8 12 H13" stroke="#2b1d16" stroke-width="2" stroke-linecap="round"/></svg><span id="chatn"></span><i id="chatu" hidden></i>`;
+    b.onclick = () => { sfx.tap(); chatOpen(); }; $('#hud').appendChild(b);
+    const ar = document.createElement('div'); ar.id = 'mparrow'; ar.hidden = true; ar.innerHTML = '<svg viewBox="-20 -20 40 40" width="44" height="44"><path d="M-10 -12 L14 0 L-10 12 L-4 0Z" fill="#2f7cf6" stroke="#fff" stroke-width="3"/></svg>'; $('#hud').appendChild(ar);
+  }
+  b.hidden = !MP.on; $('#chatn').textContent = MP.on ? MP.rname : '';
+  const u = $('#chatu'); u.hidden = !MP.unread; u.textContent = MP.unread;
+  if (elWorld && !$('#mpname')) elWorld.insertAdjacentHTML('beforeend', '<div class="spr mpname" id="mpname" hidden></div><div class="spr bub" id="bub-r" hidden></div><div class="spr bub mine" id="bub-m" hidden></div>');
+  const nm = $('#mpname'); if (nm) { nm.textContent = MP.rname; if (!MP.on) nm.hidden = true; }
+}
+const _bwMP = buildWorld;
+buildWorld = function () { _bwMP(); mpUI(); };
+
+/* ---------- burbujas y chat ---------- */
+function mpBubble(who, text) {
+  mpUI(); const b = $(who === 'r' ? '#bub-r' : '#bub-m'); if (!b) return;
+  b.hidden = false; b.innerHTML = `<span>${esc(text)}</span>${who === 'r' ? '<button class="bubr">Responder</button>' : ''}`;
+  if (who === 'r') b.querySelector('.bubr').onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); chatOpen(true); };
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, 7000);
+  if (who === 'r' && F.hidden) toast(`${MP.rname}: ${text}`);
+}
+function mpAddMsg(from, text, mine) { MP.log.push({ from, text, mine }); if (MP.log.length > 60) MP.log.shift(); chatDraw(); }
+function mpSay(text) { text = (text || '').trim(); if (!text || !MP.on) return; mpSend({ t: 'msg', text: text.slice(0, 80) }); mpAddMsg('Yo', text, true); mpBubble('m', text); snd('pop', .4, 1.2); }
+function chatOpen(type) {
+  let c = $('#chatp');
+  if (!c) {
+    c = document.createElement('div'); c.id = 'chatp'; $('#hud').appendChild(c);
+    c.innerHTML = `<div class="chh"><b id="chtt"></b><button id="chgo" class="chgo">Ir donde está</button><button class="xbtn" id="chx">✕</button></div><div class="chlog" id="chlog"></div><div class="chq">${QUICK.map(q => `<button data-q="${q}">${q}</button>`).join('')}</div><div class="chin"><input type="text" id="chtxt" maxlength="80" placeholder="Escribe un mensaje…"><button class="btn" id="chs">Enviar</button></div>`;
+    $('#chx', c).onclick = () => { c.hidden = true; };
+    c.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mpSay(b.dataset.q));
+    const send = () => { const i = $('#chtxt'); mpSay(i.value); i.value = ''; };
+    $('#chs', c).onclick = send; $('#chtxt', c).addEventListener('keydown', (e) => { if (e.key === 'Enter') setTimeout(send, 0); });
+    $('#chgo', c).onclick = () => { const r = MP.rs; if (!r || r.map !== MAP || r.ar) { toast(`${MP.rname} está en otra parte del juego`); return; } P.x = r.x - 80 * r.f; P.y = r.y; P.grav = r.g; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .5); c.hidden = true; };
+  }
+  c.hidden = false; MP.unread = 0; mpUI(); $('#chtt').textContent = 'Chat con ' + MP.rname; $('#chgo').textContent = 'Ir donde ' + MP.rname; chatDraw();
+  if (type) setTimeout(() => $('#chtxt').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), 50);
+}
+function chatDraw() { const l = $('#chlog'); if (!l) return; l.innerHTML = MP.log.map(m => `<div class="chm ${m.mine ? 'mine' : ''}"><small>${esc(m.from)}</small><span>${esc(m.text)}</span></div>`).join('') || '<p class="chempty">Todavía no hay mensajes. ¡Saluda!</p>'; l.scrollTop = l.scrollHeight; }
+addEventListener('pagehide', () => { if (MP.on) mpSend({ t: 'bye' }); });
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
