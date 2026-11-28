@@ -3864,8 +3864,8 @@ function clearWorldDamage() { WD.forEach(w => w.el.remove()); WD = []; }
 /* quitar con el dedo lo que hay sobre el vidrio de la pantalla */
 let RUB = null;
 addEventListener('pointerdown', (e) => {
-  if (FX.tool || modalOpen() || (typeof MG !== 'undefined' && MG)) return;
-  const t = e.target; if (t.closest && t.closest('.appbar,#bj,#bshoot,#berase,#bact,#ritb,#mghint,#toolchip,#crychip,#powerb,input,button')) return;
+  if (FX.tool) return;
+  const t = e.target; if (t.closest && t.closest('.appbar,#bj,#bshoot,#berase,#bact,#ritb,#mgx,#toolchip,#crychip,#powerb,#kbd,#joy,.xbtn,input,.ritual,#rpad')) return;
   if (!FX.fingerHit(e.clientX, e.clientY)) return;
   e.stopPropagation(); e.preventDefault(); RUB = e.pointerId; FX.fingerRub(e.clientX, e.clientY);
 }, true);
@@ -3956,7 +3956,7 @@ const FX = (() => {
     size(); addEventListener('resize', size);
     const c = $('#catch');
     c.addEventListener('pointerdown', pd); c.addEventListener('pointermove', pm); c.addEventListener('pointerup', pu); c.addEventListener('pointercancel', pu);
-    $('#tdrop').onclick = () => setTool(null);
+    const td = $('#tdrop'); td.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); setTool(null); snd('pop', .4, .8); }, true); td.onclick = () => setTool(null);
   }
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
