@@ -969,18 +969,37 @@ function genMaze(L, R) {
 const SCENE_KINDS = {
   cloud: { zone: [40, 30, 560, 70], s: [0.8, 1.2], col: false, mir: true },
   bird: { zone: [40, 30, 560, 90], s: [0.6, 0.9], col: false, mir: true },
-  boat: { zone: [60, 115, 540, 125], s: [0.75, 0.95], col: true, mir: true },
-  duck: { zone: [60, 130, 540, 140], s: [0.45, 0.6], col: false, mir: true },
+  boat: { zone: [60, 168, 540, 172], s: [0.75, 0.95], col: true, mir: true },
+  duck: { zone: [60, 166, 540, 170], s: [0.45, 0.6], col: false, mir: true },
   fish: { zone: [40, 190, 560, 250], s: [0.4, 0.55], col: true, mir: true },
   star: { zone: [40, 285, 560, 295], s: [0.3, 0.4], col: true, mir: false },
   weed: { zone: [30, 300, 570, 300], s: [0.8, 1.1], col: false, mir: true },
-  ball: { zone: [60, 140, 540, 145], s: [0.3, 0.38], col: false, mir: false },
+  ball: { zone: [60, 162, 540, 166], s: [0.3, 0.38], col: false, mir: false },
+  tree: { zone: [40, 230, 560, 250], s: [0.7, 1.0], col: false, mir: true },
+  flower: { zone: [40, 290, 560, 305], s: [0.6, 0.8], col: true, mir: false },
+  butterfly: { zone: [40, 120, 560, 200], s: [0.5, 0.7], col: true, mir: true },
+  house: { zone: [80, 220, 520, 225], s: [0.8, 1.0], col: true, mir: true },
+  rock: { zone: [40, 300, 560, 310], s: [0.6, 0.9], col: false, mir: true },
+  planet: { zone: [40, 40, 560, 200], s: [0.5, 0.9], col: true, mir: false },
+  rocket: { zone: [60, 60, 540, 230], s: [0.6, 0.8], col: true, mir: true },
+  alien: { zone: [40, 270, 560, 290], s: [0.6, 0.8], col: true, mir: true },
+  comet: { zone: [40, 40, 560, 140], s: [0.5, 0.8], col: false, mir: true },
+  pine: { zone: [40, 230, 560, 250], s: [0.7, 1.0], col: false, mir: false },
+  snowman: { zone: [60, 280, 540, 290], s: [0.6, 0.8], col: true, mir: true },
+  penguin: { zone: [40, 290, 560, 300], s: [0.5, 0.65], col: false, mir: true },
+  flake: { zone: [40, 30, 560, 150], s: [0.4, 0.7], col: false, mir: false },
 };
 function genDiff(L, R) {
   const nObj = 9 + Math.floor(L / 5);
   const nDiff = Math.min(3 + Math.floor((L - 1) / 7), 9);
   const objs = [];
-  const kinds = ['cloud', 'cloud', 'bird', 'boat', 'fish', 'fish', 'fish', 'star', 'weed', 'weed', 'duck', 'ball', 'fish', 'star', 'bird', 'weed', 'cloud', 'fish', 'star'];
+  const theme = ['mar', 'campo', 'espacio', 'nieve'][(L - 1) % 4];
+  const kinds = {
+    mar: ['cloud', 'cloud', 'bird', 'boat', 'fish', 'fish', 'fish', 'star', 'weed', 'weed', 'duck', 'ball', 'fish', 'star', 'bird', 'weed', 'cloud', 'fish', 'star'],
+    campo: ['cloud', 'bird', 'tree', 'tree', 'flower', 'flower', 'butterfly', 'house', 'rock', 'flower', 'butterfly', 'tree', 'cloud', 'flower', 'bird', 'rock', 'butterfly', 'flower', 'tree'],
+    espacio: ['planet', 'planet', 'rocket', 'alien', 'comet', 'flake', 'alien', 'planet', 'rocket', 'flake', 'alien', 'comet', 'planet', 'flake', 'alien', 'rocket', 'flake', 'planet', 'alien'],
+    nieve: ['cloud', 'flake', 'pine', 'pine', 'snowman', 'penguin', 'penguin', 'flake', 'bird', 'pine', 'snowman', 'penguin', 'flake', 'cloud', 'pine', 'penguin', 'flake', 'bird', 'pine'],
+  }[theme];
   for (let i = 0; i < nObj; i++) {
     const k = kinds[i % kinds.length], Z = SCENE_KINDS[k];
     for (let t = 0; t < 60; t++) {
@@ -1000,10 +1019,10 @@ function genDiff(L, R) {
   for (const i of idx) {
     if (diffs.length >= nDiff) break;
     const o = B[i], Z = SCENE_KINDS[o.k];
-    const types = ['remove'];
+    const types = ['remove', 'remove'];
     if (Z.col) types.push('color', 'color');
-    if (Z.mir) types.push('mirror');
-    types.push('size');
+    if (L > 12) types.push('size');
+    if (Z.mir && L > 24) types.push('mirror');
     const t = R.pick(types);
     if (t === 'remove') o.gone = true;
     else if (t === 'color') o.c = R.pick(PAL.filter(c => c !== o.c));
@@ -1016,12 +1035,12 @@ function genDiff(L, R) {
     for (let t = 0; t < 80; t++) {
       const x = 60 + R() * 480, y = 200 + R() * 50;
       if (objs.every(o => Math.hypot(o.x - x, o.y - y) > 70)) {
-        B.push({ k: 'fish', x, y, s: 0.45, c: R.pick(PAL), m: R() < 0.5 });
+        B.push({ k: { mar: 'fish', campo: 'flower', espacio: 'alien', nieve: 'penguin' }[theme], x, y: { mar: y, campo: 295, espacio: 280, nieve: 295 }[theme], s: 0.55, c: R.pick(PAL), m: R() < 0.5 });
         diffs.push({ x, y, r: 44, t: 'add' }); diffs.shift(); const first = idx[0]; Object.assign(B[first], objs[first], { gone: false }); break;
       }
     }
   }
-  return { A: objs, B, sky, sun, mts, diffs };
+  return { A: objs, B, sky, sun, mts, diffs, theme };
 }
 
 /* ============ 7. TANGRAM ============ */
@@ -1747,13 +1766,18 @@ const RENDER = {
 function sceneSVG(P, which) {
   const objs = which === 'A' ? P.A : P.B, gid = 'sky' + which;
   const o = [];
-  o.push(`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[1]}"/><stop offset="1" stop-color="${P.sky[0]}"/></linearGradient></defs>`);
+  const th = P.theme || 'mar';
+  const skyC = { mar: P.sky, campo: ['#f4f9e8', '#bfe3f2'], espacio: ['#2b2550', '#0f0c24'], nieve: ['#f4fbff', '#bcd8ec'] }[th];
+  o.push(`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyC[1]}"/><stop offset="1" stop-color="${skyC[0]}"/></linearGradient></defs>`);
   o.push(`<rect width="600" height="340" rx="12" fill="url(#${gid})"/>`);
-  o.push(`<circle cx="${P.sun.x}" cy="62" r="30" fill="${P.sun.c}" filter="url(#p0)"/>`);
-  P.mts.forEach((m, i) => o.push(`<path d="M${m.x - m.w} 168 L${m.x} ${168 - m.h - 40} L${m.x + m.w} 168Z" fill="${i % 2 ? '#5b544e' : '#9a928a'}" filter="url(#p0)"/>`));
-  o.push(`<path d="M0 158 Q50 148 100 158 T200 158 T300 158 T400 158 T500 158 T600 158 V340 H0Z" fill="#7cc6e6" filter="url(#p0)"/>`);
-  o.push(`<path d="M0 232 Q75 222 150 232 T300 232 T450 232 T600 232 V340 H0Z" fill="#5fb3dc"/>`);
-  o.push(`<path d="M0 300 Q100 288 200 300 T400 298 T600 300 V340 H0Z" fill="#e0b07a" filter="url(#p0)"/>`);
+  if (th === 'espacio') { o.push([[40, 30], [120, 90], [200, 40], [300, 120], [380, 60], [470, 30], [560, 110], [80, 200], [520, 220], [260, 230]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')); o.push(`<path d="M0 300 Q150 270 300 300 T600 290 V340 H0Z" fill="#6b5a7a"/><circle cx="120" cy="315" r="10" fill="#57486a"/><circle cx="420" cy="320" r="14" fill="#57486a"/>`); }
+  else {
+    o.push(`<circle cx="${P.sun.x}" cy="62" r="30" fill="${th === 'nieve' ? '#fff3c4' : P.sun.c}" filter="url(#p0)"/>`);
+    P.mts.forEach((m, i) => o.push(`<path d="M${m.x - m.w} 168 L${m.x} ${168 - m.h - 40} L${m.x + m.w} 168Z" fill="${th === 'nieve' ? (i % 2 ? '#c9d9e6' : '#e8f1f8') : th === 'campo' ? (i % 2 ? '#6fae5a' : '#8cc46e') : (i % 2 ? '#5b544e' : '#9a928a')}" filter="url(#p0)"/>`));
+    if (th === 'mar') { o.push(`<path d="M0 158 Q50 148 100 158 T200 158 T300 158 T400 158 T500 158 T600 158 V340 H0Z" fill="#7cc6e6" filter="url(#p0)"/>`); o.push(`<path d="M0 232 Q75 222 150 232 T300 232 T450 232 T600 232 V340 H0Z" fill="#5fb3dc"/>`); o.push(`<path d="M0 300 Q100 288 200 300 T400 298 T600 300 V340 H0Z" fill="#e0b07a" filter="url(#p0)"/>`); }
+    if (th === 'campo') { o.push(`<path d="M0 200 Q150 170 300 200 T600 190 V340 H0Z" fill="#9fd07a" filter="url(#p0)"/><path d="M0 270 Q150 255 300 272 T600 265 V340 H0Z" fill="#7fbf5a"/>`); }
+    if (th === 'nieve') { o.push(`<path d="M0 220 Q150 195 300 220 T600 212 V340 H0Z" fill="#ffffff" filter="url(#p0)"/><path d="M0 290 Q150 278 300 292 T600 286 V340 H0Z" fill="#eaf3fa"/>`); }
+  }
   for (const ob of objs) {
     if (ob.gone) continue;
     const { x, y, s, m } = ob, mm = m ? -1 : 1;
@@ -1761,6 +1785,19 @@ function sceneSVG(P, which) {
     if (ob.k === 'cloud') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><path d="M-45 10 Q-43 -14 -17 -10 Q-5 -30 19 -18 Q45 -22 45 2 Q61 10 45 20 L-39 20 Q-55 18 -45 10Z" fill="#fbf8f1"/></g>`;
     else if (ob.k === 'bird') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><path d="M-20 0 Q-10 -12 0 0 Q10 -12 20 0" fill="none" stroke="#3a2a1e" stroke-width="5" stroke-linecap="round"/></g>`;
     else if (ob.k === 'weed') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><path d="M0 0 Q-14 -30 0 -50 Q12 -70 2 -88 Q22 -64 12 -44 Q2 -24 12 0Z" fill="#1e7f74"/></g>`;
+    else if (ob.k === 'tree') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><rect x="-6" y="0" width="12" height="40" fill="#9c6a3c"/><circle cx="0" cy="-10" r="28" fill="#3f9a4a"/><circle cx="14" cy="-24" r="16" fill="#4fae5a"/></g>`;
+    else if (ob.k === 'flower') g = `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 V-30" stroke="#3f9a4a" stroke-width="4"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.sin(a * Math.PI / 180) * 10}" cy="${-36 - Math.cos(a * Math.PI / 180) * 10}" r="8" fill="${ob.c}"/>`).join('')}<circle cx="0" cy="-36" r="6" fill="#f3c74a"/></g>`;
+    else if (ob.k === 'butterfly') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><ellipse cx="-14" cy="-8" rx="14" ry="11" fill="${ob.c}"/><ellipse cx="-12" cy="10" rx="10" ry="8" fill="${ob.c}" opacity=".8"/><ellipse cx="14" cy="-8" rx="12" ry="9" fill="${ob.c}"/><rect x="-2" y="-16" width="4" height="30" rx="2" fill="#3a2a1e"/><path d="M0 -16 L12 -28" stroke="#3a2a1e" stroke-width="2"/></g>`;
+    else if (ob.k === 'house') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><rect x="-30" y="-30" width="60" height="44" fill="#fbf1de"/><path d="M-38 -28 L0 -62 L38 -28Z" fill="${ob.c}"/><rect x="-22" y="-18" width="14" height="14" fill="#5fb3dc"/><rect x="6" y="-14" width="14" height="28" fill="#9c6a3c"/></g>`;
+    else if (ob.k === 'rock') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><path d="M-26 0 Q-30 -20 -10 -24 Q14 -30 26 -12 Q30 0 22 0Z" fill="#9a928a"/><path d="M-12 -16 Q0 -22 8 -18" stroke="#c8c1b9" stroke-width="4" fill="none"/></g>`;
+    else if (ob.k === 'planet') g = `<g transform="translate(${x} ${y}) scale(${s})"><circle r="26" fill="${ob.c}"/><ellipse rx="40" ry="9" fill="none" stroke="#f3d27c" stroke-width="5" transform="rotate(-18)"/><circle cx="-8" cy="-8" r="6" fill="#fff" opacity=".3"/></g>`;
+    else if (ob.k === 'rocket') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s}) rotate(-30)"><path d="M0 -40 Q18 -20 14 20 L-14 20 Q-18 -20 0 -40Z" fill="#fbf8f1"/><circle cy="-10" r="7" fill="#5fb3dc"/><path d="M-14 6 L-26 26 L-14 20Z M14 6 L26 26 L14 20Z" fill="${ob.c}"/><path d="M-8 20 L0 36 L8 20Z" fill="#f29e4c"/></g>`;
+    else if (ob.k === 'alien') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><ellipse cx="0" cy="-20" rx="20" ry="22" fill="${ob.c}"/><circle cx="-7" cy="-24" r="5" fill="#fff"/><circle cx="7" cy="-24" r="5" fill="#fff"/><circle cx="-6" cy="-24" r="2.5" fill="#111"/><circle cx="8" cy="-24" r="2.5" fill="#111"/><path d="M-8 -44 L-14 -58 M8 -44 L14 -58" stroke="${ob.c}" stroke-width="3"/><circle cx="-14" cy="-58" r="4" fill="#f3d27c"/><circle cx="14" cy="-58" r="4" fill="#f3d27c"/></g>`;
+    else if (ob.k === 'comet') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><path d="M10 0 L70 -18 L66 0 L70 18Z" fill="#f3d27c" opacity=".6"/><circle r="14" fill="#fff3c4"/></g>`;
+    else if (ob.k === 'pine') g = `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="0" width="10" height="30" fill="#9c6a3c"/><path d="M0 -60 L26 0 L-26 0Z" fill="#2a7a4a"/><path d="M0 -60 L14 -30 L-14 -30Z" fill="#fff"/></g>`;
+    else if (ob.k === 'snowman') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><circle cy="-16" r="18" fill="#fff" stroke="#c9d9e6" stroke-width="2"/><circle cy="-46" r="13" fill="#fff" stroke="#c9d9e6" stroke-width="2"/><path d="M0 -44 L14 -42 L0 -40Z" fill="#f29e4c"/><rect x="-12" y="-36" width="24" height="5" fill="${ob.c}"/><circle cx="-4" cy="-50" r="2" fill="#111"/><circle cx="4" cy="-50" r="2" fill="#111"/></g>`;
+    else if (ob.k === 'penguin') g = `<g transform="translate(${x} ${y}) scale(${s * mm} ${s})"><ellipse cy="-26" rx="18" ry="26" fill="#2b2829"/><ellipse cx="3" cy="-22" rx="12" ry="19" fill="#fff"/><circle cx="6" cy="-38" r="3" fill="#111"/><path d="M12 -34 L22 -32 L12 -30Z" fill="#f29e4c"/><path d="M-8 0 L0 0 M4 0 L12 0" stroke="#f29e4c" stroke-width="4"/></g>`;
+    else if (ob.k === 'flake') g = `<g transform="translate(${x} ${y}) scale(${s})" stroke="${th === 'espacio' ? '#f3d27c' : '#9cc3e0'}" stroke-width="4" stroke-linecap="round">${[0, 60, 120].map(a => `<path d="M0 -18 V18" transform="rotate(${a})"/>`).join('')}</g>`;
     else if (ob.k === 'star') g = `<g transform="translate(${x - 50 * s} ${y - 52 * s}) scale(${s})"><polygon points="${starPts(34, 16)}" fill="${ob.c}"/></g>`;
     else { const it = { k: ob.k, c: ob.k === 'boat' ? ob.c : ob.k === 'fish' ? ob.c : undefined, m }; const by = ob.k === 'boat' ? 86 : ob.k === 'duck' ? 82 : 50; g = `<g transform="translate(${x - 50 * s} ${y - by * s}) scale(${s})">${drawItem(it)}</g>`; }
     o.push(`<g filter="url(#p0)">${g}</g>`);
