@@ -607,6 +607,32 @@ body.room #bshoot{display:grid}
 .kb123{flex:1.6}
 input.kbon{outline:3px solid #f2c14e;outline-offset:2px}
 .btb.done .btin{opacity:1;filter:grayscale(.2) drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+/* reto del día */
+#daily{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 90px);display:flex;align-items:center;gap:8px;padding:6px 14px 10px 8px;background:#fffcf6;border:3px solid #3b2416;border-radius:18px;box-shadow:0 4px 0 rgba(59,36,22,.25);text-align:left;font-family:Nunito,system-ui;color:#3a2a1e;overflow:hidden}
+#daily span{display:flex;flex-direction:column;line-height:1.05}#daily b{font-family:"Archivo Black";font-size:14px}#daily i{font-style:normal;font-weight:800;font-size:13px;color:#8a7a68}
+#daily em{position:absolute;left:0;bottom:0;height:5px;width:var(--p);background:#3f9a4a}
+#daily.ready{animation:pulse 1s infinite;background:#fff3c4}#daily.got{opacity:.75}
+body.room #daily,body.modal #daily{display:none}
+/* tienda: álbum y mejoras */
+.tabs .tab.hot{background:#f2c14e;color:#3b2416;border-color:#e2b64e}.tabs .tab.hot.on{background:#fffcf6;color:#8a1f28}
+.udesc{font-size:13px;color:#8a7a68;font-weight:700;text-align:center;line-height:1.15}
+.alb{display:flex;flex-direction:column;gap:10px;padding:0 4px 20px}
+.albtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.albtop>div{flex:1;display:flex;flex-direction:column}.albtop b{font-family:"Archivo Black";font-size:20px}.albtop small{color:#8a7a68;font-weight:800}
+.sbtn.off{opacity:.5}
+.albtabs{display:flex;gap:6px;flex-wrap:wrap}.albtabs .tab.done{background:#d9f2dc}
+.albprize{background:#fff3c4;border:2px dashed #e2b64e;border-radius:14px;padding:8px 12px;font-weight:800;color:#6b4a12}.albprize.won{background:#d9f2dc;border-color:#3f9a4a;color:#2b6a33}
+.albgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.stk{position:relative;aspect-ratio:3/4;border-radius:14px;background:#f4ead8;border:3px dashed #cdbfa9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-family:Nunito,system-ui}
+.stk svg{width:80%;height:auto}.stk span{font-weight:900;font-size:13px;color:#a8957f;text-align:center}
+.stk.own{background:#fff;border:3px solid #3b2416;box-shadow:0 4px 0 rgba(59,36,22,.25);transform:rotate(-1.5deg)}.stk.own:nth-child(even){transform:rotate(1.5deg)}.stk.own span{color:#3a2a1e}
+.stk.rare.own{background:linear-gradient(135deg,#fff8d8,#ffe58a);border-color:#b98a30}
+.sobre{max-width:640px}.sobrecards{display:flex;gap:14px;justify-content:center;margin:10px 0}
+.scard{width:150px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:flipIn .5s backwards;animation-delay:var(--d)}
+@keyframes flipIn{from{transform:rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.scard em{font-style:normal;font-family:"Archivo Black";font-size:15px}.scard em.new{color:#3f9a4a}.scard em.rep{color:#a8957f}
+.albgrid.canje{max-height:50vh;overflow:auto;padding:6px}.albgrid.canje .stk{border-style:solid;cursor:pointer}
+.chest{align-items:center;text-align:center}.chestbox{position:relative;display:flex;justify-content:center;align-items:center}.chestbox .lid{transform-origin:50% 44%;animation:lidUp .6s .2s forwards}
+@keyframes lidUp{to{transform:translateY(-14px) rotate(-12deg)}}
 
 </style>
 </head>
@@ -2087,11 +2113,11 @@ function physics(dt) {
   const m = BABY.melt;
   let dir = axis();
   if (m > 0.3 && Math.sin(performance.now() / 900) > 0.4) dir = -dir;
-  const sp = SPEED * RUN * (1 - m * 0.45);
+  const sp = SPEED * RUN * (1 - m * 0.45) * (typeof spdMul === 'function' ? spdMul() : 1);
   P.vx += ((dir * sp) - P.vx) * Math.min(1, dt * (m > 0.2 ? 3 : 14));
   if (Math.abs(dir) > .05) P.face = Math.sign(dir);
   if (P.ground) P.dj = false;
-  if (keys.j && P.ground) { P.vy = -JUMP * P.grav * (1 - m * 0.35); P.ground = null; snd('jump', .35, .9 + Math.random() * .2) || sfx.tap(); }
+  if (keys.j && P.ground) { P.vy = -JUMP * P.grav * (1 - m * 0.35) * (typeof jmpMul === 'function' ? jmpMul() : 1); P.ground = null; snd('jump', .35, .9 + Math.random() * .2) || sfx.tap(); }
   else if (keys.j && !P.dj && has(2)) { P.dj = true; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
   keys.j = false;
   P.vy += G * P.grav * dt;
@@ -2460,7 +2486,7 @@ function playLevel(lv, variant = 0) {
 
 /* ---------- premio: sorpresa o monedas ---------- */
 const GIFT = `<svg viewBox="0 0 100 100" width="110" height="110" aria-hidden="true"><rect x="16" y="40" width="68" height="50" rx="4" fill="#c0392b"/><rect x="10" y="28" width="80" height="18" rx="4" fill="#e8705f"/><rect x="44" y="28" width="12" height="62" fill="#e2b64e"/><path d="M50 28 Q30 4 24 20 Q28 30 50 28 Q72 30 76 20 Q70 4 50 28Z" fill="#e2b64e"/></svg>`;
-function neededLeft() { const o = owned(); return ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0) - S.coins; }
+function neededLeft() { const o = owned(); return ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0) + (typeof extraLeft === 'function' ? extraLeft() : 0) - S.coins; }
 function rewardModal(gi, lv) {
   const g = GAMES[gi], already = doneSet(g.id).has(lv);
   sfx.ok();
@@ -2477,12 +2503,12 @@ function rewardModal(gi, lv) {
   }
   const left = TOTAL_LEVELS - totalDone();
   const N = neededLeft();
-  const coinsAward = N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left));
+  const coinsAward = Math.round((N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left))) * (S.up && S.up.alcancia ? 1.25 : 1));
   const unowned = ITEMS.filter(i => !owned().has(i.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡EUREKA!')}</div><p class="dmsg">Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}
     <button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
-  const finish = () => { const s = doneSet(g.id); s.add(lv); S.done[g.id] = [...s]; save(); updateHUD(); };
+  const finish = () => { const s = doneSet(g.id); s.add(lv); S.done[g.id] = [...s]; save(); updateHUD(); if (typeof dailyWin === 'function') dailyWin(); };
   $('#cc', m).onclick = () => {
     S.coins += coinsAward; finish(); sfx.good();
     $('.choose', m).outerHTML = `<div class="reveal">${coinSVG(80)}<b>+${coinsAward}</b><span>Ahora tienes ${S.coins} monedas</span></div>`; after();
@@ -2503,19 +2529,21 @@ let shopTab = 'ropa';
 function openShop() {
   const o = owned(), eq = S.eq[S.char] || {};
   const cat = CATS.find(c => c.id === shopTab);
-  const items = ITEMS.filter(i => i.cat === shopTab);
-  const allLeft = ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0);
+  const items = ITEMS.filter(i => i.cat === shopTab), extra = shopTab === 'mejoras' || shopTab === 'album';
+  const allLeft = ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0) + extraLeft();
   const m = openModal(`<div class="shop">
     <header class="bar"><button class="back" aria-label="Cerrar tienda">${backIcon}</button><h1>Tienda</h1><span class="pill">${coinSVG(22)} ${S.coins}</span></header>
-    <p class="shopinfo">Lo que te falta comprar cuesta <b>${allLeft}</b> monedas. Al terminar los 450 niveles te alcanzará justo para todo.</p>
-    <div class="tabs">${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
-    <div class="sgrid">${items.map(i => {
+    <p class="shopinfo">Para tenerlo todo te faltan <b>${allLeft}</b> monedas. ¡Gana niveles, completa el reto del día y llena el álbum!</p>
+    <div class="tabs"><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
+    ${shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
+    <div class="sgrid" ${extra ? 'hidden' : ''}>${items.map(i => {
       const has = o.has(i.id), can = !has && S.coins >= i.p, worn = cat.slot && eq[cat.slot] === i.id;
       return `<div class="sitem ${has ? 'has' : can ? 'can' : 'cant'} ${i.esp ? 'esp' : ''}"><svg viewBox="0 0 100 100" class="sicon">${itemIcon(i.id)}</svg>
         <b>${i.name}</b><span class="price">${coinSVG(18)} ${i.p}</span>
         ${has ? (cat.slot ? `<button class="sbtn" data-eq="${i.id}">${worn ? 'Quitar' : 'Usar'}</button>` : `<span class="tag">En tu mochila</span>`)
           : can ? `<button class="sbtn buy" data-buy="${i.id}">Comprar</button>` : `<span class="tag">Te faltan ${i.p - S.coins}</span>`}</div>`; }).join('')}</div></div>`, 'full');
   $('.back', m).onclick = () => { closeModal(); updateHUD(); };
+  if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.c; sfx.tap(); openShop(); });
   m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const it = ITEM[b.dataset.buy]; if (S.coins < it.p) return; S.coins -= it.p; S.owned.push(it.id); save(); sfx.ok(); toast(`¡Compraste ${it.name}!`); if (cat.slot) { S.eq[S.char] = { ...(S.eq[S.char] || {}), [cat.slot]: it.id }; save(); dressAll(); } openShop(); updateHUD(); });
   m.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const id = b.dataset.eq; const e = { ...(S.eq[S.char] || {}) }; e[cat.slot] = e[cat.slot] === id ? undefined : id; S.eq[S.char] = e; save(); dressAll(); sfx.tap(); openShop(); updateHUD(); });
@@ -2580,8 +2608,9 @@ const BABY = {
     if (this.state === 'sleep' && this.t > this.next) this.startCry();
     if (this.state === 'cry') {
       this.wail -= dt; if (this.wail <= 0) { this.wail = 2.3; cryTone(); }
-      if (this.t > 30) { this.state = 'chaos'; this.t = 0; renderBaby(); toast('¡El bebé se enojó!'); }
+      if (this.t > 30 && !S.noLaser) { this.state = 'chaos'; this.t = 0; renderBaby(); toast('¡El bebé se enojó!'); }
     }
+    if (this.state === 'chaos' && S.noLaser) { this.state = 'cry'; this.t = 0; this.melt = 0; $('#beams') && ($('#beams').innerHTML = ''); renderBaby(); }
     if (this.state === 'chaos') {
       this.melt = Math.min(1, this.t / 18);
       this.wail -= dt; if (this.wail <= 0) { this.wail = 1.9; cryTone(true); }
@@ -2699,6 +2728,7 @@ function openMenu() {
     ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de niño', 'Jugar con ' + esc(S.names[other()]))}
     ${it('m6', ico('#f29e4c', 'M5 12 a7 7 0 1 0 2-5 M5 4 v4 h4'), 'Restablecer personaje', 'Quitar ropa y accesorios, nombre original')}
     ${it('m2', ico('#5fb3dc', 'M4 12 L12 5 L20 12 M6 10 V19 H18 V10'), 'Ir al comienzo', 'Volver junto a la cuna')}
+    ${it('m9', ico(S.noLaser ? '#9aa3ad' : '#e5483a', 'M4 12 H20 M14 6 L20 12 L14 18'), 'Bebé láser: ' + (S.noLaser ? 'apagado' : 'encendido'), S.noLaser ? 'El bebé llora pero nunca lanza rayos' : 'Si no lo atiendes, se enoja y lanza rayos')}
     ${it('m7', ico('#3a2a1e', 'M7 11 V8 a5 5 0 0 1 10 0 V11 M6 11 H18 V20 H6Z'), 'Ajustes para padres', 'Niveles y monedas · con clave')}
     ${it('m8', ico('#2f7cf6', 'M20 12 a8 8 0 1 1 -3 -6.2 M20 4 v5 h-5'), 'Actualizar la app', 'Descarga la última versión ahora')}
     ${it('m3', ico('#c0392b', 'M5 7 H19 M9 7 V5 H15 V7 M7 7 L8 20 H16 L17 7'), 'Borrar todo el progreso', 'Empezar de cero')}
@@ -2707,6 +2737,7 @@ function openMenu() {
   $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
   $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
   $('#m4', m).onclick = closeModal;
+  $('#m9', m).onclick = () => { S.noLaser = !S.noLaser; save(); sfx.tap(); toast(S.noLaser ? 'Bebé láser apagado' : 'Bebé láser encendido'); openMenu(); };
   $('#m5', m).onclick = () => openHelp(false);
   $('#m6', m).onclick = resetChar;
   $('#m7', m).onclick = openPin;
@@ -2871,6 +2902,7 @@ function start() {
   FX.init();
   if (!S.char) { S.char = 'a'; buildWorld(); updateHUD(); openCharSelect(true); }
   else { buildWorld(); updateHUD(); }
+  if (typeof dailyUI === 'function') dailyUI();
   P.x = 270; P.y = -10; camX = 500; camY = -300; F.x = 180; F.y = -10;
   posRestore();
   requestAnimationFrame(frame);
@@ -3183,7 +3215,7 @@ function btReward(i) {
   const unowned = ITEMS.filter(x => !owned().has(x.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡GENIAL!')}</div><p class="dmsg">Pensaste distinto. Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}<button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
-  const fin = () => { S.bt.push(i); save(); updateHUD(); done(); $('#rw', m).insertAdjacentHTML('beforeend', `<div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div>`); $('#ok', m).onclick = closeModal; };
+  const fin = () => { S.bt.push(i); save(); updateHUD(); done(); if (typeof dailyWin === 'function') dailyWin(); $('#rw', m).insertAdjacentHTML('beforeend', `<div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div>`); $('#ok', m).onclick = closeModal; };
   $('#cc', m).onclick = () => { S.coins += coinsAward; sfx.good(); $('.choose', m).outerHTML = `<div class="reveal">${coinSVG(80)}<b>+${coinsAward}</b><span>Ahora tienes ${S.coins} monedas</span></div>`; fin(); };
   if (unowned.length) $('#cg', m).onclick = () => {
     const pool = unowned.flatMap(x => Array(x.esp ? 1 : x.p <= 60 ? 9 : 3).fill(x)), it = pool[Math.floor(Math.random() * pool.length)];
@@ -3582,7 +3614,7 @@ const POWERS = [
 const pts = () => totalDone() + Object.keys(S.boss).length * 5;
 const level = () => { let l = 1; LVL_PTS.forEach((p, i) => { if (pts() >= p) l = i + 1; }); return l; };
 const has = (n) => level() >= n;
-const maxHP = () => 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0);
+const maxHP = () => 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0) + (S.up && S.up.corazon1 ? 1 : 0) + (S.up && S.up.corazon2 ? 1 : 0) + (typeof albBonus === 'function' && albBonus(1) ? 1 : 0);
 let HP = 5, INV = 0, SHIELD = 0, ERASE = 0, SHOTS = [];
 const L3 = 'stroke="#14142a" stroke-width="3" stroke-linejoin="round"';
 const eyesA = (x1, x2, y, r = 7) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x1 + 2}" cy="${y + 1}" r="${r * .45}" fill="#111"/><circle cx="${x2 + 2}" cy="${y + 1}" r="${r * .45}" fill="#111"/><path d="M${x1 - r} ${y - r - 2} L${x1 + r} ${y - r + 3} M${x2 + r} ${y - r - 2} L${x2 - r} ${y - r + 3}" stroke="#111" stroke-width="3" stroke-linecap="round"/>`;
@@ -3685,7 +3717,8 @@ function enemiesFrame(dt) {
   const eb = $('#berase'); if (eb) eb.classList.toggle('cool', t < ERASE);
 }
 function dmgEnemy(e) { e.hp--; if (e.hp <= 0) { killEnemy(e); e.hp = e.t === 'pieza' ? 2 : 1; } else { snd('pop', .4, 1.4); e.el.classList.add('hitf'); setTimeout(() => e.el.classList.remove('hitf'), 500); } }
-function killEnemy(e) { e.alive = false; e.back = P.t + 25; e.el.style.display = 'none'; puff(e.x, e.up ? e.y + 20 : e.y - 20); snd('pop', .55, .8); setMood(P, 'laugh', 1.2); }
+function killEnemy(e) { if (e.alive && MAP === 'world' && typeof albBonus === 'function' && albBonus(2)) { S.coins++; save(); updateHUD(); }
+  e.alive = false; e.back = P.t + 25; e.el.style.display = 'none'; puff(e.x, e.up ? e.y + 20 : e.y - 20); snd('pop', .55, .8); setMood(P, 'laugh', 1.2); }
 function puff(x, y) { const d = document.createElement('div'); d.className = 'spr puff'; d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; $('#enL').appendChild(d); setTimeout(() => d.remove(), 600); }
 function hurt(kx) {
   if (P.t < INV || P.lock) return;
@@ -3897,7 +3930,8 @@ function toolDress() {
   const b = $('#bshoot'); if (b) { b.classList.toggle('tool', !!P.tool); b.dataset.n = P.tool ? P.toolUses : ''; b.style.setProperty('--ti', P.tool ? `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${toolIcon(P.tool, PAINT_COLS[paintI % PAINT_COLS.length])}</svg>`)}")` : 'none'); }
 }
 function takeTool(k) {
-  P.tool = k; P.toolUses = TOOLS[k].uses; snd('pop', .55) || sfx.tap(); setMood(P, 'laugh', 1.2);
+  const pr = toolPrice(k); if (pr) { if (S.coins < pr) { toast(`Cuesta ${pr} monedas y tienes ${S.coins}. ¡Gana niveles!`); sfx.bad && sfx.bad(); return; } S.coins -= pr; save(); updateHUD(); }
+  P.tool = k; P.toolUses = TOOLS[k].uses * (upg('bolsillo') && k !== 'fan' && k !== 'tnt' ? 2 : 1); snd('pop', .55) || sfx.tap(); setMood(P, 'laugh', 1.2);
   toast(`¡Cogiste ${TOOLS[k].n}! Usa el botón de lanzar`); toolDress();
 }
 function dropTool(msg) { if (!P.tool) return; if (msg) toast(msg); P.tool = null; P.toolUses = 0; toolDress(); }
@@ -3905,7 +3939,7 @@ function toolTriggers(g) {
   if (MAP !== 'world' || P.grav < 0) return;
   for (const p of PROPS) {
     if (!TOOLS[p.k] || P.tool === p.k) continue;
-    if (Math.abs(P.x - (p.x + p.w / 2)) < p.w / 2 + 45 && P.y > -p.h - 8 && P.y < 30 && g) { setAction('Coger ' + p.label.toLowerCase(), () => takeTool(p.k)); return; }
+    if (Math.abs(P.x - (p.x + p.w / 2)) < p.w / 2 + 45 && P.y > -p.h - 8 && P.y < 30 && g) { setAction('Coger ' + p.label.toLowerCase() + (toolPrice(p.k) ? ` · ${toolPrice(p.k)}🪙` : ''), () => takeTool(p.k)); return; }
   }
   if (P.tool && !actionFn && g) setAction('Soltar', () => dropTool('Lo soltaste'));
 }
@@ -3943,6 +3977,156 @@ function toolImpact(s) {
     const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
   }
 }
+
+/* ===== Más cosas para ganar monedas: Mejoras, Álbum de stickers, Reto del día ===== */
+if (!S.up) S.up = {};
+if (!S.alb) S.alb = { has: [], rep: 0 };
+if (!S.daily) S.daily = { d: '', n: 0, got: false, streak: 0, last: '' };
+save();
+
+/* ---------- mejoras permanentes ---------- */
+const UPG = [
+  { id: 'corazon1', name: 'Corazón extra', d: 'Empiezas con un corazón más', p: 150, ico: 'heart' },
+  { id: 'corazon2', name: 'Otro corazón', d: 'Y uno más (necesita el primero)', p: 400, ico: 'heart2', req: 'corazon1' },
+  { id: 'zapatos', name: 'Zapatos veloces', d: 'Corres más rápido', p: 120, ico: 'shoe' },
+  { id: 'resortes', name: 'Resortes', d: 'Saltas más alto', p: 180, ico: 'spring' },
+  { id: 'bolsillo', name: 'Bolsillo grande', d: 'Pintura, tomates y cañoncito duran el doble', p: 100, ico: 'bag' },
+  { id: 'alcancia', name: 'Alcancía mágica', d: 'Ganas 25% más monedas en cada nivel', p: 350, ico: 'pig' },
+];
+const upg = (id) => !!S.up[id];
+const spdMul = () => upg('zapatos') ? 1.15 : 1;
+const jmpMul = () => upg('resortes') ? 1.1 : 1;
+function upgIcon(k) {
+  const L = 'stroke="#3b2416" stroke-width="4" stroke-linejoin="round"';
+  if (k === 'heart' || k === 'heart2') return `<path d="M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z" fill="#e5483a" ${L}/><text x="50" y="58" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="26" fill="#fff">${k === 'heart' ? '+1' : '+2'}</text>`;
+  if (k === 'shoe') return `<path d="M14 70 L18 40 L42 40 L50 54 L84 60 Q90 62 88 74 L14 74Z" fill="#2f7cf6" ${L}/><path d="M14 74 H88" stroke="#fff" stroke-width="6"/><path d="M4 46 H14 M2 58 H12" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>`;
+  if (k === 'spring') return `<rect x="26" y="78" width="48" height="10" rx="4" fill="#6b5a4a" ${L}/><path d="M30 76 L70 68 L30 60 L70 52 L30 44 L70 36" stroke="#9aa3ad" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="26" y="20" width="48" height="12" rx="4" fill="#e5483a" ${L}/>`;
+  if (k === 'bag') return `<path d="M24 36 L76 36 L82 86 L18 86Z" fill="#9c6a3c" ${L}/><path d="M36 36 Q36 16 50 16 Q64 16 64 36" stroke="#3b2416" stroke-width="5" fill="none"/><text x="50" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="24" fill="#fff">x2</text>`;
+  if (k === 'pig') return `<ellipse cx="50" cy="58" rx="36" ry="26" fill="#f7a8c0" ${L}/><circle cx="82" cy="56" r="9" fill="#f48aab" ${L}/><circle cx="36" cy="50" r="4" fill="#3b2416"/><rect x="40" y="30" width="20" height="5" rx="2" fill="#3b2416"/><path d="M30 82 V90 M66 82 V90" stroke="#3b2416" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="18" r="10" fill="#e2b64e" ${L}/>`;
+  return '';
+}
+
+/* ---------- álbum de stickers ---------- */
+const STK = (() => {
+  const it = (id) => () => itemIcon(id), art = (o) => () => drawItem(o);
+  const en = (k) => () => `<svg x="0" y="0" width="100" height="100" viewBox="-60 -80 120 90">${EART[k].s}</svg>`;
+  const P = [
+    { name: 'Animales', bonus: 'Pintura, tomates y todo lo que se coge en el mundo: ¡gratis!', items: [['Pollito', it('pollito')], ['Gato', it('gato')], ['Perro', it('perro')], ['Tortuga', it('tortuga')], ['Loro', it('loro')], ['Pulpo', it('pulpo')], ['Dinosaurio', it('dino')], ['Dragón', it('dragon')], ['Pez naranja', art({ k: 'fish' })], ['Pez azul', art({ k: 'fish', c: '#2f7cf6' })], ['Pato', art({ k: 'duck' })], ['Huevo', art({ k: 'egg' })]] },
+    { name: 'Mundo de papel', bonus: 'Corazón de papel: un corazón más para siempre', items: [['Barco', art({ k: 'boat' })], ['Ancla', art({ k: 'anchor' })], ['Llave', art({ k: 'key' })], ['Moneda', art({ k: 'coin' })], ['Piedra', art({ k: 'stone' })], ['Hoja', art({ k: 'leaf' })], ['Corcho', art({ k: 'cork' })], ['Pelota', art({ k: 'ball' })], ['Estrella', art({ k: 'star', c: '#f2c14e' })], ['Flecha', art({ k: 'arrow', c: '#3f9a4a' })], ['Reloj', art({ k: 'clock', a: 90, b: 0 })], ['Carita', art({ k: 'face', c: '#f3c74a' })]] },
+    { name: 'Borrones', bonus: 'Caza-borrones: cada Borrón que derrotes te da 1 moneda', items: [['Borrón', en('borron')], ['Bolita', en('bolita')], ['Tijereta', en('tijereta')], ['Punto', en('punto')], ['Cubo', en('cubo')], ['Pincho', en('pincho')], ['Espejo', en('espejo')], ['Pez bravo', en('pez')], ['Camaleón', en('camaleon')], ['Pieza', en('pieza')], ['Chispa', en('chispa')], ['El bebé', () => babySVG('laugh')]] },
+    { name: 'Tesoros', bonus: 'Cofre doble: el reto del día te da el doble de monedas', rare: true, items: [['Astronauta', it('astronauta')], ['Traje dorado', it('dorado')], ['Casco espacial', it('espacial')], ['Corona', it('corona')], ['Alas', it('alas')], ['Aura', it('aura')], ['Dinamita', it('dinamita')], ['Rayo láser', it('laser')], ['Capa', it('capa')], ['Vikingo', it('vikingo')], ['Pirata', it('pirata')], ['Gafas', it('gafas')]] },
+  ];
+  const all = []; P.forEach((p, pi) => p.items.forEach(([n, f], i) => all.push({ id: pi * 12 + i, page: pi, n, f })));
+  return { pages: P, all };
+})();
+const SOBRE = 30;
+const albHas = (id) => S.alb.has.includes(id);
+const pageDone = (pi) => STK.all.filter(s => s.page === pi).every(s => albHas(s.id));
+const albBonus = (pi) => pageDone(pi);
+function stickerSVG(s, own) {
+  return own ? `<svg viewBox="0 0 100 100">${s.f()}</svg>` : `<svg viewBox="0 0 100 100"><text x="50" y="62" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="34" fill="#cdbfa9">${s.id + 1}</text></svg>`;
+}
+function drawSticker() { const pool = STK.all.flatMap(s => Array(STK.pages[s.page].rare ? 1 : 3).fill(s)); return pool[Math.floor(Math.random() * pool.length)]; }
+function addSticker(s) {
+  const before = [0, 1, 2, 3].map(pageDone);
+  if (albHas(s.id)) { S.alb.rep++; return 'rep'; }
+  S.alb.has.push(s.id);
+  const pi = s.page; if (!before[pi] && pageDone(pi)) setTimeout(() => pageReward(pi), 900);
+  return 'new';
+}
+function pageReward(pi) {
+  snd('win', .7); setMood(P, 'laugh', 3);
+  const m = openModal(`<div class="wbox" style="max-width:520px"><div class="eureka">${tiles('¡PÁGINA!')}</div><p class="dmsg">Completaste la página <b>${STK.pages[pi].name}</b> del álbum.</p><p class="pinfo" style="text-align:center;font-size:20px">🎁 ${STK.pages[pi].bonus}</p><div class="wbtns"><button class="btn" id="ok">¡Genial!</button></div></div>`, 'center');
+  $('#ok', m).onclick = () => { closeModal(); if (typeof heartsUI === 'function') { HP = Math.max(HP, maxHP()); heartsUI(); } };
+  save();
+}
+let albPage = 0;
+function albumHTML() {
+  const pg = STK.pages[albPage], st = STK.all.filter(s => s.page === albPage), got = st.filter(s => albHas(s.id)).length;
+  const tot = S.alb.has.length;
+  return `<div class="alb">
+    <div class="albtop"><div><b>Álbum de stickers</b><small>${tot} de ${STK.all.length} · repetidas: ${S.alb.rep}</small></div>
+      <button class="sbtn buy albbuy ${S.coins < SOBRE ? 'off' : ''}" id="sobre">Comprar sobre · ${coinSVG(16)} ${SOBRE}</button>
+      <button class="sbtn albrep ${S.alb.rep < 4 ? 'off' : ''}" id="canje">Cambiar 4 repetidas</button></div>
+    <div class="albtabs">${STK.pages.map((p, i) => `<button class="tab ${i === albPage ? 'on' : ''} ${pageDone(i) ? 'done' : ''}" data-pg="${i}">${p.name}${pageDone(i) ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="albprize ${pageDone(albPage) ? 'won' : ''}">${pageDone(albPage) ? '✓ Ganaste:' : `Completa la página (${got}/12) y gana:`} <b>${pg.bonus}</b></div>
+    <div class="albgrid">${st.map(s => `<div class="stk ${albHas(s.id) ? 'own' : ''} ${STK.pages[s.page].rare ? 'rare' : ''}">${stickerSVG(s, albHas(s.id))}<span>${albHas(s.id) ? s.n : '?'}</span></div>`).join('')}</div></div>`;
+}
+function bindAlbum(m) {
+  m.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { albPage = +b.dataset.pg; sfx.tap(); openShop(); });
+  const sb = $('#sobre', m); if (sb) sb.onclick = () => { if (S.coins < SOBRE) { toast(`Te faltan ${SOBRE - S.coins} monedas`); return; } S.coins -= SOBRE; openSobre(); };
+  const cj = $('#canje', m); if (cj) cj.onclick = () => { if (S.alb.rep < 4) { toast('Necesitas 4 repetidas'); return; } openCanje(); };
+}
+function openSobre() {
+  const got = [drawSticker(), drawSticker(), drawSticker()];
+  const res = got.map(addSticker); save(); updateHUD();
+  snd('pop', .6);
+  const m = openModal(`<div class="wbox sobre"><h2>¡Sobre nuevo!</h2><div class="sobrecards">${got.map((s, i) => `<div class="scard" style="--d:${i * .35}s"><div class="stk own ${STK.pages[s.page].rare ? 'rare' : ''}">${stickerSVG(s, true)}<span>${s.n}</span></div><em class="${res[i]}">${res[i] === 'new' ? '¡NUEVO!' : 'Repetido'}</em></div>`).join('')}</div>
+    <div class="wbtns"><button class="btn ghost" id="bk">Ver álbum</button>${S.coins >= SOBRE ? `<button class="btn" id="otro">Otro sobre · ${SOBRE}</button>` : ''}</div></div>`, 'center');
+  got.forEach((s, i) => setTimeout(() => snd(res[i] === 'new' ? 'magic' : 'click', .5, 1.2), 400 + i * 350));
+  $('#bk', m).onclick = () => { shopTab = 'album'; albPage = got.find((s, i) => res[i] === 'new')?.page ?? albPage; openShop(); };
+  const o = $('#otro', m); if (o) o.onclick = () => { S.coins -= SOBRE; openSobre(); };
+}
+function openCanje() {
+  const miss = STK.all.filter(s => !albHas(s.id));
+  if (!miss.length) { toast('¡Ya tienes todos!'); return; }
+  const m = openModal(`<div class="wbox sobre" style="max-width:760px"><h2>Elige un sticker</h2><p class="dmsg small">Cambias 4 repetidas por el que quieras</p><div class="albgrid canje">${miss.map(s => `<button class="stk" data-s="${s.id}">${stickerSVG(s, true)}<span>${s.n}</span></button>`).join('')}</div><div class="wbtns"><button class="btn ghost" id="bk">Cancelar</button></div></div>`, 'center');
+  $('#bk', m).onclick = () => openShop();
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.alb.rep -= 4; addSticker(STK.all[+b.dataset.s]); save(); snd('magic', .6); toast('¡Sticker nuevo!'); albPage = STK.all[+b.dataset.s].page; openShop(); });
+}
+function upgradesHTML() {
+  return `<div class="sgrid">${UPG.map(u => {
+    const has = upg(u.id), lock = u.req && !upg(u.req), can = !has && !lock && S.coins >= u.p;
+    return `<div class="sitem ${has ? 'has' : can ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon">${upgIcon(u.ico)}</svg><b>${u.name}</b><small class="udesc">${u.d}</small><span class="price">${coinSVG(18)} ${u.p}</span>
+      ${has ? '<span class="tag">¡Lo tienes!</span>' : lock ? '<span class="tag">Primero el otro</span>' : can ? `<button class="sbtn buy" data-up="${u.id}">Comprar</button>` : `<span class="tag">Te faltan ${u.p - S.coins}</span>`}</div>`; }).join('')}</div>`;
+}
+function bindUpgrades(m) {
+  m.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const u = UPG.find(x => x.id === b.dataset.up); if (S.coins < u.p) return; S.coins -= u.p; S.up[u.id] = 1; save(); sfx.ok(); snd('magic', .5); toast(`¡${u.name}! ${u.d}`); if (u.id.startsWith('corazon')) { HP = maxHP(); heartsUI(); } openShop(); updateHUD(); });
+}
+/* lo que falta para tener todo (las mejoras y el álbum también cuentan) */
+function extraLeft() { return UPG.filter(u => !upg(u.id)).reduce((s, u) => s + u.p, 0) + (STK.all.length - S.alb.has.length) * 14; }
+
+/* ---------- reto del día ---------- */
+const DAILY_GOAL = 5;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function dailyCheck() {
+  const t = today(); if (S.daily.d === t) return;
+  const y = new Date(Date.now() - 864e5), ys = `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`;
+  if (S.daily.last !== ys && S.daily.last !== t) S.daily.streak = 0;
+  S.daily.d = t; S.daily.n = 0; S.daily.got = false; save();
+}
+function dailyPrize() { return (30 + 10 * Math.min(5, S.daily.streak)) * (albBonus(3) ? 2 : 1); }
+function dailyUI() {
+  dailyCheck();
+  let c = $('#daily'); if (!c) { c = document.createElement('button'); c.id = 'daily'; $('#hud').appendChild(c); c.onclick = () => { sfx.tap(); dailyInfo(); }; }
+  const n = Math.min(DAILY_GOAL, S.daily.n);
+  c.className = S.daily.got ? 'got' : n >= DAILY_GOAL ? 'ready' : '';
+  c.innerHTML = `<svg viewBox="0 0 100 100" width="30" height="30"><rect x="14" y="40" width="72" height="46" rx="6" fill="${S.daily.got ? '#c9bfae' : '#c58f57'}" stroke="#3b2416" stroke-width="5"/><path d="M10 40 Q50 8 90 40Z" fill="${S.daily.got ? '#ddd3c2' : '#e2b64e'}" stroke="#3b2416" stroke-width="5"/><rect x="42" y="44" width="16" height="16" rx="3" fill="#3b2416"/></svg><span><b>Reto del día</b><i>${S.daily.got ? '¡Cofre abierto! Vuelve mañana' : `${n}/${DAILY_GOAL} niveles nuevos`}</i></span><em style="--p:${n / DAILY_GOAL * 100}%"></em>`;
+}
+function dailyWin() {
+  dailyCheck(); if (S.daily.got) return;
+  S.daily.n++; save(); dailyUI();
+  if (S.daily.n >= DAILY_GOAL) setTimeout(openChest, 1600);
+}
+function dailyInfo() {
+  dailyCheck();
+  const m = openModal(`<div class="wbox" style="max-width:520px"><h2>Reto del día</h2><p class="dmsg">Gana <b>${DAILY_GOAL} niveles nuevos</b> hoy (ejercicios o bombillos) y abre el cofre.</p>
+    <p class="pinfo" style="text-align:center">Premio de hoy: <b>${dailyPrize()} monedas</b><br>Días seguidos: <b>${S.daily.streak}</b> · cada día seguido el cofre trae 10 monedas más.</p>
+    <div class="wbtns">${S.daily.n >= DAILY_GOAL && !S.daily.got ? '<button class="btn" id="ab">Abrir cofre</button>' : ''}<button class="btn ghost" id="ok">Cerrar</button></div></div>`, 'center');
+  $('#ok', m).onclick = closeModal; const a = $('#ab', m); if (a) a.onclick = openChest;
+}
+function openChest() {
+  dailyCheck(); if (S.daily.got || S.daily.n < DAILY_GOAL) return;
+  if (modalOpen() && !$('#ab')) { setTimeout(openChest, 1500); return; }
+  const prize = dailyPrize(); S.daily.got = true; S.daily.streak++; S.daily.last = today(); S.coins += prize; save(); updateHUD(); dailyUI();
+  snd('win', .7); setMood(P, 'laugh', 3);
+  const m = openModal(`<div class="wbox chest"><div class="chestbox"><svg viewBox="0 0 100 100" width="150" height="150"><rect x="14" y="44" width="72" height="44" rx="6" fill="#c58f57" stroke="#3b2416" stroke-width="5"/><g class="lid"><path d="M10 44 Q50 10 90 44Z" fill="#e2b64e" stroke="#3b2416" stroke-width="5"/></g></svg>${coinSVG(60)}</div><h2>¡Cofre del día!</h2><p class="dmsg">+${prize} monedas<br><small>Racha: ${S.daily.streak} ${S.daily.streak === 1 ? 'día' : 'días'} seguidos. ¡Vuelve mañana por más!</small></p><div class="wbtns"><button class="btn" id="ok">¡Gracias!</button></div></div>`, 'center');
+  $('#ok', m).onclick = closeModal;
+}
+
+/* ---------- cobrar por lo que se coge en el mundo ---------- */
+const TOOL_PRICE = { paint: 3, tomato: 3, fan: 3, minican: 6, tnt: 10 };
+const toolPrice = (k) => albBonus(0) ? 0 : (TOOL_PRICE[k] || 0);
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
