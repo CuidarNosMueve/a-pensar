@@ -2633,7 +2633,7 @@ function helpPages() {
     { t: 'Para entrar', d: 'Para entrar a cada juego hay un reto ahí mismo: hundirse en el tubo, buscar la llave en las materas, dispararse con el cañón, remar, enfocar el telescopio, inflar el globo, saltar al hueco cuando se abre la tapa…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
     { t: 'Los Borrones del Desorden', d: 'Unos borrones de tinta quieren manchar el mundo para que nadie piense. Salta encima de ellos para vencerlos. Si te tocan pierdes un corazón; con 0 corazones vuelves a la última bandera. Al final de cada juego hay un Jefe Borrón y al final de todo, el Gran Garabato.', a: `<g transform="translate(90 150)">${EART.borron.s}</g><g transform="translate(170 150)">${EART.bolita.s}</g><g transform="translate(240 120)">${EART.tijereta.s}</g>` },
     { t: 'Ideas = poderes', d: 'Cada nivel que ganas te da puntos de idea. Al subir de nivel ganas poderes: doble salto, escudo, lápiz lanzador, corazones extra y borrador mágico.', a: `<g transform="translate(150 170) scale(.7)">${bossArt('#2f7cf6')}</g>` },
-    { t: 'La mochila', d: `Elige una herramienta en la Mochila y toca la pantalla para usarla. ${fr} arregla lo que rompas.`, a: `<g transform="translate(14 30) scale(1.1)">${itemIcon('bazuca')}</g><g transform="translate(140 40)">${itemIcon('tomate')}</g><circle cx="262" cy="70" r="26" fill="none" stroke="#3a2a1e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="262" cy="70" r="5" fill="#c0392b"/>${pup(.42, 236, 96, other())}` },
+    { t: 'La mochila', d: `Elige una herramienta en la Mochila y toca la pantalla para usarla. Lo que queda en el vidrio se quita frotando con el dedo (o ${fr} lo arregla). Lo que se daña en el mundo solo se arregla con cosas compradas: limpieza para manchas y cinta o curitas para lo roto.`, a: `<g transform="translate(14 30) scale(1.1)">${itemIcon('bazuca')}</g><g transform="translate(140 40)">${itemIcon('tomate')}</g><circle cx="262" cy="70" r="26" fill="none" stroke="#3a2a1e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="262" cy="70" r="5" fill="#c0392b"/>${pup(.42, 236, 96, other())}` },
     { t: 'El bebé', d: 'Si el bebé llora, sigue la flecha. No se calma solo: no puedes seguir jugando hasta que le des tetero, le cambies el pañal o lo cargues.', a: `<g transform="translate(80 50) scale(1.25)">${babySVG('cry')}</g><path d="M100 4 H130 V40 H150 L115 78 L80 40 H100Z" fill="#c0392b" transform="translate(30 0) scale(.9)"/><g transform="translate(230 70) scale(.6)">${BOTTLE}</g>` },
   ];
 }
@@ -3659,17 +3659,23 @@ function worldDamageW(wx, wy, kind, rr, col) {
   else if (kind === 'burn') art = `<circle r="${rr}" fill="url(#wdburn)"/><circle r="${rr * .5}" fill="#2b1c14" opacity=".8"/>`;
   else art = `<polygon points="${jag(16, rr, .55)}" fill="${col || WD_COL[kind] || '#5b2a6e'}" opacity=".92"/>${[0, 1, 2].map(i => `<circle cx="${(Math.cos(i * 2.1) * rr * 1.25).toFixed(0)}" cy="${(Math.sin(i * 2.1) * rr * 1.25).toFixed(0)}" r="${(rr * .18).toFixed(0)}" fill="${col || WD_COL[kind] || '#5b2a6e'}"/>`).join('')}`;
   d.innerHTML = `<svg viewBox="${-s} ${-s} ${2 * s} ${2 * s}" width="${2 * s}" height="${2 * s}" style="left:${-s}px;top:${-s}px"><defs><radialGradient id="wdburn"><stop offset="0" stop-color="#2b1c14"/><stop offset="1" stop-color="#2b1c14" stop-opacity="0"/></radialGradient></defs>${art}</svg>`;
-  L.appendChild(d); WD.push({ x: wx, y: wy, r: rr, el: d });
+  L.appendChild(d); WD.push({ x: wx, y: wy, r: rr, el: d, kind });
   if (WD.length > 60) { const o = WD.shift(); o.el.remove(); }
 }
-function worldDamageFrame() {
-  if (MAP !== 'world' || !WD.length) return;
-  const b = box();
+function worldDamageFrame() { }
+const BROKEN = ['hole', 'blast', 'crack', 'burn'];
+function worldFix(sx, sy, k, rad) {
+  if (MAP !== 'world' || !WD.length) return 0;
+  const wx = camX + (sx - VW / 2) / Z, wy = camY + (sy - VH / 2) / Z, R0 = (rad || 60) / Z; let n = 0;
   for (const w of WD) {
-    if (w.fixed) continue;
-    if (hit(b, { x: w.x - w.r * .7, y: w.y - w.r * .7, w: w.r * 1.4, h: w.r * 1.4 })) { w.fixed = true; w.el.classList.add('fixing'); setTimeout(() => w.el.remove(), 400); snd('tape', .35, 1.3); puff(w.x, w.y); }
+    if (w.fixed || Math.hypot(w.x - wx, w.y - wy) > R0 + w.r * .5) continue;
+    const broken = BROKEN.includes(w.kind);
+    if ((k === 'arreglo') === broken) { w.fixed = true; n++; w.el.classList.add('fixing'); const el = w.el; setTimeout(() => el.remove(), 400); }
   }
   WD = WD.filter(w => !w.fixed);
+  if (!n && k === 'arreglo' && WD.some(w => !BROKEN.includes(w.kind) && Math.hypot(w.x - wx, w.y - wy) < R0 + w.r)) toast('Eso es una mancha: se limpia con algo de limpieza');
+  if (!n && k === 'limpio' && WD.some(w => BROKEN.includes(w.kind) && Math.hypot(w.x - wx, w.y - wy) < R0 + w.r)) { if (!worldFix.t || P.t - worldFix.t > 3) { worldFix.t = P.t; toast('Eso está roto: se arregla con cinta, pegante o curitas'); } }
+  return n;
 }
 function damageCount() { return WD.length + (FX.pending() ? FX.count() : 0); }
 function ritualCheck() {
@@ -3678,6 +3684,18 @@ function ritualCheck() {
   else if (n < 6) b.hidden = true;
 }
 function clearWorldDamage() { WD.forEach(w => w.el.remove()); WD = []; }
+
+/* quitar con el dedo lo que hay sobre el vidrio de la pantalla */
+let RUB = null;
+addEventListener('pointerdown', (e) => {
+  if (FX.tool || modalOpen() || (typeof MG !== 'undefined' && MG)) return;
+  const t = e.target; if (t.closest && t.closest('.appbar,#bj,#bshoot,#berase,#bact,#ritb,#mghint,#toolchip,#crychip,#powerb,input,button')) return;
+  if (!FX.fingerHit(e.clientX, e.clientY)) return;
+  e.stopPropagation(); e.preventDefault(); RUB = e.pointerId; FX.fingerRub(e.clientX, e.clientY);
+}, true);
+addEventListener('pointermove', (e) => { if (RUB === e.pointerId) { e.stopPropagation(); FX.fingerRub(e.clientX, e.clientY); } }, true);
+addEventListener('pointerup', (e) => { if (RUB === e.pointerId) { RUB = null; e.stopPropagation(); } }, true);
+addEventListener('pointercancel', (e) => { if (RUB === e.pointerId) RUB = null; }, true);
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
@@ -3829,8 +3847,8 @@ const FX = (() => {
     if (!tool) return; e.preventDefault(); ac();
     const x = e.clientX, y = e.clientY, k = KIND(tool); down = { x, y, pts: [[x, y]] };
     if (k === 'sucio') { splat(x, y, tool); snd('splat', .6, .85 + Math.random() * .3) || (flap(), tone(140, .1, 'sine', .15)); lastHit = now; }
-    else if (k === 'limpio') { clean(x, y, tool); snd('scrub', .45, .9 + Math.random() * .2) || flap(); }
-    else if (k === 'arreglo') fixAt(x, y, tool);
+    else if (k === 'limpio') { clean(x, y, tool); worldFix(x, y, 'limpio', { panuelo: 26, esponja: 42, trapo: 58, escoba: 76, aspiradora: 100, manguera: 160 }[tool]); snd('scrub', .45, .9 + Math.random() * .2) || flap(); }
+    else if (k === 'arreglo') { const n = worldFix(x, y, 'arreglo', tool === 'kit' ? 260 : 140); if (marks.some(m => !m.rep && dist(m, x, y) < (tool === 'kit' ? 260 : 140)) || !n) fixAt(x, y, tool); else snd('tape', .5); }
     else if (k === 'arma' && tool !== 'tijeras' && tool !== 'laser') weaponTap(x, y);
   }
   function pm(e) {
@@ -3899,7 +3917,18 @@ const FX = (() => {
   function fixMark(m) { if (!m || m.rep) return; m.rep = true; m.fix = 'cinta'; repaired++; redraw(); snd('tape', .5) || (tone(480, .08, 'triangle', .08), flap()); }
   function setBusy(v) { friendBusy = v; }
   function count() { return marks.filter(m => !m.rep).length + Math.min(10, repaired); }
-  return { init, setTool, update, redraw, use, impact, wantRepair, pending, markXY, fixMark, setBusy, count, offerRitual: () => { if (!ritualOpen) offerRitual(); }, get friendBusy() { return friendBusy; } };
+  function fingerHit(x, y) {
+    if (marks.some(m => dist(m, x, y) < Math.max(40, (m.r || 40)))) return true;
+    try { const a = ctx.dirt.getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data[3]; return a > 30; } catch (e) { return false; }
+  }
+  function fingerRub(x, y) {
+    let ch = false;
+    for (let i = marks.length - 1; i >= 0; i--) if (dist(marks[i], x, y) < Math.max(44, (marks[i].r || 40) * .8)) { marks.splice(i, 1); ch = true; }
+    if (ch) { redraw(); snd('scrub', .35, 1.2); }
+    const c = ctx.dirt; c.save(); c.globalCompositeOperation = 'destination-out'; const g = c.createRadialGradient(x, y, 12, x, y, 36); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 36, 0, 6.3); c.fill(); c.restore();
+    if (Math.random() < .08) snd('scrub', .25, 1.3);
+  }
+  return { init, setTool, update, redraw, use, impact, fingerHit, fingerRub, get tool() { return tool; }, wantRepair, pending, markXY, fixMark, setBusy, count, offerRitual: () => { if (!ritualOpen) offerRitual(); }, get friendBusy() { return friendBusy; } };
 })();
 
 window.__dbg = { BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
