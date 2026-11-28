@@ -577,6 +577,14 @@ body.room .mwrap{will-change:transform}
 #bshoot .ballic{display:none;width:34px;height:34px;border-radius:50%;background:#f4efe6;border:3px solid #3b2416;box-shadow:inset -6px -4px 0 #d9cfbf}
 #bshoot.ball .ballic{display:block}#bshoot.ball svg{display:none}
 body.room #bshoot{display:grid}
+#bact{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 96px)}
+#bshoot.tool{background:#fffcf6 var(--ti) center/56px 56px no-repeat}
+#bshoot.tool svg{display:none}
+#bshoot.tool::after{content:attr(data-n);position:absolute;right:-4px;top:-4px;min-width:26px;height:26px;border-radius:13px;background:#e5483a;color:#fff;font:900 15px/26px Nunito,system-ui;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.gust{animation:gustA .45s ease-out forwards}
+@keyframes gustA{from{opacity:1}to{opacity:0}}
+#app.shake{animation:shakeA .5s}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
 
 </style>
 </head>
@@ -2106,6 +2114,7 @@ function frame(ts) {
   if (MAP === 'world' && !modalOpen() && elWorld) enemiesFrame(dt);
   if (MAP === 'world' && !modalOpen()) { worldDamageFrame(); if ((P.t * 4 | 0) % 4 === 0) ritualCheck(); }
   if (R.on) roomFrame(dt);
+  posKeep();
   triggers();
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
   for (let i = anims.length - 1; i >= 0; i--) if (anims[i].dead) anims.splice(i, 1);
@@ -2256,7 +2265,7 @@ function dwell(key, fn) { dwellWant = { key, fn }; }
 function triggers() {
   dwellWant = null; triggers0();
   if (!dwellWant) P.noDwell = null;
-  const w = dwellWant, ok = w && w.key !== P.noDwell && !P.lock && !modalOpen() && P.ground && (Math.abs(P.vx) < 40 || keys.enter);
+  const w = dwellWant, ok = w && w.key !== P.noDwell && !(P.dwellBlock > P.t) && !P.lock && !modalOpen() && P.ground && (Math.abs(P.vx) < 40 || keys.enter);
   if (ok) { if (dwellKey !== w.key) { dwellKey = w.key; dwellT = 0; } dwellT += keys.enter ? 1 : 1 / 60; if (dwellT >= DWELL) { dwellT = 0; dwellKey = null; sfx.tap(); w.fn(); } }
   else { dwellT = 0; dwellKey = null; }
   keys.enter = false;
@@ -2290,7 +2299,8 @@ function triggers0() {
   if (g && g.id === 'boat' && !MG) dwell('boat', () => enterAct(4));
   if (g && Math.abs(P.x - 4315) < 55 && g.y === 0) dwell('desk', () => goMap('desk', [120, -40]));
   if (g && g.id === 'tele' && Math.abs(P.x - 4990) < 50) dwell('tele', () => enterAct(5));
-  if (hit(b, { x: 4656, y: -2060, w: 26, h: 150 })) enterAct(6);
+  if (!(P.dwellBlock > P.t) && hit(b, { x: 4656, y: -2060, w: 26, h: 150 })) enterAct(6);
+  toolTriggers(g);
   // agua
   if (P.x > 3500 && P.x < 3860 && P.y > 60 && P.grav > 0) { splash(); P.x = 3460; P.y = -10; P.vy = 0; HP--; heartsUI(); INV = P.t + 1.5; if (HP <= 0) die(); }
   // remolino de gravedad
@@ -2342,6 +2352,24 @@ function goMap(m, pos) {
   FX.redraw();
   toast(m === 'desk' ? 'Este es un escritorio de mentira: aquí también puedes romper y ensuciar' : '¡De vuelta!');
 }
+
+/* ---------- recordar dónde está el jugador (al actualizar o reabrir) ---------- */
+const POSKEY = 'apensar_pos'; let posT = 0, posSafe = null;
+function posKeep(force) {
+  if (MAP === 'world' && P.ground && P.ground.id !== 'boat' && !P.lock && !P.hidden && !R.on && !MG && !modalOpen()) posSafe = { x: Math.round(P.x), y: Math.round(P.y), g: P.grav, cx: P.x, fx: F.x, fy: F.y };
+  if ((force || P.t - posT > 1) && posSafe) { posT = P.t; try { localStorage.setItem(POSKEY, JSON.stringify(posSafe)); } catch (e) { } }
+}
+function posRestore() {
+  try {
+    const q = JSON.parse(localStorage.getItem(POSKEY) || 'null'); if (!q) return false;
+    const b = MAPS.world.bounds; if (!(q.x > b[0] && q.x < b[2] && q.y > b[1] && q.y < b[3])) return false;
+    P.x = q.x; P.y = q.y - 2; P.grav = q.g < 0 ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y - 200;
+    F.x = Math.abs((q.fx || 0) - q.x) < 600 ? q.fx : q.x - 90; F.y = Math.abs((q.fy || 0) - q.y) < 600 ? q.fy : q.y - 10; F.grav = P.grav;
+    posSafe = q; return true;
+  } catch (e) { return false; }
+}
+addEventListener('pagehide', () => posKeep(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
 
 /* ===== Ventanas: actividades, premios, tienda, lecturas, bebé ===== */
 const elModal = () => $('#modal');
@@ -2545,7 +2573,7 @@ const BABY = {
     if (this.state !== 'cry' && this.state !== 'chaos') return;
     if (what === 'cargar') {
       this.carried = true; $('#beams').innerHTML = ''; P.lock = true; elPlayer.querySelector('.held').innerHTML = `<svg viewBox="0 0 100 100" width="70" height="70">${babySVG(this.need === 'cargar' ? 'laugh' : 'cry')}</svg>`; elBaby.style.opacity = 0;
-      tween(2.2, p => { P.rot = Math.sin(p * 18) * 4; }, () => { P.rot = 0; P.lock = false; elPlayer.querySelector('.held').innerHTML = ''; elBaby.style.opacity = 1; this.carried = false; this.result(this.need === 'cargar'); });
+      tween(2.2, p => { P.rot = Math.sin(p * 18) * 4; }, () => { P.rot = 0; P.lock = false; elPlayer.querySelector('.held').innerHTML = ''; elBaby.style.opacity = 1; this.carried = false; this.result(this.need === 'cargar'); if (typeof toolDress === 'function') toolDress(); });
       return;
     }
     const ok = what === this.need; this.result(ok); if (ok) P.holding = null; updateHUD();
@@ -2654,14 +2682,15 @@ function openMenu() {
     ${it('m3', ico('#c0392b', 'M5 7 H19 M9 7 V5 H15 V7 M7 7 L8 20 H16 L17 7'), 'Borrar todo el progreso', 'Empezar de cero')}
   </div></div>`, 'center');
   $('#m1', m).onclick = () => openCharSelect(false);
-  $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; };
-  $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); } catch (e) { } location.reload(); }; };
+  $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
+  $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
   $('#m4', m).onclick = closeModal;
   $('#m5', m).onclick = () => openHelp(false);
   $('#m6', m).onclick = resetChar;
   $('#m7', m).onclick = openPin;
   $('#m8', m).onclick = async () => {
     toast('Actualizando…');
+    posKeep(true);
     try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch (e) { }
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) { }
     const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
@@ -2821,6 +2850,7 @@ function start() {
   if (!S.char) { S.char = 'a'; buildWorld(); updateHUD(); openCharSelect(true); }
   else { buildWorld(); updateHUD(); }
   P.x = 270; P.y = -10; camX = 500; camY = -300; F.x = 180; F.y = -10;
+  posRestore();
   requestAnimationFrame(frame);
 }
 
@@ -3321,6 +3351,7 @@ const PROPS = [
   { k: 'redbtn', x: 1315, w: 80, h: 34, label: '¡No tocar!' },
   { k: 'tramp', x: 1965, w: 110, h: 34, label: 'Trampolín' },
   { k: 'fan', x: 2690, w: 70, h: 90, label: 'Ventilador' },
+  { k: 'minican', x: 3245, w: 66, h: 46, label: 'Cañoncito' },
   { k: 'tomato', x: 3355, w: 74, h: 56, label: 'Tomates' },
   { k: 'tnt', x: 4100, w: 64, h: 60, label: '¡Peligro!' },
 ];
@@ -3333,6 +3364,7 @@ function propSVG(p) {
   if (p.k === 'tramp') a = `<path d="M${x + 10} ${y + 10} L${x + 2} ${y + h} M${x + w - 10} ${y + 10} L${x + w - 2} ${y + h}" stroke="#3b2416" stroke-width="5"/><ellipse cx="${cx}" cy="${y + 8}" rx="${w / 2}" ry="9" fill="#2f7cf6" ${L}/><path d="M${x + 14} ${y + 8} H${x + w - 14}" stroke="#9cc3ff" stroke-width="3"/>`;
   if (p.k === 'fan') a = `<rect x="${cx - 4}" y="${y + 40}" width="8" height="${h - 48}" fill="#6b5a4a"/><rect x="${cx - 22}" y="${y + h - 10}" width="44" height="10" rx="5" fill="#6b5a4a" ${L}/><circle cx="${cx}" cy="${y + 28}" r="30" fill="#e8f4fa" ${L}/><g>${[0, 120, 240].map(r => `<ellipse cx="${cx}" cy="${y + 14}" rx="7" ry="13" fill="#5fb3dc" transform="rotate(${r} ${cx} ${y + 28})"/>`).join('')}</g>`;
   if (p.k === 'tomato') a = `<rect x="${x}" y="${y + 14}" width="${w}" height="${h - 14}" fill="#c58f57" ${L}/><path d="M${x} ${y + 32} H${x + w}" stroke="#9c6a3c" stroke-width="3"/>${[[14, 10], [34, 6], [54, 11], [24, 0], [44, -2]].map(([dx, dy]) => `<circle cx="${x + dx + 4}" cy="${y + dy + 8}" r="11" fill="#e5483a" stroke="#3b2416" stroke-width="2"/>`).join('')}`;
+  if (p.k === 'minican') a = `<rect x="${x + 4}" y="${y + 6}" width="${w - 10}" height="22" rx="11" fill="#4a4a55" ${L} transform="rotate(-14 ${cx} ${y + 17})"/><circle cx="${x + 22}" cy="${y + h - 14}" r="14" fill="#9c6a3c" ${L}/><circle cx="${x + 22}" cy="${y + h - 14}" r="4" fill="#3b2416"/>`;
   if (p.k === 'tnt') a = `<rect x="${x}" y="${y + 4}" width="${w}" height="${h - 4}" rx="4" fill="#c0392b" ${L}/><text x="${cx}" y="${y + 40}" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="20" fill="#fff">TNT</text><path d="M${cx} ${y + 4} q6 -12 14 -14" stroke="#3b2416" stroke-width="3" fill="none"/>`;
   return `<g filter="url(#stk)">${a}</g><text x="${cx}" y="${y - (p.k === 'fan' ? 8 : 26)}" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="14" fill="#6b5a4a">${p.label}</text>`;
 }
@@ -3342,6 +3374,7 @@ function propHit(p) {
   if (P.t < propCool && p.k !== 'tramp') return;
   const W = innerWidth, H = innerHeight, r = (a, b) => a + Math.random() * (b - a);
   if (p.k === 'tramp') { P.vy = -JUMP * 1.55 * P.grav; P.ground = null; snd('jump', .5, .7); setMood(P, 'laugh', 1.5); return; }
+  if (typeof TOOLS !== 'undefined' && TOOLS[p.k]) return;
   propCool = P.t + 1.5; setMood(P, 'o', 1.2);
   if (p.k === 'paint') for (let i = 0; i < 5; i++) setTimeout(() => FX.use('pintura', r(.1, .9) * W, r(.2, .8) * H), i * 120);
   if (p.k === 'redbtn') { snd('click', .7, .7); crashEvent(); }
@@ -3376,13 +3409,13 @@ function crashEvent() {
 
 /* ===== Minijuegos dentro de la escena (sin ventanas) ===== */
 const SCENE_HINT = {
-  tube: 'Toca SALTAR muchas veces para hundirte en el tubo',
-  door: 'La llave está debajo de una matera. Toca las materas',
-  cannon: 'El cañón sube y baja. Toca SALTAR para dispararte a la nube',
+  tube: 'Toca SALTAR muchas veces para hundirte en el tubo, o camina para seguir',
+  door: 'La llave está debajo de una matera. Toca las materas, o camina para seguir',
+  cannon: 'El cañón sube y baja. Toca SALTAR para dispararte, o camina para seguir',
   boat: 'Toca los remos (uno y otro) para entrar al Laberinto, o salta y sigue de largo',
-  tele: 'Mueve la palanca hasta que las estrellas se vean claras',
-  balloon: 'Mantén SALTAR para inflar el globo. Suelta en la zona verde',
-  swirl: 'Dibuja círculos con el dedo para girar el remolino',
+  tele: 'Mueve la palanca hasta ver las estrellas claras, o salta para seguir',
+  balloon: 'Mantén SALTAR para inflar el globo y suelta en la zona verde, o camina para seguir',
+  swirl: 'Dibuja círculos para girar el remolino, o camina para seguir',
 };
 let MG = null;
 function mgLayer() { let L = $('#mgL'); if (!L) { L = document.createElement('div'); L.id = 'mgL'; elWorld.appendChild(L); } return L; }
@@ -3450,6 +3483,10 @@ function mgFrame(dt) {
   const m = MG; if (!m || m.done) { keys.j = false; return; }
   m.t += dt;
   if (m.kind === 'boat') { boatFrame(m, dt); return; }
+  /* seguir de largo: caminar con la palanca (o saltar en el telescopio, que usa la palanca) */
+  const busy = m.kind === 'cannon' && m.fly;
+  const away = m.kind === 'tele' ? keys.j : Math.abs(keys.ax || 0) > .55;
+  if (!busy && m.t > .35 && away) { const ax = keys.ax || 0; keys.j = false; mgCancel(); P.lock = false; P.dwellBlock = P.t + 3; if (m.kind !== 'tele') { P.vx = ax * 300; P.face = ax > 0 ? 1 : -1; } toast('Sigues de largo'); return; }
   const jp = keys.j; keys.j = false;
   if (m.kind === 'tube') {
     if (jp) { m.p += .11; snd('click', .35, .8 + m.p * .5); }
@@ -3604,7 +3641,7 @@ function enemiesFrame(dt) {
       e.el.style.transform = `translate(${e.x}px, ${e.y}px) scale(${-e.dir}, ${e.up ? -1 : 1})`;
       const inWater = e.t === 'pez' && e.y > e.by + 20;
       if (vis && !inWater && e.up === (P.grav < 0)) { if (NOSTOMP[e.t]) { if (hit(box(), ebox(e))) hurt(Math.sign(P.x - e.x)); } else stompOrHurt(ebox(e), e.up ? e.y + EART[e.t].h : e.y - EART[e.t].h, () => dmgEnemy(e), Math.sign(P.x - e.x)); }
-      for (const s of SHOTS) if (vis && !s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { s.dead = true; dmgEnemy(e); }
+      for (const s of SHOTS) if (vis && !s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { s.dead = true; s.tool === 'minican' ? killEnemy(e) : dmgEnemy(e); }
     }
   }
   if (FINAL) finalFrame(dt);
@@ -3644,6 +3681,7 @@ function heartsUI() {
 function powerBanner(k) { const p = POWERS[k - 1]; const d = $('#powerb'); d.innerHTML = `<small>¡Subiste al nivel ${k}! Nuevo poder</small><b>${p.n}</b><span>${p.d}</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); snd('magic', .6); setTimeout(() => d.hidden = true, 3800); }
 let shotCool = 0;
 function shoot() {
+  if (P.tool && !R.on && MAP === 'world') return toolUse();
   if (P.t < shotCool) return; ac(); const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
   const dual = has(7), dirs = dual ? [-.08, .08] : [0];
   if (R.on) { dirs.forEach(a => R.shots.push({ x: R.x + R.face * 20, y: R.y - 30 * R.grav, vx: R.face * (pen ? 900 : 650), vy: a * 900, life: pen ? .9 : .6, ball: !pen })); snd('sling', .45, 1.4); return; }
@@ -3657,10 +3695,11 @@ function shotsFrame(dt, extra) {
     if (s.ball) s.vy += 600 * dt * P.grav;
     if (!s.el) { s.el = document.createElement('div'); s.el.className = 'spr shot'; s.el.innerHTML = '<svg viewBox="0 0 60 14" width="60" height="14" style="left:-30px;top:-7px"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg>'; L.appendChild(s.el); }
     s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; extra && extra(s);
-    if (s.life <= 0 || solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) s.dead = true;
+    if (s.life <= 0) s.dead = true; else if (solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) { s.dead = true; s.hitWall = true; }
+    if (s.tool && s.ball && s.y > -4 && s.vy > 0 && P.grav > 0) { s.dead = true; s.y = -4; }
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) scaleX(${Math.sign(s.vx)})`;
   }
-  for (let i = SHOTS.length - 1; i >= 0; i--) if (SHOTS[i].dead) { SHOTS[i].el && SHOTS[i].el.remove(); SHOTS.splice(i, 1); }
+  for (let i = SHOTS.length - 1; i >= 0; i--) if (SHOTS[i].dead) { if (SHOTS[i].tool) toolImpact(SHOTS[i]); SHOTS[i].el && SHOTS[i].el.remove(); SHOTS.splice(i, 1); }
 }
 function eraseAll() {
   if (!has(6) || P.t < ERASE) return; ERASE = P.t + 20; snd('magic', .7);
@@ -3767,7 +3806,7 @@ function worldDamageW(wx, wy, kind, rr, col) {
   else art = `<polygon points="${jag(16, rr, .55)}" fill="${col || WD_COL[kind] || '#5b2a6e'}" opacity=".92"/>${[0, 1, 2].map(i => `<circle cx="${(Math.cos(i * 2.1) * rr * 1.25).toFixed(0)}" cy="${(Math.sin(i * 2.1) * rr * 1.25).toFixed(0)}" r="${(rr * .18).toFixed(0)}" fill="${col || WD_COL[kind] || '#5b2a6e'}"/>`).join('')}`;
   d.innerHTML = `<svg viewBox="${-s} ${-s} ${2 * s} ${2 * s}" width="${2 * s}" height="${2 * s}" style="left:${-s}px;top:${-s}px"><defs><radialGradient id="wdburn"><stop offset="0" stop-color="#2b1c14"/><stop offset="1" stop-color="#2b1c14" stop-opacity="0"/></radialGradient></defs>${art}</svg>`;
   L.appendChild(d); WD.push({ x: wx, y: wy, r: rr, el: d, kind });
-  if (WD.length > 60) { const o = WD.shift(); o.el.remove(); }
+  if (WD.length > 140) { const o = WD.shift(); o.el.remove(); }
 }
 function worldDamageFrame() { }
 const BROKEN = ['hole', 'blast', 'crack', 'burn'];
@@ -3784,7 +3823,7 @@ function worldFix(sx, sy, k, rad) {
   if (!n && k === 'limpio' && WD.some(w => BROKEN.includes(w.kind) && Math.hypot(w.x - wx, w.y - wy) < R0 + w.r)) { if (!worldFix.t || P.t - worldFix.t > 3) { worldFix.t = P.t; toast('Eso está roto: se arregla con cinta, pegante o curitas'); } }
   return n;
 }
-function damageCount() { return WD.length + (FX.pending() ? FX.count() : 0); }
+function damageCount() { return WD.filter(w => !w.art).length + (FX.pending() ? FX.count() : 0); }
 function ritualCheck() {
   const n = damageCount(), b = $('#ritb');
   if (n >= 10 && P.t > ritualBanner && !modalOpen()) { b.hidden = false; }
@@ -3803,6 +3842,77 @@ addEventListener('pointerdown', (e) => {
 addEventListener('pointermove', (e) => { if (RUB === e.pointerId) { e.stopPropagation(); FX.fingerRub(e.clientX, e.clientY); } }, true);
 addEventListener('pointerup', (e) => { if (RUB === e.pointerId) { RUB = null; e.stopPropagation(); } }, true);
 addEventListener('pointercancel', (e) => { if (RUB === e.pointerId) RUB = null; }, true);
+
+/* ===== Objetos que se pueden coger y usar: pintura, tomates, TNT, cañoncito, ventilador ===== */
+const TOOLS = {
+  paint: { n: 'la pintura', uses: 14, verb: 'Pintar' },
+  tomato: { n: 'los tomates', uses: 8, verb: 'Lanzar' },
+  tnt: { n: 'la dinamita', uses: 3, verb: 'Lanzar' },
+  minican: { n: 'el cañoncito', uses: 10, verb: 'Disparar' },
+  fan: { n: 'el ventilador', uses: 20, verb: 'Soplar' },
+};
+const PAINT_COLS = ['#e5483a', '#2f7cf6', '#f2c14e', '#3f9a4a', '#9b59b6', '#f2862e', '#ff7eb6'];
+const LTK = 'stroke="#3b2416" stroke-width="4" stroke-linejoin="round"';
+function toolIcon(k, col) {
+  if (k === 'paint') return `<path d="M22 34 L78 34 L72 92 L28 92Z" fill="#9aa3ad" ${LTK}/><ellipse cx="50" cy="34" rx="28" ry="8" fill="${col || '#e5483a'}" ${LTK}/><rect x="60" y="2" width="12" height="34" rx="4" fill="#c58f57" ${LTK} transform="rotate(20 66 20)"/>`;
+  if (k === 'tomato') return `<circle cx="50" cy="56" r="32" fill="#e5483a" ${LTK}/><path d="M36 26 L50 34 L64 26 L56 40 L44 40Z" fill="#3f9a4a" ${LTK}/><ellipse cx="38" cy="48" rx="8" ry="5" fill="#ff8a7a"/>`;
+  if (k === 'tnt') return `<rect x="22" y="30" width="56" height="62" rx="6" fill="#c0392b" ${LTK}/><text x="50" y="70" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="20" fill="#fff">TNT</text><path d="M50 30 q8 -16 22 -20" stroke="#3b2416" stroke-width="4" fill="none"/><circle cx="74" cy="10" r="6" fill="#f2c14e"/>`;
+  if (k === 'minican') return `<rect x="14" y="36" width="62" height="26" rx="12" fill="#4a4a55" ${LTK} transform="rotate(-12 45 49)"/><circle cx="34" cy="74" r="16" fill="#9c6a3c" ${LTK}/><circle cx="34" cy="74" r="5" fill="#3b2416"/><circle cx="80" cy="40" r="6" fill="#1b1416"/>`;
+  if (k === 'fan') return `<rect x="46" y="58" width="8" height="38" fill="#6b5a4a"/><circle cx="50" cy="42" r="32" fill="#e8f4fa" ${LTK}/>${[0, 120, 240].map(r => `<ellipse cx="50" cy="24" rx="8" ry="15" fill="#5fb3dc" transform="rotate(${r} 50 42)"/>`).join('')}`;
+  return '';
+}
+P.tool = null; P.toolUses = 0; let paintI = 0;
+function toolDress() {
+  const h = elPlayer && elPlayer.querySelector('.held'); if (h && !(typeof BABY !== 'undefined' && BABY.carried)) h.innerHTML = P.tool ? `<svg viewBox="0 0 100 100" width="62" height="62" style="margin-left:22px;margin-top:22px">${toolIcon(P.tool, PAINT_COLS[paintI % PAINT_COLS.length])}</svg>` : '';
+  const b = $('#bshoot'); if (b) { b.classList.toggle('tool', !!P.tool); b.dataset.n = P.tool ? P.toolUses : ''; b.style.setProperty('--ti', P.tool ? `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${toolIcon(P.tool, PAINT_COLS[paintI % PAINT_COLS.length])}</svg>`)}")` : 'none'); }
+}
+function takeTool(k) {
+  P.tool = k; P.toolUses = TOOLS[k].uses; snd('pop', .55) || sfx.tap(); setMood(P, 'laugh', 1.2);
+  toast(`¡Cogiste ${TOOLS[k].n}! Usa el botón de lanzar`); toolDress();
+}
+function dropTool(msg) { if (!P.tool) return; if (msg) toast(msg); P.tool = null; P.toolUses = 0; toolDress(); }
+function toolTriggers(g) {
+  if (MAP !== 'world' || P.grav < 0) return;
+  for (const p of PROPS) {
+    if (!TOOLS[p.k] || P.tool === p.k) continue;
+    if (Math.abs(P.x - (p.x + p.w / 2)) < p.w / 2 + 45 && P.y > -p.h - 8 && P.y < 30 && g) { setAction('Coger ' + p.label.toLowerCase(), () => takeTool(p.k)); return; }
+  }
+  if (P.tool && !actionFn && g) setAction('Soltar', () => dropTool('Lo soltaste'));
+}
+function toolUse() {
+  if (P.t < shotCool) return; ac();
+  const k = P.tool, f = P.face, x = P.x + f * 34, y = P.y - 64;
+  if (k === 'fan') {
+    shotCool = P.t + .5; snd('rocket', .3, 1.7);
+    const puffs = document.createElement('div'); puffs.className = 'spr gust'; puffs.style.transform = `translate(${x}px, ${y}px) scaleX(${f})`; puffs.innerHTML = `<svg viewBox="0 0 240 90" width="240" height="90" style="left:0;top:-45px"><path d="M0 30 Q80 10 160 30 T240 24 M0 50 Q90 40 170 56 T240 50 M10 70 Q90 60 150 74" stroke="#9cc3ff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`; $('#enL') && $('#enL').appendChild(puffs); setTimeout(() => puffs.remove(), 450);
+    let n = 0; for (const w of WD) if (!w.fixed && !BROKEN.includes(w.kind) && (w.x - P.x) * f > -20 && Math.abs(w.x - P.x) < 300 && Math.abs(w.y - y) < 140) { w.fixed = true; n++; w.el.classList.add('fixing'); const el = w.el; setTimeout(() => el.remove(), 400); }
+    WD = WD.filter(w => !w.fixed);
+    for (const e of EN) if (e.alive && (e.x - P.x) * f > 0 && Math.abs(e.x - P.x) < 300 && Math.abs(e.y - P.y) < 140) { e.x += f * 140; dmgEnemy(e); }
+    if (n) toast('¡El viento limpió ' + (n > 1 ? n + ' manchas!' : 'una mancha!'));
+  } else {
+    const col = PAINT_COLS[paintI % PAINT_COLS.length];
+    const sp = k === 'minican' ? { vx: 1000, vy: 0, life: 1.1, g: 0 } : k === 'tnt' ? { vx: 520, vy: -420, life: 1.4, g: 1 } : { vx: 680, vy: -180, life: 1.2, g: 1 };
+    const s = { x, y, vx: f * sp.vx, vy: sp.vy, life: sp.life, ball: !!sp.g, tool: k, col, el: document.createElement('div') };
+    s.el.className = 'spr shot'; s.el.innerHTML = `<svg viewBox="0 0 100 100" width="${k === 'tnt' ? 44 : 34}" height="${k === 'tnt' ? 44 : 34}" style="left:-17px;top:-17px">${k === 'paint' ? `<circle cx="50" cy="50" r="34" fill="${col}" ${LTK}/><circle cx="38" cy="40" r="9" fill="#fff" opacity=".5"/>` : k === 'minican' ? `<circle cx="50" cy="50" r="30" fill="#2b2530" ${LTK}/><circle cx="40" cy="40" r="8" fill="#6a6470"/>` : toolIcon(k)}</svg>`;
+    ($('#enL') || elWorld).appendChild(s.el); SHOTS.push(s);
+    shotCool = P.t + (k === 'tnt' ? .9 : k === 'minican' ? .6 : .3);
+    snd(k === 'minican' ? 'boom_small' : 'sling', .5, k === 'minican' ? 1.2 : 1.1);
+    if (k === 'paint') paintI++;
+  }
+  P.toolUses--; if (P.toolUses <= 0) setTimeout(() => dropTool(`Se acabó ${TOOLS[k].n}. Ve por más`), 300); else toolDress();
+}
+function toolImpact(s) {
+  const x = s.x, y = s.y;
+  if (s.tool === 'paint') { worldDamageW(x, y, 'pintura', 26 + Math.random() * 12, s.col); const w = WD[WD.length - 1]; if (w) w.art = true; snd('splash', .3, 1.6); }
+  if (s.tool === 'tomato') { worldDamageW(x, y, 'tomate', 30); snd('splat', .4) || snd('splash', .35, 1.2); }
+  if (s.tool === 'minican') { if (s.hitWall) worldDamageW(x, y, 'hole', 26); puff(x, y); }
+  if (s.tool === 'tnt') {
+    snd('boom_big', .8); worldDamageW(x, y, 'blast', 60); puff(x, y); puff(x + 40, y - 30); puff(x - 40, y - 20);
+    for (const e of EN) if (e.alive && Math.hypot(e.x - x, e.y - y) < 200) killEnemy(e);
+    if (Math.hypot(P.x - x, P.y - 40 - y) < 120 && P.t > INV) { setMood(P, 'scared', 1.5); P.vy = -500 * P.grav; P.ground = null; }
+    const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+  }
+}
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
@@ -4055,7 +4165,7 @@ const FX = (() => {
   return { init, setTool, update, redraw, use, impact, fingerHit, fingerRub, get tool() { return tool; }, wantRepair, pending, markXY, fixMark, setBusy, count, offerRitual: () => { if (!ritualOpen) offerRitual(); }, get friendBusy() { return friendBusy; } };
 })();
 
-window.__dbg = { BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
+window.__dbg = { get MG() { return MG; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
 start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 }
