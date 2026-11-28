@@ -574,6 +574,10 @@ body.room .mwrap{will-change:transform}
 .rdot.ok{box-shadow:0 0 50px #fff,0 0 90px #ffd23f}
 .rfing{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.6)}.rfing[hidden]{display:none}
 
+#bshoot .ballic{display:none;width:34px;height:34px;border-radius:50%;background:#f4efe6;border:3px solid #3b2416;box-shadow:inset -6px -4px 0 #d9cfbf}
+#bshoot.ball .ballic{display:block}#bshoot.ball svg{display:none}
+body.room #bshoot{display:grid}
+
 </style>
 </head>
 <body>
@@ -609,7 +613,7 @@ body.room .mwrap{will-change:transform}
   <div id="toolchip" hidden><span id="ticon"></span><b id="tname"></b><span class="tip2">toca la pantalla</span><button id="tdrop">Soltar</button></div>
   <div id="joyzone" aria-hidden="true"></div>
   <div id="joy" role="slider" aria-label="Palanca: mueve el dedo a los lados para caminar o correr"><div id="joyb"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" stroke="#8a7a68" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" stroke="#8a7a68" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div id="joyk"></div></div></div>
-  <button class="ctl pw" id="bshoot" hidden aria-label="Lanzar lápiz"><svg viewBox="0 0 60 14"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg></button>
+  <button class="ctl pw" id="bshoot" aria-label="Lanzar"><i class="ballic"></i><svg viewBox="0 0 60 14"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg></button>
   <button class="ctl pw" id="berase" hidden aria-label="Borrador mágico"><svg viewBox="0 0 40 30"><rect x="4" y="6" width="32" height="18" rx="4" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/><rect x="4" y="6" width="12" height="18" rx="3" fill="#5fb3dc" stroke="#3b2416" stroke-width="2"/></svg></button>
   <div id="powerb" hidden></div>
   <div id="ritb" hidden><span>✨ Hay mucho daño. ¿Hacemos la magia para arreglar todo?</span><button id="ritgo">Hacer magia</button><button id="ritno" aria-label="Ahora no">✕</button></div>
@@ -2638,8 +2642,8 @@ function helpPages() {
     { t: 'Premios y tienda', d: 'Al ganar eliges sorpresa o monedas. En la Tienda compras ropa, mascotas, armas y más. Lo que te alcanza brilla.', a: `<g transform="translate(20 40) scale(1.1)">${itemIcon('corona')}</g><g transform="translate(140 60)"><circle cx="30" cy="30" r="30" fill="#b98a30"/><circle cx="30" cy="30" r="23" fill="#e2b64e"/></g><g transform="translate(200 40) scale(.9)">${itemIcon('perro')}</g>` },
     { t: 'Cosas para saltar', d: 'Por el camino hay cosas fijas: pintura, tomates, un botón rojo, un ventilador, un trampolín y una caja TNT. Salta encima y mira qué le pasa a la pantalla.', a: `<g transform="translate(0 40)">${PROPS.slice(0, 4).map((p, i) => `<g transform="translate(${20 + i * 70 - p.x} ${110})">${propSVG(p)}</g>`).join('')}</g>` },
     { t: 'Para entrar', d: 'Para entrar a cada juego hay un reto ahí mismo: hundirse en el tubo, buscar la llave en las materas, dispararse con el cañón, remar, enfocar el telescopio, inflar el globo, saltar al hueco cuando se abre la tapa…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
-    { t: 'Los Borrones del Desorden', d: 'Unos borrones de tinta quieren manchar el mundo para que nadie piense. Salta encima de ellos para vencerlos. Si te tocan pierdes un corazón; con 0 corazones vuelves a la última bandera. Al final de cada juego hay un Jefe Borrón y al final de todo, el Gran Garabato.', a: `<g transform="translate(90 150)">${EART.borron.s}</g><g transform="translate(170 150)">${EART.bolita.s}</g><g transform="translate(240 120)">${EART.tijereta.s}</g>` },
-    { t: 'Ideas = poderes', d: 'Cada nivel que ganas te da puntos de idea. Al subir de nivel ganas poderes: doble salto, escudo, lápiz lanzador, corazones extra y borrador mágico.', a: `<g transform="translate(150 170) scale(.7)">${bossArt('#2f7cf6')}</g>` },
+    { t: 'Los Borrones del Desorden', d: 'Unos borrones de tinta quieren manchar el mundo para que nadie piense. Salta encima de la mayoría para vencerlos; a los voladores y a los que tienen pinchos tírales bolitas de papel con el botón de lanzar. Si te tocan pierdes un corazón; con 0 corazones vuelves a la última bandera. Al final de cada juego hay un Jefe Borrón y al final de todo, el Gran Garabato.', a: `<g transform="translate(90 150)">${EART.borron.s}</g><g transform="translate(170 150)">${EART.bolita.s}</g><g transform="translate(240 120)">${EART.tijereta.s}</g>` },
+    { t: 'Ideas = poderes', d: 'Cada nivel que ganas te da puntos de idea. Al subir de nivel ganas poderes: doble salto, escudo, lápiz lanzador (más rápido que las bolitas), corazones extra y borrador mágico.', a: `<g transform="translate(150 170) scale(.7)">${bossArt('#2f7cf6')}</g>` },
     { t: 'La mochila', d: `Elige una herramienta en la Mochila y toca la pantalla para usarla. Lo que queda en el vidrio se quita frotando con el dedo (o ${fr} lo arregla). Lo que se daña en el mundo solo se arregla con cosas compradas: limpieza para manchas y cinta o curitas para lo roto.`, a: `<g transform="translate(14 30) scale(1.1)">${itemIcon('bazuca')}</g><g transform="translate(140 40)">${itemIcon('tomate')}</g><circle cx="262" cy="70" r="26" fill="none" stroke="#3a2a1e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="262" cy="70" r="5" fill="#c0392b"/>${pup(.42, 236, 96, other())}` },
     { t: 'El bebé', d: 'Si el bebé llora, sigue la flecha. No se calma solo: no puedes seguir jugando hasta que le des tetero, le cambies el pañal o lo cargues.', a: `<g transform="translate(80 50) scale(1.25)">${babySVG('cry')}</g><path d="M100 4 H130 V40 H150 L115 78 L80 40 H100Z" fill="#c0392b" transform="translate(30 0) scale(.9)"/><g transform="translate(230 70) scale(.6)">${BOTTLE}</g>` },
   ];
@@ -2824,7 +2828,7 @@ function roomBuild() {
 }
 function roomStart(kind, upside) {
   roomEnsure();
-  Object.assign(R, { on: true, kind, grav: upside ? -1 : 1, vx: 0, vy: 0, ground: null, face: 1, armed: false, dwell: 0, plats: [], tick: 0, cam: 0, built: false });
+  Object.assign(R, { shots: [], on: true, kind, grav: upside ? -1 : 1, vx: 0, vy: 0, ground: null, face: 1, armed: false, dwell: 0, plats: [], tick: 0, cam: 0, built: false });
   const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px">${puppetSVG(DEF(id), S.eq[id] || {})}</svg>`; };
   mk($('#rpl'), S.char); mk($('#rfr'), other());
   $('#rex').innerHTML = exitSVG(kind);
@@ -3483,18 +3487,50 @@ const EART = {
   bolita: { w: 46, h: 46, s: `<g class="roll"><circle cx="0" cy="-23" r="23" fill="#f4efe6" ${L3}/><path d="M-16 -36 L-2 -26 L-12 -12 M4 -44 L8 -28 L20 -20 M-20 -18 L-6 -16 L2 -4" stroke="#b9ad9a" stroke-width="2" fill="none"/></g>${eyesA(-7, 9, -26, 5.5)}` },
   tijereta: { w: 64, h: 40, s: `<g class="snip"><path d="M-4 -20 L34 -30 L36 -24 L0 -16Z" fill="#c9d2da" ${L3}/><path d="M-4 -20 L34 -10 L36 -16 L0 -24Z" fill="#aeb8c2" ${L3}/></g><circle cx="-14" cy="-28" r="10" fill="none" stroke="#e5483a" stroke-width="6"/><circle cx="-14" cy="-12" r="10" fill="none" stroke="#e5483a" stroke-width="6"/>${eyesA(10, 22, -32, 4)}` },
 };
+Object.assign(EART, {
+  punto: { w: 40, h: 40, s: `<circle cx="0" cy="-20" r="20" fill="#2b4a63" ${L3}/>${eyesA(-6, 8, -24, 5)}` },
+  cubo: { w: 50, h: 50, s: `<rect x="-25" y="-50" width="50" height="50" rx="6" fill="#e2b64e" ${L3}/>${eyesA(-8, 10, -32, 6)}` },
+  pincho: { w: 56, h: 50, s: `<path d="M-28 0 L0 -50 L28 0Z" fill="#c0392b" ${L3}/><path d="M-14 -26 L-20 -40 L-6 -32 M14 -26 L20 -40 L6 -32 M0 -50 L0 -64" stroke="#14142a" stroke-width="4" stroke-linecap="round"/>${eyesA(-7, 8, -18, 5)}` },
+  espejo: { w: 50, h: 56, s: `<ellipse cx="0" cy="-28" rx="24" ry="28" fill="#cfe8f4" ${L3}/><path d="M-12 -44 L4 -12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${eyesA(-7, 8, -32, 5)}` },
+  pez: { w: 60, h: 40, s: `<path d="M-30 -20 L-46 -34 L-42 -20 L-46 -6Z" fill="#8a1f28" ${L3}/><ellipse cx="0" cy="-20" rx="30" ry="18" fill="#e5483a" ${L3}/><path d="M-6 -4 L6 4 L10 -6" fill="#fff" stroke="#14142a" stroke-width="2"/>${eyesA(10, 20, -26, 4)}` },
+  camaleon: { w: 64, h: 40, s: `<path d="M-30 0 Q-34 -34 0 -38 Q30 -40 32 -14 Q36 -2 24 0Z" fill="#3f9a4a" ${L3}/><path d="M24 -8 Q44 -2 40 10" stroke="#3f9a4a" stroke-width="6" fill="none"/>${eyesA(4, 18, -24, 6)}` },
+  pieza: { w: 60, h: 50, s: `<path d="M-30 0 L30 0 L0 -50Z" fill="#5b2a6e" ${L3}/><path d="M-30 -10 L-50 -24 M30 -10 L50 -24" stroke="#c79be0" stroke-width="6" stroke-linecap="round"/>${eyesA(-7, 8, -16, 5)}` },
+  chispa: { w: 46, h: 60, s: `<path d="M0 -60 C-22 -60 -26 -40 -18 -30 C-12 -22 -10 -18 -10 -10 L10 -10 C10 -18 12 -22 18 -30 C26 -40 22 -60 0 -60Z" fill="#ffd23f" ${L3}/><rect x="-10" y="-10" width="20" height="10" fill="#9aa3ad" ${L3}/>${eyesA(-7, 8, -40, 5)}` },
+});
+const ETIPS = {
+  punto: 'Puntos saltarines: salta encima cuando estén abajo',
+  cubo: 'Cubo gruñón: písalo en la cabeza',
+  pincho: 'Triángulo con pinchos: ¡no lo pises! Tírale una bolita con el botón',
+  espejo: 'Espejito: se mueve al revés que tú. Piensa antes de saltar',
+  tijereta: 'Tijereta voladora: tírale algo o salta encima',
+  pez: 'Pez saltarín: espera a que baje y pasa',
+  camaleon: 'Camaleón: solo puedes vencerlo cuando se ve',
+  pieza: 'Pieza de tangram voladora: aguanta 2 golpes',
+  chispa: 'Bombillo malo: suelta chispas. Tírale algo',
+  bolita: 'Bolita de papel: rueda rápido, sáltala o písala',
+  borron: 'Borrón de tinta: salta encima',
+};
+const NOSTOMP = { pincho: 1, chispa: 1 };
 const bossArt = (c, crown = true) => `<path d="M-80 0 Q-92 -80 -40 -118 Q0 -140 44 -116 Q92 -84 80 0 Q70 12 58 0 Q46 14 30 0 Q14 14 0 0 Q-14 14 -28 0 Q-44 14 -58 0 Q-70 12 -80 0Z" fill="#23234a" ${L3}/><path d="M-60 -60 Q-70 -40 -58 -20" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>${eyesA(-24, 24, -70, 16)}<path d="M-22 -30 Q0 -44 22 -30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>${crown ? `<path d="M-34 -126 L-30 -156 L-12 -136 L0 -162 L12 -136 L30 -156 L34 -126Z" fill="${c}" ${L3}/>` : ''}`;
 const finalArt = () => { let d = ''; for (let i = 0; i < 26; i++) { const a = i * 2.39, r = 40 + (i % 7) * 12; d += `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(0)} ${(-110 + Math.sin(a) * r * .9).toFixed(0)} `; } return `<ellipse cx="0" cy="-110" rx="110" ry="100" fill="#3b1d4e" ${L3}/><path d="${d}" stroke="#14142a" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="#7a4aa0" stroke-width="3" fill="none"/>${eyesA(-36, 36, -130, 22)}<path d="M-40 -66 Q0 -40 40 -66 L30 -56 L20 -66 L10 -56 L0 -66 L-10 -56 L-20 -66 L-30 -56Z" fill="#fff" ${L3}/><path d="M-60 -206 L-50 -250 L-24 -222 L0 -262 L24 -222 L50 -250 L60 -206Z" fill="#e2b64e" ${L3}/>`; };
 const GAME_BOSS = ['de las Secuencias', 'de las Clasificaciones', 'de las Analogías', 'de los Intrusos', 'del Laberinto', 'de las Diferencias', 'del Tangram', 'de los Acertijos', 'de la Deducción'];
 /* ---------- mundo ---------- */
 const CPS = [[270, 0], [1300, 0], [2395, 0], [4195, 0], [4790, -140], [5025, -1150], [5285, -2780], [5100, -3100, 1], [3700, -3100, 1]].map(([x, y, up]) => ({ x, y, up: !!up }));
 const ENEMY_DEF = [
-  ['borron', 1800, 2160, 0], ['bolita', 2420, 2700, 0], ['borron', 3080, 3330, 0], ['tijereta', 3560, 3840, -230], ['borron', 3900, 4150, 0],
-  ['borron', 5190, 5360, -1000], ['tijereta', 4720, 5150, -1650], ['bolita', 4705, 4860, -2500], ['borron', 4400, 4800, -3100, 1], ['tijereta', 4300, 4700, -2950, 1],
+  ['punto', 640, 850, 0], ['punto', 1010, 1240, 0],
+  ['cubo', 1790, 1960, 0], ['pincho', 2020, 2210, 0],
+  ['espejo', 2420, 2860, 0], ['bolita', 2600, 2860, 0],
+  ['borron', 3080, 3330, 0], ['tijereta', 3100, 3420, -230],
+  ['pez', 3600, 3600, 30], ['pez', 3760, 3760, 30],
+  ['camaleon', 3900, 4180, 0], ['pincho', 4430, 4640, 0],
+  ['punto', 4905, 5050, -560], ['camaleon', 5190, 5360, -1000], ['tijereta', 4720, 5150, -650],
+  ['pieza', 4700, 5250, -1500], ['bolita', 4705, 4860, -2500], ['chispa', 4750, 5250, -2300], ['cubo', 4960, 5140, -2050],
+  ['borron', 4400, 4800, -3100, 1], ['tijereta', 4300, 4700, -2950, 1], ['espejo', 4950, 5250, -3100, 1],
 ];
 let EN = [], FINAL = null;
 function enemiesMount() {
-  EN = ENEMY_DEF.map(([t, x0, x1, y, up], i) => ({ t, x0, x1, y, by: y, up: !!up, x: (x0 + x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null }));
+  EN = ENEMY_DEF.map(([t, x0, x1, y, up], i) => ({ t, x0, x1, y, by: y, up: !!up, x: (x0 + x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null, hp: t === 'pieza' ? 2 : 1, vy: 0, tt: i * .37 }));
+  if (!S.seenE) S.seenE = {};
   const L = document.createElement('div'); L.id = 'enL'; elWorld.appendChild(L);
   EN.forEach(e => { e.el = document.createElement('div'); e.el.className = 'spr en en-' + e.t; e.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="120" height="90" style="left:-60px;top:-80px">${EART[e.t].s}</svg>`; L.appendChild(e.el); });
   CPS.forEach((c, i) => { const d = document.createElement('div'); d.className = 'spr cp' + (i <= S.cp ? ' on' : ''); d.id = 'cp' + i; d.style.transform = `translate(${c.x}px, ${c.y}px) scale(1, ${c.up ? -1 : 1})`; d.innerHTML = `<svg viewBox="0 0 60 130" width="60" height="130" style="left:-8px;top:-130px"><rect x="4" y="0" width="7" height="130" rx="3" fill="#8a7a68"/><path class="cpf" d="M11 6 L56 20 L11 34Z"/><circle cx="7.5" cy="4" r="6" fill="#e2b64e"/></svg>`; L.appendChild(d); });
@@ -3513,14 +3549,25 @@ function enemiesFrame(dt) {
   const t = P.t;
   for (const e of EN) {
     if (!e.alive) { if (e.back && t > e.back) { e.alive = true; e.el.style.display = ''; } continue; }
-    const sp = e.t === 'bolita' ? 150 : e.t === 'tijereta' ? 110 : 70;
-    e.x += e.dir * sp * dt; if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } if (e.x > e.x1) { e.x = e.x1; e.dir = -1; }
-    if (e.t === 'tijereta') e.y = e.by + Math.sin(t * 2.5 + e.ph) * 40 * (e.up ? -1 : 1);
+    const sp = { bolita: 150, tijereta: 110, punto: 90, cubo: 60, pincho: 55, espejo: 0, pieza: 130, chispa: 90, camaleon: 50 }[e.t] ?? 70;
+    e.tt += dt;
+    if (e.t === 'espejo') { e.x -= (P.vx || 0) * dt * .9; e.dir = (P.vx || 0) > 0 ? -1 : 1; e.x = clampN(e.x, e.x0, e.x1); }
+    else if (e.t !== 'pez') { e.x += e.dir * sp * dt; if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } }
+    if (e.t === 'tijereta' || e.t === 'chispa') e.y = e.by + Math.sin(t * 2.5 + e.ph) * 40 * (e.up ? -1 : 1);
+    if (e.t === 'pieza') { const ty = (Math.abs(P.x - e.x) < 300 && Math.abs(P.y - e.by) < 400) ? P.y - 40 : e.by; e.y += (ty - e.y) * dt * 1.5; }
+    if (e.t === 'punto') { e.vy += 1800 * dt; e.y += e.vy * dt; if (e.y >= e.by) { e.y = e.by; e.vy = -(500 + (e.ph % 3) * 120); } }
+    if (e.t === 'pez') { const ph = (e.tt % 3.2); if (ph < 1.4) { const p = ph / 1.4; e.y = e.by - Math.sin(p * Math.PI) * 330; e.dir = p < .5 ? -1 : 1; } else e.y = e.by + 60; }
+    if (e.t === 'chispa' && e.tt > 2.6 && Math.abs(P.x - e.x) < 500) { e.tt = 0; e.sp = { x: e.x, y: e.y, vy: 0 }; }
+    if (e.sp) { e.sp.vy += 900 * dt; e.sp.y += e.sp.vy * dt; if (!e.spEl) { e.spEl = document.createElement('div'); e.spEl.className = 'spr drop'; e.spEl.innerHTML = '<svg viewBox="-12 -12 24 24" width="24" height="24" style="left:-12px;top:-12px"><polygon points="0,-11 3,-3 11,0 3,3 0,11 -3,3 -11,0 -3,-3" fill="#ffd23f" stroke="#c0392b" stroke-width="1.5"/></svg>'; $('#enL').appendChild(e.spEl); } e.spEl.style.transform = `translate(${e.sp.x}px, ${e.sp.y}px)`; if (hit(box(), { x: e.sp.x - 10, y: e.sp.y - 10, w: 20, h: 20 })) { hurt(Math.sign(P.x - e.sp.x)); e.sp.y = 9999; } if (e.sp.y > e.by + 900) { e.sp = null; e.spEl.remove(); e.spEl = null; } }
+    const vis = e.t !== 'camaleon' || Math.sin(e.tt * 1.4) > -0.2;
+    e.el.style.opacity = e.t === 'camaleon' ? (vis ? 1 : .12) : '';
     const far = Math.abs(e.x - camX) > VW / Z;
     if (!far) {
+      if (!S.seenE[e.t] && P.t > (enemiesFrame.tip || 0) && Math.abs(e.x - P.x) < 380 && Math.abs(e.y - P.y) < 260 && e.up === (P.grav < 0)) { S.seenE[e.t] = 1; enemiesFrame.tip = P.t + 4; save(); toast(ETIPS[e.t]); }
       e.el.style.transform = `translate(${e.x}px, ${e.y}px) scale(${-e.dir}, ${e.up ? -1 : 1})`;
-      if (e.up === (P.grav < 0)) stompOrHurt(ebox(e), e.up ? e.y + EART[e.t].h : e.y - EART[e.t].h, () => killEnemy(e), Math.sign(P.x - e.x));
-      for (const s of SHOTS) if (!s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { s.dead = true; killEnemy(e); }
+      const inWater = e.t === 'pez' && e.y > e.by + 20;
+      if (vis && !inWater && e.up === (P.grav < 0)) { if (NOSTOMP[e.t]) { if (hit(box(), ebox(e))) hurt(Math.sign(P.x - e.x)); } else stompOrHurt(ebox(e), e.up ? e.y + EART[e.t].h : e.y - EART[e.t].h, () => dmgEnemy(e), Math.sign(P.x - e.x)); }
+      for (const s of SHOTS) if (vis && !s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { s.dead = true; dmgEnemy(e); }
     }
   }
   if (FINAL) finalFrame(dt);
@@ -3533,6 +3580,7 @@ function enemiesFrame(dt) {
   elPlayer.classList.toggle('blink', t < INV);
   const eb = $('#berase'); if (eb) eb.classList.toggle('cool', t < ERASE);
 }
+function dmgEnemy(e) { e.hp--; if (e.hp <= 0) { killEnemy(e); e.hp = e.t === 'pieza' ? 2 : 1; } else { snd('pop', .4, 1.4); e.el.classList.add('hitf'); setTimeout(() => e.el.classList.remove('hitf'), 500); } }
 function killEnemy(e) { e.alive = false; e.back = P.t + 25; e.el.style.display = 'none'; puff(e.x, e.up ? e.y + 20 : e.y - 20); snd('pop', .55, .8); setMood(P, 'laugh', 1.2); }
 function puff(x, y) { const d = document.createElement('div'); d.className = 'spr puff'; d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; $('#enL').appendChild(d); setTimeout(() => d.remove(), 600); }
 function hurt(kx) {
@@ -3553,19 +3601,23 @@ function die(msg) {
 function heartsUI() {
   const h = $('#hearts'); if (!h) return; const m = maxHP(); HP = Math.min(HP, m);
   h.innerHTML = Array.from({ length: m }, (_, i) => `<svg viewBox="0 0 24 22" width="20" height="18"><path d="M12 21 L2.5 11.5 A5.5 5.5 0 0 1 12 4 A5.5 5.5 0 0 1 21.5 11.5Z" fill="${i < HP ? '#e5483a' : '#e3d8c6'}" stroke="#8a1f28" stroke-width="1.5"/></svg>`).join('') + `<b class="lvl">Nv ${level()}</b>`;
-  const sb = $('#bshoot'), eb = $('#berase'); if (sb) sb.hidden = !has(4); if (eb) eb.hidden = !has(6);
+  const sb = $('#bshoot'), eb = $('#berase'); if (sb) { sb.hidden = false; sb.classList.toggle('ball', !has(4)); } if (eb) eb.hidden = !has(6);
   const l = level(); if (l > S.lvlSeen) { for (let k = S.lvlSeen + 1; k <= l; k++) if (POWERS[k - 1]) setTimeout(() => powerBanner(k), (k - S.lvlSeen) * 900); S.lvlSeen = l; save(); }
 }
 function powerBanner(k) { const p = POWERS[k - 1]; const d = $('#powerb'); d.innerHTML = `<small>¡Subiste al nivel ${k}! Nuevo poder</small><b>${p.n}</b><span>${p.d}</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); snd('magic', .6); setTimeout(() => d.hidden = true, 3800); }
+let shotCool = 0;
 function shoot() {
-  if (!has(4)) return; ac();
+  if (P.t < shotCool) return; ac(); const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
   const dual = has(7), dirs = dual ? [-.08, .08] : [0];
-  dirs.forEach(a => SHOTS.push({ x: P.x + P.face * 30, y: P.y - 60 * P.grav, vx: P.face * 900, vy: a * 900, life: .9, el: null }));
+  if (R.on) { dirs.forEach(a => R.shots.push({ x: R.x + R.face * 20, y: R.y - 30 * R.grav, vx: R.face * (pen ? 900 : 650), vy: a * 900, life: pen ? .9 : .6, ball: !pen })); snd('sling', .45, 1.4); return; }
+  dirs.forEach(a => SHOTS.push({ x: P.x + P.face * 30, y: P.y - 60 * P.grav, vx: P.face * (pen ? 900 : 650), vy: a * 900 - (pen ? 0 : 120 * P.grav), life: pen ? .9 : .6, ball: !pen, el: null }));
   snd('sling', .45, 1.4);
 }
 function shotsFrame(dt, extra) {
   const L = $('#enL'); if (!L) return;
   for (const s of SHOTS) {
+    if (!s.el && s.ball) { s.el = document.createElement('div'); s.el.className = 'spr shot'; s.el.innerHTML = '<svg viewBox="-12 -12 24 24" width="24" height="24" style="left:-12px;top:-12px"><circle r="10" fill="#f4efe6" stroke="#3b2416" stroke-width="2"/><path d="M-6 -4 L2 0 L-2 6 M3 -7 L6 2" stroke="#b9ad9a" stroke-width="1.5" fill="none"/></svg>'; L.appendChild(s.el); }
+    if (s.ball) s.vy += 600 * dt * P.grav;
     if (!s.el) { s.el = document.createElement('div'); s.el.className = 'spr shot'; s.el.innerHTML = '<svg viewBox="0 0 60 14" width="60" height="14" style="left:-30px;top:-7px"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg>'; L.appendChild(s.el); }
     s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; extra && extra(s);
     if (s.life <= 0 || solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) s.dead = true;
@@ -3621,7 +3673,18 @@ function roomBossSetup() {
   R.mobs.forEach((m, i) => { m.el = document.createElement('div'); m.el.className = 'rspr rmob'; m.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="72" height="54" style="left:-36px;top:-48px">${EART.borron.s}</svg>`; L.appendChild(m.el); });
   if (R.boss) { const c = PLAT_COL[gi % 6], d = document.createElement('div'); d.className = 'rspr rboss'; d.innerHTML = `<div class="bname">Jefe Borrón ${GAME_BOSS[gi]}</div><div class="bhp"><i></i></div><svg viewBox="-100 -170 200 180" width="140" height="126" style="left:-70px;top:-120px">${bossArt(c)}</svg>`; L.appendChild(d); R.boss.el = d; }
 }
+function roomShots(dt) {
+  const L = $('#rext'); R.shots = R.shots || [];
+  for (const s of R.shots) {
+    if (!s.el) { s.el = document.createElement('div'); s.el.className = 'rspr shot'; s.el.innerHTML = '<svg viewBox="-12 -12 24 24" width="20" height="20" style="left:-10px;top:-10px"><circle r="10" fill="#f4efe6" stroke="#3b2416" stroke-width="2"/></svg>'; L.appendChild(s.el); }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; s.el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    for (const m of R.mobs || []) if (m.alive && Math.abs(s.x - m.x) < 26 && Math.abs(s.y - (R.floor - 16 * R.grav)) < 30) { m.alive = false; m.el.style.display = 'none'; s.life = 0; snd('pop', .5, .8); }
+    if (R.boss && R.boss.hp > 0 && Math.abs(s.x - R.boss.x) < 60 && Math.abs(s.y - (R.boss.y - 55 * R.grav)) < 60) { s.life = 0; roomBossHit(1); }
+  }
+  R.shots = R.shots.filter(s => { if (s.life <= 0) { s.el && s.el.remove(); return false; } return true; });
+}
 function roomEnemies(dt) {
+  roomShots(dt);
   const g = R.grav, kx = (x) => Math.sign(R.x - x);
   const pb = () => ({ x: R.x - 14, y: g > 0 ? R.y - 50 : R.y, w: 28, h: 50 });
   const rhurt = (x) => { if (P.t < INV) return; if (has(3) && SHIELD === 0) { SHIELD = P.t + 12; INV = P.t + 1; toast('¡El escudo te protegió!'); return; } HP--; INV = P.t + 1.6; heartsUI(); snd('wrong', .7, .8); R.vy = -500 * g; R.vx = kx(x) * 400; if (HP <= 0) { HP = maxHP(); heartsUI(); R.x = EXX + 70; R.y = R.floor; R.vy = 0; INV = P.t + 2; toast('¡Ups! Vuelves al comienzo del nivel'); roomBossSetup(); } };
