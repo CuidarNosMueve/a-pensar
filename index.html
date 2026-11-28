@@ -661,6 +661,7 @@ body.room #daily,body.modal #daily{display:none}
     <button class="hb" id="hShop" aria-label="Tienda"><span class="hi" style="background:#c0392b"><svg viewBox="0 0 24 24"><path d="M5 9 H19 L18 20 H6Z M9 9 V7 a3 3 0 0 1 6 0 V9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></span>Tienda</button>
     <button class="hb" id="hTools" aria-label="Mochila"><span class="hi" style="background:#2aa58c"><svg viewBox="0 0 24 24"><path d="M6 9 a6 6 0 0 1 12 0 V20 H6Z M9 14 H15 M10 5 a2 2 0 0 1 4 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Mochila</button>
     <button class="hb" id="hHelp" aria-label="Ayuda"><span class="hi" style="background:#5b2a6e"><svg viewBox="0 0 24 24"><path d="M9 9 a3 3 0 1 1 4.2 2.8 c-.8.4-1.2 1-1.2 2 M12 18 v.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>Ayuda</button>
+    <button class="hb" id="hUpd" aria-label="Actualizar"><span class="hi" style="background:#2f7cf6"><svg viewBox="0 0 24 24"><path d="M19 12 a7 7 0 1 1 -2.6 -5.4 M19 4 v5 h-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Actualizar</button>
     <button class="hb" id="hMenu" aria-label="Menú"><span class="hi" style="background:#3a2a1e"><svg viewBox="0 0 24 24"><path d="M5 7 H19 M5 12 H19 M5 17 H19" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>Menú</button>
    </div>
   </div>
@@ -2179,8 +2180,8 @@ const ease = (p) => 1 - Math.pow(1 - p, 3);
 function render() {
   VW = innerWidth; VH = innerHeight; Z = window.__zoom || clampN(Math.min(VW / 1100, VH / 760), 0.55, 1.1);
   const [x0, y0, x1, y1] = MAPS[MAP].bounds;
-  const tx = P.x + P.face * 120, ty = P.y - (P.grav > 0 ? 120 : -20);
-  camX += (tx - camX) * 0.1; camY += (ty - camY) * 0.1;
+  const tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10);
+  camX += (tx - camX) * 0.35; camY += (ty - camY) * 0.12;
   camX = clampN(camX, x0 + VW / 2 / Z, Math.max(x0 + VW / 2 / Z, x1 - VW / 2 / Z));
   if (MAP === 'world') camY = Math.min(camY, -0.3 * VH / Z); else camY = clampN(camY, y0 + VH / 2 / Z, y1 - VH / 2 / Z + 40);
   elWorld.style.transform = `translate(${VW / 2 - camX * Z}px, ${VH / 2 - camY * Z}px) scale(${Z})`;
@@ -2741,7 +2742,10 @@ function openMenu() {
   $('#m5', m).onclick = () => openHelp(false);
   $('#m6', m).onclick = resetChar;
   $('#m7', m).onclick = openPin;
-  $('#m8', m).onclick = async () => {
+  $('#m8', m).onclick = updateApp;
+}
+async function updateApp() {
+  {
     toast('Actualizando…');
     posKeep(true);
     try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch (e) { }
@@ -2814,7 +2818,9 @@ function openParents() {
     <div class="plist">${GAMES.map(g => `<div class="prow" data-g="${g.id}"><span class="pn">${g.name}</span><button class="stp" data-d="-5">−5</button><button class="stp" data-d="-1">−</button><input type="range" min="0" max="50" step="1" value="${lv[g.id]}"><button class="stp" data-d="1">+</button><button class="stp" data-d="5">+5</button><b class="pv">${lv[g.id]}</b></div>`).join('')}</div>
     <div class="prow all"><span class="pn">Todos los juegos</span><button class="btn ghost sm" id="a0">Poner en 0</button><button class="btn ghost sm" id="a50">Completar todo</button></div>
     <div class="pcoins"><div><span class="pn">Monedas</span><small id="pt"></small></div><button class="stp" id="cm">−10</button><b id="pc"></b><button class="stp" id="cp">+10</button><label class="chk"><input type="checkbox" id="pauto" checked> según niveles</label></div>
+    <div class="prow all"><span class="pn">Bombillos apagados sin jugar: ${(S.btOff || []).length}</span><button class="btn ghost sm" id="relight">Volver a encenderlos</button></div>
     <div class="wbtns"><button class="btn ghost" id="qc">Cancelar</button><button class="btn" id="qs">Guardar</button></div></div>`, 'center');
+  $('#relight', m).onclick = () => { S.btOff = []; save(); toast('Bombillos encendidos otra vez'); sfx.ok(); if (MAP === 'world') buildWorld(); };
   const paint = () => {
     if (auto) coins = fairCoins(tot());
     m.querySelectorAll('.prow[data-g]').forEach(r => { const id = r.dataset.g; r.querySelector('input').value = lv[id]; r.querySelector('.pv').textContent = lv[id]; });
@@ -2893,6 +2899,7 @@ function bindControls() {
   $('#hShop').onclick = () => { sfx.tap(); openShop(); };
   $('#hTools').onclick = () => { sfx.tap(); openTools(); };
   $('#hMenu').onclick = () => { sfx.tap(); openMenu(); };
+  $('#hUpd').onclick = () => { sfx.tap(); updateApp(); };
   $('#hHelp').onclick = () => { sfx.tap(); openHelp(false); };
 }
 
@@ -2999,7 +3006,7 @@ function roomFrame(dt) {
   if (fd) RF.face = fd;
   roomBody(RF, fd, fj, dt, SPEED * 0.9, plats, floor);
   // cámara
-  R.cam += (clampN(R.x - W * 0.38, 0, R.WW - W) - R.cam) * 0.12;
+  R.cam += (clampN(R.x - W * 0.5, 0, R.WW - W) - R.cam) * 0.35;
   if (wrap) wrap.style.transform = `translateX(${-R.cam}px)`;
   $('#rcam').style.transform = `translateX(${-R.cam}px)`;
   // salida: quedarse quieto encima (tubo) o junto a ella
@@ -3086,6 +3093,8 @@ document.querySelectorAll('.ctl,#bact').forEach(b => b.addEventListener('pointer
 
 /* ===== Acertijos con trampa (estilo "piensa distinto"), regados por el mapa ===== */
 if (!S.bt) S.bt = [];
+if (!S.btOff) S.btOff = [];
+const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
   const g = [[528, -130], [1145, -160], [1720, 0], [1880, -130], [2050, 0], [2535, -140], [2770, 0], [3293, -236], [3193, -126], [4095, -240], [3888, 0], [4540, -140]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
@@ -3093,16 +3102,16 @@ const BT_SPOTS = (() => {
   g.push([3300, -3100, 1], [4650, -3100, 1]);
   return g.map(([x, y, up]) => ({ x, y, up: !!up }));
 })();
-const bulbSVG = (done) => `<svg viewBox="0 0 70 96" width="62" height="85"><g>${done ? '' : [[-1, -1], [1, -1], [-1.3, .2], [1.3, .2]].map(([a, b]) => `<path d="M${35 + a * 28} ${36 + b * 22} l${a * 9} ${b * 7}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`).join('')}
+const bulbSVG = (done, nock) => `<svg viewBox="0 0 70 96" width="62" height="85"><g>${done ? '' : [[-1, -1], [1, -1], [-1.3, .2], [1.3, .2]].map(([a, b]) => `<path d="M${35 + a * 28} ${36 + b * 22} l${a * 9} ${b * 7}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`).join('')}
   <path d="M35 8 C16 8 8 24 12 38 C15 48 24 52 24 62 L46 62 C46 52 55 48 58 38 C62 24 54 8 35 8Z" fill="${done ? '#d9d4cb' : '#ffd23f'}" stroke="#7a5a12" stroke-width="3"/>
   ${done ? '<path d="M28 62 L30 40 L35 46 L40 40 L42 62" stroke="#8a8378" stroke-width="2.5" fill="none" stroke-linejoin="round"/>' : ''}<path d="M26 22 Q30 16 36 15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
   <rect x="24" y="62" width="22" height="16" rx="4" fill="#9aa3ad" stroke="#4b5560" stroke-width="2.5"/><path d="M24 69 H46" stroke="#4b5560" stroke-width="2"/>
-  ${done ? '<circle cx="54" cy="70" r="13" fill="#34c759" stroke="#fff" stroke-width="3"/><path d="M48 70 l4 4 l8 -9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : '<text x="35" y="46" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="26" fill="#7a5a12">?</text>'}</g></svg>`;
+  ${done && nock ? '' : done ? '<circle cx="54" cy="70" r="13" fill="#34c759" stroke="#fff" stroke-width="3"/><path d="M48 70 l4 4 l8 -9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : '<text x="35" y="46" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="26" fill="#7a5a12">?</text>'}</g></svg>`;
 function btMount() {
   BT_SPOTS.forEach((p, i) => {
-    const d = document.createElement('div'); d.className = 'spr btb' + (S.bt.includes(i) ? ' done' : ''); d.id = 'btb' + i;
+    const d = document.createElement('div'); d.className = 'spr btb' + (btIsOff(i) ? ' done' : ''); d.id = 'btb' + i;
     d.style.transform = `translate(${p.x}px, ${p.up ? p.y + 70 : p.y - 120}px)`;
-    d.innerHTML = `<div class="btin${p.up ? ' up' : ''}">${bulbSVG(S.bt.includes(i))}</div>`;
+    d.innerHTML = `<div class="btin${p.up ? ' up' : ''}">${bulbSVG(btIsOff(i), !S.bt.includes(i))}</div>`;
     elWorld.appendChild(d);
   });
 }
@@ -3113,7 +3122,7 @@ function btTrigger() {
     const p = BT_SPOTS[i];
     if (p.up !== (P.grav < 0)) continue;
     const dy = (p.y - P.y) * P.grav;
-    if (Math.abs(P.x - p.x) < 44 && dy > 10 && dy < 120) { btCool = P.t + 1.5; P.vy = 0; snd('pop', .6) || (tone(990, .08, 'sine', .1), tone(1320, .12, 'sine', .08, .08)); const b = $('#btb' + i); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } setTimeout(() => S.bt.includes(i) ? btAskAgain(i) : openBT(i), 220); return; }
+    if (Math.abs(P.x - p.x) < 44 && dy > 10 && dy < 120) { btCool = P.t + 1.5; P.vy = 0; snd('pop', .6) || (tone(990, .08, 'sine', .1), tone(1320, .12, 'sine', .08, .08)); const b = $('#btb' + i); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } if (!btIsOff(i)) setTimeout(() => btAsk(i), 220); return; }
   }
 }
 
@@ -3324,11 +3333,10 @@ const BTP = [
 ];
 function svgTop(C) { /* mantiene el sol arrastrable por encima de las montañas */ const s = C.items.find(it => it.o.drag); if (s) C.svg.appendChild(s.g); }
 
-function btAskAgain(i) {
+function btAsk(i) {
   if (modalOpen()) return;
-  snd('click', .4, .8);
-  const m = openModal(`<div class="sheet" style="align-items:center;max-width:460px"><div class="shead"><b>Acertijo ${i + 1} · ya lo resolviste</b></div><div style="display:flex;justify-content:center">${bulbSVG(true)}</div><p class="pinfo" style="text-align:center">Este bombillo está apagado porque ya lo resolviste.<br>¿Quieres volver a jugarlo?</p><div class="wbtns"><button class="btn ghost" id="no">No, seguir</button><button class="btn" id="si">Sí, otra vez</button></div></div>`, 'center');
-  $('#no', m).onclick = () => { sfx.tap(); closeModal(); };
+  const m = openModal(`<div class="sheet" style="align-items:center;max-width:460px"><div class="shead"><b>Acertijo ${i + 1}</b></div><div style="display:flex;justify-content:center">${bulbSVG(false)}</div><p class="pinfo" style="text-align:center">¿Quieres jugar este acertijo?<br><small>Si dices que no, el bombillo se apaga y no vuelve a preguntar.</small></p><div class="wbtns"><button class="btn ghost" id="no">No, apagarlo</button><button class="btn" id="si">Sí, jugar</button></div></div>`, 'center');
+  $('#no', m).onclick = () => { sfx.tap(); closeModal(); if (!S.btOff.includes(i)) S.btOff.push(i); save(); const b = $('#btb' + i); if (b) { b.classList.add('done'); b.querySelector('.btin').innerHTML = bulbSVG(true, true); } tone(300, .15, 'sine', .08); };
   $('#si', m).onclick = () => { sfx.tap(); closeModal(); setTimeout(() => openBT(i), 120); };
 }
 
