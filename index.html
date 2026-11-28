@@ -669,6 +669,15 @@ const ART = {
   egg: () => `<ellipse cx="50" cy="53" rx="24" ry="31" fill="#fbf1de"/><ellipse cx="42" cy="42" rx="7" ry="11" fill="#fff" opacity=".8"/>`,
   arrow: (it) => `<path d="M50 14 L76 44 L59 44 L59 86 L41 86 L41 44 L24 44Z" fill="${it.c || C.violeta}"/>`,
   L: (it) => { const c = it.c || C.turq, d = shade(c, -0.3); return [[0, 0], [0, 1], [0, 2], [1, 2]].map(([x, y]) => `<rect x="${30 + x * 20}" y="${20 + y * 20}" width="20" height="20" fill="${c}" stroke="${d}" stroke-width="2"/>`).join(''); },
+  quad: (it) => {
+    const c = it.c || '#3a2a1e', Q = [[34, 34], [66, 34], [66, 66], [34, 66]];
+    const fr = it.f === 'circle' ? `<circle cx="50" cy="50" r="36" fill="#fffaf0" stroke="${c}" stroke-width="5"/>` : it.f === 'hex' ? `<polygon points="${polyPts(6, 38, 50, 50)}" fill="#fffaf0" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>` : `<rect x="14" y="14" width="72" height="72" rx="4" fill="#fffaf0" stroke="${c}" stroke-width="5"/>`;
+    const cr = `<path d="M50 14 L50 86 M14 50 L86 50" stroke="${c}" stroke-width="4"/>`;
+    const QT = Q;
+    const dot = it.q == null ? '' : `<circle cx="${QT[it.q][0]}" cy="${QT[it.q][1]}" r="8" fill="${it.dc || '#1b1416'}"/>`;
+    const st = it.q2 == null ? '' : `<polygon points="${starPts(9, 4, QT[it.q2][0], QT[it.q2][1])}" fill="#c0392b"/>`;
+    return fr + cr + dot + st;
+  },
   dots: (it) => DOTLAY[it.n].map(i => dropPath(DOTPOS[i][0], DOTPOS[i][1] + 2, 0.82, it.c || C.marino)).join(''),
 };
 const FLOATS = { boat: true, duck: true, cork: true, leaf: true, ball: true, stone: false, key: false, coin: false, anchor: false };
@@ -680,10 +689,11 @@ function drawItem(it) {
 function itemKey(it) {
   const sym = { circle: 1, square: 4, hex: 6 }; // simetría de rotación (en múltiplos de 90° se ignora)
   let r = (((it.r || 0) % 360) + 360) % 360;
+  if (it.k === 'quad') r = 0;
   if (it.k === 'circle' || it.k === 'dots' || ['stone', 'key', 'cork', 'coin', 'leaf', 'anchor', 'ball', 'egg', 'duck'].includes(it.k)) r = 0;
   if (it.k === 'square') r = r % 90;
   const mirrorMatters = ['fish', 'L', 'boat', 'duck'].includes(it.k);
-  return [it.k, it.c || '', it.s ?? 1, r, mirrorMatters ? !!it.m : false, !!it.h, it.n || 0].join('|');
+  return [it.k, it.c || '', it.s ?? 1, r, mirrorMatters ? !!it.m : false, !!it.h, it.n || 0, it.f || '', it.q ?? '', it.q2 ?? '', it.dc || ''].join('|');
 }
 
 /* ---------- utilidades de opciones ---------- */
@@ -701,11 +711,15 @@ const PATS = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 1], [0, 0, 1, 1
 
 function genSeq(L, R) {
   let type;
-  if (L <= 8) type = 'pat1';
-  else if (L <= 20) type = R.pick(['pat1', 'dots', 'rot', 'pat2']);
-  else if (L <= 35) type = R.pick(['pat2', 'rot2', 'dots2', 'size']);
-  else type = R.pick(['pat3', 'rot2', 'dots2', 'pat2', 'size']);
-  const shown = L <= 20 ? 6 : 7;
+  if (L <= 6) type = 'pat1';
+  else if (L <= 12) type = R.pick(['pat1', 'pat2']);
+  else if (L <= 18) type = R.pick(['dots', 'rot', 'pat2']);
+  else if (L <= 24) type = R.pick(['quad1', 'rot', 'pat2']);
+  else if (L <= 30) type = R.pick(['quad1', 'rot2', 'dots2', 'size']);
+  else if (L <= 38) type = R.pick(['quad2', 'quad1', 'pat3', 'rot2']);
+  else if (L <= 44) type = R.pick(['quad2', 'quad3']);
+  else type = R.pick(['quad3', 'quad4']);
+  const shown = L <= 20 ? 6 : type && type.startsWith('quad') ? 6 : 7;
   const mid = L > 30 && R() < 0.5;
   let f, alt;
   const pat = (easy) => R.pick(easy ? PATS_EASY : PATS);
@@ -738,6 +752,23 @@ function genSeq(L, R) {
     const cs = R.sample(PAL, 2), r0 = R.pick([0, 90, 180]);
     f = (i) => ({ k, c: type === 'rot2' ? cs[i % 2] : C.violeta, r: r0 + step * i, s: 0.85 });
     alt = (a) => [{ ...a, r: a.r + step }, { ...a, r: a.r - step }, { ...a, r: a.r + 180 }, { ...a, c: a.c === cs[0] ? cs[1] : cs[0] }, { ...a, m: true }];
+  } else if (type.startsWith('quad')) {
+    const dir = R.pick([1, -1]), q0 = R.int(4), ink = '#3a2a1e';
+    const frames = type === 'quad1' ? [R.pick(['circle', 'square'])] : type === 'quad3' ? R.shuffle(['circle', 'square', 'hex']) : R.shuffle(['circle', 'square']);
+    const step = type === 'quad4' ? R.pick([1, 2]) * dir : dir;
+    const q2d = -dir, q20 = (q0 + 2) % 4, dcs = [C.marino, C.rojo];
+    f = (i) => {
+      const it = { k: 'quad', f: frames[i % frames.length], q: (((q0 + step * i) % 4) + 4) % 4, c: ink };
+      if (type === 'quad4') { it.q2 = (((q20 + q2d * i) % 4) + 4) % 4; if (it.q2 === it.q) it.q2 = (it.q2 + 1) % 4; }
+      if (type === 'quad3' && L > 46) it.dc = dcs[i % 2];
+      return it;
+    };
+    alt = (a) => {
+      const o = [0, 1, 2, 3].filter(q => q !== a.q).map(q => ({ ...a, q }));
+      ['circle', 'square', 'hex'].filter(x => x !== a.f && (type === 'quad3' || x !== 'hex')).forEach(fx => { o.push({ ...a, f: fx }); o.push({ ...a, f: fx, q: (a.q + 1) % 4 }); });
+      if (a.q2 != null) o.push({ ...a, q2: (a.q2 + 1) % 4 === a.q ? (a.q2 + 2) % 4 : (a.q2 + 1) % 4 }, { ...a, q: a.q2, q2: a.q });
+      return o;
+    };
   } else { // size
     const cs = R.sample(PAL, 2), szs = [0.5, 0.72, 0.95], k = R.pick(['boat', 'fish', 'circle', 'star']);
     f = (i) => ({ k, c: cs[i % 2], s: szs[i % 3] });
