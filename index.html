@@ -2278,6 +2278,7 @@ function landed() {
 /* ---------- bucle ---------- */
 let last = 0;
 function frame(ts) {
+  requestAnimationFrame(frame);
   const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts;
   P.t += dt;
   if (!P.lock && !modalOpen()) physics(dt);
@@ -2286,9 +2287,8 @@ function frame(ts) {
   if (MAP === 'world' && !modalOpen() && elWorld) enemiesFrame(dt);
   if (MAP === 'world' && !modalOpen()) { worldDamageFrame(); if ((P.t * 4 | 0) % 4 === 0) ritualCheck(); }
   if (R.on) roomFrame(dt);
-  if (typeof ARENA !== 'undefined' && ARENA.on) arenaFrame(dt);
-  if (typeof w3Frame === 'function') w3Frame(dt);
-  if (typeof mpTick === 'function') mpTick();
+  try { if (typeof ARENA !== 'undefined' && ARENA.on) arenaFrame(dt); } catch (e) { reportErr(e); }
+  try { if (typeof w3Frame === 'function') w3Frame(dt); if (typeof mpTick === 'function') mpTick(); } catch (e) { reportErr(e); }
   posKeep();
   triggers();
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
@@ -2297,7 +2297,7 @@ function frame(ts) {
   render(dt);
   BABY.update(dt);
   FX.update(dt);
-  requestAnimationFrame(frame);
+  /* loop at top */
 }
 const anims = [];
 const tween = (d, u, done) => anims.push({ t: 0, d, u, done });
@@ -2548,6 +2548,8 @@ function posRestore() {
 }
 addEventListener('pagehide', () => posKeep(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
+
+function reportErr(e) { if (reportErr.n > 3) return; reportErr.n = (reportErr.n || 0) + 1; console.error(e); try { toast('Ups: ' + (e && e.message || e)); } catch (x) { } }
 
 /* ===== Ventanas: actividades, premios, tienda, lecturas, bebé ===== */
 const elModal = () => $('#modal');
@@ -4590,7 +4592,7 @@ function aHit(B, n = 1) {
   if (P.t < (B.inv || 0)) return false;
   B.inv = P.t + .6; ARENA.hp -= n; snd('boom_small', .55, 1.2); shakeHUD(); setMood(P, 'laugh', 1.2);
   const fx = aEnt('apuff', '<i></i><i></i><i></i><i></i><i></i>'); fx.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => fx.remove(), 600);
-  if (ARENA.hp <= 0) setTimeout(() => arenaEnd(true), 500);
+  if (ARENA.hp <= 0) setTimeout(() => { try { arenaEnd(true); } catch (e) { reportErr(e); ARENA.done = false; ARENA.on = true; arenaForceClose(); } }, 500);
   return true;
 }
 /* proyectiles de los malos */
@@ -4661,7 +4663,7 @@ function arenaEnd(won, quit) {
   if (id === 'final') S.fWins++; else S.mb[id] = true;
   S.coins += coins; save(); updateHUD();
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
-  const c = $('#acard'); c.hidden = false;
+  const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
   c.innerHTML = `<div class="act2 win"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
   $('#aok', c).onclick = () => { sfx.tap(); c.hidden = true; close(); };
 }
@@ -4670,6 +4672,7 @@ function arenaEnd(won, quit) {
 function arenaFrame(dt) {
   const A = ARENA; if (!A.on) return; A.tick++;
   const p = A.p, k = A.k, W = A.W;
+  if (A.started && !A.done && A.hp <= 0) { A.endT = (A.endT || 0) + dt; if (A.endT > 1.2) arenaEnd(true); }
   if (A.msgT && P.t > A.msgT) { $('#amsg').hidden = true; A.msgT = 0; }
   if (A.started && !A.done) {
     const SP = 560 * k / .72 * spdMul(), dir = axis();
@@ -4997,6 +5000,8 @@ aHit = function (B, n = 1) {
   if (A.hp > 0 && A.phHits >= A.phNeed) setTimeout(() => { if (A.on && !A.done) finalPhase(A, A.ph + 1); }, 700);
   return true;
 };
+
+function arenaForceClose() { const A = ARENA, a = $('#arena'); if (a) { a.hidden = true; a.className = ''; } A.on = false; A.done = true; document.body.classList.remove('arena'); P.lock = false; if (typeof gatesRefresh === 'function') try { gatesRefresh(); } catch (e) { } }
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
