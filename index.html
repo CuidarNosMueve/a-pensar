@@ -633,6 +633,18 @@ body.room #daily,body.modal #daily{display:none}
 .albgrid.canje{max-height:50vh;overflow:auto;padding:6px}.albgrid.canje .stk{border-style:solid;cursor:pointer}
 .chest{align-items:center;text-align:center}.chestbox{position:relative;display:flex;justify-content:center;align-items:center}.chestbox .lid{transform-origin:50% 44%;animation:lidUp .6s .2s forwards}
 @keyframes lidUp{to{transform:translateY(-14px) rotate(-12deg)}}
+.glide::before{content:"";position:absolute;left:-52px;top:-250px;width:104px;height:90px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'><path d='M4 44 Q50 -6 96 44 Q83 36 70 44 Q57 36 44 44 Q31 36 18 44 Q11 38 4 44Z' fill='%23e5483a' stroke='%233b2416' stroke-width='4' stroke-linejoin='round'/><path d='M50 44 V84' stroke='%233b2416' stroke-width='4'/></svg>") center/contain no-repeat;z-index:3}
+/* pintar con el dedo */
+#paintpad{position:absolute;inset:0;z-index:9;touch-action:none;cursor:crosshair}
+#paintpad[hidden],#paintbar[hidden]{display:none}
+body.painting #joyzone,body.painting #joy,body.painting #bj,body.painting #bact,body.painting #bshoot,body.painting #daily{display:none!important}
+#paintbar{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;background:#fffcf6;border:3px solid #3b2416;border-radius:22px;box-shadow:0 6px 0 rgba(59,36,22,.2),0 12px 26px rgba(26,14,4,.3);font-family:Nunito,system-ui;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#paintbar>b{font-family:"Archivo Black";font-size:18px;color:#3b2416;margin-right:4px}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid #3b2416;box-shadow:0 3px 0 #3b2416}
+.pcol.on{transform:scale(1.2);box-shadow:0 0 0 4px #fffcf6,0 0 0 7px #3b2416}
+.pgrosor{display:flex;gap:4px;margin-left:6px}.pgrosor button{width:40px;height:40px;border-radius:12px;border:2px solid #3b2416;background:#fff;display:flex;align-items:center;justify-content:center}.pgrosor button.on{background:#f2c14e}.pgrosor i{display:block;border-radius:50%;background:#3b2416}
+.pleft{font-family:"Archivo Black";color:#8a7a68;min-width:52px;text-align:center}
+#paintbar .btn{min-height:44px;padding:0 18px;background:#3f9a4a}
 
 </style>
 </head>
@@ -2117,11 +2129,12 @@ function physics(dt) {
   const sp = SPEED * RUN * (1 - m * 0.45) * (typeof spdMul === 'function' ? spdMul() : 1);
   P.vx += ((dir * sp) - P.vx) * Math.min(1, dt * (m > 0.2 ? 3 : 14));
   if (Math.abs(dir) > .05) P.face = Math.sign(dir);
-  if (P.ground) P.dj = false;
+  if (P.ground) P.dj = 0;
   if (keys.j && P.ground) { P.vy = -JUMP * P.grav * (1 - m * 0.35) * (typeof jmpMul === 'function' ? jmpMul() : 1); P.ground = null; snd('jump', .35, .9 + Math.random() * .2) || sfx.tap(); }
-  else if (keys.j && !P.dj && has(2)) { P.dj = true; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
+  else if (keys.j && (P.dj || 0) < (has(2) ? 1 : 0) + (has(8) ? 1 : 0)) { P.dj = (P.dj || 0) + 1; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
   keys.j = false;
   P.vy += G * P.grav * dt;
+  { const gl = has(9) && keys.jh && !P.ground && P.vy * P.grav > 0; if (gl && P.vy * P.grav > 230) P.vy = 230 * P.grav; if (elPlayer) elPlayer.classList.toggle('glide', !!gl); }
   P.vy = clampN(P.vy, -1600, 1600);
   // eje x
   P.x += P.vx * dt;
@@ -2309,6 +2322,7 @@ function setExpr(el, e) { if (el.dataset.ex !== e) el.dataset.ex = e; }
 /* ---------- disparadores ---------- */
 function setAction(label, fn) { actionFn = fn; if (label && elAction.dataset.l !== label) { elAction.dataset.l = label; $('#actL').textContent = label; } }
 const DWELL = 0.7;
+const WATERG = { x: 3500, y: 2, w: 360, h: 10, id: 'water', oneway: true };
 let dwellT = 0, dwellKey = null, dwellWant = null;
 function dwell(key, fn) { dwellWant = { key, fn }; }
 function triggers() {
@@ -2351,6 +2365,7 @@ function triggers0() {
   if (!(P.dwellBlock > P.t) && hit(b, { x: 4656, y: -2060, w: 26, h: 150 })) enterAct(6);
   toolTriggers(g);
   // agua
+  if (has(10) && P.x > 3500 && P.x < 3860 && P.grav > 0 && P.y >= 2 && P.y < 80 && P.vy >= 0) { P.y = 2; P.vy = 0; P.ground = WATERG; if (!P.wet) { P.wet = true; splash(); } } else P.wet = false;
   if (P.x > 3500 && P.x < 3860 && P.y > 60 && P.grav > 0) { splash(); P.x = 3460; P.y = -10; P.vy = 0; HP--; heartsUI(); INV = P.t + 1.5; if (HP <= 0) die(); }
   // remolino de gravedad
   if (P.grav > 0 && Math.hypot(P.x - 5300, P.y - 50 - -2860) < 70) { P.grav = -1; P.y -= P.h; P.vy = -300; tone(200, .5, 'sine', .1); tone(400, .5, 'sine', .08, .1); }
@@ -2991,7 +3006,7 @@ function roomFrame(dt) {
   const dir = axis();
   if (Math.abs(dir) > .05) R.face = Math.sign(dir);
   const jp = keys.j; keys.j = false;
-  if (R.ground) R.dj = false; const dj = jp && !R.ground && !R.dj && has(2); if (dj) { R.dj = true; R.vy = -RJUMP * .85 * R.grav; }
+  if (R.ground) R.dj = 0; const dj = jp && !R.ground && (R.dj || 0) < (has(2) ? 1 : 0) + (has(8) ? 1 : 0); if (dj) { R.dj = (R.dj || 0) + 1; R.vy = -RJUMP * .85 * R.grav; }
   roomBody(R, dir, jp, dt, SPEED * RUN * 0.8, plats, floor);
   if (jp && !R.ground) snd('jump', .3, 1.1);
   if (R.ground && R.land === P.t && R.ground !== 'floor') snd('land', .25, 1.2);
@@ -3618,14 +3633,20 @@ const POWERS = [
   { n: 'Corazón de oro', d: 'Un corazón más' },
   { n: 'Borrador mágico', d: 'Borra a todos los malos de la pantalla' },
   { n: 'Gran idea', d: 'Un corazón más y lápices dobles (necesita el lápiz)' },
+  { n: 'Triple salto', d: 'Un salto más en el aire (necesita el doble salto)' },
+  { n: 'Paraguas planeador', d: 'Mantén SALTAR al caer y bajas despacito' },
+  { n: 'Botas de agua', d: 'Caminas sobre el agua sin hacerte daño' },
+  { n: 'Segunda oportunidad', d: 'Si pierdes todos los corazones, revives ahí mismo (cada 90 s)' },
+  { n: 'Lápices triples', d: 'Lanzas tres lápices a la vez (necesita Gran idea)' },
+  { n: 'Borrador rápido', d: 'El borrador mágico se recarga en 8 s (necesita el borrador)' },
 ];
 const pts = () => totalDone() + Object.keys(S.boss).length * 5;
 const level = () => { let l = 1; LVL_PTS.forEach((p, i) => { if (pts() >= p) l = i + 1; }); return l; };
 if (!S.pw) { S.pw = []; const l0 = level(); for (let k = 2; k <= l0; k++) S.pw.push(k); save(); }
 const has = (n) => S.pw.includes(n);
-const POW_PRICE = { 2: 100, 4: 120, 3: 180, 5: 250, 6: 400, 7: 600 };
-const POW_REQ = { 7: 4 };
-const POW_ICON = { 2: 'M30 80 L40 50 L50 80 M50 80 L60 50 L70 80 M20 40 L40 20 L60 40 M40 40 L60 20 L80 40', 3: 'M50 15 L80 28 V52 Q80 75 50 88 Q20 75 20 52 V28Z', 4: 'M20 78 L70 28 L80 38 L30 88 Z M70 28 L78 20 L88 30 L80 38', 5: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z', 6: 'M22 60 L52 30 L78 56 L48 86Z M22 60 L48 86', 7: 'M50 12 C30 12 20 28 24 44 C27 54 36 58 36 68 L64 68 C64 58 73 54 76 44 C80 28 70 12 50 12Z M38 76 H62 M40 84 H60' };
+const POW_PRICE = { 2: 100, 4: 120, 3: 180, 5: 250, 6: 400, 7: 600, 8: 200, 9: 220, 10: 150, 11: 450, 12: 700, 13: 500 };
+const POW_REQ = { 7: 4, 8: 2, 12: 7, 13: 6 };
+const POW_ICON = { 2: 'M30 80 L40 50 L50 80 M50 80 L60 50 L70 80 M20 40 L40 20 L60 40 M40 40 L60 20 L80 40', 3: 'M50 15 L80 28 V52 Q80 75 50 88 Q20 75 20 52 V28Z', 4: 'M20 78 L70 28 L80 38 L30 88 Z M70 28 L78 20 L88 30 L80 38', 5: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z', 6: 'M22 60 L52 30 L78 56 L48 86Z M22 60 L48 86', 8: 'M20 84 L30 60 L40 84 M40 84 L50 60 L60 84 M60 84 L70 60 L80 84 M26 40 L50 16 L74 40', 9: 'M14 50 Q50 6 86 50 Q74 42 62 50 Q50 42 38 50 Q26 42 14 50Z M50 50 V80 Q50 88 42 86', 10: 'M30 20 H54 V62 L80 66 Q86 70 82 82 H30Z M18 88 Q34 80 50 88 Q66 96 82 88', 11: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z M50 36 V64 M36 50 H64', 12: 'M14 30 L64 30 M14 50 L74 50 M14 70 L64 70 M64 24 L76 30 L64 36 M74 44 L86 50 L74 56 M64 64 L76 70 L64 76', 13: 'M22 60 L52 30 L78 56 L48 86Z M70 14 L62 30 L74 30 L64 46', 7: 'M50 12 C30 12 20 28 24 44 C27 54 36 58 36 68 L64 68 C64 58 73 54 76 44 C80 28 70 12 50 12Z M38 76 H62 M40 84 H60' };
 const maxHP = () => 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0) + (S.up && S.up.corazon1 ? 1 : 0) + (S.up && S.up.corazon2 ? 1 : 0) + (typeof albBonus === 'function' && albBonus(1) ? 1 : 0);
 let HP = 5, INV = 0, SHIELD = 0, ERASE = 0, SHOTS = [];
 const L3 = 'stroke="#14142a" stroke-width="3" stroke-linejoin="round"';
@@ -3740,6 +3761,7 @@ function hurt(kx) {
   if (HP <= 0) die();
 }
 function die(msg) {
+  if (has(11) && P.t > (die.cool || 0) && MAP === 'world') { die.cool = P.t + 90; HP = 3; INV = P.t + 2.5; heartsUI(); setMood(P, 'laugh', 2); puff(P.x, P.y - 40); snd('magic', .7); toast('¡Segunda oportunidad!'); return; }
   const c = CPS[S.cp] || CPS[0]; P.lock = true; setMood(P, 'scared', 1.5);
   tween(.6, p => { P.sc = 1 - p * .9; P.rot = p * 360; }, () => {
     P.x = c.x; P.y = c.y; P.grav = c.up ? -1 : 1; P.vx = P.vy = 0; P.sc = 1; P.rot = 0; P.lock = false; HP = maxHP(); INV = P.t + 2; heartsUI();
@@ -3758,7 +3780,7 @@ let shotCool = 0;
 function shoot() {
   if (P.tool && !R.on && MAP === 'world') return toolUse();
   if (P.t < shotCool) return; ac(); const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
-  const dual = has(7), dirs = dual ? [-.08, .08] : [0];
+  const dual = has(7), dirs = has(12) ? [-.12, 0, .12] : dual ? [-.08, .08] : [0];
   if (R.on) { dirs.forEach(a => R.shots.push({ x: R.x + R.face * 20, y: R.y - 30 * R.grav, vx: R.face * (pen ? 900 : 650), vy: a * 900, life: pen ? .9 : .6, ball: !pen })); snd('sling', .45, 1.4); return; }
   dirs.forEach(a => SHOTS.push({ x: P.x + P.face * 30, y: P.y - 60 * P.grav, vx: P.face * (pen ? 900 : 650), vy: a * 900 - (pen ? 0 : 120 * P.grav), life: pen ? .9 : .6, ball: !pen, el: null }));
   snd('sling', .45, 1.4);
@@ -3777,7 +3799,7 @@ function shotsFrame(dt, extra) {
   for (let i = SHOTS.length - 1; i >= 0; i--) if (SHOTS[i].dead) { if (SHOTS[i].tool) toolImpact(SHOTS[i]); SHOTS[i].el && SHOTS[i].el.remove(); SHOTS.splice(i, 1); }
 }
 function eraseAll() {
-  if (!has(6) || P.t < ERASE) return; ERASE = P.t + 20; snd('magic', .7);
+  if (!has(6) || P.t < ERASE) return; ERASE = P.t + (has(13) ? 8 : 20); snd('magic', .7);
   const fl = document.createElement('div'); fl.className = 'erasefl'; $('#app').appendChild(fl); setTimeout(() => fl.remove(), 700);
   EN.forEach(e => { if (e.alive && Math.abs(e.x - camX) < VW / Z / 2 + 50 && Math.abs(e.y - camY) < VH / Z / 2 + 50) killEnemy(e); });
   if (FINAL && Math.abs(FINAL.x - camX) < VW / Z / 2) bossHit(FINAL, 2, 'final');
@@ -3920,7 +3942,7 @@ addEventListener('pointercancel', (e) => { if (RUB === e.pointerId) RUB = null; 
 
 /* ===== Objetos que se pueden coger y usar: pintura, tomates, TNT, cañoncito, ventilador ===== */
 const TOOLS = {
-  paint: { n: 'la pintura', uses: 14, verb: 'Pintar' },
+  paint: { n: 'la pintura', uses: 100, verb: 'Pintar' },
   tomato: { n: 'los tomates', uses: 8, verb: 'Lanzar' },
   tnt: { n: 'la dinamita', uses: 3, verb: 'Lanzar' },
   minican: { n: 'el cañoncito', uses: 10, verb: 'Disparar' },
@@ -3938,15 +3960,15 @@ function toolIcon(k, col) {
 }
 P.tool = null; P.toolUses = 0; let paintI = 0;
 function toolDress() {
-  const h = elPlayer && elPlayer.querySelector('.held'); if (h && !(typeof BABY !== 'undefined' && BABY.carried)) h.innerHTML = P.tool ? `<svg viewBox="0 0 100 100" width="62" height="62" style="margin-left:22px;margin-top:22px">${toolIcon(P.tool, PAINT_COLS[paintI % PAINT_COLS.length])}</svg>` : '';
-  const b = $('#bshoot'); if (b) { b.classList.toggle('tool', !!P.tool); b.dataset.n = P.tool ? P.toolUses : ''; b.style.setProperty('--ti', P.tool ? `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${toolIcon(P.tool, PAINT_COLS[paintI % PAINT_COLS.length])}</svg>`)}")` : 'none'); }
+  const h = elPlayer && elPlayer.querySelector('.held'); if (h && !(typeof BABY !== 'undefined' && BABY.carried)) h.innerHTML = P.tool ? `<svg viewBox="0 0 100 100" width="62" height="62" style="margin-left:22px;margin-top:22px">${toolIcon(P.tool, P.tool === 'paint' ? PM.col : PAINT_COLS[paintI % PAINT_COLS.length])}</svg>` : '';
+  const b = $('#bshoot'); if (b) { b.classList.toggle('tool', !!P.tool); b.dataset.n = P.tool ? Math.max(0, Math.round(P.toolUses)) + (P.tool === 'paint' ? '%' : '') : ''; b.style.setProperty('--ti', P.tool ? `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${toolIcon(P.tool, P.tool === 'paint' ? PM.col : PAINT_COLS[paintI % PAINT_COLS.length])}</svg>`)}")` : 'none'); }
 }
 function takeTool(k) {
   const pr = toolPrice(k); if (pr) { if (S.coins < pr) { toast(`Cuesta ${pr} monedas y tienes ${S.coins}. ¡Gana niveles!`); sfx.bad && sfx.bad(); return; } S.coins -= pr; save(); updateHUD(); }
   P.tool = k; P.toolUses = TOOLS[k].uses * (upg('bolsillo') && k !== 'fan' && k !== 'tnt' ? 2 : 1); snd('pop', .55) || sfx.tap(); setMood(P, 'laugh', 1.2);
-  toast(`¡Cogiste ${TOOLS[k].n}! Usa el botón de lanzar`); toolDress();
+  toast(k === 'paint' ? '¡Cogiste la pintura! Toca el botón del tarro para pintar' : `¡Cogiste ${TOOLS[k].n}! Usa el botón de lanzar`); toolDress();
 }
-function dropTool(msg) { if (!P.tool) return; if (msg) toast(msg); P.tool = null; P.toolUses = 0; toolDress(); }
+function dropTool(msg) { if (!P.tool) return; if (PM.on) paintMode(false); if (msg) toast(msg); P.tool = null; P.toolUses = 0; toolDress(); }
 function toolTriggers(g) {
   if (MAP !== 'world' || P.grav < 0) return;
   for (const p of PROPS) {
@@ -3956,6 +3978,7 @@ function toolTriggers(g) {
   if (P.tool && !actionFn && g) setAction('Soltar', () => dropTool('Lo soltaste'));
 }
 function toolUse() {
+  if (P.tool === 'paint') { ac(); paintMode(!PM.on); return; }
   if (P.t < shotCool) return; ac();
   const k = P.tool, f = P.face, x = P.x + f * 34, y = P.y - 64;
   if (k === 'fan') {
@@ -3988,6 +4011,56 @@ function toolImpact(s) {
     if (Math.hypot(P.x - x, P.y - 40 - y) < 120 && P.t > INV) { setMood(P, 'scared', 1.5); P.vy = -500 * P.grav; P.ground = null; }
     const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
   }
+}
+
+/* ---------- pintar brochazos con el dedo ---------- */
+const PM = { on: false, col: '#e5483a', w: 22, path: null, pts: null, n: 0 };
+const BRUSH_COLS = ['#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2f7cf6', '#9b59b6', '#ff7eb6', '#fbf8f1', '#3b2416'];
+function paintLayer() {
+  let L = $('#paintL');
+  if (!L) { L = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); L.id = 'paintL'; L.setAttribute('width', '1'); L.setAttribute('height', '1'); L.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'; const b = $('#baby'); b ? elWorld.insertBefore(L, b) : elWorld.appendChild(L); }
+  return L;
+}
+function paintMode(on) {
+  PM.on = on; let pad = $('#paintpad'), bar = $('#paintbar');
+  if (!pad) {
+    pad = document.createElement('div'); pad.id = 'paintpad'; $('#app').appendChild(pad);
+    pad.addEventListener('pointerdown', (e) => { e.preventDefault(); if (P.toolUses <= 0) return; try { pad.setPointerCapture(e.pointerId); } catch (er) { } paintStart(e.clientX, e.clientY); });
+    pad.addEventListener('pointermove', (e) => { if (PM.path) paintMove(e.clientX, e.clientY); });
+    const up = () => { if (PM.path) { PM.path = null; if (P.toolUses <= 0) setTimeout(() => dropTool('Se acabó la pintura. Ve por más'), 200); } };
+    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+    bar = document.createElement('div'); bar.id = 'paintbar'; $('#hud').appendChild(bar);
+  }
+  pad.hidden = !on; bar.hidden = !on; document.body.classList.toggle('painting', on);
+  if (on) { P.lock = true; P.vx = 0; paintBar(); toast('Pinta con el dedo sobre las paredes y las cosas'); }
+  else { P.lock = false; }
+}
+function paintBar() {
+  const bar = $('#paintbar');
+  bar.innerHTML = `<b>Pintar</b>${BRUSH_COLS.map(c => `<button class="pcol ${c === PM.col ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}<span class="pgrosor"><button data-w="12" class="${PM.w === 12 ? 'on' : ''}"><i style="width:8px;height:8px"></i></button><button data-w="22" class="${PM.w === 22 ? 'on' : ''}"><i style="width:14px;height:14px"></i></button><button data-w="40" class="${PM.w === 40 ? 'on' : ''}"><i style="width:22px;height:22px"></i></button></span><span class="pleft">${Math.max(0, Math.round(P.toolUses))}%</span><button class="btn" id="pdone">Listo</button>`;
+  bar.querySelectorAll('[data-c]').forEach(b => b.onpointerdown = (e) => { e.preventDefault(); PM.col = b.dataset.c; snd('pop', .3, 1.5); paintBar(); toolDress(); });
+  bar.querySelectorAll('[data-w]').forEach(b => b.onpointerdown = (e) => { e.preventDefault(); PM.w = +b.dataset.w; snd('click', .3, 1.3); paintBar(); });
+  $('#pdone', bar).onpointerdown = (e) => { e.preventDefault(); paintMode(false); toolDress(); };
+}
+const toW = (sx, sy) => [camX + (sx - VW / 2) / Z, camY + (sy - VH / 2) / Z];
+function paintStart(sx, sy) {
+  const [x, y] = toW(sx, sy), L = paintLayer();
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', PM.col); p.setAttribute('stroke-width', PM.w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('opacity', '.93');
+  PM.pts = [[x, y], [x + .1, y]]; p.setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)} l.1 0`); L.appendChild(p); PM.path = p; PM.last = [x, y];
+  const h = p.cloneNode(); h.setAttribute('stroke', '#ffffff'); h.setAttribute('stroke-width', PM.w * .22); h.setAttribute('opacity', '.28'); h.setAttribute('transform', `translate(${-PM.w * .18} ${-PM.w * .18})`); h.setAttribute('stroke-dasharray', `${PM.w * 1.5} ${PM.w * .7}`); L.appendChild(h); PM.hl = h;
+  while (L.childNodes.length > 600) L.firstChild.remove();
+  snd('scrub', .25, 1.4);
+}
+function paintMove(sx, sy) {
+  const [x, y] = toW(sx, sy), [lx, ly] = PM.last, d = Math.hypot(x - lx, y - ly);
+  if (d < 4) return;
+  PM.pts.push([x, y]); PM.last = [x, y];
+  const dd = 'M' + PM.pts.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'); PM.path.setAttribute('d', dd); PM.hl && PM.hl.setAttribute('d', dd);
+  P.toolUses -= d * PM.w / 22 / 18; PM.n += d;
+  if (PM.n > 160) { PM.n = 0; snd('scrub', .18, 1.3 + Math.random() * .3); paintBar(); }
+  if (P.toolUses <= 0) { P.toolUses = 0; PM.path = null; paintBar(); setTimeout(() => dropTool('Se acabó la pintura. Ve por más'), 200); }
+  if (PM.pts.length > 300) { PM.path = null; paintStart(sx, sy); }
 }
 
 /* ===== Más cosas para ganar monedas: Mejoras, Álbum de stickers, Reto del día ===== */
@@ -4141,14 +4214,14 @@ const TOOL_PRICE = { paint: 3, tomato: 3, fan: 3, minican: 6, tnt: 10 };
 const toolPrice = (k) => albBonus(0) ? 0 : (TOOL_PRICE[k] || 0);
 
 /* ---------- poderes: se compran en la tienda ---------- */
-const POW_ORDER = [2, 4, 3, 5, 6, 7];
-const POW_COL = { 2: '#2f7cf6', 3: '#c58f57', 4: '#f2c14e', 5: '#e2b64e', 6: '#ff7eb6', 7: '#f3d23c' };
-function powIcon(k) { return `<circle cx="50" cy="50" r="44" fill="#fff3c4" stroke="#3b2416" stroke-width="4"/><path d="${POW_ICON[k]}" fill="${k === 2 ? 'none' : POW_COL[k]}" stroke="${k === 2 ? POW_COL[k] : '#3b2416'}" stroke-width="${k === 2 ? 7 : 4}" stroke-linejoin="round" stroke-linecap="round"/>`; }
+const POW_ORDER = [2, 4, 3, 10, 5, 8, 9, 6, 11, 7, 13, 12];
+const POW_COL = { 2: '#2f7cf6', 3: '#c58f57', 4: '#f2c14e', 5: '#e2b64e', 6: '#ff7eb6', 7: '#f3d23c', 8: '#2f7cf6', 9: '#e5483a', 10: '#5fb3dc', 11: '#3f9a4a', 12: '#f2c14e', 13: '#ff7eb6' };
+function powIcon(k) { return `<circle cx="50" cy="50" r="44" fill="#fff3c4" stroke="#3b2416" stroke-width="4"/><path d="${POW_ICON[k]}" fill="${k === 2 || k === 8 || k === 12 ? 'none' : POW_COL[k]}" stroke="${k === 2 || k === 8 || k === 12 ? POW_COL[k] : '#3b2416'}" stroke-width="${k === 2 || k === 8 || k === 12 ? 7 : 4}" stroke-linejoin="round" stroke-linecap="round"/>`; }
 function powersHTML() {
   return `<div class="sgrid">${POW_ORDER.map(k => {
     const p = POWERS[k - 1], pr = POW_PRICE[k], own = has(k), lock = POW_REQ[k] && !has(POW_REQ[k]), can = !own && !lock && S.coins >= pr;
     return `<div class="sitem ${own ? 'has' : can ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon">${powIcon(k)}</svg><b>${p.n}</b><small class="udesc">${p.d}</small><span class="price">${coinSVG(18)} ${pr}</span>
-      ${own ? '<span class="tag">¡Lo tienes!</span>' : lock ? '<span class="tag">Primero el lápiz</span>' : can ? `<button class="sbtn buy" data-pw="${k}">Comprar</button>` : `<span class="tag">Te faltan ${pr - S.coins}</span>`}</div>`; }).join('')}</div>`;
+      ${own ? '<span class="tag">¡Lo tienes!</span>' : lock ? `<span class="tag">Primero: ${POWERS[POW_REQ[k] - 1].n}</span>` : can ? `<button class="sbtn buy" data-pw="${k}">Comprar</button>` : `<span class="tag">Te faltan ${pr - S.coins}</span>`}</div>`; }).join('')}</div>`;
 }
 function bindPowers(m) {
   m.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => {
