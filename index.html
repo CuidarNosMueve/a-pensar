@@ -2526,17 +2526,17 @@ function rewardModal(gi, lv) {
 }
 
 /* ---------- tienda ---------- */
-let shopTab = 'ropa';
+let shopTab = 'poderes';
 function openShop() {
   const o = owned(), eq = S.eq[S.char] || {};
   const cat = CATS.find(c => c.id === shopTab);
-  const items = ITEMS.filter(i => i.cat === shopTab), extra = shopTab === 'mejoras' || shopTab === 'album';
+  const items = ITEMS.filter(i => i.cat === shopTab), extra = shopTab === 'mejoras' || shopTab === 'album' || shopTab === 'poderes';
   const allLeft = ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0) + extraLeft();
   const m = openModal(`<div class="shop">
     <header class="bar"><button class="back" aria-label="Cerrar tienda">${backIcon}</button><h1>Tienda</h1><span class="pill">${coinSVG(22)} ${S.coins}</span></header>
     <p class="shopinfo">Para tenerlo todo te faltan <b>${allLeft}</b> monedas. ¡Gana niveles, completa el reto del día y llena el álbum!</p>
-    <div class="tabs"><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
-    ${shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
+    <div class="tabs"><button class="tab hot ${shopTab === 'poderes' ? 'on' : ''}" data-c="poderes">Poderes</button><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
+    ${shopTab === 'poderes' ? powersHTML() : shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
     <div class="sgrid" ${extra ? 'hidden' : ''}>${items.map(i => {
       const has = o.has(i.id), can = !has && S.coins >= i.p, worn = cat.slot && eq[cat.slot] === i.id;
       return `<div class="sitem ${has ? 'has' : can ? 'can' : 'cant'} ${i.esp ? 'esp' : ''}"><svg viewBox="0 0 100 100" class="sicon">${itemIcon(i.id)}</svg>
@@ -2544,7 +2544,7 @@ function openShop() {
         ${has ? (cat.slot ? `<button class="sbtn" data-eq="${i.id}">${worn ? 'Quitar' : 'Usar'}</button>` : `<span class="tag">En tu mochila</span>`)
           : can ? `<button class="sbtn buy" data-buy="${i.id}">Comprar</button>` : `<span class="tag">Te faltan ${i.p - S.coins}</span>`}</div>`; }).join('')}</div></div>`, 'full');
   $('.back', m).onclick = () => { closeModal(); updateHUD(); };
-  if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
+  if (shopTab === 'poderes') bindPowers(m); if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.c; sfx.tap(); openShop(); });
   m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const it = ITEM[b.dataset.buy]; if (S.coins < it.p) return; S.coins -= it.p; S.owned.push(it.id); save(); sfx.ok(); toast(`¡Compraste ${it.name}!`); if (cat.slot) { S.eq[S.char] = { ...(S.eq[S.char] || {}), [cat.slot]: it.id }; save(); dressAll(); } openShop(); updateHUD(); });
   m.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const id = b.dataset.eq; const e = { ...(S.eq[S.char] || {}) }; e[cat.slot] = e[cat.slot] === id ? undefined : id; S.eq[S.char] = e; save(); dressAll(); sfx.tap(); openShop(); updateHUD(); });
@@ -2766,7 +2766,7 @@ function helpPages() {
     { t: 'Cosas para saltar', d: 'Por el camino hay cosas fijas: pintura, tomates, un botón rojo, un ventilador, un trampolín y una caja TNT. Salta encima y mira qué le pasa a la pantalla.', a: `<g transform="translate(0 40)">${PROPS.slice(0, 4).map((p, i) => `<g transform="translate(${20 + i * 70 - p.x} ${110})">${propSVG(p)}</g>`).join('')}</g>` },
     { t: 'Para entrar', d: 'Para entrar a cada juego hay un reto ahí mismo: hundirse en el tubo, buscar la llave en las materas, dispararse con el cañón, remar, enfocar el telescopio, inflar el globo, saltar al hueco cuando se abre la tapa…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
     { t: 'Los Borrones del Desorden', d: 'Unos borrones de tinta quieren manchar el mundo para que nadie piense. Salta encima de la mayoría para vencerlos; a los voladores y a los que tienen pinchos tírales bolitas de papel con el botón de lanzar. Si te tocan pierdes un corazón; con 0 corazones vuelves a la última bandera. Al final de cada juego hay un Jefe Borrón y al final de todo, el Gran Garabato.', a: `<g transform="translate(90 150)">${EART.borron.s}</g><g transform="translate(170 150)">${EART.bolita.s}</g><g transform="translate(240 120)">${EART.tijereta.s}</g>` },
-    { t: 'Ideas = poderes', d: 'Cada nivel que ganas te da puntos de idea. Al subir de nivel ganas poderes: doble salto, escudo, lápiz lanzador (más rápido que las bolitas), corazones extra y borrador mágico.', a: `<g transform="translate(150 170) scale(.7)">${bossArt('#2f7cf6')}</g>` },
+    { t: 'Poderes en la Tienda', d: 'Cada nivel que ganas te da puntos de idea. Al subir de nivel ganas monedas. Los poderes se compran en la Tienda: doble salto, escudo, lápiz lanzador (más rápido que las bolitas), corazones y borrador mágico.', a: `<g transform="translate(150 170) scale(.7)">${bossArt('#2f7cf6')}</g>` },
     { t: 'La mochila', d: `Elige una herramienta en la Mochila y toca la pantalla para usarla. Lo que queda en el vidrio se quita frotando con el dedo (o ${fr} lo arregla). Lo que se daña en el mundo solo se arregla con cosas compradas: limpieza para manchas y cinta o curitas para lo roto.`, a: `<g transform="translate(14 30) scale(1.1)">${itemIcon('bazuca')}</g><g transform="translate(140 40)">${itemIcon('tomate')}</g><circle cx="262" cy="70" r="26" fill="none" stroke="#3a2a1e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="262" cy="70" r="5" fill="#c0392b"/>${pup(.42, 236, 96, other())}` },
     { t: 'El bebé', d: 'Si el bebé llora, sigue la flecha. No se calma solo: no puedes seguir jugando hasta que le des tetero, le cambies el pañal o lo cargues.', a: `<g transform="translate(80 50) scale(1.25)">${babySVG('cry')}</g><path d="M100 4 H130 V40 H150 L115 78 L80 40 H100Z" fill="#c0392b" transform="translate(30 0) scale(.9)"/><g transform="translate(230 70) scale(.6)">${BOTTLE}</g>` },
   ];
@@ -3615,13 +3615,17 @@ const POWERS = [
   { n: 'Doble salto', d: 'Salta otra vez en el aire' },
   { n: 'Escudo de cartón', d: 'Aguanta un golpe y se recarga solo' },
   { n: 'Lápiz lanzador', d: 'Toca el botón del lápiz para lanzarlo' },
-  { n: 'Corazón extra', d: 'Ahora tienes 6 corazones' },
+  { n: 'Corazón de oro', d: 'Un corazón más' },
   { n: 'Borrador mágico', d: 'Borra a todos los malos de la pantalla' },
-  { n: 'Gran idea', d: '7 corazones y lápices dobles' },
+  { n: 'Gran idea', d: 'Un corazón más y lápices dobles (necesita el lápiz)' },
 ];
 const pts = () => totalDone() + Object.keys(S.boss).length * 5;
 const level = () => { let l = 1; LVL_PTS.forEach((p, i) => { if (pts() >= p) l = i + 1; }); return l; };
-const has = (n) => level() >= n;
+if (!S.pw) { S.pw = []; const l0 = level(); for (let k = 2; k <= l0; k++) S.pw.push(k); save(); }
+const has = (n) => S.pw.includes(n);
+const POW_PRICE = { 2: 100, 4: 120, 3: 180, 5: 250, 6: 400, 7: 600 };
+const POW_REQ = { 7: 4 };
+const POW_ICON = { 2: 'M30 80 L40 50 L50 80 M50 80 L60 50 L70 80 M20 40 L40 20 L60 40 M40 40 L60 20 L80 40', 3: 'M50 15 L80 28 V52 Q80 75 50 88 Q20 75 20 52 V28Z', 4: 'M20 78 L70 28 L80 38 L30 88 Z M70 28 L78 20 L88 30 L80 38', 5: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z', 6: 'M22 60 L52 30 L78 56 L48 86Z M22 60 L48 86', 7: 'M50 12 C30 12 20 28 24 44 C27 54 36 58 36 68 L64 68 C64 58 73 54 76 44 C80 28 70 12 50 12Z M38 76 H62 M40 84 H60' };
 const maxHP = () => 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0) + (S.up && S.up.corazon1 ? 1 : 0) + (S.up && S.up.corazon2 ? 1 : 0) + (typeof albBonus === 'function' && albBonus(1) ? 1 : 0);
 let HP = 5, INV = 0, SHIELD = 0, ERASE = 0, SHOTS = [];
 const L3 = 'stroke="#14142a" stroke-width="3" stroke-linejoin="round"';
@@ -3747,9 +3751,9 @@ function heartsUI() {
   const h = $('#hearts'); if (!h) return; const m = maxHP(); HP = Math.min(HP, m);
   h.innerHTML = Array.from({ length: m }, (_, i) => `<svg viewBox="0 0 24 22" width="20" height="18"><path d="M12 21 L2.5 11.5 A5.5 5.5 0 0 1 12 4 A5.5 5.5 0 0 1 21.5 11.5Z" fill="${i < HP ? '#e5483a' : '#e3d8c6'}" stroke="#8a1f28" stroke-width="1.5"/></svg>`).join('') + `<b class="lvl">Nv ${level()}</b>`;
   const sb = $('#bshoot'), eb = $('#berase'); if (sb) { sb.hidden = false; sb.classList.toggle('ball', !has(4)); } if (eb) eb.hidden = !has(6);
-  const l = level(); if (l > S.lvlSeen) { for (let k = S.lvlSeen + 1; k <= l; k++) if (POWERS[k - 1]) setTimeout(() => powerBanner(k), (k - S.lvlSeen) * 900); S.lvlSeen = l; save(); }
+  const l = level(); if (l > S.lvlSeen) { for (let k = S.lvlSeen + 1; k <= l; k++) setTimeout(() => powerBanner(k), (k - S.lvlSeen) * 900); S.lvlSeen = l; save(); }
 }
-function powerBanner(k) { const p = POWERS[k - 1]; const d = $('#powerb'); d.innerHTML = `<small>¡Subiste al nivel ${k}! Nuevo poder</small><b>${p.n}</b><span>${p.d}</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); snd('magic', .6); setTimeout(() => d.hidden = true, 3800); }
+function powerBanner(k) { const bonus = 25 * k; S.coins += bonus; save(); updateHUD(); const d = $('#powerb'); d.innerHTML = `<small>¡Subiste al nivel ${k}!</small><b>+${bonus} monedas</b><span>Compra poderes en la Tienda</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); snd('magic', .6); setTimeout(() => d.hidden = true, 3800); }
 let shotCool = 0;
 function shoot() {
   if (P.tool && !R.on && MAP === 'world') return toolUse();
@@ -4092,7 +4096,7 @@ function bindUpgrades(m) {
   m.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const u = UPG.find(x => x.id === b.dataset.up); if (S.coins < u.p) return; S.coins -= u.p; S.up[u.id] = 1; save(); sfx.ok(); snd('magic', .5); toast(`¡${u.name}! ${u.d}`); if (u.id.startsWith('corazon')) { HP = maxHP(); heartsUI(); } openShop(); updateHUD(); });
 }
 /* lo que falta para tener todo (las mejoras y el álbum también cuentan) */
-function extraLeft() { return UPG.filter(u => !upg(u.id)).reduce((s, u) => s + u.p, 0) + (STK.all.length - S.alb.has.length) * 14; }
+var extraLeft = function () { return UPG.filter(u => !upg(u.id)).reduce((s, u) => s + u.p, 0) + (STK.all.length - S.alb.has.length) * 14; }
 
 /* ---------- reto del día ---------- */
 const DAILY_GOAL = 5;
@@ -4135,6 +4139,27 @@ function openChest() {
 /* ---------- cobrar por lo que se coge en el mundo ---------- */
 const TOOL_PRICE = { paint: 3, tomato: 3, fan: 3, minican: 6, tnt: 10 };
 const toolPrice = (k) => albBonus(0) ? 0 : (TOOL_PRICE[k] || 0);
+
+/* ---------- poderes: se compran en la tienda ---------- */
+const POW_ORDER = [2, 4, 3, 5, 6, 7];
+const POW_COL = { 2: '#2f7cf6', 3: '#c58f57', 4: '#f2c14e', 5: '#e2b64e', 6: '#ff7eb6', 7: '#f3d23c' };
+function powIcon(k) { return `<circle cx="50" cy="50" r="44" fill="#fff3c4" stroke="#3b2416" stroke-width="4"/><path d="${POW_ICON[k]}" fill="${k === 2 ? 'none' : POW_COL[k]}" stroke="${k === 2 ? POW_COL[k] : '#3b2416'}" stroke-width="${k === 2 ? 7 : 4}" stroke-linejoin="round" stroke-linecap="round"/>`; }
+function powersHTML() {
+  return `<div class="sgrid">${POW_ORDER.map(k => {
+    const p = POWERS[k - 1], pr = POW_PRICE[k], own = has(k), lock = POW_REQ[k] && !has(POW_REQ[k]), can = !own && !lock && S.coins >= pr;
+    return `<div class="sitem ${own ? 'has' : can ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon">${powIcon(k)}</svg><b>${p.n}</b><small class="udesc">${p.d}</small><span class="price">${coinSVG(18)} ${pr}</span>
+      ${own ? '<span class="tag">¡Lo tienes!</span>' : lock ? '<span class="tag">Primero el lápiz</span>' : can ? `<button class="sbtn buy" data-pw="${k}">Comprar</button>` : `<span class="tag">Te faltan ${pr - S.coins}</span>`}</div>`; }).join('')}</div>`;
+}
+function bindPowers(m) {
+  m.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.pw, pr = POW_PRICE[k]; if (S.coins < pr || has(k)) return;
+    S.coins -= pr; S.pw.push(k); save(); sfx.ok(); snd('magic', .6);
+    const p = POWERS[k - 1], d = $('#powerb'); d.innerHTML = `<small>¡Nuevo poder!</small><b>${p.n}</b><span>${p.d}</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); setTimeout(() => d.hidden = true, 3800);
+    if (k === 5 || k === 7) HP = maxHP(); updateHUD(); openShop();
+  });
+}
+const _extraLeft0 = extraLeft;
+extraLeft = function () { return _extraLeft0() + POW_ORDER.filter(k => !has(k)).reduce((s, k) => s + POW_PRICE[k], 0); };
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
