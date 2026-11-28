@@ -2250,6 +2250,7 @@ function strike() {
   if (!actCtx || !actCtx.playing || !$('#stage')) return;
   actCtx.strikes++; triesUI();
   const t = $('#tries'); if (t) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+  if (actCtx.strikes < 3 && GAMES[actCtx.gi].id !== 'diff' && GAMES[actCtx.gi].id !== 'maze') { actCtx.playing = false; const { lv, variant } = actCtx; setTimeout(() => { if (actCtx && $('#stage')) playLevel(lv, variant + 1); }, 900); }
   if (actCtx.strikes >= 3) { actCtx.playing = false; toast('Se acabaron las 3 oportunidades. ¡Piensa con calma y vuelve a intentarlo!'); setTimeout(() => closeActivity(), 1100); }
 }
 function closeActivity() { roomStop(); closeModal(); const c = actCtx; actCtx = null; c && c.onClose && c.onClose(); }
@@ -2264,14 +2265,15 @@ function showLevelGrid() {
   $('.back', m).onclick = () => { sfx.tap(); closeActivity(); };
   m.querySelectorAll('.lv:not([disabled])').forEach(b => b.onclick = () => { sfx.tap(); playLevel(+b.dataset.l); });
 }
-function playLevel(lv) {
+function playLevel(lv, variant = 0) {
   const { gi, upside } = actCtx, g = GAMES[gi];
-  const Pz = g.gen(lv, rng(seedFor(gi, lv)), FIGS);
+  const Pz = g.gen(lv, rng(seedFor(gi, lv) + variant * 7919), FIGS);
   const m = openModal(`<div class="act ${upside ? 'upside' : ''}">
     <header class="bar"><button class="back" aria-label="Volver a niveles">${backIcon}</button><h1>${g.name}</h1><span class="tries" id="tries"></span><span class="pill">Nivel ${lv}</span></header>
     <div class="tip">${pencil}<span>${g.tip}</span></div><div class="stage" id="stage"></div>${watchersSVG()}</div>`, 'full');
   $('.back', m).onclick = () => { sfx.tap(); showLevelGrid(); };
-  actCtx.strikes = 0; actCtx.playing = true; triesUI();
+  if (!variant) actCtx.strikes = 0; actCtx.playing = true; actCtx.lv = lv; actCtx.variant = variant; triesUI();
+  if (variant) toast('Ejercicio nuevo. ¡Piensa con calma!');
   RENDER[g.id]($('#stage'), Pz, () => { actCtx.playing = false; setTimeout(() => rewardModal(gi, lv), 400); }, lv);
 }
 
@@ -2939,17 +2941,18 @@ const ART2 = {
 
 /* ---------- motor ---------- */
 let BTC = null;
-function btTries() { const t = $('#btt'); if (!t || !BTC) return; const n = 3 - (BTC.strikes || 0); t.innerHTML = [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
+function btTries() { const t = $('#btt'); if (!t || !BTC) return; const mx = BTC.max || 3, n = mx - (BTC.strikes || 0); t.innerHTML = Array.from({ length: mx }, (_, i) => i).map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
 function btStrike() {
   const C = BTC; if (!C || C.solved) return;
   C.strikes = (C.strikes || 0) + 1; btTries();
-  if (C.strikes >= 3) { C.solved = true; setTimeout(() => { if (BTC === C) { BTC = null; closeModal(); toast('Se acabaron las 3 oportunidades. ¡Vuelve a intentarlo con calma!'); } }, 1000); }
+  if (C.strikes >= (C.max || 3)) { C.solved = true; setTimeout(() => { if (BTC === C) { BTC = null; closeModal(); toast(C.max === 1 ? 'Solo había una oportunidad. ¡Piénsalo bien y vuelve a intentarlo!' : 'Se acabaron las 3 oportunidades. ¡Vuelve a intentarlo con calma!'); } }, 1000); }
 }
 function openBT(i) {
   const m = openModal(`<div class="sheet btw"><div class="shead"><b>Acertijo ${i + 1} de ${BT_SPOTS.length}</b><button class="hintb" id="bh" aria-label="Pista">${bulbSVG(false).replace('width="62" height="85"', 'width="26" height="36"')}Pista</button><span class="tries bt" id="btt"></span><button class="xbtn" id="bx" aria-label="Cerrar">✕</button></div>
     <div class="btq" id="btq"></div><div class="btst"><svg id="bts" viewBox="0 0 800 460"></svg><div class="btmsg" id="btm" hidden></div></div>
     <div class="btbar"><span class="bthint" id="bth"></span><button class="btn ghost sm" id="brs">Reiniciar</button></div></div>`, 'center');
   const svg = $('#bts', m);
+  const P0 = BTP[i];
   const C = BTC = {
     i, m, svg, items: [], solved: false,
     q(html) { $('#btq', m).innerHTML = html; },
@@ -2979,7 +2982,7 @@ function openBT(i) {
     },
     later(f, ms) { setTimeout(() => { if (BTC === C && !C.solved) f(); }, ms); },
   };
-  const P0 = BTP[i];
+  C.max = P0.opt ? 1 : 3;
   const run = () => { C.strikes = 0; btTries(); svg.innerHTML = ''; C.items = []; C.solved = false; $('#bth', m).textContent = ''; const b = $('#btm', m); b.hidden = true; b.classList.remove('ok'); C.q(P0.q); P0.make(C); };
   $('#bx', m).onclick = () => { BTC = null; closeModal(); };
   $('#brs', m).onclick = () => { sfx.tap(); run(); };
@@ -3008,7 +3011,7 @@ function btReward(i) {
 /* ---------- los 20 acertijos ---------- */
 const optCards = (C, list, ok, okMsg) => list.forEach(([inner, lab], k) => C.add(ART2.card(inner, lab), 130 + k * (540 / Math.max(1, list.length - 1)), 230, { tap: () => k === ok ? C.win(okMsg) : C.no('Mmm… no') }));
 const BTP = [
-  { q: 'Toca el número <b>más grande</b>', h: 'No hablamos del valor… mira el tamaño.', make(C) {
+  { opt: true, q: 'Toca el número <b>más grande</b>', h: 'No hablamos del valor… mira el tamaño.', make(C) {
     [[50, 150, 120, 70], [99, 650, 110, 70], [12, 640, 360, 60], [3, 340, 260, 300]].forEach(([n, x, y, s]) => C.add(ART2.num(n, s), x, y, { tap: () => n === 3 ? C.win('¡Es el más grande de tamaño!') : C.no(n === 99 ? 'Tiene el mayor valor… pero no es el más grande' : 'Ese es pequeñito') }));
   } },
   { q: 'Ayuda al pato a llegar al agua', h: 'El pato no se mueve… ¿y si el agua va hacia él?', make(C) {
@@ -3021,7 +3024,7 @@ const BTP = [
     C.add(ART2.plant, 560, 330, { drag: true });
     C.add(`<rect x="-120" y="-90" width="240" height="180" rx="12" fill="#fff" ${LNB}/><rect x="-104" y="-74" width="208" height="148" fill="#bfe3f2"/>`, 220, 180, { tap: () => C.no('Ahí no hay nada') });
   } },
-  { q: '¿Qué pesa más: <b>1 kilo de plumas</b> o <b>1 kilo de piedras</b>?', h: 'Lee bien: los dos dicen 1 kilo.', make(C) {
+  { opt: true, q: '¿Qué pesa más: <b>1 kilo de plumas</b> o <b>1 kilo de piedras</b>?', h: 'Lee bien: los dos dicen 1 kilo.', make(C) {
     optCards(C, [[`<g transform="translate(0 -20)">${ART2.feather}</g>`, 'Plumas'], [`<g transform="translate(0 -20)">${ART2.stone}</g>`, 'Piedras'], [`<text y="0" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="64" fill="#2f7cf6">=</text>`, 'Pesan igual']], 2, '¡Un kilo es un kilo!');
   } },
   { q: 'Haz que sea de <b>noche</b>', h: 'Esconde el sol detrás de las montañas.', make(C) {
@@ -3029,7 +3032,7 @@ const BTP = [
     C.add(ART2.sun, 400, 130, { drag: true, keep: true, move: (it) => { if (it.y > 420) { sky.swap(`<rect width="800" height="460" fill="#1f2a4a"/>${[[100, 60], [300, 120], [520, 50], [700, 140], [620, 220]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('')}<circle cx="660" cy="90" r="40" fill="#f4efe6"/>`); C.win('¡Buenas noches!'); } } });
     C.bg(ART2.hills);
   } },
-  { q: 'Toca el animal <b>más lento</b>', h: 'La tortuga es lenta… pero hay alguien todavía más lento.', make(C) {
+  { opt: true, q: 'Toca el animal <b>más lento</b>', h: 'La tortuga es lenta… pero hay alguien todavía más lento.', make(C) {
     [[ICO('tortuga', 1.6), 130, 'tortuga'], [ART2.rabbit, 320, 'conejo'], [ART2.snail, 500, 'caracol'], [ICO('perro', 1.6), 680, 'perro']].forEach(([s, x, n]) => C.add(s, x, 260, { tap: () => n === 'caracol' ? C.win('¡El caracol gana… por lento!') : C.no(n === 'tortuga' ? 'Casi… hay uno más lento' : '¡Ese corre rápido!') }));
   } },
   { q: 'Despierta al gato', h: 'Debajo del cojín hay algo que hace mucho ruido.', make(C) {
@@ -3037,7 +3040,7 @@ const BTP = [
     C.add(ART2.clock, 600, 360, { drag: true, drop: (it) => { if (C.near(it, cat, 170)) { snd('ring', .6) || (tone(1400, .1, 'square', .08), tone(1400, .1, 'square', .08, .15), tone(1400, .1, 'square', .08, .3)); cat.swap(`${ICO('gato', 1.8)}<text x="40" y="-90" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="44" fill="#c0392b">!!</text>`); C.win('¡RING! Se despertó'); } } });
     C.add(ART2.pillow, 600, 370, { drag: true });
   } },
-  { q: '¿Cuántos meses tienen <b>28 días</b>?', h: 'Todos los meses tienen por lo menos 28 días.', make(C) {
+  { opt: true, q: '¿Cuántos meses tienen <b>28 días</b>?', h: 'Todos los meses tienen por lo menos 28 días.', make(C) {
     optCards(C, [['<text y="10" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="90" fill="#2f7cf6">1</text>', 'Uno'], ['<text y="10" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="90" fill="#2f7cf6">2</text>', 'Dos'], ['<text y="10" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="80" fill="#2f7cf6">12</text>', 'Doce']], 2, '¡Todos tienen 28 días… y más!');
   } },
   { q: 'Llena el vaso de agua', h: 'Las nubes tienen agua…', make(C) {
@@ -3094,7 +3097,7 @@ const BTP = [
     function chk() { if (C.near(cl, sun, 90) || sun.y > 470 || sun.x < -20 || sun.x > 820) C.win('¡Se salvó! Brrr'); }
     const t = setInterval(() => { if (BTC !== C || C.solved) return clearInterval(t); melt = Math.min(.6, melt + .01); sm.g.setAttribute('transform', `translate(250 ${300 + melt * 120}) scale(1 ${1 - melt})`); if (melt >= .6) { clearInterval(t); C.no('¡Se derritió! Toca Reiniciar'); } }, 300);
   } },
-  { q: 'Toca lo que <b>NO</b> es una fruta', h: 'Una de ellas crece debajo de la tierra.', make(C) {
+  { opt: true, q: 'Toca lo que <b>NO</b> es una fruta', h: 'Una de ellas crece debajo de la tierra.', make(C) {
     [[ART2.apple, 'manzana'], [ART2.pear, 'pera'], [ART2.carrot, 'zanahoria'], [ART2.banana, 'banano']].forEach(([s, n], k) => C.add(`<g transform="scale(1.7)">${s}</g>`, 120 + k * 185, 250, { tap: () => n === 'zanahoria' ? C.win('¡La zanahoria es una verdura!') : C.no('Esa sí es fruta') }));
   } },
   { q: 'Ayuda al cohete a despegar', h: 'Algo tiene que encender el motor.', make(C) {
