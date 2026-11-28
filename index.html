@@ -4502,7 +4502,7 @@ const BINFO = {
   diff: { name: 'Camaleón Gigante', hint: 'Es casi invisible. Dispárale para pintarlo y, cuando se vea, salta encima. ¡Cuidado con la lengua!', lesson: 'Primero descúbrelo, luego atácalo.', hp: 3 },
   tan: { name: 'Golem de Piezas', hint: 'Lo cubren cuatro piezas. Dispárale a cada pieza y, cuando quede solo el corazón, salta encima.', lesson: 'Quita el escudo pieza por pieza.', hp: 2 },
   eq: { name: 'Profe Signo', hint: 'Resuelve su pregunta parándote en el número correcto. Cuando se confunda y baje, salta encima.', lesson: 'Piensa antes de pelear.', hp: 3 },
-  ded: { name: 'Detective Sombra', hint: 'Camina por el techo. Pisa las flechas para cambiar la gravedad y salta sobre él cuando estén del mismo lado.', lesson: 'Cambia la gravedad para alcanzarlo.', hp: 3 },
+  ded: { name: 'Detective Sombra', hint: 'Camina por el techo. Pisa una flecha cuando esté encima de ti: cambias de gravedad y le caes encima. También sirve de arriba hacia abajo.', lesson: 'Cambia la gravedad para alcanzarlo.', hp: 3 },
   final: { name: 'El Gran Garabato', hint: 'Usa todo lo que aprendiste: el ritmo, los colores, el diferente y la gravedad.', lesson: '', hp: 8 },
 };
 const BORDER = ['seq', 'clas', 'ana', 'odd', 'maze', 'diff', 'tan', 'eq', 'ded'];
@@ -4900,7 +4900,7 @@ BOSS_FRAME.eq = (A, dt) => {
 
 /* 9. Detective: la gravedad */
 function gravSetup(A, B) {
-  A.ceil = true; A.pads = [{ x: A.W * .12 }, { x: A.W * .88 }, { x: A.W * .35, ceil: true }, { x: A.W * .65, ceil: true }];
+  A.ceil = true; A.pads = [.1, .37, .63, .9].flatMap(f => [{ x: A.W * f }, { x: A.W * (f < .5 ? f + .13 : f - .13), ceil: true }]);
   Object.assign(B, { x: A.W * .6, y: A.CY, ceil: true, side: 'ceil', cd: 2.5, st: 'walk' });
 }
 function gravFrame(A, B, dt, art) {
@@ -4913,9 +4913,10 @@ function gravFrame(A, B, dt, art) {
   else if (B.st === 'beam') { if (Math.abs(p.x - A.extra.beamX) < 40 * k) aHurt(Math.sign(p.x - A.extra.beamX) || 1); if (B.cd <= 0) { A.extra.warn.remove(); B.st = 'walk'; B.glow = false; B.cd = 2.6 / (1 + .15 * (A.lvl || 0)); } }
   else if (B.st === 'hurt' && B.cd <= 0) { B.st = 'walk'; B.cd = 2; }
   const box = bBox(B, 150, 230);
-  if (same && aStomp(box)) { if (aHit(B)) { B.st = 'hurt'; B.cd = .9; B.side = B.side === 'ceil' ? 'floor' : 'ceil'; B.ceil = B.side === 'ceil'; B.y = B.ceil ? A.CY : A.FY; B.x = A.W - B.x; aSay('¡Se escapó al otro lado! Usa las flechas', 1.8); if (A.extra.warn) A.extra.warn.remove(); B.glow = false; } }
+  const fallOn = same && p.vy * p.grav > 0 && ov(pBox(), box) && !p.ground;
+  if (fallOn || (same && aStomp(box))) { if (fallOn) { p.vy = -ARENA.J * .75 * p.grav; p.dj = 0; } if (aHit(B)) { B.st = 'hurt'; B.cd = .9; B.side = B.side === 'ceil' ? 'floor' : 'ceil'; B.ceil = B.side === 'ceil'; B.y = B.ceil ? A.CY : A.FY; B.x = A.W - B.x; aSay('¡Se escapó al otro lado! Pisa una flecha cuando esté encima o debajo de ti y cáele encima', 2.4); if (A.extra.warn) A.extra.warn.remove(); B.glow = false; } }
   else if (ov(pBox(), box)) aHurt(Math.sign(p.x - B.x) || 1);
-  if (!same && A.tick % 240 === 0) aSay('Está del otro lado: pisa una flecha', 1.4);
+  if (!same && A.tick % 240 === 0) aSay('Espera a que pase sobre una flecha, písala y cáele encima', 1.8);
   B.face = toward(B, A); B.dirty = true; aBossEl(B);
 }
 BOSS_SETUP.ded = (A) => { A.B = {}; gravSetup(A, A.B); };
@@ -5408,7 +5409,7 @@ addEventListener('keydown', (e) => {
 new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (kbTextInput(n)) { n.readOnly = true; n.setAttribute('inputmode', 'none'); } else kbPrep(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
 kbPrep(document);
 
-window.__dbg = { get MG() { return MG; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
+window.__dbg = { get MG() { return MG; }, get ARENA() { return ARENA; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
 start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 }
