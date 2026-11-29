@@ -10787,7 +10787,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '165'; let updChk = 0, updBusy = false;
+const BUILD_ID = '166'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -11868,33 +11868,6 @@ const SK3 = {
 ARC_GAME.skate3 = SK3;
 window.__sk3 = { K: SK3, TILT, BOLAS, build: sk3Build, S: () => S, A: ARCADE, start: arcStart, shop: bolasShop, pc: () => { openArcade(); pcPage('home'); } };
 
-/* ===== Leandro (adulto): monedas infinitas, nada se paga y siempre pide la clave ===== */
-{ const INF = Object.assign(new Number(Infinity), { toString() { return '∞'; } });
-  if (typeof S._c !== 'number') S._c = typeof S.coins === 'number' && isFinite(S.coins) ? S.coins : 0;
-  delete S.coins;
-  Object.defineProperty(S, 'coins', { enumerable: false, configurable: true, get() { return S.char === 'c' ? INF : S._c; }, set(v) { if (S.char === 'c') return; v = +v; S._c = isFinite(v) ? v : S._c; } });
-  Object.defineProperty(S, 'toJSON', { enumerable: false, configurable: true, value() { const o = {}; for (const k of Object.keys(this)) if (k !== '_c') o[k] = this[k]; o.coins = this._c; return o; } }); }
-{ const _uh = updateHUD; updateHUD = function () { _uh(); const c = $('#coins'); if (c && S.char === 'c') c.textContent = '∞'; }; }
-function leoPin(ok, cancel) {
-  let v = '';
-  const m = openModal(`<div class="sheet pin"><div class="shead"><b>🔒 Leandro</b><button class="xbtn" id="lpx" aria-label="Cerrar">✕</button></div>
-    <p class="pinmsg">Escribe la clave para jugar con Leandro</p><div class="pdots" id="lpd">${'<i></i>'.repeat(6)}</div>
-    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button class="pk" data-k="${k}">${k}</button>`).join('')}</div></div>`, 'center');
-  const dots = () => m.querySelectorAll('#lpd i').forEach((d, k) => d.classList.toggle('on', k < v.length));
-  $('#lpx', m).onclick = () => { closeModal(); cancel && cancel(); };
-  m.querySelectorAll('.pk').forEach(b => b.onclick = () => {
-    sfx.tap(); const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (v.length < 6) v += k; dots();
-    if (v.length === 6) { if (v === PARENT_PIN) { closeModal(); ok(); } else { $('#lpd', m).classList.add('shake'); $('.pinmsg', m).textContent = 'Clave incorrecta'; setTimeout(() => { v = ''; dots(); $('#lpd', m).classList.remove('shake'); }, 450); } }
-  });
-}
-{ const _ocs = openCharSelect; openCharSelect = function (first) {
-    _ocs(first); const b = document.querySelector('[data-pick="c"]'); if (!b) return;
-    b.onclick = () => { ac(); leoPin(() => { S.char = 'c'; save(); buildWorld(); updateHUD(); if (!S.tut) openHelp(true); }, () => openCharSelect(first)); };
-  }; }
-/* al abrir el juego con Leandro, también pide la clave */
-setTimeout(() => { try { if (S.char === 'c' && S.dev) { const back = () => { S.char = S.dev || 'a'; save(); buildWorld(); updateHUD(); }; if (modalOpen()) closeModal(); leoPin(() => updateHUD(), back); } } catch (e) { reportErr(e); } }, 700);
-window.__leo = { pin: leoPin };
-
 /* ===== El personaje se duerme si no lo tocas: despertar con minijuegos al azar ===== */
 const DZ = { last: performance.now(), on: false, game: null, lastG: -1, T: 30000, px: 0, py: 0 };
 function dzBusy() { const mv = Math.abs(P.x - DZ.px) > 6 || Math.abs(P.y - DZ.py) > 6; if (mv) { DZ.px = P.x; DZ.py = P.y; } return MAP !== 'world' || modalOpen() || P.lock || (typeof PC !== 'undefined' && PC.on) || (typeof BABY !== 'undefined' && (BABY.state === 'chaos' || BABY.carried)) || (typeof P !== 'undefined' && P.grav < 0) || Math.abs(P.vx) > 5 || mv || !P.ground; }
@@ -11999,6 +11972,39 @@ function stepClean() {
   M.solids = M.solids.filter(s => !(s.step && hit(s)));
 }
 const _bwSp = buildWorld; buildWorld = function () { if (MAP === 'world') stepClean(); _bwSp(); };
+
+/* ===== Leandro (adulto): monedas infinitas, nada se paga y siempre pide la clave ===== */
+{ const INF = Object.assign(new Number(Infinity), { toString() { return '∞'; } });
+  if (typeof S._c !== 'number') S._c = typeof S.coins === 'number' && isFinite(S.coins) ? S.coins : 0;
+  delete S.coins;
+  Object.defineProperty(S, 'coins', { enumerable: false, configurable: true, get() { return S.char === 'c' ? INF : S._c; }, set(v) { if (S.char === 'c') return; v = +v; S._c = isFinite(v) ? v : S._c; } });
+  Object.defineProperty(S, 'toJSON', { enumerable: false, configurable: true, value() { const o = {}; for (const k of Object.keys(this)) if (k !== '_c') o[k] = this[k]; o.coins = this._c; return o; } }); }
+{ const _uh = updateHUD; updateHUD = function () { _uh(); const c = $('#coins'); if (c && S.char === 'c') c.textContent = '∞'; }; }
+function leoPin(ok, cancel) {
+  let v = '';
+  const m = openModal(`<div class="sheet pin"><div class="shead"><b>🔒 Leandro</b><button class="xbtn" id="lpx" aria-label="Cerrar">✕</button></div>
+    <p class="pinmsg">Escribe la clave para jugar con Leandro</p><div class="pdots" id="lpd">${'<i></i>'.repeat(6)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button class="pk" data-k="${k}">${k}</button>`).join('')}</div></div>`, 'center');
+  const dots = () => m.querySelectorAll('#lpd i').forEach((d, k) => d.classList.toggle('on', k < v.length));
+  $('#lpx', m).onclick = () => { closeModal(); cancel && cancel(); };
+  m.querySelectorAll('.pk').forEach(b => b.onclick = () => {
+    sfx.tap(); const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (v.length < 6) v += k; dots();
+    if (v.length === 6) { if (v === PARENT_PIN) { closeModal(); ok(); } else { $('#lpd', m).classList.add('shake'); $('.pinmsg', m).textContent = 'Clave incorrecta'; setTimeout(() => { v = ''; dots(); $('#lpd', m).classList.remove('shake'); }, 450); } }
+  });
+}
+{ const _ocs = openCharSelect; openCharSelect = function (first) {
+    _ocs(first); const b = document.querySelector('[data-pick="c"]'); if (!b) return;
+    b.onclick = () => { ac(); leoPin(() => { S.char = 'c'; save(); buildWorld(); updateHUD(); if (!S.tut) openHelp(true); }, () => openCharSelect(first)); };
+  }; }
+/* al abrir el juego con Leandro, también pide la clave */
+setTimeout(() => { try { if (S.char === 'c' && S.dev) { const back = () => { S.char = S.dev || 'a'; save(); buildWorld(); updateHUD(); }; if (modalOpen()) closeModal(); leoPin(() => updateHUD(), back); } } catch (e) { reportErr(e); } }, 700);
+window.__leo = { pin: leoPin };
+/* Leandro sigue derecho: nada lo detiene (puertas de ejercicios, bebé, paredes secretas, dormirse, golpes) */
+{ const _pf = pasosFrame; pasosFrame = function () { if (S.char === 'c') return; return _pf(); }; }
+{ const _bb = babyBusy; babyBusy = function () { if (S.char === 'c') return false; return _bb(); }; }
+{ const _dz = dzSleep; dzSleep = function () { if (S.char === 'c') { DZ.last = performance.now(); return; } return _dz(); }; }
+{ const _ht = hurt; hurt = function (kx) { if (S.char === 'c') return; return _ht(kx); }; }
+{ const _so = solids; const WIDS = new Set(SECW.map(w => w.id)); solids = function () { const a = _so(); if (S.char !== 'c' || MAP !== 'world') return a; return a.filter(s => !WIDS.has(s.id)); }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
