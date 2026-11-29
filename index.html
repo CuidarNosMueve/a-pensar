@@ -1523,6 +1523,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 /* Deducción: la tabla usaba el mismo nombre que la caja de ritmos */
 .ded .dgrid{display:grid;gap:10px;align-items:center;justify-items:center;flex-direction:initial;background:none;padding:0;border-radius:0;width:auto;touch-action:auto;flex:initial}
 .dedh{color:#fff6d8;font-weight:800;text-align:center;margin:4px 0 0;font-size:15px}
+.dtc{font:700 12px ui-monospace,monospace;color:#6b5646;background:#fff3c4;border-radius:10px;padding:6px 10px;user-select:text;-webkit-user-select:text;word-break:break-all;margin:6px 0}
 
 </style>
 </head>
@@ -7809,11 +7810,13 @@ function drumOpen(b, el) {
     el.insertAdjacentHTML('afterbegin', `<div class="dsetp"><div class="dsetb"><div class="shead"><b>⚙️ Volumen de cada instrumento</b><button class="xbtn" id="dsx">✕</button></div>
       <p class="dmsg small">Todos empiezan en la mitad. Súbelos o bájalos para equilibrar la canción.</p>
       <div class="dsl dsetl">${DRUM_ROWS.map(([n, k]) => `<label>${n}<input class="vsl" type="range" data-trim="${k}" min="0" max="1" step="0.01" value="${pat.trim[k] != null ? pat.trim[k] : .5}"><em>${Math.round((pat.trim[k] != null ? pat.trim[k] : .5) * 200)}%</em></label>`).join('')}</div>
-      <div class="wbtns"><button class="btn ghost" id="dsr">Todos a la mitad</button><button class="btn" id="dsok">Listo</button></div></div></div>`);
+      <p class="dtc" id="dtc"></p><div class="wbtns"><button class="btn ghost" id="dsr">Todos a la mitad</button><button class="btn ghost" id="dscp">📋 Copiar volúmenes</button><button class="btn" id="dsok">Listo</button></div></div></div>`);
     o = el.querySelector('.dsetp');
     const close = () => { o.remove(); save(); };
     $('#dsx', o).onclick = close; $('#dsok', o).onclick = close; o.onclick = (e) => { if (e.target === o) close(); };
-    o.querySelectorAll('[data-trim]').forEach(sl => sl.oninput = () => { pat.trim[sl.dataset.trim] = +sl.value; sl.nextElementSibling.textContent = Math.round(sl.value * 200) + '%'; drumMixApply(b); });
+    const code = () => 'VOLUMENES ' + DRUM_ROWS.map(([, k]) => k + '=' + (pat.trim[k] != null ? pat.trim[k] : .5).toFixed(2)).join(' '), showC = () => { const c = $('#dtc', o); if (c) c.textContent = code(); };
+    o.querySelectorAll('[data-trim]').forEach(sl => sl.oninput = () => { pat.trim[sl.dataset.trim] = +sl.value; sl.nextElementSibling.textContent = Math.round(sl.value * 200) + '%'; drumMixApply(b); showC(); }); showC();
+    $('#dscp', o).onclick = () => { const t = code(); try { navigator.clipboard.writeText(t).then(() => toast('📋 Copiado: pégalo en el chat con Claude'), () => toast('Copia el texto de abajo a mano')); } catch (e) { toast('Copia el texto de abajo a mano'); } };
     $('#dsr', o).onclick = () => { pat.trim = {}; o.querySelectorAll('[data-trim]').forEach(sl => { sl.value = .5; sl.nextElementSibling.textContent = '100%'; }); drumMixApply(b); save(); sfx.tap(); };
   };
   $('#dclr', el).onclick = () => { for (const [, k] of DRUM_ROWS) pat[k].fill(0); save(); drumOpen(b, el); };
@@ -10783,7 +10786,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '163'; let updChk = 0, updBusy = false;
+const BUILD_ID = '164'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
