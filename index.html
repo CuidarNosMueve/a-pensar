@@ -10788,7 +10788,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '167'; let updChk = 0, updBusy = false;
+const BUILD_ID = '168'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12006,6 +12006,12 @@ window.__leo = { pin: leoPin };
 { const _dz = dzSleep; dzSleep = function () { if (S.char === 'c') { DZ.last = performance.now(); return; } return _dz(); }; }
 { const _ht = hurt; hurt = function (kx) { if (S.char === 'c') return; return _ht(kx); }; }
 { const _so = solids; const WIDS = new Set(SECW.map(w => w.id)); solids = function () { const a = _so(); if (S.char !== 'c' || MAP !== 'world') return a; return a.filter(s => !WIDS.has(s.id)); }; }
+/* con Leandro el bebé sigue dormido */
+{ const _bu = BABY.update; BABY.update = function (dt) {
+    if (S.char !== 'c') return _bu.call(this, dt);
+    if (this.state !== 'sleep') { this.state = 'sleep'; this.t = 0; this.melt = 0; this.need = null; try { const bm = $('#beams'); if (bm) bm.innerHTML = ''; applyMelt(0, false); renderBaby(); } catch (e) { } }
+    this.t = 0; guideBaby();
+  }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
