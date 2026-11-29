@@ -1524,6 +1524,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .ded .dgrid{display:grid;gap:10px;align-items:center;justify-items:center;flex-direction:initial;background:none;padding:0;border-radius:0;width:auto;touch-action:auto;flex:initial}
 .dedh{color:#fff6d8;font-weight:800;text-align:center;margin:4px 0 0;font-size:15px}
 .dtc{font:700 12px ui-monospace,monospace;color:#6b5646;background:#fff3c4;border-radius:10px;padding:6px 10px;user-select:text;-webkit-user-select:text;word-break:break-all;margin:6px 0}
+/* mezclador básico: solo 2 controles por sonido (Volumen y Reverb; en Todo: Volumen y Agudos) */
+.dmixer.mbasic label:not([data-fx="vol"]):not([data-fx="rev"]):not([data-fx="dmv"]):not([data-fx="dlp"]){display:none}
+.dmixer.mbasic .dknob,.dmixer.mbasic .dsync{display:none}
 
 </style>
 </head>
@@ -7714,7 +7717,7 @@ function drumOpen(b, el) {
     return;
   }
   const pat = drumPat(b.id);
-  el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dset">⚙️ Ajustes</button><button class="btn ghost sm" id="dclr">Limpiar</button></div>
+  el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dmode">${S.mixAdv ? '🎛️ Avanzado' : '🎚️ Básico'}</button><button class="btn ghost sm" id="dset">⚙️ Ajustes</button><button class="btn ghost sm" id="dclr">Limpiar</button></div>
     <div class="dpages">${Array.from({ length: pat.pages }, (_, i) => `<button class="dpg ${i === drumPg ? 'on' : ''}" data-pg="${i}">Página ${i + 1}</button>`).join('')}${pat.pages < DRUM_MAXP ? '<button class="dpg add" id="dpadd">+ página</button>' : ''}${pat.pages > 1 ? '<button class="dpg del" id="dpdel">− quitar</button>' : ''}</div>
     <div class="dgrid" id="dgrid">${DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>
       <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button>${k === 'perc' ? '<button class="dsolo dice" id="dperc" title="Ritmo al azar">🎲</button>' : ''}</span>
@@ -7810,6 +7813,8 @@ function drumOpen(b, el) {
   const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; drumFillPage(pat, drumPg); save(); sfx.ok(); drumOpen(b, el); };
   const pd = $('#dpdel', el); if (pd) pd.onclick = () => { pat.pages = Math.max(1, pat.pages - 1); drumPg = Math.min(drumPg, pat.pages - 1); save(); sfx.tap(); drumOpen(b, el); };
   $('#dplay', el).onclick = () => { if (DR.on) drumStop(); else drumStart(b); $('#dplay', el).textContent = DR.on ? '■ Parar' : '▶ Tocar'; };
+  { const mx = el.querySelector('.dmixer'); if (mx) { mx.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'); if (i) l.dataset.fx = i.dataset.fx || i.id; }); mx.classList.toggle('mbasic', !S.mixAdv); }
+    $('#dmode', el).onclick = () => { S.mixAdv = !S.mixAdv; save(); drumOpen(b, el); }; }
   $('#dset', el).onclick = () => {
     sfx.tap(); let o = el.querySelector('.dsetp'); if (o) { o.remove(); return; }
     pat.trim = pat.trim || {};
@@ -10790,7 +10795,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '169'; let updChk = 0, updBusy = false;
+const BUILD_ID = '170'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
