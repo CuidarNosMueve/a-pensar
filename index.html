@@ -697,7 +697,7 @@ body.arena #daily,body.arena #bact,body.arena #crychip,body.arena #toolchip{disp
 /* puertas de jefes, vidrio, linterna, interruptores */
 .gate .gname{position:absolute;left:0;top:-262px;transform:translateX(-50%);white-space:nowrap;background:#2b1d16;color:#fff6d8;font-weight:900;font-size:15px;padding:4px 12px;border-radius:12px;text-align:center}.gate .gname small{display:block;font-size:11px;color:#f2c14e}
 .gate:not(.won) svg{animation:gateA 2s ease-in-out infinite}@keyframes gateA{50%{filter:drop-shadow(0 0 14px #ff9e6b)}}
-.fboss .bname{position:absolute;left:0;top:-320px;transform:translateX(-50%);white-space:nowrap;background:#3b1d4e;color:#fff;font-weight:900;padding:4px 14px;border-radius:12px}
+.fboss .bname{position:absolute;left:0;top:-358px;transform:translateX(-50%);white-space:nowrap;background:#3b1d4e;color:#fff;font-weight:900;padding:4px 14px;border-radius:12px}
 .fsay{position:absolute;left:80px;top:-330px;width:280px;background:#fff;border:4px solid #2b1d16;border-radius:20px;padding:10px 14px;font-weight:900;font-size:17px;color:#3b1d4e}
 .fsay[hidden]{display:none}
 .shard{width:30px;height:20px;background:#bfe3f2;border:2px solid #2b1d16;clip-path:polygon(0 0,100% 20%,60% 100%);animation:shardA 1.5s ease-in forwards}
@@ -935,6 +935,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .abit.big::after{width:22px;height:26px;animation-duration:1.5s}
 @keyframes aBitA{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(var(--dy) + 420px)) rotate(var(--rt));opacity:0}}
 .fbaura{animation:fbA 1.8s ease-in-out infinite alternate;transform-origin:0 -130px}@keyframes fbA{from{transform:scale(.94);opacity:.8}to{transform:scale(1.08);opacity:1}}
+.anah{font-weight:900;color:#3f9a4a!important;margin-top:4px!important}
+.shsec{font-family:"Archivo Black";font-size:19px;color:#fff3c4;margin:14px 0 6px;text-align:center}
+.dvn{font-family:"Archivo Black";font-size:20px;color:#2b1d16}
 
 </style>
 </head>
@@ -2225,8 +2228,9 @@ const BT_N = 20;
 const TOTAL_LEVELS = GAMES.length * 50 + BT_N;
 const NS = 'http://www.w3.org/2000/svg';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
-const other = () => S.char === 'a' ? 'b' : 'a';
 if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {};
+const devKids = () => S.dev ? [S.dev, 'c'] : ['a', 'b', 'c'];
+const other = () => S.char === 'c' ? (S.dev || 'a') : S.char === 'a' ? 'b' : 'a';
 const DEF = (id) => KIDDEF.find(k => k.id === id);
 
 /* ---------- mapas ---------- */
@@ -3048,11 +3052,17 @@ function openReading() {
 }
 
 /* ---------- elegir personaje y menú ---------- */
+function openDevice(first) {
+  const kid = (id) => `<div class="ccard"><svg viewBox="-20 -34 140 214" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1}) translate(-50 -170)">${puppetSVG(DEF(id), {})}</g></svg><b class="dvn">${esc(S.names[id])}</b><button class="btn" data-dev="${id}">Este iPad es de ${esc(S.names[id])}</button></div>`;
+  const m = openModal(`<div class="csel"><h1 class="apph">¿De quién es este iPad?</h1><p class="appsub">Cada iPad guarda su propio avance. Después se puede cambiar en Ajustes para padres.</p><div class="ccards">${kid('a')}${kid('b')}</div><p class="dmsg small">Leandro puede jugar en los dos iPads.</p></div>`, 'full');
+  m.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { ac(); S.dev = b.dataset.dev; if (S.char && S.char !== 'c' && S.char !== S.dev) S.char = S.dev; save(); closeModal(); openCharSelect(first); });
+}
 function openCharSelect(first) {
+  if (!S.dev) return openDevice(first);
   const card = (id) => `<div class="ccard"><svg viewBox="${id === 'c' ? '-44 -116 188 296' : '-20 -34 140 214'}" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1}) translate(-50 -170)">${puppetSVG(DEF(id), S.eq[id] || {})}</g></svg>
     <input class="cname" data-id="${id}" value="${esc(S.names[id])}" aria-label="Nombre del personaje" maxlength="14">
     <button class="btn" data-pick="${id}">Jugar con este</button></div>`;
-  const m = openModal(`<div class="csel"><h1 class="apph">¿Quién juega?</h1><p class="appsub">Elige tu personaje. Puedes cambiarle el nombre.</p><div class="ccards">${card('a')}${card('b')}${card('c')}</div>
+  const m = openModal(`<div class="csel"><h1 class="apph">¿Quién juega?</h1><p class="appsub">Elige tu personaje. Puedes cambiarle el nombre.</p><div class="ccards">${devKids().map(card).join('')}</div>
     <p class="dmsg small">Un amigo te acompaña y arregla lo que rompas.</p>${first ? '' : '<div class="wbtns"><button class="btn ghost" id="cx">Cerrar</button></div>'}</div>`, 'full');
   m.querySelectorAll('.cname').forEach(i => i.oninput = () => { S.names[i.dataset.id] = i.value.slice(0, 14) || DEF(i.dataset.id).name; save(); });
   m.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { ac(); S.char = b.dataset.pick; save(); closeModal(); buildWorld(); updateHUD(); if (!S.tut) openHelp(true); });
@@ -3064,7 +3074,7 @@ function openMenu() {
   const m = openModal(`<div class="sheet menu"><div class="shead"><b>Menú</b><button class="xbtn" id="m4" aria-label="Cerrar">✕</button></div><div class="mlist">
     ${it('m10', ico('#2f7cf6', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0 M11 12 H13'), 'Jugar juntos', typeof MP !== 'undefined' && MP.on ? 'Conectado con ' + esc(MP.rname) : 'Cada uno en su iPad, con chat')}
     ${it('m5', ico('#2aa58c', 'M12 17 v.5 M9.5 9.5 a2.5 2.5 0 1 1 3.5 2.3 c-.7.4-1 1-1 1.7'), 'Cómo se juega', 'Instrucciones paso a paso')}
-    ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de niño', 'Jugar con ' + esc(S.names[other()]))}
+    ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de personaje', 'Jugar con ' + devKids().filter(k => k !== S.char).map(k => esc(S.names[k])).join(' o '))}
     ${it('m6', ico('#f29e4c', 'M5 12 a7 7 0 1 0 2-5 M5 4 v4 h4'), 'Restablecer personaje', 'Quitar ropa y accesorios, nombre original')}
     ${it('m2', ico('#5fb3dc', 'M4 12 L12 5 L20 12 M6 10 V19 H18 V10'), 'Ir al comienzo', 'Volver junto a la cuna')}
     ${it('m9', ico(S.noLaser ? '#9aa3ad' : '#e5483a', 'M4 12 H20 M14 6 L20 12 L14 18'), 'Bebé láser: ' + (S.noLaser ? 'apagado' : 'encendido'), S.noLaser ? 'El bebé llora pero nunca lanza rayos' : 'Si no lo atiendes, se enoja y lanza rayos')}
@@ -3157,8 +3167,10 @@ function openParents() {
     <div class="plist">${GAMES.map(g => `<div class="prow" data-g="${g.id}"><span class="pn">${g.name}</span><button class="stp" data-d="-5">−5</button><button class="stp" data-d="-1">−</button><input type="range" min="0" max="50" step="1" value="${lv[g.id]}"><button class="stp" data-d="1">+</button><button class="stp" data-d="5">+5</button><b class="pv">${lv[g.id]}</b></div>`).join('')}</div>
     <div class="prow all"><span class="pn">Todos los juegos</span><button class="btn ghost sm" id="a0">Poner en 0</button><button class="btn ghost sm" id="a50">Completar todo</button></div>
     <div class="pcoins"><div><span class="pn">Monedas</span><small id="pt"></small></div><button class="stp" id="cm">−10</button><b id="pc"></b><button class="stp" id="cp">+10</button><label class="chk"><input type="checkbox" id="pauto" checked> según niveles</label></div>
+    <div class="prow all"><span class="pn">Este iPad es de: <b>${esc(S.names[S.dev] || '—')}</b></span><button class="btn ghost sm" id="chdev">Cambiar</button></div>
     <div class="prow all"><span class="pn">Bombillos apagados sin jugar: ${(S.btOff || []).length}</span><button class="btn ghost sm" id="relight">Volver a encenderlos</button></div>
     <div class="wbtns"><button class="btn ghost" id="qc">Cancelar</button><button class="btn" id="qs">Guardar</button></div></div>`, 'center');
+  $('#chdev', m).onclick = () => { S.dev = null; save(); closeModal(); openDevice(false); };
   $('#relight', m).onclick = () => { S.btOff = []; save(); toast('Bombillos encendidos otra vez'); sfx.ok(); if (MAP === 'world') buildWorld(); };
   const paint = () => {
     if (auto) coins = fairCoins(tot());
@@ -3247,7 +3259,7 @@ function start() {
   elWorld = $('#world'); elAction = $('#bact');
   bindControls();
   FX.init();
-  if (!S.char) { S.char = 'a'; buildWorld(); updateHUD(); openCharSelect(true); }
+  if (!S.char || !S.dev) { S.char = S.char || 'a'; buildWorld(); updateHUD(); openCharSelect(true); }
   else { buildWorld(); updateHUD(); }
   if (typeof dailyUI === 'function') dailyUI();
   P.x = 270; P.y = -10; camX = 500; camY = -300; F.x = 180; F.y = -10;
@@ -4843,13 +4855,18 @@ function aEnt(cls, html) { const d = document.createElement('div'); d.className 
 function aBossEl(B) {
   if (!B.el) { B.el = aEnt('aboss'); }
   const k = ARENA.BK * (B.sc || 1);
-  const key = [B.st, B.vuln, B.tgt, B.open, B.cracks, B.var, B.glow, B.look, (B.spots || []).length, Math.round((B.tongue || 0) / 20), (B.art || ARENA.id) === 'seq' || B.art === 'final' ? Math.floor((B.t || 0) * 3) : 0].join('|');
-  if (!B.el.firstChild || B.key !== key) { B.key = key; B.el.innerHTML = `<svg viewBox="-150 -330 300 340" width="${300 * k}" height="${340 * k}" style="left:${-150 * k}px;top:${-330 * k}px">${BOSS_ART[B.art || ARENA.id](B)}</svg>`; B.dirty = false; }
-  B.el.style.transform = `translate(${B.x}px, ${B.y + (B.bob || 0)}px) scale(${B.face || 1}, ${B.ceil ? -1 : 1})`;
+  const slow = (B.art || ARENA.id) === 'seq' || B.art === 'final' ? Math.floor((B.t || 0) * 1.6) : 0;
+  const key = [B.st, B.vuln, B.tgt, B.open, B.cracks, B.var, B.glow, B.look, (B.spots || []).length, Math.round((B.tongue || 0) / 20), slow].join('|');
+  if (!B.svg || B.sk !== k) {
+    B.sk = k; B.el.innerHTML = `<svg viewBox="-150 -330 300 340" width="${300 * k}" height="${340 * k}" style="left:${-150 * k}px;top:${-330 * k}px"></svg>`;
+    B.svg = B.el.firstChild; B.key = null;
+  }
+  if (B.key !== key) { B.key = key; B.svg.innerHTML = BOSS_ART[B.art || ARENA.id](B); B.dirty = false; }
+  B.el.style.transform = `translate(${Math.round(B.x)}px, ${Math.round(B.y + (B.bob || 0))}px) scale(${B.face || 1}, ${B.ceil ? -1 : 1})`;
   B.el.style.opacity = B.op ?? 1;
   B.el.classList.toggle('vuln', !!B.vuln); B.el.classList.toggle('hitf', P.t < (B.inv || 0));
-  const st = B.vuln ? 'dizzy' : (B.st === 'atk' || B.st === 'tac' || B.st === 'warn' || B.st === 'aim' || B.st === 'beam') ? 'atk' : B.st === 'hurt' ? 'hurt' : (Math.abs(B.vx || 0) > 1 || B.st === 'walk') ? 'walk' : 'idle';
-  if (B.stc !== st) { B.stc = st; B.el.className = 'aent aboss st-' + st + (B.el.classList.contains('vuln') ? ' vuln' : ''); B.el.classList.toggle('hitf', P.t < (B.inv || 0)); }
+  const st = B.vuln ? 'dizzy' : (B.st === 'atk' || B.st === 'tac' || B.st === 'warn' || B.st === 'aim' || B.st === 'beam') ? 'atk' : B.st === 'hurt' ? 'hurt' : B.st === 'walk' ? 'walk' : 'idle';
+  if (B.stc !== st) { B.stc = st; ['idle', 'walk', 'atk', 'hurt', 'dizzy'].forEach(c => B.el.classList.toggle('st-' + c, c === st)); }
   if (!B.enter) { B.enter = 1; B.el.classList.add('bdrop'); setTimeout(() => B.el && B.el.classList.remove('bdrop'), 700); }
 }
 function bBox(B, w, h) { const k = ARENA.BK * (B.sc || 1); w *= k; h *= k; return B.ceil ? { x: B.x - w / 2, y: B.y, w, h } : { x: B.x - w / 2, y: B.y - h, w, h }; }
@@ -5387,18 +5404,26 @@ function aNoAmmo() {
   const draw = () => {
     w.hidden = false;
     w.innerHTML = `<div class="anab"><b>¡Sin munición!</b><p>Tienes 🪙 ${S.coins}. Compra disparos para seguir peleando.</p><div class="anap">${AMMO_PACKS.map((a, i) => `<button class="btn ${S.coins >= a.p ? '' : 'off'}" data-i="${i}">+${a.n} disparos · 🪙${a.p}</button>`).join('')}</div>
-      ${S.coins < AMMO_PACKS[0].p ? `<p class="anal">No te alcanza. Juega un nivel para ganar monedas y vuelves a la pelea donde ibas.</p>` : ''}<div class="wbtns"><button class="btn" style="background:#3f9a4a" id="anag">🎮 Ganar monedas jugando</button><button class="btn ghost" id="anac">Seguir sin disparar</button></div></div>`;
+      ${S.coins < AMMO_PACKS[0].p ? `<p class="anal">No te alcanza. Juega un nivel para ganar monedas y vuelves a la pelea donde ibas.</p>` : ''}<p class="anah">🎮 Juega para ganar monedas y vuelves a la pelea donde ibas:</p><div class="wbtns">${earnOpts().map(o => `<button class="btn" style="background:#3f9a4a" data-g="${o.gi}">${GAMES[o.gi].name}</button>`).join('')}</div><div class="wbtns">${HP < maxHP() ? `<button class="btn" style="background:#e5483a" id="anah">❤️ Comprar corazón · 🪙${HEART_PACKS[0].p}</button>` : ''}<button class="btn ghost" id="anac">Seguir sin disparar</button></div></div>`;
     w.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const a = AMMO_PACKS[+b.dataset.i]; if (S.coins < a.p) { toast(`Te faltan ${a.p - S.coins} monedas`); sfx.bad(); return; } S.coins -= a.p; S.ammo += a.n; save(); updateHUD(); ammoUI(); sfx.ok(); toast(`+${a.n} disparos`); aResume(); });
     $('#anac', w).onclick = () => aResume();
-    $('#anag', w).onclick = () => aEarn();
+    w.querySelectorAll('[data-g]').forEach(b => b.onclick = () => aEarn(+b.dataset.g));
+    if ($('#anah', w)) $('#anah', w).onclick = () => { if (buyHeart(0)) draw(); };
   };
   draw(); A.naDraw = draw;
 }
 function aResume() { const A = ARENA, w = $('#anoammo'); if (w) w.hidden = true; A.paused = false; P.lock = true; keys.j = false; }
-function aEarn() {
-  const A = ARENA; let pick = null;
-  GAMES.forEach((g, gi) => { const d = doneSet(g.id); let lv = 1; while (d.has(lv) && lv < 50) lv++; if (!pick || lv < pick.lv) pick = { gi, lv }; });
-  if (!pick) return;
+/* el último juego de la sección del malo; en el jefe final, el de cualquier sección */
+const SEC_LAST = () => Object.keys(SEC_GAMES).map(s => ({ sec: s, gi: SEC_GAMES[s][SEC_GAMES[s].length - 1] }));
+function earnOpts() {
+  const A = ARENA, all = SEC_LAST();
+  if (A.id === 'final') return all;
+  const gi = BORDER.indexOf(A.id);
+  return [all.find(o => SEC_GAMES[o.sec].indexOf(gi) >= 0) || all[0]];
+}
+function aEarn(gi) {
+  const A = ARENA; const d = doneSet(GAMES[gi].id); let lv = 1; while (d.has(lv) && lv < 50) lv++;
+  const pick = { gi, lv };
   $('#anoammo').hidden = true; $('#arena').hidden = true; document.body.classList.remove('arena');
   const c0 = S.coins;
   openActivity(pick.gi, false, () => {
@@ -5465,7 +5490,7 @@ function w3Mount() {
   // vidrio
   L.insertAdjacentHTML('beforeend', `<div class="spr" id="glassS" style="transform:translate(${GLASS.x}px, ${GLASS.y}px)"></div>`);
   // jefe detrás del vidrio
-  L.insertAdjacentHTML('beforeend', `<div class="spr fboss" id="fbossS" style="transform:translate(${BOSS_SPOT.x}px, ${BOSS_SPOT.y}px)"><div class="bname">El Gran Garabato${S.fWins ? ` · nivel ${S.fWins + 1}` : ''}</div><svg viewBox="-130 -280 260 290" width="260" height="290" style="left:-130px;top:-280px">${finalArt()}</svg><div class="fsay" id="fsay" hidden></div></div>`);
+  L.insertAdjacentHTML('beforeend', `<div class="spr fboss" id="fbossS" style="transform:translate(${BOSS_SPOT.x}px, ${BOSS_SPOT.y}px)"><div class="bname">El Gran Garabato${S.fWins ? ` · nivel ${S.fWins + 1}` : ''}</div><svg viewBox="-160 -330 320 350" width="300" height="328" style="left:-150px;top:-318px" class="fbsvg">${finalBossArt({ t: 0, st: 'idle' })}</svg><div class="fsay" id="fsay" hidden></div></div>`);
   // linterna
   if (!S.linterna) L.insertAdjacentHTML('beforeend', `<div class="spr lampS" id="lampS" style="transform:translate(${LAMP.x}px, ${LAMP.y}px)"><svg viewBox="-40 -70 80 70" width="80" height="70" style="left:-40px;top:-70px"><rect x="-26" y="-34" width="40" height="22" rx="6" fill="#e5483a" stroke="#2b1d16" stroke-width="4"/><path d="M14 -40 L30 -48 L30 0 L14 -8Z" fill="#f2c14e" stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"/><rect x="-14" y="-12" width="12" height="12" fill="#9aa3ad" stroke="#2b1d16" stroke-width="3"/></svg></div>`);
   // puertas de los jefes
@@ -6000,10 +6025,21 @@ function ammoUse() {
 }
 function ammoUI() { const b = $('#bshoot'); if (b && !P.tool) { b.dataset.ammo = S.ammo; b.classList.toggle('noammo', S.ammo <= 0); } }
 const AMMO_PACKS = [{ n: 20, p: 10 }, { n: 60, p: 25 }, { n: 150, p: 55 }];
-function ammoHTML() {
-  return `<div class="sgrid">${AMMO_PACKS.map((a, i) => `<div class="sitem ${S.coins >= a.p ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon"><g transform="rotate(-30 50 50)">${Array.from({ length: Math.min(5, 2 + i * 1.5 | 0) }, (_, k) => `<g transform="translate(${k * 12 - 20} ${k * 6})"><rect x="22" y="44" width="52" height="12" fill="#f2c14e" stroke="#3b2416" stroke-width="3"/><path d="M74 44 L88 50 L74 56Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="3"/><rect x="14" y="44" width="10" height="12" rx="3" fill="#f08f7a" stroke="#3b2416" stroke-width="3"/></g>`).join('')}</g></svg><b>${a.n} disparos</b><span class="price">${coinSVG(18)} ${a.p}</span>${S.coins >= a.p ? `<button class="sbtn buy" data-ammo="${i}">Comprar</button>` : `<span class="tag">Te faltan ${a.p - S.coins}</span>`}</div>`).join('')}</div><p class="shopinfo">Tienes <b>${S.ammo}</b> disparos. Las bolitas y los lápices se gastan: cuando se acaben, compra más aquí.</p>`;
+const HEART_PACKS = [{ n: 1, p: 15, t: '1 corazón' }, { n: 3, p: 35, t: '3 corazones' }, { n: 99, p: 60, t: 'Llenar todos' }];
+const heartSVG = (n) => `<svg viewBox="0 0 100 100" class="sicon">${Array.from({ length: Math.min(3, n) }, (_, i) => `<path transform="translate(${i * 14 - (Math.min(3, n) - 1) * 7} ${i * 6}) scale(${1 - i * .08})" d="M50 84 C14 58 10 36 24 26 C36 18 48 26 50 36 C52 26 64 18 76 26 C90 36 86 58 50 84Z" fill="#e5483a" stroke="#2b1d16" stroke-width="5" stroke-linejoin="round"/><path transform="translate(${i * 14 - (Math.min(3, n) - 1) * 7} ${i * 6})" d="M34 34 Q30 42 36 50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`).join('')}</svg>`;
+function buyHeart(i) {
+  const h = HEART_PACKS[i]; if (S.coins < h.p) { toast(`Te faltan ${h.p - S.coins} monedas`); sfx.bad(); return false; }
+  if (HP >= maxHP()) { toast('¡Ya tienes todos los corazones llenos!'); return false; }
+  S.coins -= h.p; HP = Math.min(maxHP(), HP + h.n); save(); heartsUI(); updateHUD(); sfx.ok(); snd('magic', .5, 1.4); toast(h.n > 3 ? '¡Corazones llenos!' : `+${h.n} ❤️`); return true;
 }
-function bindAmmo(m) { m.querySelectorAll('[data-ammo]').forEach(b => b.onclick = () => { const a = AMMO_PACKS[+b.dataset.ammo]; if (S.coins < a.p) return; S.coins -= a.p; S.ammo += a.n; save(); sfx.ok(); toast(`+${a.n} disparos`); ammoUI(); openShop(); updateHUD(); }); }
+function ammoHTML() {
+  return `<div class="sgrid">${AMMO_PACKS.map((a, i) => `<div class="sitem ${S.coins >= a.p ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon"><g transform="rotate(-30 50 50)">${Array.from({ length: Math.min(5, 2 + i * 1.5 | 0) }, (_, k) => `<g transform="translate(${k * 12 - 20} ${k * 6})"><rect x="22" y="44" width="52" height="12" fill="#f2c14e" stroke="#3b2416" stroke-width="3"/><path d="M74 44 L88 50 L74 56Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="3"/><rect x="14" y="44" width="10" height="12" rx="3" fill="#f08f7a" stroke="#3b2416" stroke-width="3"/></g>`).join('')}</g></svg><b>${a.n} disparos</b><span class="price">${coinSVG(18)} ${a.p}</span>${S.coins >= a.p ? `<button class="sbtn buy" data-ammo="${i}">Comprar</button>` : `<span class="tag">Te faltan ${a.p - S.coins}</span>`}</div>`).join('')}</div>
+  <h3 class="shsec">❤️ Corazones</h3>
+  <div class="sgrid">${HEART_PACKS.map((h, i) => { const full = HP >= maxHP(); return `<div class="sitem ${!full && S.coins >= h.p ? 'can' : 'cant'}">${heartSVG(h.n)}<b>${h.t}</b><span class="price">${coinSVG(18)} ${h.p}</span>${full ? '<span class="tag">Corazones llenos</span>' : S.coins >= h.p ? `<button class="sbtn buy" data-heart="${i}">Comprar</button>` : `<span class="tag">Te faltan ${h.p - S.coins}</span>`}</div>`; }).join('')}</div>
+  <p class="shopinfo">Tienes <b>${HP}</b> de ${maxHP()} corazones. Tienes <b>${S.ammo}</b> disparos. Las bolitas y los lápices se gastan: cuando se acaben, compra más aquí.</p>`;
+}
+function bindAmmo(m) { m.querySelectorAll('[data-heart]').forEach(b => b.onclick = () => { if (buyHeart(+b.dataset.heart)) openShop(); });
+  m.querySelectorAll('[data-ammo]').forEach(b => b.onclick = () => { const a = AMMO_PACKS[+b.dataset.ammo]; if (S.coins < a.p) return; S.coins -= a.p; S.ammo += a.n; save(); sfx.ok(); toast(`+${a.n} disparos`); ammoUI(); openShop(); updateHUD(); }); }
 
 /* ===== Poderes nuevos: fueguito, gancho, invisible, embestida, gigante y volar ===== */
 POWERS.push(
