@@ -1447,6 +1447,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .bbanner{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:45;pointer-events:none;background:#fffcf6;border:6px solid #2b1d16;border-radius:26px;padding:18px 34px;text-align:center;box-shadow:0 0 0 8px #f3d23c;animation:sfPop .5s cubic-bezier(.3,1.6,.5,1);transition:opacity .8s,transform .8s}
 .bbanner b{display:block;font:900 38px "Archivo Black",Nunito;color:#2b1d16}.bbanner span{font-weight:900;font-size:19px;color:#3f9a4a}.bbanner.out{opacity:0;transform:translate(-50%,-30px)}
 .pasomsg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:12px;background:#fffcf6;border:5px solid #2b1d16;border-radius:20px;padding:14px 18px;font-weight:900;font-size:21px;color:#2b1d16;box-shadow:0 0 0 6px #f2862e;max-width:90vw;transition:opacity .6s}.pasomsg.out{opacity:0}.pasomsg button{background:#2b1d16;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:900}
+.pasomsg .pgo{width:auto;height:auto;border-radius:14px;background:#3f9a4a;border:3px solid #2b1d16;padding:8px 14px;font-size:17px;white-space:nowrap}
 
 </style>
 </head>
@@ -8422,7 +8423,7 @@ function pasosFrame() {
     if (P.x > p.x - 54 && P.x < p.x + 10) {
       P.x = p.x - 54; if (P.vx > 0) P.vx = 0;
       const e = $('#paso-' + p.id); if (e && !e.classList.contains('hit')) { e.classList.add('hit'); setTimeout(() => e.classList.remove('hit'), 300); }
-      if (P.t - pasoT > 6) { pasoT = P.t; pasoMsg('🚪 ' + pasoWhat(p)); snd('click', .4, .6) || tone(220, .12, 'square', .06); }
+      if (P.t - pasoT > 6) { pasoT = P.t; pasoMsg('🚪 ' + pasoWhat(p), p); snd('click', .4, .6) || tone(220, .12, 'square', .06); }
     }
   }
 }
@@ -8436,9 +8437,12 @@ const _bwP = buildWorld; buildWorld = function () { _bwP(); pasosMount(); };
 const _w3TP = w3Triggers; w3Triggers = function (g) { _w3TP(g); pasosFrame(); };
 window.__pasos = () => ({ PASOS, pasoOk });
 
-function pasoMsg(t) {
-  let d = $('#pasomsg'); if (d) d.remove(); d = document.createElement('div'); d.id = 'pasomsg'; d.className = 'pasomsg'; d.innerHTML = `<span>${t}</span><button>✕</button>`; document.body.appendChild(d);
-  d.querySelector('button').onpointerdown = (e) => { e.stopPropagation(); d.remove(); };
+function pasoMsg(t, ps) {
+  let d = $('#pasomsg'); if (d) d.remove(); d = document.createElement('div'); d.id = 'pasomsg'; d.className = 'pasomsg';
+  const needEj = ps && ps.ej && doneSet(GAMES[ps.ej.gi].id).size < ps.ej.n;
+  d.innerHTML = `<span>${t}</span>${needEj ? `<button class="pgo">📚 Ir a ${GAMES[ps.ej.gi].name}</button>` : ''}<button class="px">✕</button>`; document.body.appendChild(d);
+  if (needEj) d.querySelector('.pgo').onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); d.remove(); P.lock = false; openActivity(ps.ej.gi, false, () => { }); };
+  d.querySelector('.px').onpointerdown = (e) => { e.stopPropagation(); d.remove(); };
   clearTimeout(pasoMsg.t); pasoMsg.t = setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 700); }, 7000);
 }
 
@@ -10544,7 +10548,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '147'; let updChk = 0, updBusy = false;
+const BUILD_ID = '148'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
