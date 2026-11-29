@@ -851,6 +851,15 @@ body.arcade #hud{display:none}
 .dpgal{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:3}.dpgw{background:#fffcf6;border:4px solid #2b1d16;border-radius:22px;padding:16px;width:min(800px,94vw);max-height:84vh;overflow:auto;display:flex;flex-direction:column;gap:10px}.dpgw b{font-family:"Archivo Black";font-size:22px}
 .dpgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.dpgi img{width:100%;border-radius:8px;border:3px solid #2b1d16}.dpgi div{display:flex;gap:6px;margin-top:4px}.dpgi button{flex:1;border:2px solid #2b1d16;border-radius:10px;background:#fff;font-weight:900;padding:4px}
 .amsg2 p{color:#5a4a3a!important;max-width:420px}
+.ahint{position:absolute;left:0;top:0;z-index:12;pointer-events:none;width:0;height:0}
+.ahint[hidden]{display:none}
+.ahint svg{position:absolute;left:-27px;top:-54px;animation:hBob .7s ease-in-out infinite alternate;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.ahint.h-up svg{top:0;animation-name:hBobU}.ahint.h-shoot svg,.ahint.h-think svg{top:-27px;animation:hPulse .8s ease-in-out infinite alternate}.ahint.h-spot svg{top:-46px}
+.ahint span{position:absolute;left:0;top:-84px;transform:translateX(-50%);white-space:nowrap;background:#fffcf6;border:3px solid #2b1d16;border-radius:12px;padding:2px 9px;font-weight:900;font-size:14px;color:#2b1d16}
+.ahint.h-up span{top:58px}.ahint.h-shoot span,.ahint.h-think span{top:-62px}
+@keyframes hBob{to{transform:translateY(-12px)}}@keyframes hBobU{to{transform:translateY(12px)}}@keyframes hPulse{to{transform:scale(1.18)}}
+.ahow{display:flex;align-items:center;gap:4px;margin:6px 0 10px;background:#f4ead8;border-radius:14px;padding:8px;border:2px dashed #c9bfae}
+.ahow div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ahow small{font-weight:900;font-size:12px;color:#3a2a1e;text-align:center;line-height:1.1}.ahow i{font-style:normal;font-weight:900;color:#8a7a6a}
 
 </style>
 </head>
@@ -4772,7 +4781,7 @@ function arenaStart(id) {
   A.max = A.hp = id === 'final' ? 4 * (2 + Math.floor(A.lvl / 2)) : info.hp;
   P.lock = true; P.vx = 0; document.body.classList.add('arena');
   const a = arenaEnsure(); a.hidden = false; a.className = 'tearing';
-  a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = '';
+  a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = ''; a.querySelectorAll('.ahint').forEach(e => e.remove()); ARENA.hEl = [];
   a.querySelector('.abg').innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${BOSS_BG[id]()}</svg>`;
   $('#abn').textContent = info.name + (id === 'final' && A.lvl ? ` · nivel ${A.lvl + 1}` : '');
   // grietas sobre el mundo y luego el papel se abre
@@ -4786,7 +4795,7 @@ function arenaStart(id) {
   layoutArena();
   setTimeout(() => {
     const c = $('#acard'); c.hidden = false;
-    c.innerHTML = `<div class="acp"><svg viewBox="-150 -330 300 340" width="170" height="190">${BOSS_ART[id](Object.assign({ st: 'idle', t: 0 }, id === 'clas' ? { tgt: 0 } : {}))}</svg></div><div class="act2"><small>${id === 'final' ? (A.lvl ? `Vuelve más fuerte · nivel ${A.lvl + 1}` : '¡El jefe final!') : 'Pelea especial'}</small><b>${info.name}</b><p>${info.hint}</p><div class="wbtns"><button class="btn ghost" id="ano">Ahora no</button><button class="btn" id="ago">¡A pelear!</button></div></div>`;
+    c.innerHTML = `<div class="acp"><svg viewBox="-150 -330 300 340" width="170" height="190">${BOSS_ART[id](Object.assign({ st: 'idle', t: 0 }, id === 'clas' ? { tgt: 0 } : {}))}</svg></div><div class="act2"><small>${id === 'final' ? (A.lvl ? `Vuelve más fuerte · nivel ${A.lvl + 1}` : '¡El jefe final!') : 'Pelea especial'}</small><b>${info.name}</b><p>${info.hint}</p>${howToHTML(id)}<div class="wbtns"><button class="btn ghost" id="ano">Ahora no</button><button class="btn" id="ago">¡A pelear!</button></div></div>`;
     $('#ago', c).onclick = () => { sfx.tap(); c.hidden = true; A.started = true; snd('win', .4, .7); };
     $('#ano', c).onclick = () => { sfx.tap(); arenaEnd(false, true); };
   }, 1300);
@@ -4857,6 +4866,7 @@ function arenaFrame(dt) {
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
     BOSS_FRAME[A.id](A, dt);
+    try { aHints(A); } catch (e) { }
     // proyectiles
     const pb = pBox();
     for (const h of A.hz) {
@@ -4972,6 +4982,7 @@ function kingsSetup(A, art) {
   kingsShuffle(A, true); E.cd = 2.6;
 }
 function kingsShuffle(A, first) {
+  A.extra.shufT = P.t;
   const E = A.extra, order = [0, 1, 2, 3].sort(() => Math.random() - .5), real = Math.floor(Math.random() * 4), v = 1 + Math.floor(Math.random() * 3);
   E.kings.forEach((K, i) => { const [x, y] = E.spots[order[i]]; Object.assign(K, { x, y, real: i === real, var: i === real ? v : 0, alive: true, st: 'idle', dirty: true }); if (A.id === 'final') K.realOne = i === real; });
   if (!first) aSay('¡Se mezclaron! Busca otra vez el diferente', 1.8);
@@ -5159,6 +5170,65 @@ aHit = function (B, n = 1) {
 };
 
 function arenaForceClose() { const A = ARENA, a = $('#arena'); if (a) { a.hidden = true; a.className = ''; } A.on = false; A.done = true; document.body.classList.remove('arena'); P.lock = false; if (typeof gatesRefresh === 'function') try { gatesRefresh(); } catch (e) { } }
+
+/* ---------- pistas visuales: qué hacer para ganarle ---------- */
+const HICON = {
+  jump: '<path d="M30 6 V44 M14 30 L30 48 L46 30" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 6 V44 M14 30 L30 48 L46 30" stroke="#e5483a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  shoot: '<circle cx="30" cy="30" r="22" fill="rgba(255,255,255,.35)" stroke="#e5483a" stroke-width="5"/><circle cx="30" cy="30" r="11" fill="none" stroke="#e5483a" stroke-width="4"/><circle cx="30" cy="30" r="4" fill="#e5483a"/><path d="M30 2 V12 M30 48 V58 M2 30 H12 M48 30 H58" stroke="#e5483a" stroke-width="4" stroke-linecap="round"/>',
+  wait: '<circle cx="30" cy="30" r="24" fill="#fffcf6" stroke="#2b1d16" stroke-width="4"/><path d="M30 14 V30 L41 37" stroke="#2b1d16" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  step: '<path d="M30 4 V36 M18 24 L30 38 L42 24" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 4 V36 M18 24 L30 38 L42 24" stroke="#3f9a4a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="30" cy="52" rx="20" ry="6" fill="#3f9a4a" stroke="#fff" stroke-width="3"/>',
+  spot: '<ellipse cx="30" cy="46" rx="26" ry="10" fill="rgba(242,193,78,.55)" stroke="#f2862e" stroke-width="4" stroke-dasharray="7 5"/><path d="M30 4 V32 M20 22 L30 34 L40 22" stroke="#f2862e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  look: '<circle cx="25" cy="25" r="16" fill="rgba(255,255,255,.6)" stroke="#2b1d16" stroke-width="5"/><path d="M37 37 L54 54" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/>',
+  think: '<circle cx="30" cy="26" r="22" fill="#fff3c4" stroke="#2b1d16" stroke-width="4"/><text x="30" y="36" font-size="30" text-anchor="middle" font-family="Archivo Black,sans-serif" fill="#2b1d16">?</text><circle cx="14" cy="52" r="4" fill="#fff3c4" stroke="#2b1d16" stroke-width="2"/>',
+  up: '<path d="M30 54 V16 M14 30 L30 12 L46 30" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 54 V16 M14 30 L30 12 L46 30" stroke="#2f7cf6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+function aHints(A) {
+  const L = [], k = A.k, B = A.B, p = A.p, E = A.extra, BK = A.BK;
+  const top = (b, w, h) => { const bx = bBox(b, w, h); return b.ceil ? [b.x, bx.y + bx.h + 40 * k, 'up'] : [b.x, bx.y - 40 * k, 'jump']; };
+  const kind = A.id === 'final' ? ['ritmo', 'colores', 'copias', 'gravedad'][A.ph] : { seq: 'ritmo', clas: 'colores', odd: 'copias', ded: 'gravedad' }[A.id] || A.id;
+  if (!B) return;
+  if (kind === 'ritmo') { if (B.vuln) { const [x, y] = top(B, 170, 200); L.push([x, y, 'jump', '¡Salta encima!']); } else L.push([B.x, bBox(B, 170, 200).y - 40 * k, 'wait', B.st === 'atk' || B.st === 'tac' ? 'Salta lo que tira' : 'Espera que se maree']); }
+  if (kind === 'colores') {
+    if (A.id === 'final') { const sp = B['sp' + B.tgt]; if (sp) L.push([sp.x + sp.w / 2, sp.y + sp.h / 2, 'shoot', 'Dispara a este color']); }
+    else L.push([B.x, B.y + (-170 + B.tgt * 50) * BK + 23 * BK, 'shoot', 'Dispara a este cajón']);
+  }
+  if (kind === 'ana' && E.wt) {
+    const bp = A.plats[E.btn], wt = E.wt;
+    if (wt.st === 'hang') L.push([bp.x + bp.w / 2, bp.y - 50 * k, 'step', 'Pisa el botón']);
+    if (wt.st === 'arm' || wt.st === 'hang') { L.push([wt.x, A.FY - 40 * k, 'spot', 'Espejón debe estar aquí']); if (wt.st === 'arm') L.push([A.W - wt.x, A.FY - 40 * k, 'spot', '¡Corre aquí! (al revés)']); }
+  }
+  if (kind === 'copias' && E.kings) { const K = E.kings.find(q => q.real && q.alive); if (K && P.t - (E.shufT || 0) > 4) { const [x, y] = top(K, 150, 190); L.push([x, y, 'look', '¡Este es diferente!']); } else L.push([A.W / 2, Math.max(120, A.FY - 430 * k), 'look', 'Busca el que es diferente']); }
+  if (kind === 'maze') { if (B.st === 'warn') L.push([B.x, A.FY - 40 * k, 'spot', '¡Va a salir aquí!']); else if (B.st === 'up') { const [x, y] = top(B, 150, 150); L.push([x, y, 'jump', '¡Salta encima ya!']); } else L.push([A.W / 2, A.FY - 260 * k, 'look', 'Mira dónde tiembla la tierra']); }
+  if (kind === 'diff') { if (B.vis) { const [x, y] = top(B, 200, 150); L.push([x, y, 'jump', '¡Salta encima!']); } else L.push([B.x, B.y - 75 * BK, 'shoot', 'Dispárale para pintarlo']); }
+  if (kind === 'tan') { const al = E.pieces.filter(q => q.alive); if (al.length) { const q = al.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a); L.push([q.x, q.y, 'shoot', 'Dispara a las piezas']); } else { const [x, y] = top(B, 130, 150); L.push([x, y, 'jump', '¡Salta encima!']); } }
+  if (kind === 'eq') { if (B.vuln) { const [x, y] = top(B, 180, 230); L.push([x, y, 'jump', '¡Salta encima!']); } else { L.push([A.W * .5 + 260 * k, Math.max(110, A.FY - 560 * k), 'think', 'Resuelve la pregunta']); E.tiles.forEach((t, i) => L.push([t.x, A.FY - 40 * k, 'step', i === 1 ? 'Párate en la respuesta' : ''])); } }
+  if (kind === 'gravedad') {
+    const same = (B.side === 'ceil') === (p.grav < 0);
+    if (same && B.st !== 'hurt') { const [x, y] = top(B, 150, 230); L.push([x, y, p.grav > 0 ? 'jump' : 'up', '¡Cáele encima!']); }
+    else { const mine = A.pads.filter(d => !!d.ceil === (p.grav < 0)); const d = mine.reduce((a, b) => Math.abs(b.x - B.x) < Math.abs(a.x - B.x) ? b : a, mine[0]); if (d) { const near = Math.abs(d.x - B.x) < 90 * k; L.push([d.x, d.ceil ? A.CY + 40 * k : A.FY - 50 * k, d.ceil ? 'up' : 'step', near ? '¡Pisa la flecha YA!' : 'Pisa la flecha cuando él pase']); } }
+  }
+  const a = $('#arena'); A.hEl = A.hEl || [];
+  while (A.hEl.length < L.length) { const d = document.createElement('div'); d.className = 'ahint'; a.appendChild(d); A.hEl.push(d); }
+  A.hEl.forEach((d, i) => {
+    const h = L[i]; if (!h) { d.hidden = true; return; } d.hidden = false;
+    const key = h[2] + '|' + h[3]; if (d._k !== key) { d._k = key; d.className = 'ahint h-' + h[2]; d.innerHTML = `<svg viewBox="0 0 60 60" width="54" height="54">${HICON[h[2]]}</svg>${h[3] ? `<span>${h[3]}</span>` : ''}`; }
+    d.style.transform = `translate(${Math.round(h[0])}px, ${Math.round(h[1])}px)`;
+  });
+}
+/* tarjeta de inicio: los pasos con dibujos */
+const HOWTO = {
+  seq: [['wait', 'Espera su ritmo'], ['jump', 'Salta los engranajes'], ['jump', 'Mareado: ¡salta encima!']],
+  clas: [['look', 'Mira el color de la luz'], ['shoot', 'Dispara al cajón de ese color'], ['up', 'Salta para los altos']],
+  ana: [['step', 'Pisa el botón'], ['spot', 'Él va al lado contrario'], ['spot', 'Llévalo bajo el pisapapeles']],
+  odd: [['look', 'Busca el rey diferente'], ['jump', 'Salta o dispárale'], ['wait', 'Las copias te ensucian']],
+  maze: [['look', 'Mira dónde tiembla'], ['spot', 'Ve a ese hueco'], ['jump', 'Salta cuando asome']],
+  diff: [['shoot', 'Dispárale para pintarlo'], ['look', 'Ahora se ve'], ['jump', '¡Salta encima!']],
+  tan: [['shoot', 'Dispara a cada pieza'], ['shoot', 'Quita las 4'], ['jump', 'Salta al corazón']],
+  eq: [['think', 'Lee la pregunta'], ['step', 'Párate en la respuesta'], ['jump', 'Se confunde: ¡salta!']],
+  ded: [['wait', 'Espera que pase por encima'], ['step', 'Pisa la flecha'], ['up', '¡Cáele encima!']],
+  final: [['wait', '1 · Ritmo'], ['shoot', '2 · Color de la luz'], ['look', '3 · El diferente'], ['up', '4 · Gravedad']],
+};
+function howToHTML(id) { return `<div class="ahow">${(HOWTO[id] || []).map((s, i) => `<div><svg viewBox="0 0 60 60" width="46" height="46">${HICON[s[0]]}</svg><small>${s[1]}</small></div>`).join('<i>→</i>')}</div>`; }
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
