@@ -800,6 +800,43 @@ body.painting #pwbar,body.mg #pwbar{display:none}
 .sitem.surprise .sicon{animation:boxA 1.4s ease-in-out infinite}@keyframes boxA{50%{transform:rotate(-6deg) scale(1.06)}}
 .stone{filter:grayscale(1) brightness(.9)}.stone svg{animation:none!important}
 .stonef{background:#9aa3ad!important}
+/* tableros */
+.boardS{z-index:1}.boardS .bframe{position:absolute;left:-110px;top:0;width:220px;height:150px;background:#9c6a3c;border:5px solid #2b1d16;border-radius:10px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.boardS img{display:block;width:100%;height:100%;object-fit:cover;background:#1f3b33;border-radius:4px}
+.boardS .bframe span{position:absolute;right:-10px;top:-16px;background:#fff;border:3px solid #2b1d16;border-radius:12px;padding:2px 8px;font-size:16px}
+.boardS .blegs{position:absolute;left:-90px;top:150px;width:180px;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.boardw{width:min(980px,97vw)}.btabs{display:flex;gap:6px;flex:1;justify-content:center}.btabs .tab{background:#f4ead8;color:#3a2a1e}.btabs .tab.on{background:#2b1d16;color:#fff}
+.bcv{background:#9c6a3c;border:5px solid #2b1d16;border-radius:14px;padding:8px}.bcv canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:none;cursor:crosshair}
+.btools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.bcol{width:38px;height:38px;border-radius:50%;border:3px solid #2b1d16}.bcol.on{box-shadow:0 0 0 4px #fff,0 0 0 7px #2b1d16}
+.bsz{width:42px;height:42px;border-radius:12px;border:2px solid #2b1d16;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}.bsz.on{background:#f2c14e}.bsz i{display:block;border-radius:50%;background:#2b1d16}
+.bsep{flex:1}.bhint{font-weight:800;color:#8a7a68;margin:6px 0 0}
+.dpay{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:30px}.dpay b{font-family:"Archivo Black";font-size:28px}.dpay p{font-weight:800;color:#5a4a3a;max-width:460px}.dprice{font-family:"Archivo Black";font-size:22px;color:#b98a30}
+.dtop{display:flex;gap:10px;align-items:center;margin-bottom:10px}.dleft{flex:1;font-weight:900;color:#8a7a68}
+.dgrid{display:flex;flex-direction:column;gap:6px;background:#2b1d16;padding:10px;border-radius:16px}
+.drow{display:flex;gap:4px;align-items:center}.dlab{width:76px;color:#fff6d8;font-weight:900;font-size:14px}
+.dcell{flex:1;aspect-ratio:1;max-height:48px;border-radius:8px;border:none;background:#4a3a30}.dcell.beat{background:#5a4838}
+.dcell.on.r-kick{background:#e5483a}.dcell.on.r-snare{background:#f2c14e}.dcell.on.r-hat{background:#5fb3dc}.dcell.on.r-bass{background:#3f9a4a}.dcell.on.r-syn{background:#ff7eb6}
+.dcell.now{outline:3px solid #fff}
+.dcell{height:38px;min-width:0;padding:0;aspect-ratio:auto}
+.drow{width:100%}.dlab{flex:none}.dgrid{align-items:stretch;width:100%;box-sizing:border-box}.bpane{width:100%}
+/* juegos especiales */
+.arcw{width:min(880px,96vw)}.arcl{display:flex;flex-direction:column;gap:10px}
+.arcg{display:flex;align-items:center;gap:14px;background:#fffcf6;border:3px solid #2b1d16;border-left:12px solid var(--c);border-radius:18px;padding:10px 14px}
+.arcico svg{width:84px;height:84px;display:block}.arci{flex:1}.arci b{font-family:"Archivo Black";font-size:20px;color:#2b1d16}.arci p{margin:2px 0 6px;font-weight:800;color:#5a4a3a;font-size:14px}
+.arclv{display:flex;gap:6px}.lvb{width:42px;height:42px;border-radius:12px;border:3px solid #2b1d16;background:#e8dcc6;font-family:"Archivo Black";font-size:18px;color:#8a7a68}.lvb.on{background:var(--c);color:#fff}.lvb.done{background:#f2c14e;color:#2b1d16}.lvb:disabled{opacity:.45}
+.arct{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;color:#3a2a1e}
+#arcade{position:absolute;inset:0;z-index:40;background:#000}#arcade[hidden]{display:none}#arcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.atop{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;padding:0 14px;z-index:2}.atop b{flex:1;text-align:center;font-family:"Archivo Black";font-size:18px;color:#2b1d16;background:rgba(255,252,246,.85);border-radius:14px;padding:6px}.atop span{font-weight:900;background:#2b1d16;color:#fff;border-radius:12px;padding:6px 12px}
+.actl{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:2;display:flex;justify-content:center;gap:16px;pointer-events:none}.actl>*{pointer-events:auto}
+.tapzone{position:fixed;inset:70px 0 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px;font-weight:900;color:rgba(43,29,22,.4);font-size:18px}
+.rbtn{width:84px;height:84px;border-radius:50%;background:rgba(255,252,246,.9);border:4px solid #2b1d16;font-size:34px;font-weight:900;color:#2b1d16}.rbtn.up{background:#f2c14e}
+.dpad{display:grid;grid-template-columns:70px 70px 70px;grid-template-rows:60px 60px;gap:6px}.dpad button{border-radius:16px;background:rgba(255,252,246,.95);border:4px solid #2b1d16;font-size:26px;color:#2b1d16}
+.dpad button:nth-child(1){grid-column:2}.dpad button:nth-child(2){grid-column:1;grid-row:2}.dpad button:nth-child(3){grid-column:3;grid-row:2}.dpad button:nth-child(4){grid-column:2;grid-row:2}
+.amsg2{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:3;background:#fffcf6;border:4px solid #2b1d16;border-radius:24px;padding:16px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}.amsg2[hidden]{display:none}.amsg2 b{font-family:"Archivo Black";font-size:26px;color:#2b1d16}.amsg2 p{font-weight:900;color:#b98a30;margin:6px 0}
+body.arcade #hud{display:none}
+.mpmode{display:flex;gap:10px;margin-bottom:10px}.mpm{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:3px solid #c9bfae;border-radius:16px;padding:10px 12px}.mpm b{font-size:17px;color:#2b1d16}.mpm small{font-weight:800;color:#8a7a68}.mpm.on{border-color:#2f7cf6;background:#e8f4fa}
+.mpinv{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);background:#fffcf6;border:4px solid #2b1d16;border-radius:20px;padding:12px 18px;z-index:30;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:aPop .3s}.mpinv b{font-weight:900;color:#2b1d16}
+#apl2{z-index:5}#apl2[hidden]{display:none}.apname{position:absolute;left:-40px;top:-240px;width:80px;text-align:center;background:#2f7cf6;color:#fff;border-radius:8px;font-size:14px;transform:scaleX(1)}
 
 </style>
 </head>
@@ -2609,7 +2646,7 @@ function reportErr(e) { if (reportErr.n > 3) return; reportErr.n = (reportErr.n 
 
 /* ===== Ventanas: actividades, premios, tienda, lecturas, bebé ===== */
 const elModal = () => $('#modal');
-const modalOpen = () => !!$('#modal').firstElementChild || (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden) || (typeof ARENA !== 'undefined' && ARENA.on);
+const modalOpen = () => !!$('#modal').firstElementChild || (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden) || (typeof ARENA !== 'undefined' && ARENA.on) || (typeof ARCADE !== 'undefined' && ARCADE.on);
 function openModal(html, cls = '') {
   const m = elModal(); m.innerHTML = `<div class="mwrap ${cls}">${html}</div>`; m.classList.add('on'); document.body.classList.add('modal');
   keys.l = keys.r = false; return m.firstElementChild;
@@ -2696,7 +2733,7 @@ function rewardModal(gi, lv) {
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡EUREKA!')}</div><p class="dmsg">Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}
     <button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
-  const finish = () => { const s = doneSet(g.id); s.add(lv); S.done[g.id] = [...s]; save(); updateHUD(); if (typeof dailyWin === 'function') dailyWin(); };
+  const finish = () => { const s = doneSet(g.id); s.add(lv); S.done[g.id] = [...s]; save(); updateHUD(); if (typeof dailyWin === 'function') dailyWin(); if (typeof mpTeam === 'function') mpTeam('ganó un nivel', 3); };
   $('#cc', m).onclick = () => {
     S.coins += coinsAward; finish(); sfx.good();
     $('.choose', m).outerHTML = `<div class="reveal">${coinSVG(80)}<b>+${coinsAward}</b><span>Ahora tienes ${S.coins} monedas</span></div>`; after();
@@ -2913,6 +2950,7 @@ function openMenu() {
   const it = (id, ic, t, sub) => `<button class="mitem" id="${id}"><span class="mic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   const ico = (c, p) => `<svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="${c}"/><path d="${p}" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const m = openModal(`<div class="sheet menu"><div class="shead"><b>Menú</b><button class="xbtn" id="m4" aria-label="Cerrar">✕</button></div><div class="mlist">
+    ${it('m11', ico('#ff7eb6', 'M6 9 H18 V17 H6Z M9 13 H11 M10 12 V14 M14 12.5 h.1 M15.5 13.5 h.1'), 'Juegos especiales', 'Plumi, Carrera 3D y Escapa del Monstruo')}
     ${it('m10', ico('#2f7cf6', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0 M11 12 H13'), 'Jugar juntos', typeof MP !== 'undefined' && MP.on ? 'Conectado con ' + esc(MP.rname) : 'Cada uno en su iPad, con chat')}
     ${it('m5', ico('#2aa58c', 'M12 17 v.5 M9.5 9.5 a2.5 2.5 0 1 1 3.5 2.3 c-.7.4-1 1-1 1.7'), 'Cómo se juega', 'Instrucciones paso a paso')}
     ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de niño', 'Jugar con ' + esc(S.names[other()]))}
@@ -2927,6 +2965,7 @@ function openMenu() {
   $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
   $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
   $('#m4', m).onclick = closeModal;
+  $('#m11', m).onclick = () => { closeModal(); openArcade(); };
   $('#m10', m).onclick = () => { closeModal(); openTogether(); };
   $('#m9', m).onclick = () => { S.noLaser = !S.noLaser; save(); sfx.tap(); toast(S.noLaser ? 'Bebé láser apagado' : 'Bebé láser encendido'); openMenu(); };
   $('#m5', m).onclick = () => openHelp(false);
@@ -4761,7 +4800,7 @@ function arenaEnd(won, quit) {
   const info = BINFO[id], first = id !== 'final' && !S.mb[id];
   const coins = id === 'final' ? 150 + 50 * S.fWins : first ? 60 : 10;
   let flyWon = false; if (id === 'final') { S.fWins++; if (!S.pw.includes(19)) { S.pw.push(19); flyWon = true; } } else S.mb[id] = true;
-  S.coins += coins; save(); updateHUD();
+  S.coins += coins; save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 15);
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
   c.innerHTML = `<div class="act2 win"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
@@ -5310,6 +5349,7 @@ function mpData(d) {
     dressAll(); mpUI(); return;
   }
   if (d.t === 'st') { MP.rs = d; MP.rsT = P.t; return; }
+  if (d.t === 'draw') { if (typeof drawSeg === 'function') drawSeg(d); return; }
   if (d.t === 'msg') { mpAddMsg(MP.rname, d.text, false); mpBubble('r', d.text); snd('pop', .6, 1.5); if (!$('#chatp') || $('#chatp').hidden) { MP.unread++; mpUI(); } return; }
   if (d.t === 'bye') mpLost(true);
 }
@@ -5324,17 +5364,19 @@ function mpLeave() { mpSend({ t: 'bye' }); setTimeout(() => { try { MP.peer && M
 /* ---------- ventana para conectarse ---------- */
 function openTogether() {
   if (MP.on) {
-    const m = openModal(`<div class="sheet" style="max-width:480px;align-items:center;text-align:center"><div class="shead"><b>Jugar juntos</b><button class="xbtn" id="tx">✕</button></div><p class="pinfo" style="font-size:20px">Estás jugando con <b>${esc(MP.rname)}</b> 🎉</p><div class="wbtns"><button class="btn ghost" id="tl">Desconectar</button><button class="btn" id="tc">Abrir chat</button></div></div>`, 'center');
+    const m = openModal(`<div class="sheet" style="max-width:480px;align-items:center;text-align:center"><div class="shead"><b>Jugar juntos</b><button class="xbtn" id="tx">✕</button></div><p class="pinfo" style="font-size:20px">Estás jugando con <b>${esc(MP.rname)}</b> 🎉<br><small>Modo: ${MP.mode === 'coop' ? '🤝 Colaborativo' : '🎮 Normal juntos'}</small></p><div class="wbtns"><button class="btn ghost" id="tl">Desconectar</button><button class="btn" id="tc">Abrir chat</button></div></div>`, 'center');
     $('#tx', m).onclick = closeModal; $('#tl', m).onclick = () => { closeModal(); mpLeave(); }; $('#tc', m).onclick = () => { closeModal(); chatOpen(); };
     return;
   }
   const m = openModal(`<div class="sheet mpw"><div class="shead"><b>Jugar juntos</b><button class="xbtn" id="tx">✕</button></div>
     <p class="pinfo">Cada uno juega en su iPad y se ven en el mismo mundo. Los dos iPads necesitan internet.</p>
+    <div class="mpmode"><button class="mpm ${(S.mpMode || 'normal') === 'normal' ? 'on' : ''}" data-mode="normal"><b>🎮 Normal juntos</b><small>Cada uno juega a su ritmo y se ven</small></button><button class="mpm ${S.mpMode === 'coop' ? 'on' : ''}" data-mode="coop"><b>🤝 Colaborativo</b><small>Pelean juntos contra los jefes y comparten premios</small></button></div>
     <div class="mpbtns"><button class="mpbig" id="th"><b>Crear partida</b><small>Te damos un código</small></button>
     <div class="mpbig join"><b>Unirme</b><small>Escribe el código de tu hermano</small><div class="mpjoin"><input type="text" id="tcode" maxlength="4" placeholder="ABCD"><button class="btn" id="tj">Conectar</button></div></div></div>
     <div class="mpst" id="mpst"></div></div>`, 'center');
   $('#tx', m).onclick = () => { closeModal(); if (!MP.on) { try { MP.peer && MP.peer.destroy(); } catch (e) { } MP.peer = null; } };
-  $('#th', m).onclick = () => { sfx.tap(); mpHost(); };
+  m.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.mpMode = MP.mode = b.dataset.mode; save(); m.querySelectorAll('[data-mode]').forEach(z => z.classList.toggle('on', z === b)); sfx.tap(); });
+  $('#th', m).onclick = () => { sfx.tap(); MP.isHost = true; mpHost(); };
   $('#tj', m).onclick = () => { sfx.tap(); mpJoin($('#tcode', m).value); };
   $('#tcode', m).addEventListener('keydown', (e) => { if (e.key === 'Enter') mpJoin($('#tcode', m).value); });
 }
@@ -5412,6 +5454,48 @@ function chatOpen(type) {
 }
 function chatDraw() { const l = $('#chlog'); if (!l) return; l.innerHTML = MP.log.map(m => `<div class="chm ${m.mine ? 'mine' : ''}"><small>${esc(m.from)}</small><span>${esc(m.text)}</span></div>`).join('') || '<p class="chempty">Todavía no hay mensajes. ¡Saluda!</p>'; l.scrollTop = l.scrollHeight; }
 addEventListener('pagehide', () => { if (MP.on) mpSend({ t: 'bye' }); });
+
+/* ---------- modo colaborativo ---------- */
+MP.mode = S.mpMode || 'normal';
+function mpCoop() { return MP.on && MP.mode === 'coop'; }
+function mpTeam(what, coins) { if (mpCoop()) mpSend({ t: 'team', what, coins }); }
+const _mpData0 = mpData;
+mpData = function (d) {
+  if (d && d.t === 'hi' && d.mode && !MP.isHost) { MP.mode = d.mode; }
+  if (d && d.t === 'team') { S.coins += d.coins; save(); updateHUD(); toast(`🤝 ¡${MP.rname} ${d.what}! +${d.coins} monedas para el equipo`); snd('coin', .5, 1.2); return; }
+  if (d && d.t === 'arena') { if (!mpCoop()) return; if (typeof ARENA !== 'undefined' && ARENA.on) return; mpInvite(d.id); return; }
+  if (d && d.t === 'ap') { MP.ap = d; MP.apT = P.t; return; }
+  if (d && d.t === 'bhit') { if (typeof ARENA !== 'undefined' && ARENA.on && ARENA.id === d.id && ARENA.started && !ARENA.done) { ARENA.hp -= d.n; snd('boom_small', .4, 1.4); if (ARENA.hp <= 0) setTimeout(() => arenaEnd(true), 400); } return; }
+  return _mpData0(d);
+};
+const _mpHello0 = mpHello;
+mpHello = function () { return Object.assign(_mpHello0(), { mode: MP.mode }); };
+function mpInvite(id) {
+  const b = document.createElement('div'); b.className = 'mpinv';
+  b.innerHTML = `<b>⚔ ${esc(MP.rname)} está peleando contra ${BINFO[id].name}</b><div class="wbtns"><button class="btn ghost sm" data-n>Ahora no</button><button class="btn sm" data-y>¡Ayudar!</button></div>`;
+  $('#hud').appendChild(b); const t = setTimeout(() => b.remove(), 12000);
+  b.querySelector('[data-n]').onclick = () => { clearTimeout(t); b.remove(); };
+  b.querySelector('[data-y]').onclick = () => { clearTimeout(t); b.remove(); if (!modalOpen()) { arenaStart(id); setTimeout(() => { const g = $('#ago'); g && g.click(); }, 1400); } };
+}
+/* en la arena: avisar, mostrar al compañero y compartir los golpes */
+const _arenaStart0 = arenaStart;
+arenaStart = function (id) { _arenaStart0(id); if (mpCoop() && ARENA.on) mpSend({ t: 'arena', id }); };
+const _aHitMP = aHit;
+aHit = function (B, n = 1) { const before = ARENA.hp, ok = _aHitMP(B, n); if (ok && mpCoop() && ARENA.hp < before) mpSend({ t: 'bhit', id: ARENA.id, n: before - ARENA.hp }); return ok; };
+const _arenaFrame0 = arenaFrame;
+arenaFrame = function (dt) {
+  _arenaFrame0(dt);
+  if (!mpCoop() || !ARENA.on) { const e = $('#apl2'); if (e) e.hidden = true; return; }
+  const A = ARENA, p = A.p;
+  if (P.t - (MP.apS || 0) > .1) { MP.apS = P.t; mpSend({ t: 'ap', id: A.id, x: p.x / A.W, y: p.y / A.H, g: p.grav, f: p.face, m: Math.abs(p.vx) > 30 ? 1 : 0, gr: p.ground ? 1 : 0 }); }
+  let e = $('#apl2'); if (!e) { e = document.createElement('div'); e.id = 'apl2'; e.className = 'aplayer'; $('#arena').appendChild(e); }
+  const r = MP.ap; if (!r || r.id !== A.id || P.t - (MP.apT || 0) > 3) { e.hidden = true; return; }
+  if (e.dataset.c !== MP.rchar) { e.dataset.c = MP.rchar; e.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><b class="apname">${esc(MP.rname)}</b>`; }
+  e.hidden = false; const k = A.k * .94;
+  e.x = (e.x ?? r.x * A.W) + (r.x * A.W - (e.x ?? 0)) * Math.min(1, dt * 12); e.y = (e.y ?? r.y * A.H) + (r.y * A.H - (e.y ?? 0)) * Math.min(1, dt * 12);
+  e.style.transform = `translate(${e.x}px, ${e.y}px) scale(${r.f * k}, ${r.g * k})`; e.wp = (e.wp || 0) + dt; posePuppet(e, e.wp, !!r.m, !r.gr, false);
+};
+window.__mp = (d) => mpData(d); window.__as = (id) => arenaStart(id);
 
 /* ===== Cosas chistosas que pasan de repente ===== */
 const FUN = { next: 25 + Math.random() * 20, busy: false, idle: 0, sleeping: false, bubs: [], peel: null, bird: null };
@@ -5584,7 +5668,7 @@ function musFrame() {
   if (!AC || AC.state !== 'running') return;
   const want = musOn() ? musSection() : null;
   if (want !== MUS.cur) musPlay(want);
-  if (MUS.g) MUS.g.gain.setTargetAtTime(musVol() * .7, AC.currentTime, .2);
+  if (MUS.g) MUS.g.gain.setTargetAtTime((typeof DR !== 'undefined' && DR.on) ? 0 : musVol() * .7, AC.currentTime, .2);
 }
 /* botón de música (ícono): cambia de canción */
 function musNext() {
@@ -5725,6 +5809,324 @@ function powersFrame() {
   if (has(19) && keys.jh && !P.ground && !P.lock && !modalOpen()) P.vy = -340 * P.grav;
   elPlayer.classList.toggle('flying', has(19) && keys.jh && !P.ground);
 }
+
+/* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
+const BOARDS = [
+  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -560, root: 60, bpm: 96 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -560, root: 62, bpm: 112 },
+  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -540, root: 57, bpm: 104 },
+  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2600, root: 55, bpm: 120 },
+];
+const BW = 640, BH = 400;
+const BRD = { cv: {}, open: null, saveT: 0 };
+function boardKey(id) { return 'apensar_board_' + id; }
+function boardCanvas(id) {
+  if (BRD.cv[id]) return BRD.cv[id];
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH; const x = c.getContext('2d'); x.fillStyle = '#1f3b33'; x.fillRect(0, 0, BW, BH);
+  try { const d = localStorage.getItem(boardKey(id)); if (d) { const im = new Image(); im.onload = () => { x.drawImage(im, 0, 0); boardThumb(id); }; im.src = d; } } catch (e) { }
+  BRD.cv[id] = c; return c;
+}
+function boardSave(id) { clearTimeout(BRD['t' + id]); BRD['t' + id] = setTimeout(() => { try { localStorage.setItem(boardKey(id), BRD.cv[id].toDataURL('image/jpeg', .7)); } catch (e) { } boardThumb(id); }, 600); }
+function boardThumb(id) { const im = $('#bthumb-' + id); if (im && BRD.cv[id]) im.src = BRD.cv[id].toDataURL('image/jpeg', .5); }
+function boardsMount() {
+  if (MAP !== 'world' || !elWorld) return;
+  BOARDS.forEach(b => {
+    elWorld.insertAdjacentHTML('beforeend', `<div class="spr boardS" style="transform:translate(${b.x}px, ${b.y}px)"><div class="bframe"><img id="bthumb-${b.id}" alt=""><span>✏️ 🥁</span></div><div class="blegs"></div></div>`);
+    boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
+  });
+}
+const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); };
+function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 160 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
+const _w3T = w3Triggers;
+w3Triggers = function (g) { _w3T(g); const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
+
+/* ---------- ventana del tablero ---------- */
+function openBoard(b) {
+  BRD.open = b.id; const c = boardCanvas(b.id);
+  const cols = ['#fbf8f1', '#f2c14e', '#e5483a', '#2f7cf6', '#3f9a4a', '#ff7eb6', '#9b59b6', '#f2862e'];
+  const m = openModal(`<div class="sheet boardw"><div class="shead"><b>${b.name}</b><div class="btabs"><button class="tab on" data-bt="draw">✏️ Dibujar</button><button class="tab" data-bt="drum">🥁 Caja de ritmos</button></div><button class="xbtn" id="bx">✕</button></div>
+    <div class="bpane" id="bp-draw"><div class="bcv"><canvas id="bcv" width="${BW}" height="${BH}"></canvas></div>
+      <div class="btools">${cols.map((c, i) => `<button class="bcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<span class="bsep"></span>${[4, 9, 18].map((w, i) => `<button class="bsz ${i === 1 ? 'on' : ''}" data-w="${w}"><i style="width:${w + 2}px;height:${w + 2}px"></i></button>`).join('')}<button class="bsz" data-w="er" title="Borrador">🧽</button><button class="btn ghost sm" id="bclr">Borrar todo</button></div>
+      <p class="bhint">${typeof MP !== 'undefined' && MP.on ? `✨ ${esc(MP.rname)} puede dibujar contigo al mismo tiempo` : 'Tu dibujo queda guardado en este tablero'}</p></div>
+    <div class="bpane" id="bp-drum" hidden></div></div>`, 'center');
+  const cv = $('#bcv', m), x = cv.getContext('2d'); x.drawImage(c, 0, 0);
+  let col = '#fbf8f1', w = 9, er = false, last = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } last = pos(e); seg(last, last); });
+  cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); seg(last, p); last = p; });
+  const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  function seg(a, p) { const s = { b: b.id, a: a.map(Math.round), p: p.map(Math.round), c: er ? '#1f3b33' : col, w: er ? 28 : w }; drawSeg(s); if (typeof MP !== 'undefined' && MP.on) mpSend(Object.assign({ t: 'draw' }, s)); }
+  m.querySelectorAll('.bcol').forEach(e => e.onclick = () => { col = e.dataset.c; er = false; m.querySelectorAll('.bcol,.bsz').forEach(z => z.classList.remove('on')); e.classList.add('on'); });
+  m.querySelectorAll('.bsz').forEach(e => e.onclick = () => { if (e.dataset.w === 'er') er = true; else { w = +e.dataset.w; er = false; } m.querySelectorAll('.bsz').forEach(z => z.classList.remove('on')); e.classList.add('on'); });
+  $('#bclr', m).onclick = () => { const s = { b: b.id, clear: 1 }; drawSeg(s); if (typeof MP !== 'undefined' && MP.on) mpSend(Object.assign({ t: 'draw' }, s)); };
+  $('#bx', m).onclick = () => { drumStop(); BRD.open = null; closeModal(); };
+  m.querySelectorAll('[data-bt]').forEach(t => t.onclick = () => { m.querySelectorAll('[data-bt]').forEach(z => z.classList.toggle('on', z === t)); $('#bp-draw', m).hidden = t.dataset.bt !== 'draw'; $('#bp-drum', m).hidden = t.dataset.bt !== 'drum'; if (t.dataset.bt === 'drum') drumOpen(b, $('#bp-drum', m)); });
+}
+function drawSeg(s) {
+  const c = boardCanvas(s.b), xs = [c.getContext('2d')]; const live = BRD.open === s.b && $('#bcv'); if (live) xs.push($('#bcv').getContext('2d'));
+  for (const x of xs) { if (s.clear) { x.fillStyle = '#1f3b33'; x.fillRect(0, 0, BW, BH); continue; } x.strokeStyle = s.c; x.lineWidth = s.w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(s.a[0], s.a[1]); x.lineTo(s.p[0] + .01, s.p[1]); x.stroke(); }
+  boardSave(s.b);
+}
+
+/* ---------- caja de ritmos: 16 pasos, notas ya definidas ---------- */
+if (!S.drum) S.drum = {};
+const DRUM_ROWS = [['Sinte', 'syn'], ['Bajo', 'bass'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
+const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14], BASS_STEPS = [0, 0, 7, 0, 5, 5, 7, 5, 0, 0, 7, 0, 3, 3, 5, 7];
+const DRUM_PRICE = 15, DRUM_MIN = 5;
+const DR = { on: false, step: 0, timer: null, b: null };
+function drumPat(id) { if (!S.drum[id]) S.drum[id] = { kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], hat: Array(16).fill(0).map((_, i) => i % 2 ? 1 : 0), bass: Array(16).fill(0), syn: Array(16).fill(0) }; return S.drum[id]; }
+function drumOpen(b, el) {
+  if (!S.freeDrum && !((S.drumUntil || 0) > Date.now())) { S.freeDrum = 1; S.drumUntil = Date.now() + 60000; save(); toast('🎁 ¡Tu primer minuto es gratis!'); }
+  const paid = (S.drumUntil || 0) > Date.now();
+  if (!paid) {
+    el.innerHTML = `<div class="dpay"><b>🥁 Caja de ritmos</b><p>Prende y apaga los cuadritos para hacer tu propia canción: bombo, caja, platillo, bajo y sintetizador. Tu canción queda guardada en este tablero.</p><p class="dprice">${DRUM_MIN} minutos por ${coinSVG(18)} ${DRUM_PRICE}</p><button class="btn" id="dpay" ${S.coins < DRUM_PRICE ? 'disabled' : ''}>${S.coins < DRUM_PRICE ? 'Te faltan ' + (DRUM_PRICE - S.coins) + ' monedas' : 'Pagar y tocar'}</button></div>`;
+    const pb = $('#dpay', el); if (pb && S.coins >= DRUM_PRICE) pb.onclick = () => { S.coins -= DRUM_PRICE; S.drumUntil = Date.now() + DRUM_MIN * 60000; save(); updateHUD(); sfx.ok(); drumOpen(b, el); };
+    return;
+  }
+  const pat = drumPat(b.id);
+  el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dclr">Limpiar</button></div>
+    <div class="dgrid">${DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>${Array.from({ length: 16 }, (_, i) => `<button class="dcell ${pat[k][i] ? 'on' : ''} ${i % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`).join('')}</div>`).join('')}</div>`;
+  el.querySelectorAll('.dcell').forEach(c => c.onpointerdown = (e) => { e.preventDefault(); const k = c.dataset.k, i = +c.dataset.i; pat[k][i] = pat[k][i] ? 0 : 1; c.classList.toggle('on', !!pat[k][i]); save(); if (pat[k][i]) drumHit(k, i, b, ac().currentTime); });
+  $('#dplay', el).onclick = () => { if (DR.on) drumStop(); else drumStart(b); $('#dplay', el).textContent = DR.on ? '■ Parar' : '▶ Tocar'; };
+  $('#dclr', el).onclick = () => { for (const [, k] of DRUM_ROWS) pat[k].fill(0); save(); drumOpen(b, el); };
+  const tl = () => { const l = (S.drumUntil || 0) - Date.now(); const e = $('#dleft'); if (!e) return; if (l <= 0) { drumStop(); drumOpen(b, el); return; } e.textContent = `⏱ ${Math.floor(l / 60000)}:${String(Math.floor(l / 1000) % 60).padStart(2, '0')}`; setTimeout(tl, 1000); }; tl();
+}
+function drumHit(k, i, b, t) {
+  const A = ac(); if (!A) return; const g = A.createGain(); g.connect(A.destination);
+  const f = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  if (k === 'kick') { const o = A.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); o.start(t); o.stop(t + .32); }
+  else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
+  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; o.frequency.value = f(b.root + (k === 'bass' ? BASS_STEPS[i] - 12 : SYN_STEPS[i])); fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
+}
+function drumStart(b) {
+  const A = ac(); if (!A) return; DR.on = true; DR.b = b; DR.step = 0; DR.next = A.currentTime + .05; const dt = 60 / b.bpm / 4;
+  if (MUS.g) MUS.g.gain.setTargetAtTime(0, A.currentTime, .2);
+  const tick = () => {
+    if (!DR.on) return; const pat = drumPat(b.id);
+    while (DR.next < A.currentTime + .12) { const i = DR.step % 16; for (const [, k] of DRUM_ROWS) if (pat[k][i]) drumHit(k, i, b, DR.next); const ii = i; setTimeout(() => document.querySelectorAll('.dcell').forEach(c => c.classList.toggle('now', +c.dataset.i === ii)), Math.max(0, (DR.next - A.currentTime) * 1000)); DR.next += dt; DR.step++; }
+    DR.timer = setTimeout(tick, 25);
+  }; tick();
+}
+function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelectorAll('.dcell.now').forEach(c => c.classList.remove('now')); }
+
+/* ===== Juegos especiales (se paga por tiempo de juego) ===== */
+if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
+if (!S.arcLv) S.arcLv = { dash: 1, run: 1, maze: 1 };
+const ARC_PRICE = 20, ARC_MS = 120000;
+const ARC_GAMES = [
+  { id: 'dash', name: 'Salto de Plumi', d: 'Plumi corre solo. Toca la pantalla para saltar los picos y no caer en los huecos.', c: '#ff7eb6' },
+  { id: 'run', name: 'Carrera de Papel 3D', d: 'Corre sin parar: cambia de carril, salta las vallas y coge monedas.', c: '#2f7cf6' },
+  { id: 'maze', name: 'Escapa del Monstruo', d: 'Coge todas las estrellas y llega a la puerta sin que los monstruos te atrapen.', c: '#3f9a4a' },
+];
+const ARCADE = { on: false };
+const fmtT = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+function openArcade() {
+  const m = openModal(`<div class="sheet arcw"><div class="shead"><b>🕹️ Juegos especiales</b><button class="xbtn" id="ax">✕</button></div>
+    <div class="arcl">${ARC_GAMES.map(g => `<div class="arcg" style="--c:${g.c}"><div class="arcico">${arcIcon(g.id)}</div><div class="arci"><b>${g.name}</b><p>${g.d}</p><div class="arclv">${[1, 2, 3, 4, 5].map(l => `<button class="lvb ${l <= S.arcLv[g.id] ? 'on' : ''} ${l < S.arcLv[g.id] ? 'done' : ''}" data-g="${g.id}" data-l="${l}" ${l > S.arcLv[g.id] ? 'disabled' : ''}>${l < S.arcLv[g.id] ? '★' : l}</button>`).join('')}</div></div>
+      <div class="arct"><span>⏱ ${fmtT(S.arc[g.id])}</span><button class="btn sm" data-buy="${g.id}">+2 min · ${ARC_PRICE}</button></div></div>`).join('')}</div>
+    <p class="pinfo">Cada juego tiene 5 pantallas. El tiempo solo corre mientras juegas. Al ganar una pantalla por primera vez te ganas 10 monedas.</p></div>`, 'center');
+  $('#ax', m).onclick = closeModal;
+  m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[b.dataset.buy] += ARC_MS; save(); updateHUD(); sfx.ok(); openArcade(); });
+  m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const g = b.dataset.g; if (S.arc[g] <= 0) { toast('Se acabó tu tiempo: compra 2 minutos más'); return; } closeModal(); arcStart(g, +b.dataset.l); });
+}
+function arcIcon(id) {
+  if (id === 'dash') return `<svg viewBox="0 0 100 100"><path d="M10 80 L30 60 L50 80Z" fill="#e5483a" stroke="#2b1d16" stroke-width="4"/>${plumiSVG(62, 40, 24)}</svg>`;
+  if (id === 'run') return `<svg viewBox="0 0 100 100"><path d="M40 10 L60 10 L96 96 L4 96Z" fill="#9aa3ad" stroke="#2b1d16" stroke-width="4"/><path d="M50 14 V94" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/><circle cx="72" cy="60" r="10" fill="#f2c14e" stroke="#2b1d16" stroke-width="3"/></svg>`;
+  return `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="10" fill="#d9f2dc" stroke="#2b1d16" stroke-width="4"/><path d="M6 36 H60 M40 64 H94 M30 36 V64" stroke="#2b1d16" stroke-width="6"/><circle cx="20" cy="80" r="9" fill="#2f7cf6"/><path d="M60 14 Q72 4 84 14 V30 L78 26 L72 30 L66 26 L60 30Z" fill="#9b59b6" stroke="#2b1d16" stroke-width="3"/></svg>`;
+}
+const plumiSVG = (x, y, r) => `<g transform="translate(${x} ${y})"><path d="M${-r} 0 Q${-r} ${-r} 0 ${-r} Q${r} ${-r} ${r} 0 Q${r} ${r * .9} 0 ${r * .9} Q${-r} ${r * .9} ${-r} 0Z" fill="#ffb3d1" stroke="#2b1d16" stroke-width="${r * .14}"/><path d="M${-r * .2} ${-r * .2} L${-r * 1.3} ${-r * .9} L${-r * .7} ${r * .1}Z" fill="#ff7eb6" stroke="#2b1d16" stroke-width="${r * .1}"/><circle cx="${r * .3}" cy="${-r * .2}" r="${r * .22}" fill="#fff" stroke="#2b1d16" stroke-width="${r * .08}"/><circle cx="${r * .38}" cy="${-r * .18}" r="${r * .1}" fill="#2b1d16"/><path d="M${r * .7} ${r * .05} L${r * 1.15} ${r * .2} L${r * .7} ${r * .35}Z" fill="#f2c14e" stroke="#2b1d16" stroke-width="${r * .08}"/><circle cx="${-r * .1}" cy="${r * .3}" r="${r * .15}" fill="#ff7eb6" opacity=".6"/></g>`;
+
+/* ---------- marco común ---------- */
+function arcStart(g, lv) {
+  ARCADE.on = true; ARCADE.g = g; ARCADE.lv = lv; ARCADE.dead = false; ARCADE.won = false; P.lock = true; document.body.classList.add('arcade');
+  let a = $('#arcade'); if (!a) { a = document.createElement('div'); a.id = 'arcade'; $('#app').appendChild(a); }
+  a.hidden = false;
+  a.innerHTML = `<canvas id="arcv"></canvas><div class="atop"><button class="btn ghost sm" id="aqx">Salir</button><b>${ARC_GAMES.find(x => x.id === g).name} · Pantalla ${lv}</b><span id="atime"></span></div><div class="actl" id="actl"></div><div class="amsg2" id="amsg2" hidden></div>`;
+  const cv = $('#arcv'); cv.width = innerWidth * Math.min(2, devicePixelRatio || 1); cv.height = innerHeight * Math.min(2, devicePixelRatio || 1);
+  ARCADE.cv = cv; ARCADE.x = cv.getContext('2d'); ARCADE.sc = cv.width / innerWidth; ARCADE.W = innerWidth; ARCADE.H = innerHeight;
+  $('#aqx').onclick = () => arcEnd();
+  ARC_GAME[g].init(lv); ARCADE.last = performance.now(); ARCADE.saveT = 0;
+  arcMsg(`Pantalla ${lv}`, 1.2);
+  requestAnimationFrame(arcLoop);
+}
+function arcMsg(t, d = 1.6, btns) { const e = $('#amsg2'); e.hidden = false; e.innerHTML = `<b>${t}</b>${btns || ''}`; clearTimeout(arcMsg.t); if (!btns) arcMsg.t = setTimeout(() => e.hidden = true, d * 1000); }
+function arcLoop(now) {
+  if (!ARCADE.on) return;
+  const dt = Math.min(.034, (now - ARCADE.last) / 1000); ARCADE.last = now;
+  if (!ARCADE.dead && !ARCADE.won && !ARCADE.pause) {
+    S.arc[ARCADE.g] -= dt * 1000; ARCADE.saveT += dt; if (ARCADE.saveT > 2) { ARCADE.saveT = 0; save(); }
+    if (S.arc[ARCADE.g] <= 0) { S.arc[ARCADE.g] = 0; save(); ARCADE.pause = true; arcMsg('⏱ Se acabó tu tiempo', 0, `<div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button><button class="btn" onclick="arcBuy()">+2 min · ${ARC_PRICE}</button></div>`); }
+    try { ARC_GAME[ARCADE.g].step(dt); } catch (e) { reportErr(e); }
+  }
+  try { ARC_GAME[ARCADE.g].draw(); } catch (e) { reportErr(e); }
+  const tt = $('#atime'); if (tt) tt.textContent = '⏱ ' + fmtT(Math.max(0, S.arc[ARCADE.g]));
+  requestAnimationFrame(arcLoop);
+}
+function arcBuy() { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[ARCADE.g] += ARC_MS; save(); updateHUD(); ARCADE.pause = false; $('#amsg2').hidden = true; sfx.ok(); }
+function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); }
+function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); arcMsg('¡Uy! Otra vez', 1); setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, 1000); }
+function arcWin() {
+  if (ARCADE.won) return; ARCADE.won = true; snd('win', .7); const g = ARCADE.g, lv = ARCADE.lv; let bonus = '';
+  if (S.arcLv[g] === lv && lv <= 5) { S.arcLv[g] = Math.min(6, lv + 1); S.coins += 10; bonus = '<p>+10 monedas</p>'; updateHUD(); } save();
+  arcMsg(lv >= 5 ? '🏆 ¡Terminaste todas las pantallas!' : `⭐ ¡Pantalla ${lv} superada!`, 0, `${bonus}<div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button>${lv < 5 ? `<button class="btn" onclick="arcNext()">Pantalla ${lv + 1} ▶</button>` : ''}</div>`);
+}
+function arcNext() { const g = ARCADE.g, lv = ARCADE.lv + 1; $('#amsg2').hidden = true; ARCADE.won = false; ARCADE.lv = lv; document.querySelector('#arcade .atop b').textContent = `${ARC_GAMES.find(x => x.id === g).name} · Pantalla ${lv}`; ARC_GAME[g].init(lv); arcMsg(`Pantalla ${lv}`, 1.2); }
+const ARC_GAME = {};
+
+/* ---------- 1. Salto de Plumi ---------- */
+const DASH_LV = [
+  '........^.....^......#....^^.....##.....^....#..^...._....^.....#^....^^......F',
+  '.....^...^^....#.....##..^^...._...#...^.^..##....^^^...._...#.#.^...##...^^...._....F',
+  '....^^...#.^..##.^...._.._...##..^^^...#=..^...__...#..^..=..^^..._...##^^...#.._..^^^...F',
+  '...^^^...#^..=.^...__..#.#..^^^.._.=...^#^...__..##..^^^^..=..._.._...##=..^^...#.^.^^^.._...F',
+  '..^^...#^^..=^..__..#=..^^^^...__.#^#..=..^^^..__..##=^...^^^^.._._..#=#..^^^...__..=^^..#.^^^^..F',
+];
+ARC_GAME.dash = {
+  init(lv) { const D = this; D.map = DASH_LV[lv - 1]; D.t = 40; D.x = 0; D.y = 0; D.vy = 0; D.g = true; D.rot = 0; D.spd = 6.5 + lv * .5; D.tw = 0; D.trail = []; D.hue = [330, 200, 40, 140, 270][lv - 1];
+    $('#actl').innerHTML = '<div class="tapzone" id="tapz">Toca para saltar</div>'; const z = $('#tapz'); z.onpointerdown = (e) => { e.preventDefault(); D.jump = true; D.hold = true; }; z.onpointerup = () => D.hold = false; },
+  step(dt) {
+    const D = this; D.x += D.spd * dt; const tile = (i) => D.map[Math.floor(i)] || '.';
+    if (D.jump && D.g) { D.vy = 15.5; D.g = false; snd('jump', .3, 1.3); } D.jump = false;
+    D.vy -= 48 * dt; D.y += D.vy * dt; D.rot = D.g ? Math.round(D.rot / 90) * 90 : D.rot - 420 * dt;
+    // suelo y bloques
+    const cx = D.x + .5, cur = tile(cx), hTile = (c) => c === '#' ? 1 : c === '=' ? 2 : 0;
+    const floor = cur === '_' ? -99 : hTile(cur);
+    if (D.y <= floor && D.vy <= 0) { if (floor === -99) { } else if (D.y > floor - .35) { D.y = floor; D.vy = 0; if (!D.g) { D.g = true; } } }
+    if (D.y > floor + .01) D.g = false;
+    const ahead = hTile(tile(D.x + .9)); if (ahead > D.y + .3 && tile(D.x + .9) !== '_') arcDie();
+    if (tile(cx) === '^' && D.y < .55 && Math.abs(cx - Math.floor(cx) - .5) < .38) arcDie();
+    if (D.y < -2) arcDie();
+    if (tile(cx) === 'F') arcWin();
+    D.trail.push([D.x, D.y]); if (D.trail.length > 14) D.trail.shift();
+  },
+  draw() {
+    const D = this, x = ARCADE.x, s = ARCADE.sc, W = ARCADE.W, H = ARCADE.H, T = Math.min(W / 14, H / 8), gy = H * .72, px = W * .28;
+    x.setTransform(s, 0, 0, s, 0, 0);
+    const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `hsl(${D.hue},80%,82%)`); gr.addColorStop(1, `hsl(${D.hue + 30},90%,92%)`); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    // nubes / montañas lejanas (parallax)
+    x.fillStyle = `hsla(${D.hue - 20},50%,70%,.6)`; for (let i = -1; i < 6; i++) { const ox = ((i * 320 - D.x * T * .2) % 1920 + 1920) % 1920 - 320; x.beginPath(); x.moveTo(ox, gy); x.lineTo(ox + 160, gy - 180); x.lineTo(ox + 320, gy); x.fill(); }
+    x.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const ox = ((i * 400 - D.x * T * .4) % 2000 + 2000) % 2000 - 200; x.globalAlpha = .8; x.beginPath(); x.ellipse(ox, 120 + (i % 2) * 60, 70, 26, 0, 0, 7); x.fill(); x.globalAlpha = 1; }
+    // mapa
+    const i0 = Math.floor(D.x - px / T) - 1, i1 = Math.ceil(D.x + (W - px) / T) + 1;
+    for (let i = i0; i <= i1; i++) {
+      const c = D.map[i] || (i < 0 ? '.' : '.'), sx = px + (i - D.x) * T;
+      if (c !== '_') { x.fillStyle = `hsl(${D.hue + 10},45%,55%)`; x.fillRect(sx, gy, T + 1, H - gy); x.fillStyle = `hsl(${D.hue + 10},60%,70%)`; x.fillRect(sx, gy, T + 1, 8); }
+      if (c === '#' || c === '=') { const h = c === '#' ? 1 : 2; for (let k = 0; k < h; k++) { x.fillStyle = k % 2 ? '#fbf8f1' : '#fff3c4'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(sx + 2, gy - (k + 1) * T + 2, T - 4, T - 4, 8) : x.rect(sx + 2, gy - (k + 1) * T + 2, T - 4, T - 4); x.fill(); x.stroke(); } }
+      if (c === '^') { x.fillStyle = '#e5483a'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.moveTo(sx + 6, gy); x.lineTo(sx + T / 2, gy - T * .8); x.lineTo(sx + T - 6, gy); x.closePath(); x.fill(); x.stroke(); }
+      if (c === 'F') { x.fillStyle = '#2b1d16'; x.fillRect(sx + T / 2 - 3, gy - T * 3, 6, T * 3); x.fillStyle = '#f2c14e'; x.beginPath(); x.moveTo(sx + T / 2, gy - T * 3); x.lineTo(sx + T * 1.6, gy - T * 2.6); x.lineTo(sx + T / 2, gy - T * 2.2); x.fill(); }
+    }
+    // estela
+    D.trail.forEach((p, i) => { x.globalAlpha = i / D.trail.length * .5; x.fillStyle = ['#ff7eb6', '#f2c14e', '#5fb3dc'][i % 3]; x.beginPath(); x.arc(px + (p[0] - D.x) * T + T * .3, gy - p[1] * T - T / 2, 5 + i * .4, 0, 7); x.fill(); });
+    x.globalAlpha = 1;
+    // Plumi
+    x.save(); x.translate(px + T / 2, gy - D.y * T - T / 2); x.rotate(D.rot * Math.PI / 180 * 0 + (D.g ? 0 : Math.sin(D.x * 3) * .3));
+    x.drawImage(plumiImg(), -T * .65, -T * .65, T * 1.3, T * 1.3); x.restore();
+    // progreso
+    x.fillStyle = 'rgba(43,29,22,.25)'; x.fillRect(W * .2, H - 30, W * .6, 10); x.fillStyle = '#f2c14e'; x.fillRect(W * .2, H - 30, W * .6 * Math.min(1, D.x / D.map.length), 10);
+  },
+};
+let _plumi; function plumiImg() { if (_plumi) return _plumi; _plumi = new Image(); _plumi.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 80 80" width="160" height="160">${plumiSVG(0, 4, 28)}</svg>`); return _plumi; }
+
+/* ---------- 2. Carrera de Papel 3D ---------- */
+ARC_GAME.run = {
+  init(lv) {
+    const R = this; R.lane = 0; R.lx = 0; R.y = 0; R.vy = 0; R.dist = 0; R.goal = 260 + lv * 120; R.spd = 18 + lv * 3; R.objs = []; R.spawn = 0; R.coins = 0; R.lv = lv; R.t = 0;
+    $('#actl').innerHTML = '<button class="rbtn" id="rl">◀</button><button class="rbtn up" id="ru">⤒</button><button class="rbtn" id="rr">▶</button>';
+    $('#rl').onpointerdown = (e) => { e.preventDefault(); R.lane = Math.max(-1, R.lane - 1); }; $('#rr').onpointerdown = (e) => { e.preventDefault(); R.lane = Math.min(1, R.lane + 1); };
+    $('#ru').onpointerdown = (e) => { e.preventDefault(); if (R.y <= 0) { R.vy = 13; snd('jump', .3, 1.1); } };
+    const cv = ARCADE.cv; let sx = null, sy = null;
+    cv.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; }; cv.onpointerup = (e) => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) R.lane = clampN(R.lane + Math.sign(dx), -1, 1); else if (dy < -30 && R.y <= 0) { R.vy = 13; snd('jump', .3, 1.1); } sx = null; };
+  },
+  step(dt) {
+    const R = this; R.t += dt; R.dist += R.spd * dt; R.lx += (R.lane - R.lx) * Math.min(1, dt * 12);
+    R.vy -= 38 * dt; R.y = Math.max(0, R.y + R.vy * dt); if (R.y === 0) R.vy = Math.max(R.vy, 0);
+    R.spawn -= dt; if (R.spawn <= 0 && R.dist < R.goal - 40) { R.spawn = Math.max(.45, 1.2 - R.lv * .12); const l = Math.floor(Math.random() * 3) - 1, r = Math.random();
+      if (r < .4) for (let k = 0; k < 5; k++) R.objs.push({ t: 'c', l, z: 60 + k * 3 }); else if (r < .72) R.objs.push({ t: 'v', l, z: 60 }); else { R.objs.push({ t: 'w', l, z: 60 }); if (R.lv >= 3 && Math.random() < .5) R.objs.push({ t: 'w', l: l === 1 ? 0 : l + 1, z: 60 }); } }
+    for (const o of R.objs) { o.z -= R.spd * dt; if (o.z < 1.2 && o.z > -.5 && !o.hit && Math.abs(o.l - R.lx) < .5) { if (o.t === 'c') { o.hit = 1; R.coins++; snd('coin', .25, 1.6) || tone(1320, .05, 'square', .04); if (R.coins % 10 === 0) { S.coins++; updateHUD(); } } else if (o.t === 'v' && R.y > .8) { } else { o.hit = 1; arcDie(); } } }
+    R.objs = R.objs.filter(o => o.z > -2 && !(o.t === 'c' && o.hit));
+    if (R.dist >= R.goal) arcWin();
+  },
+  draw() {
+    const R = this, x = ARCADE.x, s = ARCADE.sc, W = ARCADE.W, H = ARCADE.H, hor = H * .36, gy = H * .95;
+    x.setTransform(s, 0, 0, s, 0, 0);
+    const sky = x.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, '#8fd3ff'); sky.addColorStop(1, '#e6f6ff'); x.fillStyle = sky; x.fillRect(0, 0, W, hor);
+    x.fillStyle = '#7fb36a'; x.fillRect(0, hor, W, H - hor);
+    for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#6c8fb8' : '#88a8cc'; const bx = ((i * 260 - R.t * 6) % 1560 + 1560) % 1560 - 260; x.beginPath(); x.moveTo(bx, hor); x.lineTo(bx + 130, hor - 90 - (i % 3) * 30); x.lineTo(bx + 260, hor); x.fill(); }
+    const P3 = (l, z) => { const p = 1 / (1 + Math.max(.01, z) * .16); return [W / 2 + l * W * .3 * p, hor + (gy - hor) * p, p]; };
+    // carretera
+    const [a1, b1] = P3(-1.6, 60), [a2] = P3(1.6, 60), [c1, d1] = P3(-1.6, 0), [c2] = P3(1.6, 0);
+    x.fillStyle = '#c9bfae'; x.beginPath(); x.moveTo(a1, b1); x.lineTo(a2, b1); x.lineTo(c2, d1); x.lineTo(c1, d1); x.fill();
+    x.strokeStyle = '#fff'; x.lineWidth = 3; for (const l of [-.5, .5]) for (let z = (-(R.dist % 4)); z < 60; z += 4) { const [p1, q1] = P3(l, z), [p2, q2] = P3(l, z + 2); x.beginPath(); x.moveTo(p1, q1); x.lineTo(p2, q2); x.stroke(); }
+    // objetos (de lejos a cerca)
+    const obs = R.objs.slice().sort((a, b) => b.z - a.z);
+    for (const o of obs) { if (o.z < -.5) continue; const [sx, sy, p] = P3(o.l, o.z), u = W * .16 * p;
+      if (o.t === 'c') { x.fillStyle = '#f2c14e'; x.strokeStyle = '#b98a30'; x.lineWidth = 3 * p + 1; x.beginPath(); x.ellipse(sx, sy - u * .9, u * .28 * Math.abs(Math.cos(R.t * 5 + o.z)), u * .28, 0, 0, 7); x.fill(); x.stroke(); }
+      if (o.t === 'v') { x.fillStyle = '#e5483a'; x.fillRect(sx - u * .55, sy - u * .45, u * 1.1, u * .18); x.fillStyle = '#fbf8f1'; x.fillRect(sx - u * .55, sy - u * .27, u * 1.1, u * .12); x.fillStyle = '#2b1d16'; x.fillRect(sx - u * .5, sy - u * .3, u * .08, u * .3); x.fillRect(sx + u * .42, sy - u * .3, u * .08, u * .3); }
+      if (o.t === 'w') { x.fillStyle = '#5b2a6e'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3 * p + 1; x.fillRect(sx - u * .55, sy - u * 1.6, u * 1.1, u * 1.6); x.strokeRect(sx - u * .55, sy - u * 1.6, u * 1.1, u * 1.6); x.fillStyle = '#f2c14e'; x.fillRect(sx - u * .35, sy - u * 1.35, u * .7, u * .3); } }
+    // corredor
+    const [px, py, pp] = P3(R.lx, .6), u = W * .16 * pp, bob = Math.abs(Math.sin(R.t * 12)) * 6;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.ellipse(px, py, u * .4, u * .1, 0, 0, 7); x.fill();
+    x.drawImage(kidImg(), px - u * .55, py - u * 1.5 - R.y * u * .45 - bob, u * 1.1, u * 1.45);
+    x.fillStyle = '#2b1d16'; x.font = '900 22px Nunito,system-ui'; x.fillText(`🪙 ${R.coins}`, 20, H - 30); x.fillText(`${Math.floor(R.dist)} / ${R.goal} m`, W - 190, H - 30);
+  },
+};
+let _kid; function kidImg() { if (_kid && _kid.ch === S.char) return _kid; _kid = new Image(); _kid.ch = S.char; _kid.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 160 210" width="160" height="210">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</svg>`); return _kid; }
+
+/* ---------- 3. Escapa del Monstruo ---------- */
+function mazeGen(cols, rows, seed) {
+  const R = rng(seed), g = Array.from({ length: rows }, () => Array(cols).fill(1));
+  const carve = (x, y) => { g[y][x] = 0; for (const [dx, dy] of R.shuffle([[2, 0], [-2, 0], [0, 2], [0, -2]])) { const nx = x + dx, ny = y + dy; if (nx > 0 && ny > 0 && nx < cols - 1 && ny < rows - 1 && g[ny][nx]) { g[y + dy / 2][x + dx / 2] = 0; carve(nx, ny); } } };
+  carve(1, 1);
+  for (let k = 0; k < cols * rows / 9; k++) { const x = 1 + Math.floor(R() * (cols - 2)), y = 1 + Math.floor(R() * (rows - 2)); if (g[y][x] && ((g[y][x - 1] === 0 && g[y][x + 1] === 0) || (g[y - 1][x] === 0 && g[y + 1][x] === 0))) g[y][x] = 0; }
+  return g;
+}
+ARC_GAME.maze = {
+  init(lv) {
+    const M = this; M.cols = 17 + (lv > 3 ? 4 : 0); M.rows = 11; M.g = mazeGen(M.cols, M.rows, 77 + lv * 13);
+    M.p = { x: 1, y: 1, fx: 1, fy: 1, d: [0, 0], nd: [0, 0] }; M.door = { x: M.cols - 2, y: M.rows - 2 };
+    const free = []; for (let y = 1; y < M.rows - 1; y++) for (let x = 1; x < M.cols - 1; x++) if (!M.g[y][x] && (x + y) > 6) free.push([x, y]);
+    const R = rng(lv * 991); M.items = R.shuffle(free).slice(0, 3 + lv).map(([x, y]) => ({ x, y }));
+    M.mons = R.shuffle(free.filter(([x, y]) => x + y > M.cols / 2 + 4)).slice(0, Math.min(4, lv)).map(([x, y], i) => ({ x, y, fx: x, fy: y, t: 0, c: ['#9b59b6', '#e5483a', '#2f7cf6', '#f2862e'][i] }));
+    M.mspd = 2.6 + lv * .35; M.pspd = 4.6; M.t = 0;
+    $('#actl').innerHTML = '<div class="dpad"><button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><button data-d="1,0">▶</button><button data-d="0,1">▼</button></div>';
+    $('#actl').querySelectorAll('[data-d]').forEach(b => b.onpointerdown = (e) => { e.preventDefault(); M.p.nd = b.dataset.d.split(',').map(Number); });
+    const cv = ARCADE.cv; let sx = null, sy = null;
+    cv.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; }; cv.onpointermove = (e) => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 24) { M.p.nd = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; sx = e.clientX; sy = e.clientY; } }; cv.onpointerup = () => sx = null;
+  },
+  open(x, y) { return this.g[y] && this.g[y][x] === 0; },
+  step(dt) {
+    const M = this, p = M.p; M.t += dt;
+    // jugador por casillas
+    const moveTo = (o, spd, choose) => { const dx = o.x - o.fx, dy = o.y - o.fy, d = Math.hypot(dx, dy); if (d < .02) { o.fx = o.x; o.fy = o.y; choose(); } else { const st = Math.min(d, spd * dt); o.fx += dx / d * st; o.fy += dy / d * st; } };
+    moveTo(p, M.pspd, () => { if (M.open(p.x + p.nd[0], p.y + p.nd[1])) p.d = p.nd; if (M.open(p.x + p.d[0], p.y + p.d[1])) { p.x += p.d[0]; p.y += p.d[1]; } });
+    for (const it of M.items) if (!it.got && Math.hypot(it.x - p.fx, it.y - p.fy) < .5) { it.got = 1; snd('coin', .4, 1.4) || tone(1200, .08, 'sine', .08); }
+    const left = M.items.filter(i => !i.got).length;
+    if (!left && Math.hypot(M.door.x - p.fx, M.door.y - p.fy) < .5) arcWin();
+    // monstruos: buscan el camino más corto
+    for (const m of M.mons) moveTo(m, M.mspd, () => { const nxt = M.bfs(m.x, m.y, p.x, p.y); if (nxt) { m.x = nxt[0]; m.y = nxt[1]; } });
+    for (const m of M.mons) if (Math.hypot(m.fx - p.fx, m.fy - p.fy) < .6) arcDie();
+  },
+  bfs(sx, sy, tx, ty) {
+    const M = this, key = (x, y) => y * M.cols + x, prev = new Map([[key(sx, sy), null]]), q = [[sx, sy]];
+    while (q.length) { const [x, y] = q.shift(); if (x === tx && y === ty) break; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = key(nx, ny); if (M.open(nx, ny) && !prev.has(k)) { prev.set(k, [x, y]); q.push([nx, ny]); } } }
+    let cur = [tx, ty]; if (!prev.has(key(tx, ty))) return null; while (true) { const pr = prev.get(key(cur[0], cur[1])); if (!pr) return null; if (pr[0] === sx && pr[1] === sy) return cur; cur = pr; }
+  },
+  draw() {
+    const M = this, x = ARCADE.x, s = ARCADE.sc, W = ARCADE.W, H = ARCADE.H, T = Math.min((W - 40) / M.cols, (H - 200) / M.rows), ox = (W - T * M.cols) / 2, oy = 80;
+    x.setTransform(s, 0, 0, s, 0, 0); x.fillStyle = '#f4ead8'; x.fillRect(0, 0, W, H);
+    for (let y = 0; y < M.rows; y++) for (let c = 0; c < M.cols; c++) { const X = ox + c * T, Y = oy + y * T; if (M.g[y][c]) { x.fillStyle = '#3f9a4a'; x.fillRect(X, Y, T + .5, T + .5); x.fillStyle = '#5fbf5a'; x.fillRect(X + 3, Y + 3, T - 6, T * .35); } else { x.fillStyle = (c + y) % 2 ? '#fbf8f1' : '#f6efe1'; x.fillRect(X, Y, T + .5, T + .5); } }
+    const left = M.items.filter(i => !i.got).length;
+    // puerta
+    const dX = ox + M.door.x * T, dY = oy + M.door.y * T; x.fillStyle = left ? '#9aa3ad' : '#c58f57'; x.fillRect(dX + T * .15, dY + T * .05, T * .7, T * .9); x.fillStyle = left ? '#6b6f80' : '#f2c14e'; x.beginPath(); x.arc(dX + T * .7, dY + T * .5, T * .07, 0, 7); x.fill(); if (left) { x.font = `${T * .45}px sans-serif`; x.fillText('🔒', dX + T * .25, dY + T * .65); }
+    // estrellas
+    for (const it of M.items) if (!it.got) { const X = ox + it.x * T + T / 2, Y = oy + it.y * T + T / 2 + Math.sin(M.t * 4 + it.x) * 3; x.fillStyle = '#f2c14e'; x.strokeStyle = '#b98a30'; x.lineWidth = 2; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? T * .16 : T * .36, a = k * Math.PI / 5 - Math.PI / 2; x.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); }
+    // monstruos
+    for (const m of M.mons) { const X = ox + m.fx * T + T / 2, Y = oy + m.fy * T + T / 2, r = T * .42; x.fillStyle = m.c; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.arc(X, Y - r * .1, r, Math.PI, 0); x.lineTo(X + r, Y + r * .8); for (let k = 0; k < 4; k++) x.lineTo(X + r - (k + .5) * r * .5, Y + r * (k % 2 ? .8 : .5)); x.lineTo(X - r, Y + r * .8); x.closePath(); x.fill(); x.stroke(); for (const e of [-1, 1]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X + e * r * .35, Y - r * .2, r * .25, 0, 7); x.fill(); x.fillStyle = '#2b1d16'; x.beginPath(); x.arc(X + e * r * .35 + Math.sign(M.p.fx - m.fx) * r * .08, Y - r * .2 + Math.sign(M.p.fy - m.fy) * r * .08, r * .11, 0, 7); x.fill(); } }
+    // jugador
+    x.drawImage(kidImg(), ox + M.p.fx * T + T * .1, oy + M.p.fy * T - T * .25, T * .8, T * 1.1);
+    x.fillStyle = '#2b1d16'; x.font = '900 20px Nunito,system-ui'; x.fillText(left ? `⭐ Faltan ${left} estrellas` : '🚪 ¡La puerta está abierta!', ox, oy + M.rows * T + 32);
+  },
+};
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
