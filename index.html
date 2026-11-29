@@ -1235,17 +1235,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 /* luces de fiesta */
 #party{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
 #party[hidden]{display:none}
-#party .pl{position:absolute;width:62vw;height:62vw;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,rgba(0,0,0,0) 68%);opacity:0}
-#party .pl.on{animation:plflash .36s ease-out}
 @keyframes plflash{0%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}
-#party .pl-kick{left:-10vw;bottom:-18vw}
-#party .pl-snare{right:-10vw;bottom:-18vw}
-#party .pl-hat{right:-6vw;top:-18vw}
-#party .pl-bass{left:-6vw;top:-18vw}
-#party .pl-syn{left:19vw;top:10vh}
-#party .plbeam{position:absolute;left:50%;top:-30%;width:16vw;height:160vh;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform-origin:50% 0;animation:plbeam 6s linear infinite}
-#party .plbeam.b2{background:linear-gradient(180deg,rgba(255,120,220,.12),rgba(255,120,220,0));animation-duration:9s;animation-direction:reverse}
-@keyframes plbeam{0%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}100%{transform:rotate(-34deg)}}
 .pswitch{z-index:2;cursor:pointer}
 #drumchip{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 190px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#5b2a6e;color:#fff;font-weight:900;border-radius:20px;padding:6px 6px 6px 14px;z-index:7;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 #drumchip[hidden]{display:none}
@@ -1318,8 +1308,25 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dch .dknob{margin-bottom:26px}
 .vlab{color:#2f7cf6}.vlab .vsl{accent-color:#2f7cf6}
 .dcell.on.r-syn2{background:#c79be0}.dcell.on.r-bass2{background:#2aa58c}
-#party .pl-syn2{left:30vw;top:-24vw}
-#party .pl-bass2{left:20vw;bottom:-26vw}
+
+#party .pb{position:absolute;top:-2vh;width:0;height:0;transform-origin:0 0;animation:pbsw var(--d) ease-in-out var(--dl) infinite alternate}
+@keyframes pbsw{from{transform:rotate(calc(var(--a)*-1))}to{transform:rotate(var(--a))}}
+#party .pbs{position:absolute;left:0;top:0;opacity:.22;transition:opacity .5s}
+#party .pbs.on{animation:pbon .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes pbon{0%{opacity:1;transform:scaleX(1.25)}100%{opacity:.22;transform:scaleX(1)}}
+#party .pc{position:absolute;left:-17vw;top:0;width:34vw;height:115vh;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--c) 0%,color-mix(in srgb,var(--c) 55%,transparent) 45%,transparent 96%);-webkit-mask:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%)}
+#party .pcore{position:absolute;left:-5vw;top:0;width:10vw;height:110vh;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--c) 70%,#fff) 20%,transparent 85%);opacity:.75}
+#party .pspot{position:absolute;left:-15vw;top:104vh;width:30vw;height:9vh;border-radius:50%;background:radial-gradient(ellipse,var(--c) 0%,transparent 70%)}
+#party .pfix{position:absolute;left:-14px;top:-6px;width:28px;height:22px;border-radius:0 0 10px 10px;background:#1a1216;border:3px solid #3a3f4c;box-shadow:0 6px 18px var(--c)}
+#party .phaze{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,var(--c,#ff2a55) 0%,transparent 70%);opacity:0}
+#party .phaze.on{animation:phz .4s ease-out}
+@keyframes phz{0%{opacity:.35}100%{opacity:0}}
+#drumchip{transition:opacity .6s}#drumchip.fade{opacity:0}
+.dance .pupsvg .pup{animation:dnc var(--bt,1.2s) ease-in-out infinite;transform-origin:50% 96%}
+@keyframes dnc{0%{transform:translateY(0) rotate(-7deg)}25%{transform:translateY(-12px) rotate(0) scale(1.02,1.05)}50%{transform:translateY(0) rotate(7deg) scale(1.04,.95)}75%{transform:translateY(-12px) rotate(0) scale(1.02,1.05)}100%{transform:translateY(0) rotate(-7deg)}}
+#player.dance:after,#friend.dance:after{content:"♪ ♫";position:absolute;left:10px;top:-150px;font:900 28px Nunito,system-ui;color:#ff4fd8;text-shadow:0 0 10px #ff4fd8,0 0 2px #fff;animation:dnote var(--bt,1.2s) linear infinite;pointer-events:none;white-space:nowrap}
+#friend.dance:after{color:#00e5ff;text-shadow:0 0 10px #00e5ff,0 0 2px #fff;animation-delay:calc(var(--bt,1.2s)*-.5)}
+@keyframes dnote{0%{transform:translateY(20px) rotate(-10deg);opacity:0}30%{opacity:1}100%{transform:translateY(-40px) rotate(10deg);opacity:0}}
 
 </style>
 </head>
@@ -6637,12 +6644,12 @@ function w3Frame(dt) {
   else {
     const ahead = dark && S.linterna ? P.face * 78 : 0;
     const sx = VW / 2 + (P.x + ahead - camX) * Z, sy = VH / 2 + (P.y - 70 * P.grav - camY) * Z;
-    const r = (dark ? (S.linterna ? 300 : 52) : 210) * Z, a = dark ? (S.linterna ? .93 : .96) : .7;
+    const r = (dark ? (S.linterna ? 300 : 52) : 1) * Z, a = dark ? (S.linterna ? .93 : .96) : .7;
     if (d.style.display !== 'block') d.style.display = 'block';
     const hole = $('#darkhole'), SZ = Math.max(VW, VH) * 3, key = r.toFixed(0) + a;
     if (hole.dataset.k !== key) { hole.dataset.k = key; hole.style.width = hole.style.height = SZ + 'px'; hole.style.background = `radial-gradient(circle at center, rgba(8,6,20,0) 0, rgba(8,6,20,0) ${(r * .55).toFixed(0)}px, rgba(8,6,20,${a}) ${r.toFixed(0)}px)`; }
     hole.style.transform = `translate(${(sx - SZ / 2).toFixed(0)}px, ${(sy - SZ / 2).toFixed(0)}px)`;
-    if (elPlayer) elPlayer.classList.toggle('lit', !!(dark || off));
+    if (elPlayer) elPlayer.classList.toggle('lit', !!dark);
     { const hl = elPlayer && elPlayer.querySelector('.held');
       if (hl && dark && S.linterna && !FX.tool) { if (hl.dataset.lt !== '1') { hl.dataset.lt = '1'; hl.innerHTML = '<svg viewBox="0 0 70 40" width="52" height="30" style="position:absolute;left:14px;top:8px;overflow:visible"><rect x="4" y="12" width="34" height="18" rx="5" fill="#3a4a5a" stroke="#2b1d16" stroke-width="3"/><rect x="36" y="6" width="16" height="30" rx="4" fill="#9aa3ad" stroke="#2b1d16" stroke-width="3"/><path d="M52 10 L120 -16 L120 58 L52 32Z" fill="#fff3b0" opacity=".55"/></svg>'; } }
       else if (hl && hl.dataset.lt === '1') { hl.dataset.lt = ''; hl.innerHTML = ''; } }
@@ -7508,7 +7515,7 @@ function drumOpen(b, el) {
 
 /* ===== Interruptor de luces de fiesta ===== */
 if (S.party == null) S.party = false;
-const PARTY_COL = { kick: '#e5483a', snare: '#f2c14e', hat: '#5fb3dc', bass: '#9b59b6', syn: '#3f9a4a', syn2: '#ff7eb6', bass2: '#2aa58c' };
+const PARTY_COL = { syn: '#39ff6a', bass: '#b84dff', kick: '#ff2a55', hat: '#00e5ff', snare: '#ffd400', bass2: '#00ffb3', syn2: '#ff4fd8' };
 function partySwitchSVG(on) {
   return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
     <rect x="-26" y="-46" width="52" height="56" rx="10" fill="#fffdf7" stroke="#2b1d16" stroke-width="4"/>
@@ -7537,7 +7544,8 @@ function partyToggle() {
 function partyLayer() {
   let L = $('#party'); if (!L) {
     L = document.createElement('div'); L.id = 'party'; L.hidden = !S.party;
-    L.innerHTML = Object.keys(PARTY_COL).map(k => `<i class="pl pl-${k}" style="--c:${PARTY_COL[k]}"></i>`).join('') + '<b class="plbeam"></b><b class="plbeam b2"></b>';
+    const ks = Object.keys(PARTY_COL);
+    L.innerHTML = ks.map((k, i) => `<div class="pb" style="--c:${PARTY_COL[k]};left:${(6 + i * 88 / (ks.length - 1)).toFixed(1)}%;--d:${(4.2 + (i % 3) * 1.7).toFixed(1)}s;--dl:${(-i * .9).toFixed(1)}s;--a:${18 + (i % 2) * 14}deg"><div class="pbs pl-${k}"><i class="pc"></i><i class="pcore"></i><i class="pspot"></i></div><b class="pfix"></b></div>`).join('') + '<div class="phaze"></div>';
     const g = $('#game'); if (g) g.appendChild(L);
   }
   return L;
@@ -7547,6 +7555,7 @@ function partyHit(k) {
   const L = partyLayer(); if (!L || L.hidden) return;
   const e = L.querySelector('.pl-' + k); if (!e) return;
   e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+  const hz = L.querySelector('.phaze'); if (hz && (k === 'kick' || k === 'bass2')) { hz.style.setProperty('--c', PARTY_COL[k]); hz.classList.remove('on'); void hz.offsetWidth; hz.classList.add('on'); }
 }
 /* ---- teclado del sintetizador ---- */
 const SY = { ctx: null, w: 'triangle' };
@@ -7798,7 +7807,8 @@ function drumChip() {
     ($('#hud') || $('#app')).appendChild(c);
     $('#dchs').onclick = () => { drumStop(); c.hidden = true; sfx.tap(); };
   }
-  c.hidden = false;
+  c.hidden = false; c.classList.remove('fade');
+  clearTimeout(drumChip.t); drumChip.t = setTimeout(() => { c.classList.add('fade'); setTimeout(() => { if (c.classList.contains('fade')) c.hidden = true; }, 600); }, 4000);
 }
 window.__party = () => ({ on: S.party, toggle: partyToggle, hit: partyHit });
 
@@ -8247,6 +8257,17 @@ function coinsFrame() {
 const _bwC = buildWorld; buildWorld = function () { _bwC(); coinsMount(); };
 const _w3TC = w3Triggers; w3Triggers = function (g) { _w3TC(g); coinsFrame(); };
 window.__wc = () => ({ WCOINS, CPLATS, got: S.wc || [] });
+/* ===== bailar en la fiesta ===== */
+function danceFrame() {
+  const party = !!S.party && DR.on && MAP === 'world';
+  const bt = 60 / ((DR.b && DR.b.bpm) || 100);
+  const fr = $('#friend'), pl = elPlayer;
+  if (fr) { fr.classList.toggle('dance', party); if (party) fr.style.setProperty('--bt', (bt * 2).toFixed(3) + 's'); }
+  if (pl) { const idle = party && S.lightsOff && P.ground && Math.abs(P.vx) < 30 && !P.holding; pl.classList.toggle('dance', !!idle); if (idle) pl.style.setProperty('--bt', (bt * 2).toFixed(3) + 's'); }
+}
+const _w3TD = w3Triggers; w3Triggers = function (g) { _w3TD(g); try { danceFrame(); } catch (e) { } };
+window.__dance = () => ({ party: S.party, on: DR.on, lo: S.lightsOff, map: MAP, g: P.ground, vx: P.vx, h: P.holding, fr: !!document.getElementById('friend') });
+window.__setS = (k, v) => { S[k] = v; };
 
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
