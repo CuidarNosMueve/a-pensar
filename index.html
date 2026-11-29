@@ -1821,6 +1821,15 @@ function puppetSVG(d, eq = {}, opt = {}) {
 /* Pose: walk 0..1 fase, moving bool, air bool */
 function posePuppet(root, t, moving, air, run) {
   const q = (s) => root.querySelector(s);
+  if (root.classList && root.classList.contains('curl')) {
+    q('.legF').setAttribute('transform', 'translate(44 104) rotate(-84)');
+    q('.legB').setAttribute('transform', 'translate(59 104) rotate(-104)');
+    q('.armF').setAttribute('transform', 'translate(36 76) rotate(58)');
+    q('.armB').setAttribute('transform', 'translate(68 76) rotate(-46)');
+    q('.head').setAttribute('transform', 'translate(2 16) rotate(14 52 60)');
+    q('.torso').setAttribute('transform', 'translate(0 6)');
+    return;
+  }
   const f = run ? 13 : 10.5, A = run ? 42 : 27, sw = moving ? Math.sin(t * f) : 0;
   const la = air ? -32 : sw * A, lb = air ? 26 : -sw * A;
   q('.legF').setAttribute('transform', `translate(44 108) rotate(${la})`);
@@ -2569,7 +2578,9 @@ function render() {
   render.para = render.para || $('#para'); render.para.style.transform = `translate(${-camX * 0.18 % 1600}px, ${clampN(-camY * 0.12, -400, 600)}px)`;
   // jugador
   const moving = Math.abs(P.vx) > 30, sq = 0.14 * Math.max(0, 1 - (P.t - (P.land ?? -9)) / 0.16);
-  elPlayer.style.transform = `translate(${P.x}px, ${P.y}px) scale(${P.face * (P.sc ?? 1) * SIZE(S.char) * (1 + sq * .5)}, ${P.grav * (P.sc ?? 1) * SIZE(S.char) * (1 - sq)}) rotate(${P.rot || 0}deg)`;
+  const rot = P.rot || 0, piv = rot ? ` translate(0px,-92px) rotate(${rot}deg) translate(0px,92px)` : '';
+  elPlayer.classList.toggle('curl', !!rot);
+  elPlayer.style.transform = `translate(${P.x}px, ${P.y}px) scale(${P.face * (P.sc ?? 1) * SIZE(S.char) * (1 + sq * .5)}, ${P.grav * (P.sc ?? 1) * SIZE(S.char) * (1 - sq)})` + piv;
   elPlayer.style.opacity = P.hidden ? 0 : 1;
   P.wp = (P.wp || 0) + (1 / 60) * (Math.abs(P.vx) > SPEED * 1.2 ? 1.6 : 1);
   { const ph = Math.floor(P.wp * (Math.abs(P.vx) > SPEED * 1.2 ? 13 : 10.5) / Math.PI); if (P.ground && moving && ph !== P.stepPh) snd('step' + (ph % 3), Math.abs(P.vx) > SPEED * 1.2 ? .3 : .2, .9 + Math.random() * .2); P.stepPh = ph; }
@@ -3133,7 +3144,12 @@ function openMenu() {
   </div></div>`, 'center');
   $('#m1', m).onclick = () => openCharSelect(false);
   $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
-  $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
+  $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => {
+    try { Object.keys(localStorage).filter(k => k === SKEY || /^apensar/i.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    try { P.x = 270; P.y = -10; P.vy = 0; P.grav = 1; camX = 400; camY = -200; } catch (e) { }
+    toast('Todo borrado · volviendo al comienzo…');
+    setTimeout(() => location.reload(), 350);
+  }; };
   $('#m4', m).onclick = closeModal;
   $('#m10', m).onclick = () => { closeModal(); openTogether(); };
   $('#m9', m).onclick = () => { S.noLaser = !S.noLaser; save(); sfx.tap(); toast(S.noLaser ? 'Bebé láser apagado' : 'Bebé láser encendido'); openMenu(); };
@@ -3515,7 +3531,7 @@ if (!S.bt) S.bt = [];
 if (!S.btOff) S.btOff = [];
 const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
-  const g = [[528, -130], [1145, -160], [1880, -130], [2535, -140], [3293, -236], [-500, -2300], [-3075, -240], [-2780, -140]];
+  const g = [[560, -130], [1970, -200], [2600, -140], [3290, -236], [4220, -150], [-500, -2300], [-3075, -240], [-2780, -140]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
   [5, 12].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y - 180]); });
   g.push([3300, -3100, 1]);
@@ -6498,8 +6514,8 @@ function powersFrame() {
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -360, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 1960, y: -360, root: 62, bpm: 112 },
-  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -360, root: 57, bpm: 104 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 1740, y: -360, root: 62, bpm: 112 },
+  { id: 'puerto', name: 'Tablero del puerto', x: 3760, y: -360, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2660, root: 55, bpm: 120 },
 ];
 const BW = 640, BH = 400;
@@ -6520,7 +6536,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: 1680, puerto: 3300, pasarela: 3050 };
+const PC_X = { inicio: -80, pueblo: 1030, puerto: 4670, pasarela: 3050 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="112" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
@@ -6640,7 +6656,7 @@ function arcStart(g, lv) {
   let a = $('#arcade'); if (!a) { a = document.createElement('div'); a.id = 'arcade'; $('#app').appendChild(a); }
   a.hidden = false;
   a.innerHTML = `<canvas id="arcv"></canvas><div class="atop"><button class="btn ghost sm" id="aqx">Salir</button><b>${ARC_GAMES.find(x => x.id === g).name} · Pantalla ${lv}</b><span id="atime"></span></div><div class="actl" id="actl"></div><div class="amsg2" id="amsg2" hidden></div>`;
-  const cv = $('#arcv'); cv.width = innerWidth * Math.min(2, devicePixelRatio || 1); cv.height = innerHeight * Math.min(2, devicePixelRatio || 1);
+  const cv = $('#arcv'); const dprA = Math.min(1.5, devicePixelRatio || 1); cv.width = innerWidth * dprA; cv.height = innerHeight * dprA;
   ARCADE.cv = cv; ARCADE.x = cv.getContext('2d'); ARCADE.sc = cv.width / innerWidth; ARCADE.W = innerWidth; ARCADE.H = innerHeight;
   $('#aqx').onclick = () => arcEnd();
   ARC_GAME[g].init(lv); ARCADE.last = performance.now(); ARCADE.saveT = 0;
@@ -6682,10 +6698,10 @@ const DASH_LV = [
   '...^^^...#^..=.^...__..#.#..^^^.._.=...^#^...__..##..^^^^..=..._.._...##=..^^...#.^.^^^.._...F',
   '..^^...#^^..=^..__..#=..^^^^...__.#^#..=..^^^..__..##=^...^^^^.._._..#=#..^^^...__..=^^..#.^^^^..F',
 ];
-const DASH_PAD = '............';
-DASH_LV.forEach((m, i) => { DASH_LV[i] = DASH_PAD + m; });
+const DASH_PAD = '..............';
+DASH_LV.forEach((m, i) => { DASH_LV[i] = DASH_PAD + m.replace(/F$/, '.........F'); });
 ARC_GAME.dash = {
-  init(lv) { const D = this; D.map = DASH_LV[lv - 1]; D.t = 40; D.x = D.prac && D.cp ? D.cp : 0; D.y = 0; D.vy = 0; D.g = true; D.rot = 0; D.spd = 6.5 + lv * .5; D.tw = 0; D.trail = []; D.hue = [330, 200, 40, 140, 270][lv - 1]; D.tt = 0; D.sq = 0; D.hu = D.hue; D.hTgt = D.hue; D.zone = -1;
+  init(lv) { const D = this; if (D.lvp !== lv) { D.cp = 0; D.lvp = lv; } D.map = DASH_LV[lv - 1]; D.t = 40; D.x = D.prac && D.cp ? D.cp : 0; D.y = 0; D.vy = 0; D.g = true; D.rot = 0; D.spd = 6.5 + lv * .5; D.tw = 0; D.trail = []; D.hue = [330, 200, 40, 140, 270][lv - 1]; D.tt = 0; D.sq = 0; D.hu = D.hue; D.hTgt = D.hue; D.zone = -1;
     D.try = (D.lv === lv ? (D.try || 0) : 0) + 1; D.lv = lv; D.best = D.lv === lv ? (D.best || 0) : 0;
     $('#actl').innerHTML = `<div class="tapzone" id="tapz"><span>Toca en cualquier lado para saltar</span></div><button class="pracb${D.prac ? ' on' : ''}" id="pracb">🚩 Práctica</button>`;
     const z = $('#tapz'); z.onpointerdown = (e) => { e.preventDefault(); D.jump = true; D.hold = true; }; z.onpointerup = () => D.hold = false;
@@ -6709,7 +6725,7 @@ ARC_GAME.dash = {
     let dh = ((D.hTgt - D.hu + 540) % 360) - 180; D.hu = (D.hu + dh * Math.min(1, dt * .9) + 360) % 360;
     if (D.prac && D.g && D.x > (D.cp || 0) + 3) D.cp = Math.floor(D.x);
     D.best = Math.max(D.best || 0, D.x / D.map.length);
-    D.trail.push([D.x, D.y]); if (D.trail.length > 14) D.trail.shift();
+    D.trail.push([D.x, D.y]); if (D.trail.length > 9) D.trail.shift();
   },
   draw() {
     const D = this, x = ARCADE.x, s = ARCADE.sc, W = ARCADE.W, H = ARCADE.H, T = Math.min(W / 14, H / 8), gy = H * .72, px = W * .28;
@@ -6717,10 +6733,11 @@ ARC_GAME.dash = {
     const hu = D.hu || D.hue, pulse = (Math.sin(D.tt * 3.2) + 1) / 2;
     const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `hsl(${hu},80%,${78 + pulse * 6}%)`); gr.addColorStop(.55, `hsl(${(hu + 25) % 360},85%,88%)`); gr.addColorStop(1, `hsl(${(hu + 55) % 360},90%,93%)`); x.fillStyle = gr; x.fillRect(0, 0, W, H);
     // franjas de colores que se mueven (sensación de avance)
-    for (let i = 0; i < 9; i++) { const bw = W / 5, bx = ((i * bw - (D.x * T * .55 + D.tt * 40)) % (bw * 9) + bw * 9) % (bw * 9) - bw * 2; x.fillStyle = `hsla(${(hu + i * 24) % 360},85%,70%,.18)`; x.save(); x.translate(bx, 0); x.transform(1, 0, -.35, 1, 0, 0); x.fillRect(0, 0, bw * .55, H); x.restore(); }
+    const bw = W / 4, sk = H * .35, off = (D.x * T * .55 + D.tt * 40);
+    for (let i = 0; i < 6; i++) { const bx = ((i * bw - off) % (bw * 6) + bw * 6) % (bw * 6) - bw * 1.5; x.fillStyle = `hsla(${(hu + i * 30) % 360},85%,70%,.17)`; x.beginPath(); x.moveTo(bx, 0); x.lineTo(bx + bw * .5, 0); x.lineTo(bx + bw * .5 - sk, H); x.lineTo(bx - sk, H); x.closePath(); x.fill(); }
     // nubes / montañas lejanas (parallax)
     x.fillStyle = `hsla(${D.hue - 20},50%,70%,.6)`; for (let i = -1; i < 6; i++) { const ox = ((i * 320 - D.x * T * .2) % 1920 + 1920) % 1920 - 320; x.beginPath(); x.moveTo(ox, gy); x.lineTo(ox + 160, gy - 180); x.lineTo(ox + 320, gy); x.fill(); }
-    x.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const ox = ((i * 400 - D.x * T * .4) % 2000 + 2000) % 2000 - 200; x.globalAlpha = .8; x.beginPath(); x.ellipse(ox, 120 + (i % 2) * 60, 70, 26, 0, 0, 7); x.fill(); x.globalAlpha = 1; }
+    x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); for (let i = 0; i < 3; i++) { const ox = ((i * 620 - D.x * T * .4) % 1860 + 1860) % 1860 - 200; x.ellipse(ox, 120 + (i % 2) * 60, 70, 26, 0, 0, 7); } x.fill();
     // mapa
     const i0 = Math.floor(D.x - px / T) - 1, i1 = Math.ceil(D.x + (W - px) / T) + 1;
     for (let i = i0; i <= i1; i++) {
@@ -6739,8 +6756,8 @@ ARC_GAME.dash = {
     x.save(); x.translate(px + T / 2, gy - D.y * T - T / 2 + (sty < 1 ? T * (1 - sty) * .5 : 0));
     x.rotate(D.g ? 0 : clampN(-D.vy * .035, -.5, .5));
     x.scale(stx + wob, sty - wob);
-    x.shadowColor = `hsla(${(hu + 180) % 360},90%,60%,.65)`; x.shadowBlur = 16;
-    x.drawImage(plumiImg(), -T * .65, -T * .65, T * 1.3, T * 1.3); x.shadowBlur = 0; x.restore();
+    x.globalAlpha = .33; x.fillStyle = `hsl(${(hu + 180) % 360},90%,62%)`; x.beginPath(); x.arc(0, 0, T * .72, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.drawImage(plumiImg(), -T * .65, -T * .65, T * 1.3, T * 1.3); x.restore();
     // progreso
     const pct = Math.min(1, D.x / D.map.length);
     x.fillStyle = 'rgba(43,29,22,.25)'; x.fillRect(W * .2, H - 30, W * .6, 12);
