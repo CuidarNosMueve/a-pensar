@@ -1514,6 +1514,10 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 #toasts{z-index:50}
 .pcfold .pcicoi{background:transparent;border:none;box-shadow:none;padding:0}
 .pcback .pcicoi{box-shadow:0 6px 0 #9a928a}
+.pctimeb{font-weight:900;color:#fff;background:rgba(255,255,255,.16);border-radius:10px;padding:3px 10px;margin-right:6px}.pctimeb.zero{background:#e5483a}
+.pclock{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;text-shadow:0 2px 0 #2b1d16}
+.pclock .pclk{font-size:64px}.pclock b{font-size:26px}.pclock p{font-weight:800;font-size:17px;margin:0}
+.pclock .pcwbtn{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;text-shadow:none}
 
 </style>
 </head>
@@ -10763,7 +10767,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '158'; let updChk = 0, updBusy = false;
+const BUILD_ID = '159'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -11047,7 +11051,7 @@ function pcClick() {
   if (act === 'home') pcPage('home');
   else if (act === 'off') pcClose();
   else if (act === 'open') { if (a1 === 'digi') { openDigiPaint(); return; } pcPage(a1); }
-  else if (act === 'play') { if (S.arc[a1] <= 0) { toast('Se acabó el tiempo de este juego'); return; } pcClose(true); arcStart(a1, +a2); return; }
+  else if (act === 'play') { if (S.arc[a1] <= 0) { toast('Se acabó tu tiempo de computador'); return; } pcClose(true); arcStart(a1, +a2); return; }
   else if (act === 'buy') { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); sfx.bad(); return; } S.coins -= ARC_PRICE; S.arc[a1] += ARC_MS; save(); updateHUD(); sfx.ok(); pcPage(a1); }
   else if (act === 'level') { pcClose(true); ARCADE.on = true; arcLevel(); return; }
   PC.hov = null; pcCursor();
@@ -11128,6 +11132,34 @@ const pcFolderOf = (id) => PC_3D.indexOf(id) >= 0 ? 'f3d' : 'f2d';
     const t = PC.hov, act = t && t.dataset.act; _pcF();
     if (act && act.indexOf('app:') === 0) { const n = +act.split(':')[1]; try { DESK_APP_FN[n](); } catch (e) { reportErr(e); } }
   }; }
+
+/* ===== el pago es por usar el computador: un solo tiempo para todo (juegos, dibujo y apps) ===== */
+if (typeof S.pcT !== 'number' || isNaN(S.pcT)) { let m = 60000; for (const k in S.arc) if (k !== 'syn' && typeof S.arc[k] === 'number') m = Math.max(m, S.arc[k]); S.pcT = m; }
+{ const raw = S.arc; S.arc = new Proxy(raw, { get(t, k) { return typeof k === 'string' && k !== 'syn' && k !== 'toJSON' ? S.pcT : t[k]; }, set(t, k, v) { if (k === 'syn') t[k] = v; else S.pcT = v; return true; } }); }
+function pcTimeShow() { const e = $('#pctime'); if (e) { e.textContent = '⏱ ' + fmtT(Math.max(0, S.pcT)); e.classList.toggle('zero', S.pcT <= 0); } }
+{ const _oa = openArcade; openArcade = function (sec) { _oa(sec); const c = document.querySelector('#pc .pccoin'); if (c && !$('#pctime')) c.insertAdjacentHTML('beforebegin', '<span class="pctimeb" id="pctime"></span>'); pcTimeShow(); if (S.pcT <= 0) pcPage('lock'); }; }
+{ const _ppL = pcPage; pcPage = function (pg) {
+    const box = $('#pcpage');
+    if (box && (pg === 'lock' || (S.pcT <= 0 && pg !== 'home' && !PC_FOLD[pg] && ARC_GAMES.find(g => g.id === pg)))) {
+      PC.page = 'lock'; $('#pcpath').textContent = 'Escritorio'; $('#pccoins').textContent = S.coins;
+      box.innerHTML = `<div class="pclock"><div class="pclk">⏱</div><b>Se acabó tu tiempo de computador</b><p>Paga para seguir usando el computador: juegos, dibujo y apps.<br>Tienes 🪙 ${S.coins}</p><div class="pcwbtn"><button data-act="pcbuy" class="pcbuy">+2 min de computador · 🪙${ARC_PRICE}</button><button data-act="level" class="pclvl">📚 Hacer un nivel y ganar monedas</button></div></div>`;
+      pcTimeShow(); pcCursor(); return;
+    }
+    _ppL(pg); pcTimeShow();
+  }; }
+{ const _pcB = pcClick; pcClick = function () {
+    const t = PC.hov, act = t && t.dataset.act;
+    if (act && act.indexOf('app:') === 0 && S.pcT <= 0) { PC.hov = null; pcPage('lock'); sfx.bad(); return; }
+    if (act === 'open:digi' && S.pcT <= 0) { PC.hov = null; pcPage('lock'); sfx.bad(); return; }
+    _pcB();
+    if (act === 'pcbuy') { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); sfx.bad(); return; } S.coins -= ARC_PRICE; S.pcT = Math.max(0, S.pcT) + ARC_MS; save(); updateHUD(); sfx.ok(); pcPage('home'); }
+  }; }
+/* el tiempo corre mientras el computador está prendido (en los juegos y el dibujo ya corre por su lado) */
+setInterval(() => { try {
+  if (!PC.on || (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof DP !== 'undefined' && DP.on) || document.hidden) return;
+  if (S.pcT > 0) { S.pcT -= 1000; if (S.pcT % 10000 === 0) save(); pcTimeShow(); if (S.pcT <= 0) { S.pcT = 0; save(); if (modalOpen()) closeModal(); pcPage('lock'); snd('wrong', .4, 1); } }
+} catch (e) { } }, 1000);
+window.__pcT = () => S.pcT;
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
