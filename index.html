@@ -1466,6 +1466,8 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .owind{animation:owind .9s ease-in-out}@keyframes owind{20%{skew:-12deg 0}50%{skew:8deg 0}80%{skew:-4deg 0}}
 .stoned{filter:grayscale(1) brightness(.9) contrast(1.2)!important;transition:filter .4s}
 
+#baby .bubble.say.chaosq{top:-500px;left:-90px;z-index:60;font-size:26px;padding:12px 18px;background:#fff;box-shadow:0 0 0 4px #2b1d16,0 6px 16px rgba(0,0,0,.4)}#baby .bubble.say.chaosq::after{left:80px}
+
 </style>
 </head>
 <body>
@@ -2924,7 +2926,7 @@ function worldStaticSVG() {
     ${Array.from({ length: 9 }, (_, i) => `<rect x="${18 + i * 17}" y="-140" width="5" height="64" fill="#e0b07a"/>`).join('')}<rect x="0" y="-146" width="180" height="8" fill="#c58f57"/></g>`));
   o.push(shd(`<g transform="translate(320 0)"><rect x="0" y="-220" width="130" height="220" rx="6" fill="#c58f57"/><rect x="8" y="-210" width="54" height="200" fill="#d9a875"/><rect x="68" y="-210" width="54" height="200" fill="#d9a875"/>
     <circle cx="58" cy="-110" r="5" fill="#d4af37"/><circle cx="72" cy="-110" r="5" fill="#d4af37"/><g transform="translate(40 -200) scale(.5)"><rect x="40" y="0" width="20" height="16" fill="#e8705f"/><rect x="34" y="14" width="32" height="56" rx="10" fill="#fbf8f1"/><rect x="34" y="40" width="32" height="18" fill="#a3dceb"/></g></g>`));
-  o.push(shd(`<g transform="translate(540 -500)"><path d="M-160 0 L160 0 L150 70 L-150 70Z" fill="#c0392b"/>${[...'¡A PENSAR!'].map((ch, i) => ch === ' ' ? '' : `<g transform="translate(${-135 + i * 30} 14) rotate(${[-4, 3, -2, 4][i % 4]})"><rect width="26" height="38" rx="2" fill="#fbf6ec"/><text x="13" y="30" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="26" fill="#8a1f28">${ch}</text></g>`).join('')}<path d="M-150 0 L-150 -200 M150 0 L150 -200" stroke="#3a2a1e" stroke-width="2"/></g>`));
+  o.push(shd(`<g transform="translate(540 -520)"><path d="M-250 0 L250 0 L240 128 L-240 128Z" fill="#c0392b"/>${[['LA GRAN AVENTURA', 12], ['DE PAPEL', 68]].map(([t, y]) => [...t].map((ch, i) => ch === ' ' ? '' : `<g transform="translate(${-t.length * 14 + i * 28 + 2} ${y}) rotate(${[-4, 3, -2, 4][i % 4]})"><rect width="24" height="40" rx="2" fill="#fbf6ec"/><text x="12" y="31" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="24" fill="#8a1f28">${ch}</text></g>`).join('')).join('')}<path d="M-230 0 L-230 -180 M230 0 L230 -180" stroke="#3a2a1e" stroke-width="2"/></g>`));
   // tubo
   fg.push(shd(`<rect x="886" y="-110" width="88" height="110" fill="#2aa58c"/><rect x="898" y="-110" width="14" height="110" fill="#7fd6c8"/><rect x="872" y="-132" width="116" height="30" rx="6" fill="#2aa58c"/><rect x="884" y="-130" width="16" height="26" fill="#7fd6c8"/>`));
   // casa con puerta
@@ -3679,7 +3681,8 @@ function guideBaby() {
   const nearCrib = Math.abs(P.x - 160) < 160;
   const toWard = false;
   const tx = 100, ty = -170;
-  const msg = P.holding ? `Llévale ${({ tetero: 'el tetero', panal: 'el pañal', manta: 'la mantita', sonajero: 'el sonajero' })[P.holding]} a la cuna` : nearCrib ? 'Lee lo que dice. Busca en el armario o cárgalo' : 'Ve a ver qué necesita';
+  const ask = BABY.say ? `El bebé pide: ${BABY.say}. ` : '';
+  const msg = P.holding ? `Llévale ${({ tetero: 'el tetero', panal: 'el pañal', manta: 'la mantita', sonajero: 'el sonajero' })[P.holding]} a la cuna` : nearCrib ? ask + 'Busca en el armario o cárgalo' : ask + 'Ve a la cuna';
   const dir = Math.abs(P.x - tx) < 70 ? 'down' : P.x > tx ? 'left' : 'right';
   const key = st + msg + dir;
   if (chip.dataset.k !== key) {
@@ -3731,6 +3734,7 @@ function renderBaby() {
   const needIcon = { tetero: BOTTLE, panal: DIAPER, cargar: `<path d="M20 60 Q20 30 50 30 Q80 30 80 60" stroke="#e7a67e" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="50" cy="70" r="16" fill="#cfe3b0"/>` }[BABY.need];
   if (st === 'chaos') {
     elBaby.innerHTML = `<svg viewBox="0 0 90 130" width="140" height="200" style="left:-70px;top:-200px" class="float">${babyFloatSVG()}</svg>`;
+    elBaby.innerHTML += `<div class="bubble say chaosq">${BABY.say}</div>`;
     elBaby.style.transform = `translate(160px, -260px)`;
   } else {
     const sit = st === 'cry' || st === 'laugh';
@@ -3754,7 +3758,7 @@ function applyMelt(m, chaos) {
     if (chaos && !BABY.carried) {
       const now = performance.now(), by = -260 + Math.sin(now / 400) * 20, k = Math.min(140 / 90, 200 / 130), ox = (140 - 90 * k) / 2;
       const ang = [Math.sin(now / 600) * 50 + 20, Math.cos(now / 500) * 50 + 160];
-      if (now - (applyMelt.zap || 0) > 260) { applyMelt.zap = now; BABY_EYES.forEach(([cx, cy], i) => { const ex = 160 - 70 + ox + cx * k, ey = by - 200 + cy * k, ar = ang[i] * Math.PI / 180, dist = 120 + Math.random() * 1100, wx = ex + Math.cos(ar) * dist, wy = ey + Math.sin(ar) * dist; if (wy < 20) { worldDamageW(wx, wy, Math.random() < .6 ? 'burn' : 'crack', 26 + Math.random() * 20); if (Math.random() < .3) snd('crack', .25, 1.4); EN.forEach(e => { if (e.alive && Math.hypot(e.x - wx, e.y - wy) < 60) killEnemy(e); }); } }); }
+      if (now - (applyMelt.zap || 0) > 700) { applyMelt.zap = now; BABY_EYES.forEach(([cx, cy], i) => { const ex = 160 - 70 + ox + cx * k, ey = by - 200 + cy * k, ar = ang[i] * Math.PI / 180, dist = 120 + Math.random() * 1100, wx = ex + Math.cos(ar) * dist, wy = ey + Math.sin(ar) * dist; if (wy < 20) { worldDamageW(wx, wy, Math.random() < .6 ? 'burn' : 'crack', 26 + Math.random() * 20); if (Math.random() < .3) snd('crack', .25, 1.4); EN.forEach(e => { if (e.alive && Math.hypot(e.x - wx, e.y - wy) < 60) killEnemy(e); }); } }); }
       beams.innerHTML = BABY_EYES.map(([cx, cy], i) => { const ex = 160 - 70 + ox + cx * k, ey = by - 200 + cy * k; return `<div class="beam" style="transform:translate(${ex.toFixed(1)}px,${(ey - 6).toFixed(1)}px) rotate(${ang[i].toFixed(1)}deg)"></div><div class="bflare" style="transform:translate(${(ex - 18).toFixed(1)}px,${(ey - 18).toFixed(1)}px)"></div>`; }).join('');
       elBaby.style.transform = `translate(160px, ${by}px)`;
     } else beams.innerHTML = '';
@@ -5144,7 +5148,7 @@ function roomBossHit(n) {
 }
 
 /* ===== Daños y manchas también en el mundo; se arreglan tocándolos ===== */
-let WD = [], ritualBanner = 0;
+let WD = [], ritualBanner = 0, ritualFirst = 0;
 const WD_COL = { tomate: '#c0392b', huevo: '#f3d23c', barro: '#6b4a2b', pastel: '#f7b8c8', moco: '#7bd13f' };
 function worldDamage(sx, sy, kind, r, col) {
   if (MAP !== 'world' || modalOpen() || !elWorld) return;
@@ -5185,8 +5189,8 @@ function worldFix(sx, sy, k, rad) {
 function damageCount() { return WD.filter(w => !w.art).length + (FX.pending() ? FX.count() : 0); }
 function ritualCheck() {
   const n = damageCount(), b = $('#ritb');
-  if (n >= 26 && P.t > ritualBanner && !modalOpen()) { b.hidden = false; }
-  else if (n < 18) b.hidden = true;
+  if (n < 18) { b.hidden = true; ritualFirst = 0; }
+  else if (n >= 26 && P.t > ritualBanner && !modalOpen()) { if (!ritualFirst) ritualFirst = P.t; if (P.t - ritualFirst >= 15) b.hidden = false; }
 }
 function clearWorldDamage() { WD.forEach(w => w.el.remove()); WD = []; }
 
@@ -7489,7 +7493,7 @@ function powersFrame() {
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: -60, y: -210, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 720, y: -210, root: 62, bpm: 112 },
+  { id: 'pueblo', name: 'Mesa de música', x: -700, y: -210, root: 62, bpm: 112, nosign: true },
   { id: 'puerto', name: 'Tablero del puerto', x: 3400, y: -210, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2100, y: -2510, root: 55, bpm: 120 },
 ];
@@ -7507,11 +7511,12 @@ function boardThumb(id) { const im = $('#bthumb-' + id); if (im && BRD.cv[id]) i
 function boardsMount() {
   if (MAP !== 'world' || !elWorld) return;
   BOARDS.forEach(b => {
+    if (b.nosign) return;
     elWorld.insertAdjacentHTML('beforeend', `<div class="spr boardS" style="transform:translate(${b.x}px, ${b.y}px)"><div class="bframe"><img id="bthumb-${b.id}" alt=""><span>✏️ 🥁</span></div><div class="blegs"></div></div>`);
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: 8350, pueblo: 9100, puerto: 6400, pasarela: 3150 };
+const PC_X = { inicio: 8350, pueblo: -700, puerto: 6400, pasarela: 3150 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -7524,7 +7529,7 @@ function pcMount() {
   COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`));
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') { pcMount(); partyMount(); partyLayer(); } };
-function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
+function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => !b.nosign && Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
 const _w3T = w3Triggers;
 w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 270 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { const dx = P.x - pc.x; if (dx > 120) setAction('Teclado 🎹', () => openSynth(pc.b)); else if (dx > -30) setAction('Caja de ritmos 🥁', () => openDrumBox(pc.b)); else setAction('Computador 💻', () => openArcade(pc.b.id)); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
 
@@ -8740,7 +8745,7 @@ function objBoxes() {
   const L = [], add = (x, y, w, h, el) => L.push({ x: x - w / 2, y: y - h, w, h, hits: 0, el });
   try { ACTS.forEach(a => { if (a.kind === 'door') add(1640, 0, 240, 260); else add(a.x, a.y || 0, 150, 170); }); } catch (e) { }
   try { GATES.forEach(g => add(g.x, g.y, 110, 170, $('#gate-' + g.id))); } catch (e) { }
-  try { BOARDS.forEach(b => add(b.x, b.y + 160, 220, 160)); COMPUTERS.forEach(c => add(c.x, c.y + 214, 520, 200)); } catch (e) { }
+  try { BOARDS.filter(b => !b.nosign).forEach(b => add(b.x, b.y + 160, 220, 160)); COMPUTERS.forEach(c => add(c.x, c.y + 214, 520, 200)); } catch (e) { }
   try { MAPS.world.plates.forEach(p => add(p[0], p[1] || 0, 80, 34)); } catch (e) { }
   try { CPS.forEach(c => { if (!c.up) add(c.x, c.y, 60, 140); }); } catch (e) { }
   try { BT_SPOTS.forEach((b, i) => add(b.x, b.y + 50, 80, 100, $('#btb' + i))); } catch (e) { }
@@ -10678,7 +10683,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '153'; let updChk = 0, updBusy = false;
+const BUILD_ID = '154'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
