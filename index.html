@@ -939,7 +939,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .anah{font-weight:900;color:#3f9a4a!important;margin-top:4px!important}
 .shsec{font-family:"Archivo Black";font-size:19px;color:#fff3c4;margin:14px 0 6px;text-align:center}
 .dvn{font-family:"Archivo Black";font-size:20px;color:#2b1d16}
-#aphp{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:7px;background:rgba(43,29,22,.72);border-radius:14px;padding:5px 12px}
+#aphp{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 92px);z-index:12;display:flex;align-items:center;gap:7px;background:rgba(43,29,22,.72);border-radius:14px;padding:5px 12px}
 #aphp[hidden]{display:none}#aphp small{color:#fff3c4;font-weight:900;font-size:13px;margin-right:2px}
 #aphp i{width:17px;height:17px;border-radius:50%;border:3px solid #fff3c4;background:transparent;transition:background .2s,transform .2s}
 #aphp i.on{background:#f2c14e;transform:scale(1.2)}
@@ -4675,14 +4675,25 @@ const BOSS_ART = {
   },
   /* 4. El Rey Intruso (y sus copias) */
   odd: (B) => {
-    const d = B.var || 0, st = B.st, crown = d === 1 ? '#c9d1d8' : '#e2b64e', gem = d === 2 ? '#3f9a4a' : '#e5483a';
-    return `<path d="M-74 -10 Q-92 -110 -40 -150 Q0 -176 40 -150 Q92 -110 74 -10 Q0 4 -74 -10Z" fill="#7a3ea8" ${OK}/>
-    <path d="M-50 -30 Q-58 -90 -30 -120" stroke="#9b62c9" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+    const d = B.var || 0, st = B.st;
+    const body = d === 1 ? '#3f9a4a' : '#7a3ea8', bodyHi = d === 1 ? '#6fc47a' : '#9b62c9';
+    const hat = d === 2
+      ? `<g><rect x="-40" y="-230" width="80" height="70" rx="6" fill="#2b1d16" ${OK}/><rect x="-62" y="-168" width="124" height="18" rx="8" fill="#2b1d16" ${OK}/><rect x="-40" y="-186" width="80" height="16" fill="#e5483a"/></g>`
+      : `<path d="M-48 -148 L-56 -196 L-28 -172 L0 -206 L28 -172 L56 -196 L48 -148Z" fill="#e2b64e" ${OK}/><circle cx="0" cy="-168" r="8" fill="#e5483a" ${OK3}/>`;
+    const eyes = d === 3
+      ? `${bEyes(-34, 34, -104, 13, st)}<ellipse cx="0" cy="-134" rx="13" ry="14.5" fill="#fff" ${OK3}/><circle cx="0" cy="-132" r="6" fill="#1a1216"/><circle cx="-3" cy="-135" r="2.4" fill="#fff"/>`
+      : bEyes(-24, 24, -104, 14, st);
+    const glasses = d === 5
+      ? `<g><circle cx="-26" cy="-104" r="26" fill="#bfe8ff" opacity=".55" ${OK}/><circle cx="26" cy="-104" r="26" fill="#bfe8ff" opacity=".55" ${OK}/><path d="M-2 -108 h4 M-52 -112 L-72 -120 M52 -112 L72 -120" stroke="#2b1d16" stroke-width="7" stroke-linecap="round"/></g>`
+      : '';
+    const mouth = st === 'dizzy' ? stars(-220)
+      : d === 4
+        ? `<path d="M-46 -70 Q-24 -92 0 -72 Q24 -92 46 -70 Q24 -78 0 -62 Q-24 -78 -46 -70Z" fill="#2b1d16"/><path d="M-18 -52 Q0 -44 18 -52" stroke="#2b1d16" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+        : `<path d="M-20 -64 Q0 -52 20 -64" stroke="#2b1d16" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M-30 -74 Q-16 -82 0 -74 Q16 -82 30 -74" stroke="#2b1d16" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    return `<path d="M-74 -10 Q-92 -110 -40 -150 Q0 -176 40 -150 Q92 -110 74 -10 Q0 4 -74 -10Z" fill="${body}" ${OK}/>
+    <path d="M-50 -30 Q-58 -90 -30 -120" stroke="${bodyHi}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
     <path d="M-80 -12 Q-90 -40 -70 -56" stroke="#e5483a" stroke-width="16" fill="none" stroke-linecap="round"/>
-    <path d="M-48 -148 L-56 -196 L-28 -172 L0 -206 L28 -172 L56 -196 L48 -148Z" fill="${crown}" ${OK}/><circle cx="0" cy="-168" r="8" fill="${gem}" ${OK3}/>
-    ${bEyes(-24, 24, -104, 14, st)}
-    ${d === 3 ? '<path d="M-40 -116 L-8 -116 L-8 -92 Q-24 -84 -40 -92Z" fill="#2b1d16"/><path d="M-40 -110 L-60 -124 M-8 -110 L40 -126" stroke="#2b1d16" stroke-width="3"/>' : ''}
-    ${st === 'dizzy' ? stars(-220) : '<path d="M-20 -64 Q0 -52 20 -64" stroke="#2b1d16" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M-30 -74 Q-16 -82 0 -74 Q16 -82 30 -74" stroke="#2b1d16" stroke-width="6" fill="none" stroke-linecap="round"/>'}`;
+    ${hat}${eyes}${glasses}${mouth}`;
   },
   /* 5. Topo Laberíntico */
   maze: (B) => {
@@ -4794,7 +4805,8 @@ const BOSS_BG = {
 /* ---------- El Gran Garabato (jefe final) ---------- */
 const PH_COL = ['#e5483a', '#2f7cf6', '#f2c14e', '#7fd6c8'];
 function finalBossArt(B) {
-  const t = B.t || 0, st = B.st, ph = (typeof ARENA !== 'undefined' && ARENA.ph >= 0) ? ARENA.ph : 0, ac = PH_COL[ph % 4];
+  const vv = B.var || 0;
+  const t = B.t || 0, st = B.st, ph = (typeof ARENA !== 'undefined' && ARENA.ph >= 0) ? ARENA.ph : 0, ac = vv === 1 ? '#f2862e' : PH_COL[ph % 4];
   const seed = Math.floor(t * 3);
   // garabato interior que se mueve
   let d = '';
@@ -4805,6 +4817,9 @@ function finalBossArt(B) {
       <circle r="23" fill="#3b1d4e" ${OK3}/><circle r="9" fill="${ac}" opacity=".9"/>
       <path d="M-20 14 l-9 13 M0 24 v15 M20 14 l9 13" stroke="#14142a" stroke-width="6" stroke-linecap="round"/></g>`; };
   const eyeY = -148, er = st === 'hurt' ? 14 : 24;
+  const extra3 = vv === 3 ? `<ellipse cx="0" cy="-196" rx="20" ry="22" fill="#fffbe8" ${OK3}/><circle cx="0" cy="-194" r="9" fill="#1a1216"/>` : '';
+  const mustache = vv === 4 ? `<path d="M-62 -96 Q-30 -124 0 -98 Q30 -124 62 -96 Q30 -106 0 -84 Q-30 -106 -62 -96Z" fill="#14142a"/>` : '';
+  const specs = vv === 5 ? `<g><circle cx="-40" cy="${eyeY}" r="38" fill="#bfe8ff" opacity=".45" ${OK}/><circle cx="40" cy="${eyeY}" r="38" fill="#bfe8ff" opacity=".45" ${OK}/><path d="M-2 ${eyeY} h4" stroke="#14142a" stroke-width="8"/></g>` : '';
   const eyes = st === 'hurt'
     ? `${[-40, 40].map(x => `<path d="M${x - 16} ${eyeY - 12} L${x + 16} ${eyeY + 12} M${x + 16} ${eyeY - 12} L${x - 16} ${eyeY + 12}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`).join('')}`
     : `${[-40, 40].map((x, i) => `<ellipse cx="${x}" cy="${eyeY}" rx="${er}" ry="${er * (st === 'dizzy' ? .6 : 1.08)}" fill="#fffbe8" ${OK3}/><circle cx="${(x + (B.look || 0) * 8).toFixed(0)}" cy="${eyeY + 3}" r="${er * .45}" fill="#1a1216"/><circle cx="${x - er * .3}" cy="${eyeY - er * .35}" r="${er * .2}" fill="#fff"/>`).join('')}
@@ -4816,12 +4831,12 @@ function finalBossArt(B) {
     ${[0, 1, 2, 3, 4, 5].map(i => { const a = t * .9 + i * 1.047, r = 150 + Math.sin(t * 2 + i) * 14; return `<path d="M${(Math.cos(a) * r).toFixed(0)} ${(-130 + Math.sin(a) * r * .8).toFixed(0)} l${(Math.cos(a) * 16).toFixed(0)} ${(Math.sin(a) * 16).toFixed(0)}" stroke="${ac}" stroke-width="7" stroke-linecap="round" opacity=".75"/>`; }).join('')}
     <path d="M-96 -70 L-144 6 L-58 -14 L-30 8 L0 -16 L30 8 L58 -14 L144 6 L96 -70Z" fill="#2a1240" ${OK3} opacity=".95"/>
     ${hand(-1)}${hand(1)}
-    <ellipse cx="0" cy="-128" rx="118" ry="106" fill="#3b1d4e" ${OK}/>
+    <ellipse cx="0" cy="-128" rx="118" ry="106" fill="${vv === 1 ? '#2a6e3a' : '#3b1d4e'}" ${OK}/>
     <path d="${d}" stroke="#14142a" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="${ac}" stroke-width="3" fill="none" opacity=".85"/>
     <ellipse cx="-44" cy="-176" rx="34" ry="22" fill="#fff" opacity=".12"/>
-    ${eyes}${mouth}
-    <g class="fbcrown" transform="rotate(${(Math.sin(t * 1.6) * 5).toFixed(1)} 0 -210)"><path d="M-70 -222 L-58 -278 L-28 -244 L0 -294 L28 -244 L58 -278 L70 -222Z" fill="#e2b64e" ${OK}/>
-      <circle cx="0" cy="-252" r="9" fill="${ac}" ${OK3}/><circle cx="-40" cy="-238" r="6" fill="#e5483a" stroke="#2b1d16" stroke-width="2.5"/><circle cx="40" cy="-238" r="6" fill="#2f7cf6" stroke="#2b1d16" stroke-width="2.5"/></g>
+    ${eyes}${extra3}${mustache}${specs}${mouth}
+    ${vv === 2 ? `<g><rect x="-52" y="-320" width="104" height="86" rx="7" fill="#14142a" ${OK}/><rect x="-78" y="-244" width="156" height="22" rx="10" fill="#14142a" ${OK}/><rect x="-52" y="-266" width="104" height="20" fill="#e5483a"/></g>` : `<g class="fbcrown" transform="rotate(${(Math.sin(t * 1.6) * 5).toFixed(1)} 0 -210)"><path d="M-70 -222 L-58 -278 L-28 -244 L0 -294 L28 -244 L58 -278 L70 -222Z" fill="#e2b64e" ${OK}/>
+      <circle cx="0" cy="-252" r="9" fill="${ac}" ${OK3}/><circle cx="-40" cy="-238" r="6" fill="#e5483a" stroke="#2b1d16" stroke-width="2.5"/><circle cx="40" cy="-238" r="6" fill="#2f7cf6" stroke="#2b1d16" stroke-width="2.5"/></g>`}
     ${st === 'dizzy' ? stars(-300) : ''}`;
 }
 
@@ -5138,7 +5153,7 @@ function kingsSetup(A, art) {
 }
 function kingsShuffle(A, first) {
   A.extra.shufT = P.t;
-  const E = A.extra, order = [0, 1, 2, 3].sort(() => Math.random() - .5), real = Math.floor(Math.random() * 4), v = 1 + Math.floor(Math.random() * 3);
+  const E = A.extra, order = [0, 1, 2, 3].sort(() => Math.random() - .5), real = Math.floor(Math.random() * 4), v = 1 + Math.floor(Math.random() * 5);
   E.kings.forEach((K, i) => { const [x, y] = E.spots[order[i]]; Object.assign(K, { x, y, real: i === real, var: i === real ? v : 0, alive: true, st: 'idle', dirty: true }); if (A.id === 'final') K.realOne = i === real; });
   if (!first) aSay('¡Se mezclaron! Busca otra vez el diferente', 1.8);
 }
