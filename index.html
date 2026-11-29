@@ -1341,6 +1341,11 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dsetl label{display:flex;flex-direction:column;align-items:center;font:900 13px Nunito,system-ui;color:#2b1d16;position:relative}
 .dsetl em{font-style:normal;font-size:12px;color:#5a4a3a;margin-top:4px}
 .dsetl label:before{content:"";position:absolute;left:8px;right:8px;top:calc(50% + 2px);height:2px;background:#e5483a;opacity:.6;pointer-events:none}
+.dcell.r-perc{font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+.dcell.on.r-perc{background:#ff8a00}
+.dsolo.dice{background:#fffcf6;font-size:14px}
+#party .pl-perc{}
+.dstrip{flex:none;width:128px}
 
 </style>
 </head>
@@ -7396,8 +7401,15 @@ function openDrumBox(b) {
 
 /* ---------- caja de ritmos: 16 pasos, notas ya definidas ---------- */
 if (!S.drum) S.drum = {};
-const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte 2', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
-const FX_PARENT = { syn2: 'syn', bass2: 'bass' };
+const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte largo', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Percusión', 'perc'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
+const FX_PARENT = { syn2: 'syn', bass2: 'bass', perc: 'hat' };
+const PERC = [null, ['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🥁', 'Tom agudo'], ['🪘', 'Tom grave'], ['🪇', 'Maraca'], ['🪵', 'Clave'], ['🟤', 'Bongó'], ['🔺', 'Triángulo']];
+function percPaint(row, pat) { if (!row) return; row.querySelectorAll('.dcell').forEach(c => { const v = pat.perc[+c.dataset.i] || 0; c.classList.toggle('on', !!v); c.textContent = v ? PERC[v][0] : ''; }); }
+function percRandom(pat, pg) {
+  const R = Math.random, sets = [[1, 6, 5], [3, 4, 2], [7, 3, 8], [6, 5, 1, 4], [2, 7, 5], [1, 3, 4, 8]], set = sets[Math.floor(R() * sets.length)], L = [4, 8, 8, 16, 3][Math.floor(R() * 5)];
+  let motif; do { motif = Array.from({ length: L }, () => R() < .55 ? set[Math.floor(R() * set.length)] : 0); } while (motif.filter(Boolean).length < Math.min(2, L));
+  for (let j = 0; j < 16; j++) pat.perc[pg * 16 + j] = motif[j % L];
+}
 const VOL_DEF = { bass: 1.2, kick: 1 };
 const PROG = [0, 0, 0, 0, 9, 9, 9, 9, 5, 5, 5, 5, 7, 7, 7, 7], CHORD = { 0: [0, 4, 7], 9: [-3, 0, 4], 5: [-7, -3, 0], 7: [-5, -1, 2] };
 const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14], BASS_STEPS = [0, 0, 7, 0, 5, 5, 7, 5, 0, 0, 7, 0, 3, 3, 5, 7];
@@ -7419,6 +7431,7 @@ const DRUM_BASE = {
   bass: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   syn: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   syn2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  perc: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   bass2: [4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0]
 };
 const LONG_ROWS = ['bass2', 'syn2'];
@@ -7456,10 +7469,10 @@ function drumOpen(b, el) {
   el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dset">⚙️ Ajustes</button><button class="btn ghost sm" id="dclr">Limpiar</button></div>
     <div class="dpages">${Array.from({ length: pat.pages }, (_, i) => `<button class="dpg ${i === drumPg ? 'on' : ''}" data-pg="${i}">Página ${i + 1}</button>`).join('')}${pat.pages < DRUM_MAXP ? '<button class="dpg add" id="dpadd">+ página</button>' : ''}${pat.pages > 1 ? '<button class="dpg del" id="dpdel">− quitar</button>' : ''}</div>
     <div class="dgrid" id="dgrid">${DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>
-      <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button></span>
+      <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button>${k === 'perc' ? '<button class="dsolo dice" id="dperc" title="Ritmo al azar">🎲</button>' : ''}</span>
       ${Array.from({ length: 16 }, (_, j) => { const i = drumPg * 16 + j; return `<button class="dcell ${pat[k][i] ? 'on' : ''} ${j % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`; }).join('')}</div>`).join('')}</div>
     <div class="dmixer">
-      ${DRUM_ROWS.filter(([, k]) => !FX_PARENT[k]).map(([n, k]) => `<div class="dch"><b>${k === 'syn' ? 'Sintes 1 y 2' : k === 'bass' ? 'Bajos' : n}</b>
+      ${DRUM_ROWS.filter(([, k]) => !FX_PARENT[k]).map(([n, k]) => `<div class="dch"><b>${k === 'syn' ? 'Sintes' : k === 'bass' ? 'Bajos' : n}</b>
         <div class="dsl"><label class="vlab">Volumen<input class="vsl" type="range" data-fx="vol" data-k="${k}" min="0" max="1.2" step="0.01" value="${pat.vol && pat.vol[k] != null ? pat.vol[k] : (VOL_DEF[k] || .85)}"></label>
         ${FLT_ROWS.indexOf(k) >= 0 ? `<label class="">Filtro<input class="vsl" type="range" data-fx="flt" data-k="${k}" min="0" max="1" step="0.01" value="${pat.flt && pat.flt[k] != null ? pat.flt[k] : 1}"></label>` : ''}
         ${RES_ROWS.indexOf(k) >= 0 ? `<label class="">Reson.<input class="vsl" type="range" data-fx="res" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.res && pat.res[k]) || 0}"></label>` : ''}
@@ -7479,7 +7492,7 @@ function drumOpen(b, el) {
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez</p>`;
-  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
+  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || k === 'perc' || pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
     let LR = null;
@@ -7487,6 +7500,7 @@ function drumOpen(b, el) {
       const c = e.target.closest && e.target.closest('.dcell'); if (!c) return;
       e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
       const k = c.dataset.k, i = +c.dataset.i;
+      if (k === 'perc') { const v = ((pat.perc[i] || 0) + 1) % PERC.length; pat.perc[i] = v; percPaint(c.closest('.drow'), pat); save(); if (v) { try { drumHit('perc', i, b, ac().currentTime); } catch (er) { } } else sfx.tap(); return; }
       if (LONG_ROWS.indexOf(k) >= 0) {
         const row = c.closest('.drow'), h = e.target.closest('.lh');
         if (h) { LR = { k, st: +h.dataset.st, row }; return; }
@@ -7510,6 +7524,7 @@ function drumOpen(b, el) {
     grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up);
   }
   for (const k of LONG_ROWS) { const c0 = el.querySelector(`.dcell[data-k="${k}"]`); if (c0) longPaint(c0.closest('.drow'), pat, k); }
+  { const c0 = el.querySelector('.dcell[data-k="perc"]'); if (c0) percPaint(c0.closest('.drow'), pat); const dp = $('#dperc', el); if (dp) dp.onclick = () => { percRandom(pat, drumPg); percPaint(c0.closest('.drow'), pat); save(); snd('magic', .3, 1.4) || tone(880, .08, 'triangle', .06); }; }
   pat.mute = pat.mute || {}; pat.solo = pat.solo || {}; pat.rev = pat.rev || {};
   el.querySelectorAll('[data-mute]').forEach(t => t.onclick = () => { const k = t.dataset.mute; pat.mute[k] = !pat.mute[k]; save(); sfx.tap(); drumMixApply(b); drumOpen(b, el); });
   el.querySelectorAll('[data-solo]').forEach(t => {
@@ -7569,7 +7584,7 @@ function drumOpen(b, el) {
 
 /* ===== Interruptor de luces de fiesta ===== */
 if (S.party == null) S.party = false;
-const PARTY_COL = { syn: '#39ff6a', bass: '#b84dff', kick: '#ff2a55', hat: '#00e5ff', snare: '#ffd400', bass2: '#00ffb3', syn2: '#ff4fd8' };
+const PARTY_COL = { perc: '#ff8a00', syn: '#39ff6a', bass: '#b84dff', kick: '#ff2a55', hat: '#00e5ff', snare: '#ffd400', bass2: '#00ffb3', syn2: '#ff4fd8' };
 function partySwitchSVG(on) {
   return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
     <rect x="-26" y="-46" width="52" height="56" rx="10" fill="#fffdf7" stroke="#2b1d16" stroke-width="4"/>
@@ -7703,6 +7718,7 @@ function openSynth(b) {
   const up = () => { down = false; }; kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up);
 }
 /* ---- mesa de mezcla: canales, reverb, filtros y teclado ---- */
+const NOISE = { ctx: null, b: null };
 const DAU = { ctx: null, ch: {}, rev: {}, master: null, lp: null, hp: null, conv: null };
 /* reverb: sala estéreo con pre-delay, reflexiones tempranas y cola que se oscurece */
 function makeIR(A, dur) {
@@ -7739,7 +7755,7 @@ function drumBus(A) {
   const master = A.createGain(); master.gain.value = 1;
   const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 20;
   const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000;
-  const comp = A.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = .005; comp.release.value = .2;
+  const comp = A.createDynamicsCompressor(); comp.threshold.value = -8; comp.ratio.value = 10; comp.knee.value = 4; comp.attack.value = .005; comp.release.value = .2;
   master.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(A.destination);
   const conv = A.createConvolver(); conv.buffer = makeIR(A, 2.8);
   const rlo = A.createBiquadFilter(); rlo.type = 'highpass'; rlo.frequency.value = 160; const rhi = A.createBiquadFilter(); rhi.type = 'lowpass'; rhi.frequency.value = 7000;
@@ -7753,7 +7769,7 @@ function drumBus(A) {
     const g = A.createGain(); g.gain.value = 1; const inp = A.createGain(); g.connect(inp); DAU.inp[k] = inp; let node = inp;
     if (DIST_ROWS.indexOf(k) >= 0) { const ws = A.createWaveShaper(); ws.oversample = '4x'; const po = A.createGain(); node.connect(ws); ws.connect(po); node = po; DAU.ws[k] = ws; DAU.post[k] = po; }
     if (FLT_ROWS.indexOf(k) >= 0) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000; node.connect(f); node = f; DAU.flt[k] = f; }
-    const v = A.createGain(); v.gain.value = .85; node.connect(v); v.connect(k === 'kick' ? master : duck);
+    const v = A.createGain(); v.gain.value = .85; node.connect(v); v.connect(k === 'kick' || k === 'snare' || k === 'hat' ? master : duck);
     const r = A.createGain(); r.gain.value = 0; v.connect(r); r.connect(conv);
     const e = mkEcho(A, duck), d = A.createGain(); d.gain.value = 0; v.connect(d); d.connect(e.in);
     DAU.ch[k] = g; DAU.rev[k] = r; DAU.dsend[k] = d; DAU.vol[k] = v; DAU.echo[k] = e;
@@ -7790,7 +7806,26 @@ function drumHit(k, i, b, t) {
   if (k === 'kick') { const o = A.createOscillator(), o2 = A.createOscillator(), g2 = A.createGain(); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + .12); o.frequency.exponentialRampToValueAtTime(40, t + .4); g.gain.setValueAtTime(1.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g); o.start(t); o.stop(t + .47);
     o2.type = 'triangle'; o2.frequency.setValueAtTime(900, t); o2.frequency.exponentialRampToValueAtTime(120, t + .02); g2.gain.setValueAtTime(.5, t); g2.gain.exponentialRampToValueAtTime(.001, t + .03); o2.connect(g2); g2.connect(D.ch.kick); o2.start(t); o2.stop(t + .04);
     const pp = drumPat(b.id), sc = pp.sc == null ? .6 : pp.sc; if (D.duck && sc > 0 && !(pp.mute && pp.mute.kick)) { const dg = D.duck.gain; dg.cancelScheduledValues(t); dg.setValueAtTime(dg.value, t); dg.linearRampToValueAtTime(1 - sc * .85, t + .008); dg.setTargetAtTime(1, t + .05, .09); } }
-  else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
+  else if (k === 'perc') {
+    const v = +drumPat(b.id).perc[i] || 1, osc = (ty, f0, f1, dur, vol, dl) => { const o = A.createOscillator(), og = A.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t + (dl || 0)); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + (dl || 0) + dur * .6); og.gain.setValueAtTime(0, t + (dl || 0)); og.gain.linearRampToValueAtTime(vol, t + (dl || 0) + .002); og.gain.exponentialRampToValueAtTime(.001, t + (dl || 0) + dur); o.connect(og); og.connect(g); o.start(t + (dl || 0)); o.stop(t + (dl || 0) + dur + .02); return o; };
+    const nz = (f, type, dur, vol, dl, q) => { const bb = NOISE.b && NOISE.ctx === A ? NOISE.b : (NOISE.ctx = A, NOISE.b = (() => { const x = A.createBuffer(1, Math.floor(A.sampleRate * .5), A.sampleRate), d = x.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; return x; })()); const sr = A.createBufferSource(), fl = A.createBiquadFilter(), ng = A.createGain(); sr.buffer = bb; fl.type = type; fl.frequency.value = f; fl.Q.value = q || 1; ng.gain.setValueAtTime(vol, t + (dl || 0)); ng.gain.exponentialRampToValueAtTime(.001, t + (dl || 0) + dur); sr.connect(fl); fl.connect(ng); ng.connect(g); sr.start(t + (dl || 0), Math.random() * .3); sr.stop(t + (dl || 0) + dur + .02); };
+    g.gain.value = 1;
+    if (v === 1) { nz(1300, 'bandpass', .02, .9, 0, 2); nz(1300, 'bandpass', .02, .8, .011, 2); nz(1100, 'bandpass', .14, .9, .022, 1.6); }
+    else if (v === 2) { osc('square', 545, 0, .22, .18); osc('square', 815, 0, .22, .14); }
+    else if (v === 3) osc('sine', 330, 210, .22, .8);
+    else if (v === 4) osc('sine', 150, 92, .38, .95);
+    else if (v === 5) nz(6500, 'highpass', .07, .55);
+    else if (v === 6) osc('sine', 2500, 0, .05, .6);
+    else if (v === 7) { osc('sine', 480, 400, .12, .75); nz(3000, 'bandpass', .01, .3); }
+    else { osc('sine', 4200, 0, 1.1, .16); osc('sine', 5600, 0, .9, .09); }
+  }
+  else if (k === 'snare' || k === 'hat') {
+    const len = k === 'hat' ? .09 : .24, buf = NOISE.b && NOISE.ctx === A ? NOISE.b : (NOISE.ctx = A, NOISE.b = (() => { const bb = A.createBuffer(1, Math.floor(A.sampleRate * .5), A.sampleRate), d = bb.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; return bb; })());
+    const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter();
+    if (k === 'hat') { fl.type = 'highpass'; fl.frequency.value = 5200; const bp = A.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 9000; bp.gain.value = 8; s.connect(fl); fl.connect(bp); bp.connect(g); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + len); }
+    else { fl.type = 'highpass'; fl.frequency.value = 900; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(.65, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      const o = A.createOscillator(), og = A.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(160, t + .08); og.gain.setValueAtTime(.45, t); og.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(og); og.connect(D.ch[k]); o.start(t); o.stop(t + .14); }
+    s.start(t, Math.random() * .2); s.stop(t + len + .02); }
   else if (k === 'bass2' || k === 'syn2') {
     const pp = drumPat(b.id), LEN = (pp.pages || 1) * 16, stp = 60 / ((b.bpm || 100) * 4); const gap = Math.max(1, Math.min(16, +pp[k][i] || 1)); void LEN;
     const dur = Math.max(stp * .9, gap * stp - .02), st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0, rt = PROG[st], fl = A.createBiquadFilter(); fl.connect(g);
@@ -7822,6 +7857,7 @@ function drumPageTo(pg, b) {
     c.classList.remove('now');
   });
   for (const k of LONG_ROWS) { const c0 = document.querySelector(`.dcell[data-k="${k}"]`); if (c0) longPaint(c0.closest('.drow'), pat, k); }
+  { const c0 = document.querySelector('.dcell[data-k="perc"]'); if (c0) percPaint(c0.closest('.drow'), pat); }
   DR.lastCell = null;
   document.querySelectorAll('.dpg[data-pg]').forEach(t => t.classList.toggle('on', +t.dataset.pg === pg));
 }
@@ -7867,6 +7903,7 @@ function drumChip() {
   clearTimeout(drumChip.t); drumChip.t = setTimeout(() => { c.classList.add('fade'); setTimeout(() => { if (c.classList.contains('fade')) c.hidden = true; }, 600); }, 4000);
 }
 window.__party = () => ({ on: S.party, toggle: partyToggle, hit: partyHit });
+window.__dau = () => DAU;
 
 /* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
 const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
