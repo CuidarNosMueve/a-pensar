@@ -1518,6 +1518,8 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pclock{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;text-shadow:0 2px 0 #2b1d16}
 .pclock .pclk{font-size:64px}.pclock b{font-size:26px}.pclock p{font-weight:800;font-size:17px;margin:0}
 .pclock .pcwbtn{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;text-shadow:none}
+.dcell .pcm{font-size:11px;letter-spacing:-3px;pointer-events:none;line-height:1}
+.pcgray{background:#9a928a !important}.pcfree{width:100%;font-weight:900;color:#2b1d16;background:#fff3c4;border:3px solid #2b1d16;border-radius:12px;padding:6px 10px;margin-bottom:6px}
 
 </style>
 </head>
@@ -7631,11 +7633,13 @@ if (!S.drum) S.drum = {};
 const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte largo', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Percusión', 'perc'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
 const FX_PARENT = { syn2: 'syn', bass2: 'bass', perc: 'hat' };
 const PERC = [null, ['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🥁', 'Tom agudo'], ['🪘', 'Tom grave'], ['🪇', 'Maraca'], ['🪵', 'Clave'], ['🟤', 'Bongó'], ['🔺', 'Triángulo']];
-function percPaint(row, pat) { if (!row) return; row.querySelectorAll('.dcell').forEach(c => { const v = pat.perc[+c.dataset.i] || 0; c.classList.toggle('on', !!v); c.textContent = v ? PERC[v][0] : ''; }); }
+/* percusión: cada semicorchea ya tiene su golpe armado (varias capas a la vez): clave 3-2, palmas en 2 y 4, cencerro, maracas a contratiempo y una línea de bongó y toms */
+const PERC_MAP = [[6, 2, 4], [5], [7], [6, 5], [1, 3], [5], [6, 7], [4], [2, 5], [7], [6, 5], [3], [6, 1, 4], [5], [7, 8], [3, 4]];
+function percPaint(row, pat) { if (!row) return; row.querySelectorAll('.dcell').forEach(c => { const i = +c.dataset.i, v = pat.perc[i] || 0; c.classList.toggle('on', !!v); c.innerHTML = v ? `<span class="pcm">${PERC_MAP[i % 16].map(q => PERC[q][0]).join('')}</span>` : ''; }); }
 function percRandom(pat, pg) {
   const R = Math.random, sets = [[1, 6, 5], [3, 4, 2], [7, 3, 8], [6, 5, 1, 4], [2, 7, 5], [1, 3, 4, 8]], set = sets[Math.floor(R() * sets.length)], L = [4, 8, 8, 16, 3][Math.floor(R() * 5)];
   let motif; do { motif = Array.from({ length: L }, () => R() < .55 ? set[Math.floor(R() * set.length)] : 0); } while (motif.filter(Boolean).length < Math.min(2, L));
-  for (let j = 0; j < 16; j++) pat.perc[pg * 16 + j] = motif[j % L];
+  for (let j = 0; j < 16; j++) pat.perc[pg * 16 + j] = motif[j % L] ? 1 : 0;
 }
 const VOL_DEF = { bass: 1.2, kick: 1 };
 const PROG = [0, 0, 0, 0, 9, 9, 9, 9, 5, 5, 5, 5, 7, 7, 7, 7], CHORD = { 0: [0, 4, 7], 9: [-3, 0, 4], 5: [-7, -3, 0], 7: [-5, -1, 2] };
@@ -7723,7 +7727,7 @@ function drumOpen(b, el) {
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez · En las filas largas: arrastra una nota para alargarla, tócala sin arrastrar para quitarla</p>`;
-  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || k === 'perc' || pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
+  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || (k === 'perc' ? !!pat[k][i] === !!v : pat[k][i] === v)) return; pat[k][i] = v; if (k === 'perc') percPaint(c.closest('.drow'), pat); else c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
     let LR = null;
@@ -7731,7 +7735,6 @@ function drumOpen(b, el) {
       const c = e.target.closest && e.target.closest('.dcell'); if (!c) return;
       e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
       const k = c.dataset.k, i = +c.dataset.i;
-      if (k === 'perc') { const v = ((pat.perc[i] || 0) + 1) % PERC.length; pat.perc[i] = v; percPaint(c.closest('.drow'), pat); save(); if (v) { try { drumHit('perc', i, b, ac().currentTime); } catch (er) { } } else sfx.tap(); return; }
       if (LONG_ROWS.indexOf(k) >= 0) {
         const row = c.closest('.drow'), st = longStart(pat, k, i);
         if (st >= 0) { LR = { k, st, row, x0: e.clientX, moved: false, del: true }; return; } // otra vez: arrastrar alarga, solo tocar borra
@@ -8060,17 +8063,20 @@ function drumHit(k, i, b, t) {
     o2.type = 'triangle'; o2.frequency.setValueAtTime(900, t); o2.frequency.exponentialRampToValueAtTime(120, t + .02); g2.gain.setValueAtTime(.5, t); g2.gain.exponentialRampToValueAtTime(.001, t + .03); o2.connect(g2); g2.connect(D.ch.kick); o2.start(t); o2.stop(t + .04);
     const pp = drumPat(b.id), sc = pp.sc == null ? .6 : pp.sc; if (D.duck && sc > 0 && !(pp.mute && pp.mute.kick)) { const dg = D.duck.gain; dg.cancelScheduledValues(t); dg.setValueAtTime(dg.value, t); dg.linearRampToValueAtTime(1 - sc * .85, t + .008); dg.setTargetAtTime(1, t + .05, .09); } }
   else if (k === 'perc') {
-    const v = +drumPat(b.id).perc[i] || 1, osc = (ty, f0, f1, dur, vol, dl) => { const o = A.createOscillator(), og = A.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t + (dl || 0)); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + (dl || 0) + dur * .6); og.gain.setValueAtTime(0, t + (dl || 0)); og.gain.linearRampToValueAtTime(vol, t + (dl || 0) + .002); og.gain.exponentialRampToValueAtTime(.001, t + (dl || 0) + dur); o.connect(og); og.connect(g); o.start(t + (dl || 0)); o.stop(t + (dl || 0) + dur + .02); return o; };
+    const osc = (ty, f0, f1, dur, vol, dl) => { const o = A.createOscillator(), og = A.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t + (dl || 0)); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + (dl || 0) + dur * .6); og.gain.setValueAtTime(0, t + (dl || 0)); og.gain.linearRampToValueAtTime(vol, t + (dl || 0) + .002); og.gain.exponentialRampToValueAtTime(.001, t + (dl || 0) + dur); o.connect(og); og.connect(g); o.start(t + (dl || 0)); o.stop(t + (dl || 0) + dur + .02); return o; };
     const nz = (f, type, dur, vol, dl, q) => { const bb = NOISE.b && NOISE.ctx === A ? NOISE.b : (NOISE.ctx = A, NOISE.b = (() => { const x = A.createBuffer(1, Math.floor(A.sampleRate * .5), A.sampleRate), d = x.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; return x; })()); const sr = A.createBufferSource(), fl = A.createBiquadFilter(), ng = A.createGain(); sr.buffer = bb; fl.type = type; fl.frequency.value = f; fl.Q.value = q || 1; ng.gain.setValueAtTime(vol, t + (dl || 0)); ng.gain.exponentialRampToValueAtTime(.001, t + (dl || 0) + dur); sr.connect(fl); fl.connect(ng); ng.connect(g); sr.start(t + (dl || 0), Math.random() * .3); sr.stop(t + (dl || 0) + dur + .02); };
     g.gain.value = 1;
-    if (v === 1) { nz(1300, 'bandpass', .02, .9, 0, 2); nz(1300, 'bandpass', .02, .8, .011, 2); nz(1100, 'bandpass', .14, .9, .022, 1.6); }
-    else if (v === 2) { osc('square', 545, 0, .22, .18); osc('square', 815, 0, .22, .14); }
-    else if (v === 3) osc('sine', 330, 210, .22, .8);
-    else if (v === 4) osc('sine', 150, 92, .38, .95);
-    else if (v === 5) nz(6500, 'highpass', .07, .55);
-    else if (v === 6) osc('sine', 2500, 0, .05, .6);
-    else if (v === 7) { osc('sine', 480, 400, .12, .75); nz(3000, 'bandpass', .01, .3); }
-    else { osc('sine', 4200, 0, 1.1, .16); osc('sine', 5600, 0, .9, .09); }
+    const vs = PERC_MAP[((i % 16) + 16) % 16]; g.gain.value = vs.length > 2 ? .8 : vs.length > 1 ? .9 : 1;
+    for (const v of vs) {
+      if (v === 1) { nz(1300, 'bandpass', .02, .9, 0, 2); nz(1300, 'bandpass', .02, .8, .011, 2); nz(1100, 'bandpass', .14, .9, .022, 1.6); }
+      else if (v === 2) { osc('square', 545, 0, .22, .18); osc('square', 815, 0, .22, .14); }
+      else if (v === 3) osc('sine', 330, 210, .22, .8);
+      else if (v === 4) osc('sine', 150, 92, .38, .95);
+      else if (v === 5) nz(6500, 'highpass', .07, .55);
+      else if (v === 6) osc('sine', 2500, 0, .05, .6);
+      else if (v === 7) { osc('sine', 480, 400, .12, .75); nz(3000, 'bandpass', .01, .3); }
+      else { osc('sine', 4200, 0, 1.1, .16); osc('sine', 5600, 0, .9, .09); }
+    }
   }
   else if (k === 'snare' || k === 'hat') {
     const len = k === 'hat' ? .09 : .24, buf = NOISE.b && NOISE.ctx === A ? NOISE.b : (NOISE.ctx = A, NOISE.b = (() => { const bb = A.createBuffer(1, Math.floor(A.sampleRate * .5), A.sampleRate), d = bb.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; return bb; })());
@@ -8897,7 +8903,7 @@ const ARC_GAMES = [
   { id: 'maze3', name: 'Monstruos en 3D', d: 'Busca las piezas, llévalas a la máquina y escóndete en la caja cuando venga un monstruo. ¡Luego corre a la salida!', c: '#9b59b6' },
 ];
 const ARCADE = { on: false };
-const fmtT = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const fmtT = (ms) => ms > 1e8 ? '∞' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const ARC3_ICON = 1;
 const SEC_GAMES = { inicio: [0], pueblo: [1, 2], puerto: [3, 4], pasarela: [5, 6, 7, 8, 9, 10] };
 function openArcadeOld(sec) {
@@ -10767,7 +10773,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '159'; let updChk = 0, updBusy = false;
+const BUILD_ID = '160'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -11133,33 +11139,54 @@ const pcFolderOf = (id) => PC_3D.indexOf(id) >= 0 ? 'f3d' : 'f2d';
     if (act && act.indexOf('app:') === 0) { const n = +act.split(':')[1]; try { DESK_APP_FN[n](); } catch (e) { reportErr(e); } }
   }; }
 
-/* ===== el pago es por usar el computador: un solo tiempo para todo (juegos, dibujo y apps) ===== */
-if (typeof S.pcT !== 'number' || isNaN(S.pcT)) { let m = 60000; for (const k in S.arc) if (k !== 'syn' && typeof S.arc[k] === 'number') m = Math.max(m, S.arc[k]); S.pcT = m; }
-{ const raw = S.arc; S.arc = new Proxy(raw, { get(t, k) { return typeof k === 'string' && k !== 'syn' && k !== 'toJSON' ? S.pcT : t[k]; }, set(t, k, v) { if (k === 'syn') t[k] = v; else S.pcT = v; return true; } }); }
-function pcTimeShow() { const e = $('#pctime'); if (e) { e.textContent = '⏱ ' + fmtT(Math.max(0, S.pcT)); e.classList.toggle('zero', S.pcT <= 0); } }
-{ const _oa = openArcade; openArcade = function (sec) { _oa(sec); const c = document.querySelector('#pc .pccoin'); if (c && !$('#pctime')) c.insertAdjacentHTML('beforebegin', '<span class="pctimeb" id="pctime"></span>'); pcTimeShow(); if (S.pcT <= 0) pcPage('lock'); }; }
+/* ===== el pago es por usar el computador: un solo tiempo (S.pcT) + 1 minuto gratis al día en cada juego ===== */
+const LEO = () => S.char === 'c';
+const dayKey = () => new Date().toDateString();
+if (typeof S.pcT !== 'number' || isNaN(S.pcT)) S.pcT = 0;
+function freeLeft(k) { if (S.freeD !== dayKey()) { S.freeD = dayKey(); S.freeM = {}; } if (!S.freeM) S.freeM = {}; return S.freeM[k] == null ? 60000 : Math.max(0, S.freeM[k]); }
+{ const raw = S.arc && S.arc.__raw ? S.arc.__raw : (S.arc || {}); S.arc = new Proxy(raw, {
+    get(t, k) { if (k === '__raw') return t; if (typeof k !== 'string' || k === 'toJSON') return t[k]; if (LEO()) return 9e9; if (k === 'syn') return t[k]; return freeLeft(k) + Math.max(0, S.pcT); },
+    set(t, k, v) { if (LEO()) return true; if (k === 'syn') { t[k] = v; return true; } const cur = freeLeft(k) + Math.max(0, S.pcT), d = v - cur;
+      if (d < 0) { const f = freeLeft(k), use = Math.min(f, -d); S.freeM[k] = f - use; S.pcT = Math.max(0, S.pcT - (-d - use)); } else S.pcT = Math.max(0, S.pcT) + d; return true; } }); }
+/* precios: 1 hora de ejercicios ≈ 1 hora de computador (unos 25 niveles por hora) */
+const PC_PACKS = [5, 10, 15, 30];
+function coinsPerLevel() {
+  let n = 0, sum = 0; const N = Math.max(0, neededLeft() + S.coins), left = Math.max(1, TOTAL_LEVELS - totalDone()), base = Math.max(1, Math.round(N / left));
+  for (const g of GAMES) { const d = doneSet(g.id); let lv = 1; while (d.has(lv) && lv < 50) lv++; sum += Math.max(1, Math.round(base / 3 * (.08 + .92 * Math.pow(clampN((lv - 1) / 49, 0, 1), 1.6)))); n++; }
+  return Math.max(1, sum / Math.max(1, n));
+}
+const pcPerMin = () => Math.max(.4, coinsPerLevel() * 25 / 60);
+const pcPrice = (min) => LEO() ? 0 : Math.max(2, Math.round(pcPerMin() * min));
+function pcBuyMin(min) { if (LEO()) { sfx.ok(); return true; } const p = pcPrice(min); if (S.coins < p) { toast(`Te faltan ${p - S.coins} monedas`); sfx.bad(); return false; } S.coins -= p; S.pcT = Math.max(0, S.pcT) + min * 60000; save(); updateHUD(); sfx.ok(); return true; }
+const pcPackBtns = (act) => PC_PACKS.map(m => `<button data-act="${act}:${m}" class="pcbuy">+${m} min · 🪙${pcPrice(m)}</button>`).join('');
+function pcTimeShow() { const e = $('#pctime'); if (e) { e.textContent = '⏱ ' + (LEO() ? '∞' : fmtT(Math.max(0, S.pcT))); e.classList.toggle('zero', !LEO() && S.pcT <= 0); } const c = $('#pccoins'); if (c && LEO()) c.textContent = '∞'; }
+{ const _oa = openArcade; openArcade = function (sec) { _oa(sec); const c = document.querySelector('#pc .pccoin'); if (c && !$('#pctime')) c.insertAdjacentHTML('beforebegin', '<span class="pctimeb" id="pctime"></span>'); pcTimeShow(); }; }
 { const _ppL = pcPage; pcPage = function (pg) {
-    const box = $('#pcpage');
-    if (box && (pg === 'lock' || (S.pcT <= 0 && pg !== 'home' && !PC_FOLD[pg] && ARC_GAMES.find(g => g.id === pg)))) {
+    const box = $('#pcpage'), isG = ARC_GAMES.find(g => g.id === pg);
+    if (box && (pg === 'lock' || (isG && S.arc[pg] <= 0))) {
       PC.page = 'lock'; $('#pcpath').textContent = 'Escritorio'; $('#pccoins').textContent = S.coins;
-      box.innerHTML = `<div class="pclock"><div class="pclk">⏱</div><b>Se acabó tu tiempo de computador</b><p>Paga para seguir usando el computador: juegos, dibujo y apps.<br>Tienes 🪙 ${S.coins}</p><div class="pcwbtn"><button data-act="pcbuy" class="pcbuy">+2 min de computador · 🪙${ARC_PRICE}</button><button data-act="level" class="pclvl">📚 Hacer un nivel y ganar monedas</button></div></div>`;
+      box.innerHTML = `<div class="pclock"><div class="pclk">⏱</div><b>Se acabó tu tiempo de computador</b><p>Compra tiempo para los juegos, el dibujo y las apps (hasta 30 minutos).<br>Cada juego tiene además 1 minuto gratis al día. Tienes 🪙 ${S.coins}</p><div class="pcwbtn">${pcPackBtns('pcbuy')}</div><div class="pcwbtn"><button data-act="level" class="pclvl">📚 Hacer un nivel y ganar monedas</button><button data-act="home" class="pcbuy pcgray">Volver</button></div></div>`;
       pcTimeShow(); pcCursor(); return;
     }
     _ppL(pg); pcTimeShow();
+    if (isG && box) { const w = box.querySelector('.pcwbtn'); if (w) { const lv = w.querySelector('.pclvl'); w.innerHTML = `<div class="pcfree">🎁 Gratis hoy: ${fmtT(freeLeft(pg))} · 💻 Computador: ${LEO() ? '∞' : fmtT(Math.max(0, S.pcT))}</div>${LEO() ? '' : pcPackBtns('pcbuy')}${lv ? lv.outerHTML : ''}`; } }
   }; }
 { const _pcB = pcClick; pcClick = function () {
     const t = PC.hov, act = t && t.dataset.act;
-    if (act && act.indexOf('app:') === 0 && S.pcT <= 0) { PC.hov = null; pcPage('lock'); sfx.bad(); return; }
-    if (act === 'open:digi' && S.pcT <= 0) { PC.hov = null; pcPage('lock'); sfx.bad(); return; }
+    if (act && act.indexOf('app:') === 0 && S.pcT <= 0 && !LEO()) { PC.hov = null; pcPage('lock'); sfx.bad(); return; }
     _pcB();
-    if (act === 'pcbuy') { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); sfx.bad(); return; } S.coins -= ARC_PRICE; S.pcT = Math.max(0, S.pcT) + ARC_MS; save(); updateHUD(); sfx.ok(); pcPage('home'); }
+    if (act && act.indexOf('pcbuy') === 0) { const m = +(act.split(':')[1] || 5); if (pcBuyMin(m)) { const back = PC.page; pcPage(back && back !== 'lock' ? back : 'home'); } }
   }; }
-/* el tiempo corre mientras el computador está prendido (en los juegos y el dibujo ya corre por su lado) */
+/* compra dentro del juego cuando se acaba el tiempo */
+window.arcBuy = function () { arcMsg('⏱ Compra tiempo de computador', 0, `<div class="wbtns">${PC_PACKS.map(m => `<button class="btn" onclick="arcBuyMin(${m})">+${m} min · 🪙${pcPrice(m)}</button>`).join('')}<button class="btn ghost" onclick="arcEnd()">Salir</button></div>`); };
+window.arcBuyMin = function (m) { if (!pcBuyMin(m)) return; ARCADE.pause = false; $('#amsg2').hidden = true; };
+/* el tiempo de computador corre con el computador prendido (los juegos y el dibujo lo descuentan por su lado) */
 setInterval(() => { try {
-  if (!PC.on || (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof DP !== 'undefined' && DP.on) || document.hidden) return;
-  if (S.pcT > 0) { S.pcT -= 1000; if (S.pcT % 10000 === 0) save(); pcTimeShow(); if (S.pcT <= 0) { S.pcT = 0; save(); if (modalOpen()) closeModal(); pcPage('lock'); snd('wrong', .4, 1); } }
+  if (!PC.on || LEO() || (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof DP !== 'undefined' && DP.on) || document.hidden) return;
+  if (S.pcT > 0) { S.pcT = Math.max(0, S.pcT - 1000); if (S.pcT % 10000 === 0) save(); pcTimeShow(); if (S.pcT <= 0) { save(); if (modalOpen()) closeModal(); pcPage('lock'); snd('wrong', .4, 1); } }
 } catch (e) { } }, 1000);
-window.__pcT = () => S.pcT;
+window.__pcT = () => ({ pcT: S.pcT, perMin: pcPerMin(), prices: PC_PACKS.map(pcPrice), free: freeLeft('dash') });
+window.__pcPage = (p) => pcPage(p);
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
@@ -11821,6 +11848,33 @@ const SK3 = {
 };
 ARC_GAME.skate3 = SK3;
 window.__sk3 = { K: SK3, TILT, BOLAS, build: sk3Build, S: () => S, A: ARCADE, start: arcStart, shop: bolasShop, pc: () => { openArcade(); pcPage('home'); } };
+
+/* ===== Leandro (adulto): monedas infinitas, nada se paga y siempre pide la clave ===== */
+{ const INF = Object.assign(new Number(Infinity), { toString() { return '∞'; } });
+  if (typeof S._c !== 'number') S._c = typeof S.coins === 'number' && isFinite(S.coins) ? S.coins : 0;
+  delete S.coins;
+  Object.defineProperty(S, 'coins', { enumerable: false, configurable: true, get() { return S.char === 'c' ? INF : S._c; }, set(v) { if (S.char === 'c') return; v = +v; S._c = isFinite(v) ? v : S._c; } });
+  Object.defineProperty(S, 'toJSON', { enumerable: false, configurable: true, value() { const o = {}; for (const k of Object.keys(this)) if (k !== '_c') o[k] = this[k]; o.coins = this._c; return o; } }); }
+{ const _uh = updateHUD; updateHUD = function () { _uh(); const c = $('#coins'); if (c && S.char === 'c') c.textContent = '∞'; }; }
+function leoPin(ok, cancel) {
+  let v = '';
+  const m = openModal(`<div class="sheet pin"><div class="shead"><b>🔒 Leandro</b><button class="xbtn" id="lpx" aria-label="Cerrar">✕</button></div>
+    <p class="pinmsg">Escribe la clave para jugar con Leandro</p><div class="pdots" id="lpd">${'<i></i>'.repeat(6)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button class="pk" data-k="${k}">${k}</button>`).join('')}</div></div>`, 'center');
+  const dots = () => m.querySelectorAll('#lpd i').forEach((d, k) => d.classList.toggle('on', k < v.length));
+  $('#lpx', m).onclick = () => { closeModal(); cancel && cancel(); };
+  m.querySelectorAll('.pk').forEach(b => b.onclick = () => {
+    sfx.tap(); const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (v.length < 6) v += k; dots();
+    if (v.length === 6) { if (v === PARENT_PIN) { closeModal(); ok(); } else { $('#lpd', m).classList.add('shake'); $('.pinmsg', m).textContent = 'Clave incorrecta'; setTimeout(() => { v = ''; dots(); $('#lpd', m).classList.remove('shake'); }, 450); } }
+  });
+}
+{ const _ocs = openCharSelect; openCharSelect = function (first) {
+    _ocs(first); const b = document.querySelector('[data-pick="c"]'); if (!b) return;
+    b.onclick = () => { ac(); leoPin(() => { S.char = 'c'; save(); buildWorld(); updateHUD(); if (!S.tut) openHelp(true); }, () => openCharSelect(first)); };
+  }; }
+/* al abrir el juego con Leandro, también pide la clave */
+setTimeout(() => { try { if (S.char === 'c' && S.dev) { const back = () => { S.char = S.dev || 'a'; save(); buildWorld(); updateHUD(); }; if (modalOpen()) closeModal(); leoPin(() => updateHUD(), back); } } catch (e) { reportErr(e); } }, 700);
+window.__leo = { pin: leoPin };
 
 /* ===== El personaje se duerme si no lo tocas: despertar con minijuegos al azar ===== */
 const DZ = { last: performance.now(), on: false, game: null, lastG: -1, T: 30000, px: 0, py: 0 };
