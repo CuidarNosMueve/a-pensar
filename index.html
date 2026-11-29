@@ -938,6 +938,10 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .anah{font-weight:900;color:#3f9a4a!important;margin-top:4px!important}
 .shsec{font-family:"Archivo Black";font-size:19px;color:#fff3c4;margin:14px 0 6px;text-align:center}
 .dvn{font-family:"Archivo Black";font-size:20px;color:#2b1d16}
+#aphp{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:7px;background:rgba(43,29,22,.72);border-radius:14px;padding:5px 12px}
+#aphp[hidden]{display:none}#aphp small{color:#fff3c4;font-weight:900;font-size:13px;margin-right:2px}
+#aphp i{width:17px;height:17px;border-radius:50%;border:3px solid #fff3c4;background:transparent;transition:background .2s,transform .2s}
+#aphp i.on{background:#f2c14e;transform:scale(1.2)}
 
 </style>
 </head>
@@ -4918,10 +4922,10 @@ function arenaStart(id) {
   const W = innerWidth, H = innerHeight, k = clampN(H / 820 * .72, .5, .85);
   Object.assign(ARENA, { on: true, id, W, H, k, BK: k * 1.15, FY: H - 150, CY: 150, J: 1000 * Math.sqrt(k / .72), hz: [], sh: [], tick: 0, started: false, done: false, plats: [], pads: [], extra: {} });
   const info = BINFO[id], A = ARENA; A.lvl = id === 'final' ? S.fWins : 0;
-  A.max = A.hp = id === 'final' ? 4 * (2 + Math.floor(A.lvl / 2)) : info.hp;
+  A.max = A.hp = id === 'final' ? 12 : info.hp;
   P.lock = true; P.vx = 0; document.body.classList.add('arena');
   const a = arenaEnsure(); a.hidden = false; a.className = 'tearing';
-  a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = ''; a.querySelectorAll('.ahint').forEach(e => e.remove()); ARENA.hEl = [];
+  a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = ''; if ($('#aphp')) $('#aphp').hidden = true; a.querySelectorAll('.ahint').forEach(e => e.remove()); ARENA.hEl = [];
   a.querySelector('.abg').innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${BOSS_BG[id]()}</svg>`;
   $('#abn').textContent = info.name + (id === 'final' && A.lvl ? ` · nivel ${A.lvl + 1}` : '');
   // grietas sobre el mundo y luego el papel se abre
@@ -5282,7 +5286,7 @@ BOSS_FRAME.ded = (A, dt) => gravFrame(A, A.B, dt);
 const FINAL_PH = [['ritmo', 'Tic-Tac: espera su ritmo'], ['colores', 'la Cajonera: dispara al color de la luz'], ['copias', 'el Rey Intruso: busca el diferente'], ['gravedad', 'el Detective: cambia la gravedad']];
 function finalPhase(A, n) {
   if (n > 3) n = 3;
-  const k = A.k, E = A.extra; A.ph = n; A.phHits = 0; A.phNeed = 2 + Math.floor(A.lvl / 2);
+  const k = A.k, E = A.extra; A.ph = n; A.phHits = 0; A.phNeed = 3;
   $('#arena .aents').querySelectorAll('.aent:not(.aplat)').forEach(e => { if (!e.classList.contains('aboss') || true) e.remove(); });
   A.plats = []; A.pads = []; A.ceil = false; A.B = { art: 'final', sc: 1, x: A.W * .7, y: A.FY, t: 0 }; E.kings = null;
   if (n === 0) ritmoSetup(A, A.B);
@@ -5290,7 +5294,7 @@ function finalPhase(A, n) {
   if (n === 2) { A.B.x = -999; kingsSetup(A, 'final'); }
   if (n === 3) gravSetup(A, A.B);
   A.B.spd = (A.B.spd || 1) + .2 * A.lvl;
-  A.hintUntil = P.t + 10; layoutArena(); aSay(`Fase ${n + 1} de 4: ¡acuérdate de ${FINAL_PH[n][1]}!`, 3);
+  A.hintUntil = P.t + 10; layoutArena(); phPips(); aSay(`Fase ${n + 1} de 4: ¡acuérdate de ${FINAL_PH[n][1]}!`, 3);
 }
 BOSS_SETUP.final = (A) => { A.ph = -1; A.B = { x: -999, y: 0 }; };
 const _aHit0 = aHit;
@@ -5315,7 +5319,8 @@ aHit = function (B, n = 1) {
   if (A.id !== 'final') return _aHit0(B, n);
   if (P.t < (B.inv || 0)) return false;
   const ok = _aHit0(B, n); if (!ok) return false;
-  A.phHits++;
+  A.phHits++; phPips();
+  if (A.hp > 0 && A.phHits < A.phNeed) aSay(`¡Golpe ${A.phHits} de ${A.phNeed}!`, 1.1);
   if (A.hp > 0 && A.phHits >= A.phNeed && A.ph < 3) setTimeout(() => { if (A.on && !A.done) finalPhase(A, A.ph + 1); }, 700);
   if (A.hp > 0 && A.phHits >= A.phNeed && A.ph >= 3) { A.phHits = 0; A.phNeed = Math.max(1, A.phNeed); }
   return true;
@@ -5458,6 +5463,16 @@ function bossBurst() {
   }
   shakeHUD();
 }
+
+/* marcas de los 3 golpes de la fase del jefe final */
+function phPips() {
+  const A = ARENA; if (A.id !== 'final') return;
+  let p = $('#aphp'); if (!p) { p = document.createElement('div'); p.id = 'aphp'; $('#arena').appendChild(p); }
+  p.hidden = false;
+  p.innerHTML = `<small>Fase ${(A.ph || 0) + 1} de 4</small>` + Array.from({ length: A.phNeed || 3 }, (_, i) => `<i class="${i < (A.phHits || 0) ? 'on' : ''}"></i>`).join('');
+}
+
+window.__ahit = (B, n) => aHit(B, n);
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
