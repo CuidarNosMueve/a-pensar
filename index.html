@@ -837,6 +837,20 @@ body.arcade #hud{display:none}
 .mpmode{display:flex;gap:10px;margin-bottom:10px}.mpm{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:3px solid #c9bfae;border-radius:16px;padding:10px 12px}.mpm b{font-size:17px;color:#2b1d16}.mpm small{font-weight:800;color:#8a7a68}.mpm.on{border-color:#2f7cf6;background:#e8f4fa}
 .mpinv{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);background:#fffcf6;border:4px solid #2b1d16;border-radius:20px;padding:12px 18px;z-index:30;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:aPop .3s}.mpinv b{font-weight:900;color:#2b1d16}
 #apl2{z-index:5}#apl2[hidden]{display:none}.apname{position:absolute;left:-40px;top:-240px;width:80px;text-align:center;background:#2f7cf6;color:#fff;border-radius:8px;font-size:14px;transform:scaleX(1)}
+/* dibujo digital */
+#digi{position:absolute;inset:0;z-index:40;background:#e8dcc6;display:flex;flex-direction:column}#digi[hidden]{display:none}
+.dptop{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}.dptop b{flex:1;font-family:"Archivo Black";font-size:20px;color:#2b1d16;text-align:center}
+.dpmain{flex:1;display:flex;gap:8px;padding:0 10px;min-height:0}
+.dptools{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start;overflow:auto;width:150px}
+.dpt{display:flex;flex-direction:column;align-items:center;background:#fffcf6;border:3px solid #c9bfae;border-radius:12px;padding:4px 2px}.dpt span{font-size:22px}.dpt small{font-size:10px;font-weight:900;color:#5a4a3a;line-height:1.05;text-align:center}.dpt.on{border-color:#2b1d16;background:#fff3c4}
+.dpcv{flex:1;position:relative;background:#9aa3ad;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dpcv canvas{position:absolute;max-width:100%;max-height:100%;aspect-ratio:1200/760;width:100%;height:auto;background:transparent}#dpc{background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}#dpo{touch-action:none;cursor:crosshair}
+.dpbot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px max(10px,env(safe-area-inset-bottom))}.dpcol{width:34px;height:34px;border-radius:50%;border:3px solid #2b1d16}.dpcol.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #2b1d16}
+#dpcc{width:44px;height:38px;border:none;background:none;padding:0}.dpsl{display:flex;align-items:center;gap:4px;font-weight:900;color:#3a2a1e;font-size:13px}.dpsl input{width:110px}
+.dpstamps{display:flex;gap:4px}.dpstamps button{font-size:22px;background:#fff;border:2px solid #c9bfae;border-radius:10px;padding:2px 6px}.dpstamps button.on{border-color:#2b1d16;background:#fff3c4}.dpstamps[hidden]{display:none}
+.dpgal{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:3}.dpgw{background:#fffcf6;border:4px solid #2b1d16;border-radius:22px;padding:16px;width:min(800px,94vw);max-height:84vh;overflow:auto;display:flex;flex-direction:column;gap:10px}.dpgw b{font-family:"Archivo Black";font-size:22px}
+.dpgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.dpgi img{width:100%;border-radius:8px;border:3px solid #2b1d16}.dpgi div{display:flex;gap:6px;margin-top:4px}.dpgi button{flex:1;border:2px solid #2b1d16;border-radius:10px;background:#fff;font-weight:900;padding:4px}
+.amsg2 p{color:#5a4a3a!important;max-width:420px}
 
 </style>
 </head>
@@ -2545,7 +2559,7 @@ function triggers0() {
   const g = P.ground, b = box();
   if (MAP === 'desk') {
     if (g && g.id === 'back') dwell('back', () => goMap('world', [4315, 0]));
-    if (g && g.app === 7) dwell('app7', () => openArcade());
+    if (g && g.app === 7) dwell('app7', () => openArcade('puerto'));
     if (g && g.app === 10) dwell('app10', () => openBoard({ id: 'escritorio', name: 'Dibujo del escritorio', root: 64, bpm: 100 }));
     if (g && g.app === 2) dwell('app2', () => musNext());
     if (g && g.app === 5) dwell('app5', () => takePhoto());
@@ -2955,7 +2969,6 @@ function openMenu() {
   const it = (id, ic, t, sub) => `<button class="mitem" id="${id}"><span class="mic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   const ico = (c, p) => `<svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="${c}"/><path d="${p}" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const m = openModal(`<div class="sheet menu"><div class="shead"><b>Menú</b><button class="xbtn" id="m4" aria-label="Cerrar">✕</button></div><div class="mlist">
-    ${it('m11', ico('#ff7eb6', 'M6 9 H18 V17 H6Z M9 13 H11 M10 12 V14 M14 12.5 h.1 M15.5 13.5 h.1'), 'Juegos especiales', 'Plumi, Carrera 3D y Escapa del Monstruo')}
     ${it('m10', ico('#2f7cf6', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0 M11 12 H13'), 'Jugar juntos', typeof MP !== 'undefined' && MP.on ? 'Conectado con ' + esc(MP.rname) : 'Cada uno en su iPad, con chat')}
     ${it('m5', ico('#2aa58c', 'M12 17 v.5 M9.5 9.5 a2.5 2.5 0 1 1 3.5 2.3 c-.7.4-1 1-1 1.7'), 'Cómo se juega', 'Instrucciones paso a paso')}
     ${it('m1', ico('#5b2a6e', 'M8 8 a3 3 0 1 0 0 .1 M5 19 c0-3 6-3 6 0 M16 8 a3 3 0 1 0 0 .1 M13 19 c0-3 6-3 6 0'), 'Cambiar de niño', 'Jugar con ' + esc(S.names[other()]))}
@@ -2970,7 +2983,6 @@ function openMenu() {
   $('#m2', m).onclick = () => { closeModal(); if (MAP !== 'world') goMap('world', [270, 0]); P.grav = 1; P.x = 270; P.y = -10; P.vy = 0; try { localStorage.removeItem('apensar_pos'); } catch (e) { } posSafe = null; };
   $('#m3', m).onclick = () => { const mm = openModal(`<div class="sheet"><div class="shead"><b>Borrar todo</b></div><p class="pinfo">¿Seguro? Se borran monedas, objetos y niveles.</p><div class="wbtns"><button class="btn ghost" id="n">No</button><button class="btn" id="y">Sí, borrar</button></div></div>`, 'center'); $('#n', mm).onclick = closeModal; $('#y', mm).onclick = () => { try { localStorage.removeItem(SKEY); localStorage.removeItem('apensar_pos'); } catch (e) { } location.reload(); }; };
   $('#m4', m).onclick = closeModal;
-  $('#m11', m).onclick = () => { closeModal(); openArcade(); };
   $('#m10', m).onclick = () => { closeModal(); openTogether(); };
   $('#m9', m).onclick = () => { S.noLaser = !S.noLaser; save(); sfx.tap(); toast(S.noLaser ? 'Bebé láser apagado' : 'Bebé láser encendido'); openMenu(); };
   $('#m5', m).onclick = () => openHelp(false);
@@ -5847,7 +5859,7 @@ function pcMount() {
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
 const _w3T = w3Triggers;
-w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 75 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { setAction('Computador 🕹️', () => openArcade()); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
+w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 75 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { setAction('Computador 💻', () => openArcade(pc.b.id)); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
 
 /* ---------- ventana del tablero ---------- */
 function openBoard(b) {
@@ -5929,12 +5941,16 @@ const ARC_GAMES = [
 ];
 const ARCADE = { on: false };
 const fmtT = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-function openArcade() {
-  const m = openModal(`<div class="sheet arcw"><div class="shead"><b>🕹️ Juegos especiales</b><button class="xbtn" id="ax">✕</button></div>
+const SEC_GAMES = { inicio: [0], pueblo: [1, 2], puerto: [3, 4], pasarela: [5, 6, 7, 8] };
+function openArcade(sec) {
+  if (sec) ARCADE.sec = sec;
+  const m = openModal(`<div class="sheet arcw"><div class="shead"><b>💻 Mi computador</b><button class="xbtn" id="ax">✕</button></div>
     <div class="arcl">${ARC_GAMES.map(g => `<div class="arcg" style="--c:${g.c}"><div class="arcico">${arcIcon(g.id)}</div><div class="arci"><b>${g.name}</b><p>${g.d}</p><div class="arclv">${[1, 2, 3, 4, 5].map(l => `<button class="lvb ${l <= S.arcLv[g.id] ? 'on' : ''} ${l < S.arcLv[g.id] ? 'done' : ''}" data-g="${g.id}" data-l="${l}" ${l > S.arcLv[g.id] ? 'disabled' : ''}>${l < S.arcLv[g.id] ? '★' : l}</button>`).join('')}</div></div>
       <div class="arct"><span>⏱ ${fmtT(S.arc[g.id])}</span><button class="btn sm" data-buy="${g.id}">+2 min · ${ARC_PRICE}</button></div></div>`).join('')}</div>
+    <div class="arcg" style="--c:#f2862e"><div class="arcico"><svg viewBox="0 0 100 100"><rect x="8" y="14" width="84" height="64" rx="8" fill="#fff" stroke="#2b1d16" stroke-width="4"/><path d="M18 64 Q34 30 50 52 T82 34" stroke="#e5483a" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="62" y="58" width="30" height="10" rx="3" fill="#f2c14e" stroke="#2b1d16" stroke-width="3" transform="rotate(-40 77 63)"/></svg></div><div class="arci"><b>Dibujo digital</b><p>Lápiz, pincel, trazo fino-grueso-fino, plumilla, aerógrafo, arcoíris, figuras, relleno y sellos. ¡Gratis!</p></div><div class="arct"><button class="btn sm" id="adigi">Abrir</button></div></div>
     <p class="pinfo">Cada juego tiene 5 pantallas. El tiempo solo corre mientras juegas. Al ganar una pantalla por primera vez te ganas 10 monedas.</p></div>`, 'center');
   $('#ax', m).onclick = closeModal;
+  $('#adigi', m).onclick = () => openDigiPaint();
   m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[b.dataset.buy] += ARC_MS; save(); updateHUD(); sfx.ok(); openArcade(); });
   m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const g = b.dataset.g; if (S.arc[g] <= 0) { toast('Se acabó tu tiempo: compra 2 minutos más'); return; } closeModal(); arcStart(g, +b.dataset.l); });
 }
@@ -5964,7 +5980,7 @@ function arcLoop(now) {
   const dt = Math.min(.034, (now - ARCADE.last) / 1000); ARCADE.last = now;
   if (!ARCADE.dead && !ARCADE.won && !ARCADE.pause) {
     S.arc[ARCADE.g] -= dt * 1000; ARCADE.saveT += dt; if (ARCADE.saveT > 2) { ARCADE.saveT = 0; save(); }
-    if (S.arc[ARCADE.g] <= 0) { S.arc[ARCADE.g] = 0; save(); ARCADE.pause = true; arcMsg('⏱ Se acabó tu tiempo', 0, `<div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button><button class="btn" onclick="arcBuy()">+2 min · ${ARC_PRICE}</button></div>`); }
+    if (S.arc[ARCADE.g] <= 0) { S.arc[ARCADE.g] = 0; save(); ARCADE.pause = true; arcMsg('⏱ Se acabó tu tiempo', 0, `<p>¿Quieres ganar más monedas? Haz el siguiente nivel de esta sección y vuelve a jugar.</p><div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button><button class="btn" onclick="arcBuy()">+2 min · ${ARC_PRICE}</button><button class="btn" style="background:#3f9a4a" onclick="arcLevel()">📚 Hacer un nivel</button></div>`); }
     try { ARC_GAME[ARCADE.g].step(dt); } catch (e) { reportErr(e); }
   }
   try { ARC_GAME[ARCADE.g].draw(); } catch (e) { reportErr(e); }
@@ -6136,6 +6152,118 @@ ARC_GAME.maze = {
     x.fillStyle = '#2b1d16'; x.font = '900 20px Nunito,system-ui'; x.fillText(left ? `⭐ Faltan ${left} estrellas` : '🚪 ¡La puerta está abierta!', ox, oy + M.rows * T + 32);
   },
 };
+
+/* se acabó el tiempo: hacer el siguiente nivel de la sección para ganar monedas */
+function arcLevel() {
+  const gs = SEC_GAMES[ARCADE.sec || 'inicio'] || [0];
+  let pick = null;
+  for (const gi of gs) { const d = doneSet(GAMES[gi].id); for (let lv = 1; lv <= 50; lv++) if (!d.has(lv) && (lv === 1 || d.has(lv - 1))) { if (!pick || lv < pick.lv) pick = { gi, lv }; break; } }
+  if (!pick) { toast('¡Ya hiciste todos los niveles de esta sección! Prueba en otra sección'); return; }
+  ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false;
+  openActivity(pick.gi, false, () => { });
+  setTimeout(() => { try { playLevel(pick.lv); } catch (e) { } toast(`📚 ${GAMES[pick.gi].name} · nivel ${pick.lv}: gánalo y compra más tiempo`); }, 400);
+}
+
+/* ===== Dibujo digital en el computador ===== */
+const DP = { on: false };
+const DP_TOOLS = [
+  ['lapiz', '✏️', 'Lápiz'], ['pincel', '🖌️', 'Pincel suave'], ['afinado', '〰️', 'Trazo fino-grueso-fino'], ['caligrafia', '🖋️', 'Plumilla'],
+  ['marcador', '🖍️', 'Marcador'], ['aero', '💨', 'Aerógrafo'], ['arcoiris', '🌈', 'Arcoíris'], ['linea', '📏', 'Línea recta'],
+  ['rect', '⬜', 'Rectángulo'], ['circ', '⚪', 'Círculo'], ['relleno', '🪣', 'Relleno'], ['sello', '⭐', 'Sellos'], ['borrador', '🧽', 'Borrador'],
+];
+const DP_COLS = ['#2b1d16', '#ffffff', '#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2aa58c', '#2f7cf6', '#5b2a6e', '#9b59b6', '#ff7eb6', '#8a5a3a'];
+const STAMPS = ['star', 'heart', 'flower', 'smile'];
+function openDigiPaint() {
+  closeModal(); DP.on = true; P.lock = true; document.body.classList.add('arcade');
+  let a = $('#digi'); if (!a) { a = document.createElement('div'); a.id = 'digi'; $('#app').appendChild(a); }
+  a.hidden = false; Object.assign(DP, { tool: 'lapiz', col: '#2b1d16', w: 8, undo: [], stamp: 0, hue: 0 });
+  a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button></div>
+    <div class="dpmain"><div class="dptools">${DP_TOOLS.map(([k, ic, n]) => `<button class="dpt ${k === 'lapiz' ? 'on' : ''}" data-t="${k}" title="${n}"><span>${ic}</span><small>${n}</small></button>`).join('')}</div>
+    <div class="dpcv"><canvas id="dpc" width="1200" height="760"></canvas><canvas id="dpo" width="1200" height="760"></canvas></div></div>
+    <div class="dpbot">${DP_COLS.map((c, i) => `<button class="dpcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="dpcc" value="#2b1d16"><span class="dpsl">Grosor <input type="range" id="dpw" min="1" max="60" value="8"></span><span class="dpsl">Opacidad <input type="range" id="dpa" min="10" max="100" value="100"></span><span class="dpstamps" id="dpst" hidden>${STAMPS.map((s, i) => `<button data-s="${i}" class="${i === 0 ? 'on' : ''}">${['⭐', '❤️', '🌸', '😊'][i]}</button>`).join('')}</span></div>`;
+  const c = $('#dpc'), o = $('#dpo'), x = c.getContext('2d'), ox = o.getContext('2d');
+  DP.c = c; DP.x = x; DP.ox = ox; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  $('#dpx').onclick = () => { DP.on = false; a.hidden = true; a.innerHTML = ''; document.body.classList.remove('arcade'); P.lock = false; };
+  $('#dpu').onclick = () => { const u = DP.undo.pop(); if (u) x.putImageData(u, 0, 0); };
+  $('#dpn').onclick = () => { dpPush(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); };
+  $('#dps').onclick = () => { try { const g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); g.unshift(c.toDataURL('image/jpeg', .75)); localStorage.setItem('apensar_gal', JSON.stringify(g.slice(0, 12))); toast('💾 ¡Dibujo guardado en la galería!'); snd('magic', .5); } catch (e) { toast('No hay espacio: borra dibujos viejos de la galería'); } };
+  $('#dpg').onclick = dpGallery;
+  a.querySelectorAll('.dpt').forEach(b => b.onclick = () => { DP.tool = b.dataset.t; a.querySelectorAll('.dpt').forEach(z => z.classList.toggle('on', z === b)); $('#dpst').hidden = DP.tool !== 'sello'; });
+  a.querySelectorAll('.dpcol').forEach(b => b.onclick = () => { DP.col = b.dataset.c; $('#dpcc').value = DP.col; a.querySelectorAll('.dpcol').forEach(z => z.classList.toggle('on', z === b)); });
+  $('#dpcc').oninput = (e) => { DP.col = e.target.value; a.querySelectorAll('.dpcol').forEach(z => z.classList.remove('on')); };
+  $('#dpw').oninput = (e) => DP.w = +e.target.value; $('#dpa').oninput = (e) => DP.al = +e.target.value / 100; DP.al = 1;
+  a.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { DP.stamp = +b.dataset.s; a.querySelectorAll('[data-s]').forEach(z => z.classList.toggle('on', z === b)); });
+  const pos = (e) => { const r = o.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * o.width, (e.clientY - r.top) / r.height * o.height, e.pressure || .5]; };
+  o.onpointerdown = (e) => { e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch (er) { } const p = pos(e); dpPush(); DP.pts = [p]; DP.start = p; DP.len = 0; dpDown(p); };
+  o.onpointermove = (e) => { if (!DP.pts) return; const p = pos(e), l = DP.pts[DP.pts.length - 1]; const d = Math.hypot(p[0] - l[0], p[1] - l[1]); if (d < 1.5) return; DP.len += d; DP.pts.push(p); dpMove(l, p); };
+  const up = () => { if (!DP.pts) return; dpUp(); DP.pts = null; ox.clearRect(0, 0, o.width, o.height); }; o.onpointerup = up; o.onpointercancel = up;
+}
+function dpPush() { DP.undo.push(DP.x.getImageData(0, 0, DP.c.width, DP.c.height)); if (DP.undo.length > 15) DP.undo.shift(); }
+function dpStyle(x, w) { x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = DP.col; x.fillStyle = DP.col; x.lineWidth = w; x.globalAlpha = DP.al; x.globalCompositeOperation = 'source-over'; }
+function dpDown(p) {
+  const x = DP.x, t = DP.tool;
+  if (t === 'relleno') { dpFill(Math.round(p[0]), Math.round(p[1])); return; }
+  if (t === 'sello') { dpStampAt(p[0], p[1]); return; }
+  if (t === 'aero') dpSpray(p);
+  if (t === 'pincel') dpDab(p);
+  if (t === 'lapiz' || t === 'borrador' || t === 'arcoiris') { dpStyle(x, DP.w); if (t === 'borrador') { x.strokeStyle = '#fff'; x.globalAlpha = 1; } x.beginPath(); x.arc(p[0], p[1], DP.w / 2, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); }
+}
+function dpMove(a, b) {
+  const x = DP.x, ox = DP.ox, t = DP.tool;
+  if (t === 'lapiz' || t === 'borrador' || t === 'afinado') { dpStyle(x, t === 'afinado' ? Math.max(1, DP.w * .5) : DP.w); if (t === 'borrador') { x.strokeStyle = '#fff'; x.globalAlpha = 1; x.lineWidth = DP.w * 2; } if (t === 'afinado') { x.globalAlpha = .0; } x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); if (t === 'afinado') { ox.clearRect(0, 0, 2000, 2000); dpTaper(ox, DP.pts, true); } }
+  if (t === 'arcoiris') { DP.hue = (DP.hue + 4) % 360; dpStyle(x, DP.w); x.strokeStyle = `hsl(${DP.hue},85%,55%)`; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+  if (t === 'marcador') { dpStyle(x, DP.w * 2.2); x.lineCap = 'butt'; x.globalAlpha = DP.al * .35; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+  if (t === 'pincel') { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, d / (DP.w * .25)); for (let i = 1; i <= n; i++) dpDab([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); }
+  if (t === 'aero') dpSpray(b);
+  if (t === 'caligrafia') { const nx = Math.cos(-Math.PI / 4) * DP.w, ny = Math.sin(-Math.PI / 4) * DP.w; dpStyle(x, 1); x.beginPath(); x.moveTo(a[0] - nx, a[1] - ny); x.lineTo(a[0] + nx, a[1] + ny); x.lineTo(b[0] + nx, b[1] + ny); x.lineTo(b[0] - nx, b[1] - ny); x.closePath(); x.fill(); }
+  if (t === 'linea' || t === 'rect' || t === 'circ') { ox.clearRect(0, 0, 2000, 2000); dpShape(ox, DP.start, b); }
+}
+function dpUp() {
+  const t = DP.tool, x = DP.x, l = DP.pts[DP.pts.length - 1];
+  if (t === 'afinado') dpTaper(x, DP.pts, false);
+  if (t === 'linea' || t === 'rect' || t === 'circ') dpShape(x, DP.start, l);
+  x.globalAlpha = 1;
+}
+/* trazo que empieza delgado, engorda en el medio y termina delgado */
+function dpTaper(x, pts, prev) {
+  if (pts.length < 2) return; let tot = 0; const L = [0]; for (let i = 1; i < pts.length; i++) { tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(tot); }
+  dpStyle(x, 1); if (prev) x.globalAlpha = .7;
+  for (let i = 1; i < pts.length; i++) { const u = L[i] / Math.max(1, tot), wv = Math.max(.6, DP.w * 1.6 * Math.sin(Math.PI * u)); x.lineWidth = wv; x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
+}
+function dpDab(p) { const x = DP.x, r = DP.w * 1.2, g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); const c = DP.col; g.addColorStop(0, c + 'aa'); g.addColorStop(1, c + '00'); x.globalAlpha = DP.al * .35; x.fillStyle = g; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); x.globalAlpha = 1; }
+function dpSpray(p) { const x = DP.x; dpStyle(x, 1); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * DP.w * 2; x.fillRect(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, 1.6, 1.6); } }
+function dpShape(x, a, b) { dpStyle(x, Math.max(2, DP.w * .6)); x.beginPath(); if (DP.tool === 'linea') { x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); } else if (DP.tool === 'rect') x.rect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); else x.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, 0, 0, 7); x.stroke(); }
+function dpStampAt(cx, cy) {
+  const x = DP.x, r = Math.max(14, DP.w * 2.2); dpStyle(x, 3); x.strokeStyle = '#2b1d16'; x.beginPath();
+  if (DP.stamp === 0) { for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = i * Math.PI / 5 - Math.PI / 2; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
+  if (DP.stamp === 1) { x.moveTo(cx, cy + r * .8); x.bezierCurveTo(cx - r * 1.4, cy - r * .2, cx - r * .5, cy - r * 1.1, cx, cy - r * .35); x.bezierCurveTo(cx + r * .5, cy - r * 1.1, cx + r * 1.4, cy - r * .2, cx, cy + r * .8); }
+  if (DP.stamp === 2) { for (let i = 0; i < 5; i++) { const a = i * 1.2566; x.moveTo(cx, cy); x.ellipse(cx + Math.cos(a) * r * .55, cy + Math.sin(a) * r * .55, r * .5, r * .3, a, 0, 7); } }
+  if (DP.stamp === 3) { x.arc(cx, cy, r, 0, 7); }
+  x.fill(); x.stroke();
+  if (DP.stamp === 2) { x.fillStyle = '#f2c14e'; x.beginPath(); x.arc(cx, cy, r * .25, 0, 7); x.fill(); }
+  if (DP.stamp === 3) { x.fillStyle = '#2b1d16'; x.beginPath(); x.arc(cx - r * .35, cy - r * .2, r * .12, 0, 7); x.arc(cx + r * .35, cy - r * .2, r * .12, 0, 7); x.fill(); x.lineWidth = 3; x.beginPath(); x.arc(cx, cy + r * .05, r * .5, .3, Math.PI - .3); x.stroke(); }
+  snd('pop', .3, 1.5);
+}
+function dpFill(sx, sy) {
+  const c = DP.c, x = DP.x, W = c.width, H = c.height, im = x.getImageData(0, 0, W, H), d = im.data, i0 = (sy * W + sx) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+  const t = document.createElement('canvas').getContext('2d'); t.fillStyle = DP.col; t.fillRect(0, 0, 1, 1); const [fr, fg, fb] = t.getImageData(0, 0, 1, 1).data;
+  if (fr === tr && fg === tg && fb === tb) return;
+  const same = (i) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) < 60;
+  const st = [[sx, sy]];
+  while (st.length) { let [px, py] = st.pop(); let i = (py * W + px) * 4; while (px >= 0 && same(i)) { px--; i -= 4; } px++; i += 4; let up = false, dn = false;
+    while (px < W && same(i)) { d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
+      if (py > 0) { const j = i - W * 4; if (same(j)) { if (!up) { st.push([px, py - 1]); up = true; } } else up = false; }
+      if (py < H - 1) { const j = i + W * 4; if (same(j)) { if (!dn) { st.push([px, py + 1]); dn = true; } } else dn = false; }
+      px++; i += 4; } }
+  x.putImageData(im, 0, 0); snd('splat', .3, 1.4);
+}
+function dpGallery() {
+  let g = []; try { g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); } catch (e) { }
+  const w = document.createElement('div'); w.className = 'dpgal'; w.innerHTML = `<div class="dpgw"><b>🖼️ Galería</b><div class="dpgg">${g.map((s, i) => `<div class="dpgi"><img src="${s}"><div><button data-o="${i}">Abrir</button><button data-d="${i}">🗑️</button></div></div>`).join('') || '<p>Todavía no has guardado dibujos.</p>'}</div><button class="btn" id="dpgc">Cerrar</button></div>`;
+  $('#digi').appendChild(w); $('#dpgc', w).onclick = () => w.remove();
+  w.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const im = new Image(); im.onload = () => { dpPush(); DP.x.drawImage(im, 0, 0, DP.c.width, DP.c.height); w.remove(); }; im.src = g[+b.dataset.o]; });
+  w.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { g.splice(+b.dataset.d, 1); localStorage.setItem('apensar_gal', JSON.stringify(g)); w.remove(); dpGallery(); });
+}
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
