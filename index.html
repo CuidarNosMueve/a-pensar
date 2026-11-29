@@ -744,6 +744,15 @@ body.arena #daily,body.arena #bact,body.arena #crychip,body.arena #toolchip{disp
 .chh b{color:#2b1d16}.chq button{color:#2b1d16}.chgo{color:#2b1d16}#chatp .xbtn{color:#2b1d16}
 #chatp .xbtn{position:static;flex:none}
 .mpjoin input,.chin input{background:#fff;color:#2b1d16}
+/* rendimiento: sin filtros animados */
+.gate:not(.won) svg{animation:none}
+.gate:not(.won) .gname{animation:gatePulse 1.6s ease-in-out infinite}
+@keyframes gatePulse{50%{transform:translateX(-50%) scale(1.08)}}
+.mcp.go path{animation:none}
+.aboss.vuln{filter:none}
+.aboss.vuln::before{content:"";position:absolute;left:-90px;top:-220px;width:180px;height:220px;border-radius:50%;background:radial-gradient(rgba(255,246,168,.75),rgba(255,246,168,0) 70%)}
+#darkov{overflow:hidden}#darkhole{position:absolute;left:0;top:0;will-change:transform}
+.fboss svg{animation:fbossBob 2.8s ease-in-out infinite}@keyframes fbossBob{50%{transform:translateY(-6px)}}
 
 </style>
 </head>
@@ -4561,8 +4570,9 @@ function aEnt(cls, html) { const d = document.createElement('div'); d.className 
 function aBossEl(B) {
   if (!B.el) { B.el = aEnt('aboss'); }
   const k = ARENA.BK * (B.sc || 1);
-  if (!B.el.firstChild || (B.dirty !== false && ARENA.tick % 2 === 0)) { B.el.innerHTML = `<svg viewBox="-150 -330 300 340" width="${300 * k}" height="${340 * k}" style="left:${-150 * k}px;top:${-330 * k}px">${BOSS_ART[B.art || ARENA.id](B)}</svg>`; B.dirty = false; }
-  B.el.style.transform = `translate(${B.x}px, ${B.y}px) scale(${B.face || 1}, ${B.ceil ? -1 : 1})`;
+  const key = [B.st, B.vuln, B.tgt, B.open, B.cracks, B.var, B.glow, B.look, (B.spots || []).length, Math.round((B.tongue || 0) / 20), (B.art || ARENA.id) === 'seq' || B.art === 'final' ? Math.floor((B.t || 0) * 3) : 0].join('|');
+  if (!B.el.firstChild || B.key !== key) { B.key = key; B.el.innerHTML = `<svg viewBox="-150 -330 300 340" width="${300 * k}" height="${340 * k}" style="left:${-150 * k}px;top:${-330 * k}px">${BOSS_ART[B.art || ARENA.id](B)}</svg>`; B.dirty = false; }
+  B.el.style.transform = `translate(${B.x}px, ${B.y + (B.bob || 0)}px) scale(${B.face || 1}, ${B.ceil ? -1 : 1})`;
   B.el.style.opacity = B.op ?? 1;
   B.el.classList.toggle('vuln', !!B.vuln); B.el.classList.toggle('hitf', P.t < (B.inv || 0));
 }
@@ -4832,7 +4842,7 @@ function kingsFrame(A, dt) {
       if (K.real) { aHit(K); if (A.hp > 0 && !(A.id === 'final' && A.phaseHits !== undefined && A.phaseDone && A.phaseDone())) kingsShuffle(A); }
       else { K.alive = false; K.respawn = 2; aSay('¡Era una copia! Busca el que es diferente', 1.8); for (let i = -1; i <= 1; i++) aHz({ kind: 'ink', x: K.x, y: K.y - 100 * k, vx: i * 240 * k / .72, vy: -500 * k / .72, g: 1, r: 18 }); snd('splat', .5); }
     } else if (ov(pBox(), box) && !(A.p.vy * A.p.grav > 0)) aHurt(Math.sign(A.p.x - K.x) || 1);
-    K.el && (K.el.style.marginTop = (Math.sin(K.t * 3) * 4) + 'px');
+    K.bob = Math.sin(K.t * 3) * 4;
     aBossEl(K);
   }
 }
@@ -5083,17 +5093,19 @@ function glassRepair() {
 }
 
 /* ---------- oscuridad, linterna y luces ---------- */
-function darkLayer() { let d = $('#darkov'); if (!d) { d = document.createElement('div'); d.id = 'darkov'; d.innerHTML = '<div id="lampHint" hidden></div>'; $('#game').appendChild(d); } return d; }
+function darkLayer() { let d = $('#darkov'); if (!d) { d = document.createElement('div'); d.id = 'darkov'; d.innerHTML = '<div id="darkhole"></div><div id="lampHint" hidden></div>'; $('#game').appendChild(d); } return d; }
 function inDark() { return MAP === 'world' && P.x > DARK.x0 && P.x < DARK.x1 && P.y > DARK.y0 && P.y < DARK.y1; }
 function w3Frame(dt) {
   if (!elWorld) return;
   const d = darkLayer(), dark = inDark(), off = !!S.lightsOff && MAP === 'world';
-  if (!(dark || off) || (typeof ARENA !== 'undefined' && ARENA.on)) { d.style.display = 'none'; }
+  if (!(dark || off) || (typeof ARENA !== 'undefined' && ARENA.on)) { if (d.style.display !== 'none') d.style.display = 'none'; }
   else {
     const sx = VW / 2 + (P.x - camX) * Z, sy = VH / 2 + (P.y - 70 * P.grav - camY) * Z;
     const r = (dark ? (S.linterna ? 250 : 46) : 210) * Z, a = dark ? .97 : .7;
-    d.style.display = 'block';
-    d.style.background = `radial-gradient(circle at ${sx.toFixed(0)}px ${sy.toFixed(0)}px, rgba(8,6,20,0) 0, rgba(8,6,20,0) ${(r * .55).toFixed(0)}px, rgba(8,6,20,${a}) ${r.toFixed(0)}px)`;
+    if (d.style.display !== 'block') d.style.display = 'block';
+    const hole = $('#darkhole'), SZ = Math.max(VW, VH) * 3, key = r.toFixed(0) + a;
+    if (hole.dataset.k !== key) { hole.dataset.k = key; hole.style.width = hole.style.height = SZ + 'px'; hole.style.background = `radial-gradient(circle at center, rgba(8,6,20,0) 0, rgba(8,6,20,0) ${(r * .55).toFixed(0)}px, rgba(8,6,20,${a}) ${r.toFixed(0)}px)`; }
+    hole.style.transform = `translate(${(sx - SZ / 2).toFixed(0)}px, ${(sy - SZ / 2).toFixed(0)}px)`;
     const h = $('#lampHint');
     if (dark && !S.linterna) { h.hidden = false; h.style.transform = `translate(${(VW / 2 + (LAMP.x - camX) * Z).toFixed(0)}px, ${(VH / 2 + (LAMP.y - 40 - camY) * Z).toFixed(0)}px)`; } else h.hidden = true;
   }
@@ -5105,7 +5117,7 @@ function w3Frame(dt) {
   if (fs && S.tauntDue && !S.glassBroken && P.x < -2200 && Math.abs(P.y - BOSS_SPOT.y) < 900) {
     S.tauntDue = false; save(); fs.hidden = false; fs.textContent = `¡Ja! Arreglé el vidrio. ¡La próxima vez no me vas a vencer! Ahora soy más fuerte (nivel ${S.fWins + 1}).`; snd('boom_small', .5, .6); setTimeout(() => fs.hidden = true, 6000);
   }
-  const fb = $('#fbossS'); if (fb) fb.style.marginTop = (Math.sin(P.t * 2.2) * 6) + 'px';
+
 }
 function w3Triggers(g) {
   if (MAP !== 'world') return;
