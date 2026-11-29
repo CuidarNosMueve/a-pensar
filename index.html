@@ -7638,9 +7638,9 @@ function openDrumBox(b) {
 if (!S.drum) S.drum = {};
 const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte largo', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Percusión', 'perc'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
 const FX_PARENT = { syn2: 'syn', bass2: 'bass', perc: 'hat' };
-const PERC = [null, ['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🥁', 'Tom agudo'], ['🪘', 'Tom grave'], ['🪇', 'Maraca'], ['🪵', 'Clave'], ['🟤', 'Bongó'], ['🔺', 'Triángulo']];
+const PERC = [null, ['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🥁', 'Tom agudo'], ['🪘', 'Tom grave'], ['🪇', 'Maraca'], ['🪵', 'Clave'], ['🟤', 'Bongó'], ['🔺', 'Triángulo'], ['🟫', 'Bloque de madera'], ['🥥', 'Coco'], ['🥁', 'Conga'], ['📦', 'Cajón']];
 /* percusión: cada semicorchea ya tiene su golpe armado (varias capas a la vez): clave 3-2, palmas en 2 y 4, cencerro, maracas a contratiempo y una línea de bongó y toms */
-const PERC_MAP = [[6, 2, 4], [5], [7], [6, 5], [1, 3], [5], [6, 7], [4], [2, 5], [7], [6, 5], [3], [6, 1, 4], [5], [7, 8], [3, 4]];
+const PERC_MAP = [[6, 12, 4], [10], [9], [6, 10], [1, 11], [10], [6, 7], [9, 4], [12, 9], [7], [6, 10], [3], [6, 1, 11], [10], [7, 9], [3, 4]];
 function percPaint(row, pat) { if (!row) return; row.querySelectorAll('.dcell').forEach(c => { const i = +c.dataset.i, v = pat.perc[i] || 0; c.classList.toggle('on', !!v); c.innerHTML = v ? `<span class="pcm">${PERC_MAP[i % 16].map(q => PERC[q][0]).join('')}</span>` : ''; }); }
 function percRandom(pat, pg) {
   const R = Math.random, sets = [[1, 6, 5], [3, 4, 2], [7, 3, 8], [6, 5, 1, 4], [2, 7, 5], [1, 3, 4, 8]], set = sets[Math.floor(R() * sets.length)], L = [4, 8, 8, 16, 3][Math.floor(R() * 5)];
@@ -8076,11 +8076,15 @@ function drumHit(k, i, b, t) {
     for (const v of vs) {
       if (v === 1) { nz(1300, 'bandpass', .02, .9, 0, 2); nz(1300, 'bandpass', .02, .8, .011, 2); nz(1100, 'bandpass', .14, .9, .022, 1.6); }
       else if (v === 2) { osc('square', 545, 0, .22, .18); osc('square', 815, 0, .22, .14); }
-      else if (v === 3) osc('sine', 330, 210, .22, .8);
-      else if (v === 4) osc('sine', 150, 92, .38, .95);
+      else if (v === 3) osc('sine', 330, 210, .12, .8);
+      else if (v === 4) osc('sine', 150, 92, .18, .95);
       else if (v === 5) nz(6500, 'highpass', .07, .55);
       else if (v === 6) osc('sine', 2500, 0, .05, .6);
-      else if (v === 7) { osc('sine', 480, 400, .12, .75); nz(3000, 'bandpass', .01, .3); }
+      else if (v === 7) { osc('sine', 480, 400, .08, .75); nz(3000, 'bandpass', .01, .3); }
+      else if (v === 9) { osc('sine', 1150, 950, .06, .7); nz(1200, 'bandpass', .02, .4, 0, 6); }
+      else if (v === 10) { osc('sine', 620, 330, .07, .8); osc('triangle', 1240, 0, .02, .15); }
+      else if (v === 11) { osc('sine', 260, 200, .16, .85); nz(1800, 'bandpass', .015, .25, 0, 3); }
+      else if (v === 12) { osc('sine', 95, 60, .14, .95); nz(1500, 'bandpass', .04, .45, 0, 1.2); }
       else { osc('sine', 4200, 0, 1.1, .16); osc('sine', 5600, 0, .9, .09); }
     }
   }
@@ -10779,7 +10783,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '162'; let updChk = 0, updBusy = false;
+const BUILD_ID = '163'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
