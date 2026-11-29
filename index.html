@@ -7673,6 +7673,8 @@ const DRUM_BASE = {
   bass2: [4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0]
 };
 const LONG_ROWS = ['bass2', 'syn2'];
+/* volumen inicial de cada instrumento (elegido por papá); en Ajustes la mitad = este volumen */
+const TRIM_BASE = { syn: .17, syn2: .15, bass: .13, bass2: .18, perc: .06, hat: .11, snare: .23, kick: .42 };
 function drumFillPage(p, pg) { for (const [, k] of DRUM_ROWS) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; }
 function drumPat(id) {
   if (!S.drum[id]) { S.drum[id] = {}; for (const [, k] of DRUM_ROWS) S.drum[id][k] = DRUM_BASE[k].slice(); }
@@ -7680,6 +7682,7 @@ function drumPat(id) {
   if (!p.pages) p.pages = 1;
   for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) { p[k] = []; if (DRUM_BASE[k]) for (let pg = 0; pg < p.pages; pg++) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; } while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
   if (!p.lv) { p.lv = 1; const LEN = DRUM_MAXP * 16; for (const k of LONG_ROWS) { const a = p[k]; for (let i = 0; i < LEN; i++) if (a[i]) { let g = 1; while (g < 16 && i + g < LEN && !a[i + g] && (i + g) % 16) g++; a[i] = g; } } }
+  if (!p.v5) { p.v5 = 1; p.trim = {}; }
   if (!p.v4) { p.v4 = 1; p.vol = p.vol || {}; if (p.vol.bass == null || p.vol.bass < 1.2) p.vol.bass = 1.2; }
   if (!p.v3) { p.v3 = 1; p.vol = p.vol || {}; for (const k in VOL_DEF) if (p.vol[k] == null || p.vol[k] < VOL_DEF[k]) p.vol[k] = VOL_DEF[k]; }
   return p;
@@ -7810,13 +7813,11 @@ function drumOpen(b, el) {
     el.insertAdjacentHTML('afterbegin', `<div class="dsetp"><div class="dsetb"><div class="shead"><b>⚙️ Volumen de cada instrumento</b><button class="xbtn" id="dsx">✕</button></div>
       <p class="dmsg small">Todos empiezan en la mitad. Súbelos o bájalos para equilibrar la canción.</p>
       <div class="dsl dsetl">${DRUM_ROWS.map(([n, k]) => `<label>${n}<input class="vsl" type="range" data-trim="${k}" min="0" max="1" step="0.01" value="${pat.trim[k] != null ? pat.trim[k] : .5}"><em>${Math.round((pat.trim[k] != null ? pat.trim[k] : .5) * 200)}%</em></label>`).join('')}</div>
-      <p class="dtc" id="dtc"></p><div class="wbtns"><button class="btn ghost" id="dsr">Todos a la mitad</button><button class="btn ghost" id="dscp">📋 Copiar volúmenes</button><button class="btn" id="dsok">Listo</button></div></div></div>`);
+      <div class="wbtns"><button class="btn ghost" id="dsr">Todos a la mitad</button><button class="btn" id="dsok">Listo</button></div></div></div>`);
     o = el.querySelector('.dsetp');
     const close = () => { o.remove(); save(); };
     $('#dsx', o).onclick = close; $('#dsok', o).onclick = close; o.onclick = (e) => { if (e.target === o) close(); };
-    const code = () => 'VOLUMENES ' + DRUM_ROWS.map(([, k]) => k + '=' + (pat.trim[k] != null ? pat.trim[k] : .5).toFixed(2)).join(' '), showC = () => { const c = $('#dtc', o); if (c) c.textContent = code(); };
-    o.querySelectorAll('[data-trim]').forEach(sl => sl.oninput = () => { pat.trim[sl.dataset.trim] = +sl.value; sl.nextElementSibling.textContent = Math.round(sl.value * 200) + '%'; drumMixApply(b); showC(); }); showC();
-    $('#dscp', o).onclick = () => { const t = code(); try { navigator.clipboard.writeText(t).then(() => toast('📋 Copiado: pégalo en el chat con Claude'), () => toast('Copia el texto de abajo a mano')); } catch (e) { toast('Copia el texto de abajo a mano'); } };
+    o.querySelectorAll('[data-trim]').forEach(sl => sl.oninput = () => { pat.trim[sl.dataset.trim] = +sl.value; sl.nextElementSibling.textContent = Math.round(sl.value * 200) + '%'; drumMixApply(b); });
     $('#dsr', o).onclick = () => { pat.trim = {}; o.querySelectorAll('[data-trim]').forEach(sl => { sl.value = .5; sl.nextElementSibling.textContent = '100%'; }); drumMixApply(b); save(); sfx.tap(); };
   };
   $('#dclr', el).onclick = () => { for (const [, k] of DRUM_ROWS) pat[k].fill(0); save(); drumOpen(b, el); };
@@ -8050,7 +8051,7 @@ function drumMixApply(b) {
   const solos = Object.keys(p.solo).filter(k => p.solo[k]);
   for (const [, k] of DRUM_ROWS) {
     const on = (solos.length ? solos.indexOf(k) >= 0 : true) && !p.mute[k];
-    const tr = p.trim && p.trim[k] != null ? p.trim[k] : .5; D.ch[k].gain.setTargetAtTime(on ? Math.pow(tr * 2, 2) : 0, t0, .02); if (FX_PARENT[k]) continue;
+    const tr = p.trim && p.trim[k] != null ? p.trim[k] : .5; D.ch[k].gain.setTargetAtTime(on ? Math.pow((TRIM_BASE[k] == null ? .5 : TRIM_BASE[k]) * 2, 2) * Math.pow(tr * 2, 2) : 0, t0, .02); if (FX_PARENT[k]) continue;
     D.vol[k].gain.setTargetAtTime(Math.pow(p.vol[k] == null ? (VOL_DEF[k] || .85) : p.vol[k], 1.6) * 1.15, t0, .03);
     D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * 1.4, t0, .05);
     D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * 1.5, t0, .05);
@@ -10786,7 +10787,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '164'; let updChk = 0, updBusy = false;
+const BUILD_ID = '165'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
