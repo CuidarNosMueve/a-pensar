@@ -1467,6 +1467,21 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .stoned{filter:grayscale(1) brightness(.9) contrast(1.2)!important;transition:filter .4s}
 
 #baby .bubble.say.chaosq{top:-500px;left:-90px;z-index:60;font-size:26px;padding:12px 18px;background:#fff;box-shadow:0 0 0 4px #2b1d16,0 6px 16px rgba(0,0,0,.4)}#baby .bubble.say.chaosq::after{left:80px}
+#dzov{position:fixed;inset:0;z-index:40;background:rgba(10,12,40,.55);display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:140px;pointer-events:none}#dzov.on{display:flex}
+.dzt{font-family:"Archivo Black";font-size:34px;color:#fff;margin-bottom:14px;text-shadow:0 3px 0 #2b1d16}.dzb{pointer-events:auto;font-size:24px;padding:14px 26px}
+.dzz{left:6px!important;top:-150px!important;font-size:34px!important}
+.dzbox{width:min(560px,94vw)}.dzh{text-align:center;font-weight:800;margin:6px 0 10px}.dzpad{position:relative;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none;user-select:none}
+.dzbar{width:80%;height:22px;border-radius:12px;background:#e8dcc8;border:3px solid #2b1d16;overflow:hidden}.dzbar i{display:block;height:100%;width:0;background:#3f9a4a;transition:width .1s}
+.dzclock{font-size:110px;width:190px;height:190px;border-radius:50%;border:6px solid #2b1d16;background:#f2c14e;box-shadow:0 8px 0 #b8892b;transition:transform .08s}
+.dzs{font-weight:900;font-size:20px;margin:0}
+.dzbody{position:relative;width:260px;height:260px}.dzhead{position:absolute;left:50%;top:8%;transform:translateX(-50%);font-size:90px;opacity:.5}
+.dzspot{position:absolute;transform:translate(-50%,-50%);font-size:44px;width:76px;height:76px;border-radius:50%;border:4px dashed #bdb3a0;background:#f6efe0;opacity:.55}.dzspot.lit{opacity:1;border:5px solid #f2862e;background:#fff3c4;animation:dzpulse .6s infinite alternate}
+@keyframes dzpulse{to{transform:translate(-50%,-50%) scale(1.15)}}
+.dzshake{font-size:130px;transition:transform .08s}
+.dzpads{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:280px}.dzp{height:110px;border-radius:20px;border:5px solid #2b1d16;opacity:.55}.dzp.on{opacity:1;transform:scale(1.06);box-shadow:0 0 22px #fff}
+.dzq{font-weight:900;font-size:22px;margin:0}.dzshow{font-size:44px;font-weight:900;letter-spacing:2px;text-align:center}.dzopts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.dzo{font-size:36px;min-width:84px;height:76px;border-radius:18px;border:4px solid #2b1d16;background:#fbf6ec;font-family:"Archivo Black"}
+.dzgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.dzcell{font-size:44px;width:84px;height:84px;border-radius:18px;border:4px solid #2b1d16;background:#fbf6ec}.dzcell.num{font-family:"Archivo Black";font-size:34px}
+.dzo.good,.dzcell.good{background:#a8e6a1}.dzo.bad,.dzcell.bad{background:#f4a9a0;animation:dzsh .3s}@keyframes dzsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 </style>
 </head>
@@ -10683,7 +10698,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '154'; let updChk = 0, updBusy = false;
+const BUILD_ID = '155'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -11448,6 +11463,91 @@ addEventListener('keydown', (e) => {
 }, true);
 new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (kbTextInput(n)) { n.readOnly = true; n.setAttribute('inputmode', 'none'); } else kbPrep(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
 kbPrep(document);
+
+/* ===== El personaje se duerme si no lo tocas: despertar con minijuegos al azar ===== */
+const DZ = { last: performance.now(), on: false, game: null, lastG: -1, T: 30000, px: 0, py: 0 };
+function dzBusy() { const mv = Math.abs(P.x - DZ.px) > 6 || Math.abs(P.y - DZ.py) > 6; if (mv) { DZ.px = P.x; DZ.py = P.y; } return MAP !== 'world' || modalOpen() || P.lock || (typeof PC !== 'undefined' && PC.on) || (typeof BABY !== 'undefined' && (BABY.state === 'chaos' || BABY.carried)) || (typeof P !== 'undefined' && P.grav < 0) || Math.abs(P.vx) > 5 || mv || !P.ground; }
+function dzSleep() {
+  if (DZ.on) return; DZ.on = true; P.lock = true; P.vx = 0; setMood(P, 'sad', 999);
+  try { elPlayer.insertAdjacentHTML('beforeend', '<div class="zz dzz">z<span>z</span><span>z</span></div>'); } catch (e) { }
+  let o = $('#dzov'); if (!o) { o = document.createElement('div'); o.id = 'dzov'; $('#app').appendChild(o); }
+  o.innerHTML = '<div class="dzt">💤 Se quedó dormido…</div><button class="btn dzb" id="dzb">⏰ ¡Despertar!</button>'; o.hidden = false; o.classList.add('on');
+  $('#dzb').onclick = () => { sfx.tap && sfx.tap(); dzOpen(); };
+  tone(260, .5, 'sine', .05); tone(210, .6, 'sine', .05, .3);
+  setTimeout(() => { if (DZ.on && !modalOpen()) dzOpen(); }, 1800);
+}
+function dzWake() {
+  if (!DZ.on) return; DZ.on = false; DZ.last = performance.now(); P.lock = false; P.mood = null; P.moodT = 0;
+  const o = $('#dzov'); if (o) { o.classList.remove('on'); o.hidden = true; }
+  elPlayer.querySelectorAll('.dzz').forEach(z => z.remove());
+  closeModal(); setMood(P, 'laugh', 2.5);
+  snd('magic', .5, 1.3) || [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'sine', .08, i * .1));
+  toast('¡Despertó! ☀️');
+}
+const dzR = (n) => Math.floor(Math.random() * n), dzShuf = (a) => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+DZ.n = 0;
+/* cada juego: run(pad, win, lv) ; hay que acertar 2 rondas seguidas (los errores no castigan, solo cambian la pregunta) */
+function dzChoices(pad, question, shown, answer, options, win, need) {
+  need = need || 2; pad.dataset.ok = pad.dataset.ok || 0;
+  pad.innerHTML = `<p class="dzq">${question}</p><div class="dzshow">${shown}</div><div class="dzopts">${options.map(o => `<button class="dzo" data-v="${o}">${o}</button>`).join('')}</div><p class="dzs" id="dzt">${'⭐'.repeat(+pad.dataset.ok)}${'☆'.repeat(need - pad.dataset.ok)}</p>`;
+  pad.querySelectorAll('.dzo').forEach(b => b.onpointerdown = (e) => {
+    e.preventDefault(); if (pad.dataset.lock) return;
+    if (b.dataset.v == answer) { b.classList.add('good'); pad.dataset.lock = 1; pad.dataset.ok = +pad.dataset.ok + 1; snd('magic', .3, 1.2) || tone(700, .15, 'sine', .08); setTimeout(() => { delete pad.dataset.lock; if (+pad.dataset.ok >= need) win(); else pad.__again(); }, 600); }
+    else { b.classList.add('bad'); tone(160, .25, 'square', .05); pad.dataset.ok = 0; pad.dataset.lock = 1; setTimeout(() => { delete pad.dataset.lock; pad.__again(); }, 700); }
+  });
+}
+const DZG = [
+  { id: 'patron', name: '🔷 ¿Qué sigue?', hint: 'Mira el patrón y escoge lo que sigue',
+    run(pad, win, lv) {
+      const E = ['🔴', '🔵', '🟡', '🟢', '🟣', '🟠'];
+      pad.__again = () => {
+        const L = 2 + (lv > 2 ? 1 : 0), base = dzShuf(E).slice(0, L), seq = []; for (let i = 0; i < L * 2 + 1; i++) seq.push(base[i % L]);
+        const ans = base[(L * 2 + 1) % L], opts = dzShuf([ans, ...dzShuf(E.filter(x => x !== ans)).slice(0, 3)]);
+        dzChoices(pad, 'Sigue el patrón', seq.join(' ') + ' ❓', ans, opts, win);
+      }; pad.__again();
+    } },
+  { id: 'numero', name: '🔢 ¿Qué número falta?', hint: 'Descubre la regla y completa la fila',
+    run(pad, win, lv) {
+      pad.__again = () => {
+        const step = 1 + dzR(2 + Math.min(lv, 4)), start = 1 + dzR(10), n = 5, seq = Array.from({ length: n }, (_, i) => start + i * step), h = 1 + dzR(n - 2), ans = seq[h];
+        const opts = dzShuf([ans, ...dzShuf([ans - step, ans + step, ans + 1, ans - 1, ans + 2 * step].filter(x => x > 0 && x !== ans)).slice(0, 3)]);
+        dzChoices(pad, `Va de ${step} en ${step}`, seq.map((v, i) => i === h ? '❓' : v).join(' , '), ans, opts, win);
+      }; pad.__again();
+    } },
+  { id: 'diferente', name: '🧐 ¿Cuál es diferente?', hint: 'Toca el dibujo que no se parece a los demás',
+    run(pad, win, lv) {
+      const sets = [['🐱', '🐶'], ['🍎', '🍅'], ['🌙', '☀️'], ['⭐', '🌟'], ['🚗', '🚕'], ['🔺', '🔻'], ['🐟', '🐠']];
+      pad.__again = () => {
+        const [a, b] = sets[dzR(sets.length)], cells = 6 + Math.min(lv, 3) * 2, odd = dzR(cells);
+        pad.innerHTML = `<p class="dzq">Toca el diferente</p><div class="dzgrid">${Array.from({ length: cells }, (_, i) => `<button class="dzcell" data-o="${i === odd ? 1 : 0}">${i === odd ? b : a}</button>`).join('')}</div><p class="dzs" id="dzt">${'⭐'.repeat(+pad.dataset.ok || 0)}${'☆'.repeat(2 - (+pad.dataset.ok || 0))}</p>`;
+        pad.querySelectorAll('.dzcell').forEach(c => c.onpointerdown = (e) => {
+          e.preventDefault(); if (pad.dataset.lock) return; pad.dataset.lock = 1;
+          if (c.dataset.o === '1') { c.classList.add('good'); pad.dataset.ok = +(pad.dataset.ok || 0) + 1; snd('magic', .3, 1.2) || tone(700, .15, 'sine', .08); setTimeout(() => { delete pad.dataset.lock; if (+pad.dataset.ok >= 2) win(); else pad.__again(); }, 600); }
+          else { c.classList.add('bad'); tone(160, .25, 'square', .05); pad.dataset.ok = 0; setTimeout(() => { delete pad.dataset.lock; pad.__again(); }, 700); }
+        });
+      }; pad.__again();
+    } },
+  { id: 'orden', name: '📶 ¡Ordénalos!', hint: 'Toca los números de menor a mayor',
+    run(pad, win, lv) {
+      pad.__again = () => {
+        const n = 4 + Math.min(lv, 2), nums = dzShuf([...new Set(Array.from({ length: 30 }, () => 1 + dzR(20)))]).slice(0, n), sorted = [...nums].sort((x, y) => x - y); let k = 0;
+        pad.innerHTML = `<p class="dzq">De menor a mayor</p><div class="dzgrid">${nums.map(v => `<button class="dzcell num" data-v="${v}">${v}</button>`).join('')}</div><p class="dzs" id="dzt">${'⭐'.repeat(+pad.dataset.ok || 0)}${'☆'.repeat(2 - (+pad.dataset.ok || 0))}</p>`;
+        pad.querySelectorAll('.dzcell').forEach(c => c.onpointerdown = (e) => {
+          e.preventDefault(); if (pad.dataset.lock || c.classList.contains('good')) return;
+          if (+c.dataset.v === sorted[k]) { c.classList.add('good'); k++; tone(500 + k * 80, .1, 'sine', .08); if (k >= n) { pad.dataset.lock = 1; pad.dataset.ok = +(pad.dataset.ok || 0) + 1; snd('magic', .3, 1.2); setTimeout(() => { delete pad.dataset.lock; if (+pad.dataset.ok >= 2) win(); else pad.__again(); }, 600); } }
+          else { c.classList.add('bad'); tone(160, .25, 'square', .05); setTimeout(() => c.classList.remove('bad'), 400); }
+        });
+      }; pad.__again();
+    } },
+];
+function dzOpen() {
+  if (!DZ.on) return; let i; do i = Math.floor(Math.random() * DZG.length); while (i === DZ.lastG && DZG.length > 1); DZ.lastG = i; const g = DZG[i]; DZ.game = g.id;
+  const m = openModal(`<div class="wbox dzbox"><div class="shead"><b>${g.name}</b><button class="xbtn" id="dzx">✕</button></div><p class="dzh">${g.hint}</p><div class="dzpad" id="dzpad"></div></div>`, 'center');
+  $('#dzx', m).onclick = () => { closeModal(); };
+  DZ.n++; g.run($('#dzpad', m), () => setTimeout(dzWake, 350), Math.min(4, Math.floor(DZ.n / 2)));
+}
+const _w3TZ = w3Triggers; w3Triggers = function (g) { _w3TZ(g); try { if (DZ.on) { if (!modalOpen()) { P.vx = 0; } return; } if (dzBusy()) DZ.last = performance.now(); else if (performance.now() - DZ.last > DZ.T) dzSleep(); } catch (e) { reportErr(e); } };
+window.__dz = { DZ, sleep: dzSleep, open: dzOpen, wake: dzWake, games: DZG, set: (n) => { DZ.lastG = (n + DZG.length - 1) % DZG.length; } };
 
 window.__dbg = { get MG() { return MG; }, get MUS() { return MUS; }, get AC() { return AC; }, get ARENA() { return ARENA; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
 start();
