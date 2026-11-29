@@ -6804,7 +6804,7 @@ function w3Triggers(g) {
   if (!S.linterna && Math.abs(P.x - LAMP.x) < 50 && Math.abs(P.y - LAMP.y) < 60) { S.linterna = true; save(); snd('magic', .7); toast('¡Encontraste la linterna! Ahora ves en la oscuridad'); setMood(P, 'laugh', 2); gatesRefresh(); }
   if (!g) return;
   // jefes
-  for (const gt of GATES) if (Math.abs(P.x - gt.x) < 55 && Math.abs(P.y - gt.y) < 20 && (!!gt.up === P.grav < 0)) { dwell('boss' + gt.id, () => arenaStart(gt.id)); return; }
+  for (const gt of GATES) if (Math.abs(P.x - gt.x) < 55 && Math.abs(P.y - gt.y) < 20 && (!!gt.up === P.grav < 0)) { if ((S.mb && S.mb[gt.id]) || gateNearBarrier(gt)) { setAction(S.mb && S.mb[gt.id] ? '⚔️ Revancha' : '⚔️ Pelear', () => arenaStart(gt.id)); return; } dwell('boss' + gt.id, () => arenaStart(gt.id)); return; }
   // Gran Garabato
   if (!S.glassBroken && g === GLASS && Math.abs(P.x - BOSS_SPOT.x) < 170) { dwell('bossfinal', () => arenaStart('final')); return; }
   // interruptores
@@ -6866,6 +6866,8 @@ function glassBurst() {
     elWorld.appendChild(d); setTimeout(() => d.remove(), 1400);
   }
 }
+
+function gateNearBarrier(gt) { if (gt.y !== 0) return false; const xs = []; try { PASOS.forEach(p => { if (!pasoDone(p)) xs.push(p.x); }); } catch (e) { } try { SECW.forEach(w => { if (!S.secB[w.id]) xs.push(w.x); }); } catch (e) { } return xs.some(x => Math.abs(x - gt.x) < 320); }
 
 /* ===== Jugar juntos: cada niño en su iPad, conectados con un código ===== */
 const MP = { on: false, conn: null, peer: null, code: '', rs: null, rname: '', rchar: null, req: {}, log: [], unread: 0, sendT: 0 };
@@ -10542,7 +10544,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '146'; let updChk = 0, updBusy = false;
+const BUILD_ID = '147'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
