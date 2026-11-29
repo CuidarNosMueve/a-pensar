@@ -1432,6 +1432,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dpname{align-items:center;text-align:center;gap:10px}.dpname input{font:900 20px Nunito,system-ui;border:4px solid #2b1d16;border-radius:14px;padding:10px 14px;width:min(380px,80vw);text-align:center}
 .dpgn{font:900 13px Nunito;color:#2b1d16;margin-top:3px}
 
+.kbti{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin:4px 0}.kbti span{font:900 14px Nunito;color:#fff6d8;background:#2b1d16;border-radius:10px;padding:5px 10px}.kbti button{background:#3f9a4a;color:#fff;border:3px solid #2b1d16;border-radius:12px;padding:5px 10px;font-weight:900;font-size:14px}
+.kbpay{background:#fffcf6;border:4px solid #2b1d16;border-radius:18px;padding:12px 16px;text-align:center;margin:6px 0;color:#2b1d16}.kbpay b{font:900 18px "Archivo Black",Nunito}.kbpay p{margin:4px 0 8px;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -7724,6 +7727,27 @@ function partyHit(k) {
 }
 /* ---- teclado del sintetizador ---- */
 const SY = { ctx: null, w: 'triangle' };
+const SYK = { last: 0 };
+function kbTime() { if (S.arc.syn == null) S.arc.syn = 60000; return S.arc.syn; }
+function kbChip(kb) {
+  let c = $('#kbti'); if (c) c.remove(); c = document.createElement('div'); c.id = 'kbti'; c.className = 'kbti'; kb.parentNode.insertBefore(c, kb);
+  const up = () => { c.innerHTML = `<span>⏱ ${fmtT(Math.max(0, kbTime()))}</span><button>+2 min · ${ARC_PRICE} 🪙</button>`; c.querySelector('button').onclick = () => kbBuy(kb); }; up(); SYK.up = up;
+}
+function kbBuy(kb) {
+  if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc.syn = kbTime() + ARC_MS; save(); updateHUD(); sfx.ok();
+  const o = $('#kbpay'); if (o) o.remove(); if (SYK.up) SYK.up();
+}
+function kbPay(kb) {
+  if (kbTime() <= 0) { kbAsk(kb); return false; }
+  const now = performance.now(), dt = SYK.last && now - SYK.last < 4000 ? now - SYK.last : 0; SYK.last = now; S.arc.syn -= dt;
+  if (S.arc.syn <= 0) { S.arc.syn = 0; save(); if (SYK.up) SYK.up(); kbAsk(kb); return false; }
+  if (SYK.up && Math.random() < .3) SYK.up(); return true;
+}
+function kbAsk(kb) {
+  if ($('#kbpay')) return; const o = document.createElement('div'); o.id = 'kbpay'; o.className = 'kbpay';
+  o.innerHTML = `<b>⏱ Se acabó el tiempo del teclado</b><p>Tienes 🪙 ${S.coins}</p><div class="wbtns"><button class="btn ghost" id="kbno">Ahora no</button><button class="btn" id="kbyes">+2 min · ${ARC_PRICE} 🪙</button></div>`;
+  kb.parentNode.insertBefore(o, kb); $('#kbno').onclick = () => o.remove(); $('#kbyes').onclick = () => kbBuy(kb);
+}
 function synthChain(A) {
   if (SY.ctx === A) return SY;
   const D = drumBus(A); SY.ctx = A;
@@ -7807,7 +7831,8 @@ function openSynth(b) {
   });
   { const w = $('#syw', m); if (w) { w.value = Y.w; w.onchange = () => { Y.w = w.value; save(); apply(); }; } }
   const kb = $('#kbd2', m);
-  const hit = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); const k = t && t.closest && t.closest('[data-n]'); if (!k) return; if (k.dataset.on) return; k.dataset.on = 1; k.classList.add('down'); synthNote(+k.dataset.n); setTimeout(() => { k.dataset.on = ''; k.classList.remove('down'); }, 180); };
+  const hit = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); const k = t && t.closest && t.closest('[data-n]'); if (!k) return; if (k.dataset.on) return; if (!kbPay(kb)) return; k.dataset.on = 1; k.classList.add('down'); synthNote(+k.dataset.n); setTimeout(() => { k.dataset.on = ''; k.classList.remove('down'); }, 180); };
+  kbChip(kb);
   let down = false;
   kb.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; try { kb.setPointerCapture(e.pointerId); } catch (er) { } hit(e); });
   kb.addEventListener('pointermove', (e) => { if (down) hit(e); });
@@ -10426,7 +10451,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '142'; let updChk = 0, updBusy = false;
+const BUILD_ID = '143'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
