@@ -7394,8 +7394,10 @@ function synthChain(A) {
   Object.assign(SY, { out, hp, lp, dly, fb, wet, dry, rev });
   return SY;
 }
+let SYV = 0;
 function synthNote(n, dur = .7) {
   const A = ac(); if (!A) return; const C = synthChain(A), t = A.currentTime;
+  if (SYV >= 8) return; SYV++; setTimeout(() => { SYV = Math.max(0, SYV - 1); }, (dur + .1) * 1000);
   const o = A.createOscillator(), g = A.createGain();
   o.type = SY.w; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
@@ -7516,12 +7518,17 @@ function drumNow(i, b) {
 }
 function drumPageTo(pg, b) {
   if (pg === drumPg) return;
-  const grid = document.querySelector('#dgrid'); if (!grid) { drumPg = pg; return; }
   drumPg = pg;
   const pat = drumPat(b.id);
-  grid.innerHTML = DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>` +
-    `<span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}">~</button></span>` +
-    Array.from({ length: 16 }, (_, j) => { const i = pg * 16 + j; return `<button class="dcell ${pat[k][i] ? 'on' : ''} ${j % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`; }).join('') + `</div>`).join('');
+  const cells = document.querySelectorAll('.dcell');
+  if (!cells.length) return;
+  cells.forEach(c => {
+    const k = c.dataset.k, j2 = (+c.dataset.i) % 16, i2 = pg * 16 + j2;
+    c.dataset.i = i2;
+    c.classList.toggle('on', !!(pat[k] && pat[k][i2]));
+    c.classList.remove('now');
+  });
+  DR.lastCell = null;
   document.querySelectorAll('.dpg[data-pg]').forEach(t => t.classList.toggle('on', +t.dataset.pg === pg));
 }
 function drumStart(b) {
@@ -7549,6 +7556,7 @@ function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelec
 window.__obj = () => ({ BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MAPS.world.plates, PROPS: (typeof PROPS !== 'undefined' ? PROPS : []) });
 window.__drum = (i) => openDrumBox(BOARDS[i || 0]);
 window.__plats = () => MAPS.world.solids.filter(s => s.plat).map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, id: s.id || '' }));
+window.__dpg = (pg) => drumPageTo(pg, BOARDS[0]);
 
 /* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
 const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
@@ -8044,13 +8052,14 @@ ARC_GAME.dash = {
   step(dt) {
     const D = this; D.x += D.spd * dt; const tile = (i) => D.map[Math.floor(i)] || '.';
     if (D.jump && D.g) { D.vy = 15.5; D.g = false; D.sq = 1; snd('jump', .3, 1.3); } D.jump = false;
+    const prevY = D.y;
     D.vy -= 48 * dt; D.y += D.vy * dt; D.rot = D.g ? Math.round(D.rot / 90) * 90 : D.rot - 420 * dt;
     // suelo y bloques
     const cx = D.x + .5, cur = tile(cx), hTile = (c) => c === '#' ? 1 : c === '=' ? 2 : 0;
     const floor = cur === '_' ? -99 : hTile(cur);
-    if (D.y <= floor && D.vy <= 0) { if (floor === -99) { } else if (D.y > floor - .35) { D.y = floor; D.vy = 0; if (!D.g) { D.g = true; D.sq = -1; } } }
+    if (D.y <= floor && D.vy <= 0 && floor !== -99 && (D.y > floor - .35 || prevY >= floor - .02)) { D.y = floor; D.vy = 0; if (!D.g) { D.g = true; D.sq = -1; } }
     if (D.y > floor + .01) D.g = false;
-    const ahead = hTile(tile(D.x + .9)); if (ahead > D.y + .3 && tile(D.x + .9) !== '_') arcDie();
+    const ahead = hTile(tile(D.x + .9)); if (ahead > D.y + .3 && tile(D.x + .9) !== '_' && !(D.vy <= 0 && prevY >= ahead - .05)) arcDie();
     if (tile(cx) === '^' && D.y < .55 && Math.abs(cx - Math.floor(cx) - .5) < .38) arcDie();
     if (D.y < -2) arcDie();
     if (tile(cx) === 'F') arcWin();
