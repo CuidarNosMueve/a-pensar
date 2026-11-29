@@ -1232,6 +1232,24 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .synctl label{font-size:11px;gap:4px}
 .synctl .selw{justify-content:flex-end}
 .synctl select{margin-top:6px}
+/* luces de fiesta */
+#party{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+#party[hidden]{display:none}
+#party .pl{position:absolute;width:62vw;height:62vw;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,rgba(0,0,0,0) 68%);opacity:0}
+#party .pl.on{animation:plflash .36s ease-out}
+@keyframes plflash{0%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}
+#party .pl-kick{left:-10vw;bottom:-18vw}
+#party .pl-snare{right:-10vw;bottom:-18vw}
+#party .pl-hat{right:-6vw;top:-18vw}
+#party .pl-bass{left:-6vw;top:-18vw}
+#party .pl-syn{left:19vw;top:10vh}
+#party .plbeam{position:absolute;left:50%;top:-30%;width:16vw;height:160vh;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform-origin:50% 0;animation:plbeam 6s linear infinite}
+#party .plbeam.b2{background:linear-gradient(180deg,rgba(255,120,220,.12),rgba(255,120,220,0));animation-duration:9s;animation-direction:reverse}
+@keyframes plbeam{0%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}100%{transform:rotate(-34deg)}}
+.pswitch{z-index:2;cursor:pointer}
+#drumchip{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 190px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#5b2a6e;color:#fff;font-weight:900;border-radius:20px;padding:6px 6px 6px 14px;z-index:7;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#drumchip[hidden]{display:none}
+#drumchip button{background:#ffd23f;color:#3a2a1e;border-radius:14px;padding:4px 12px;font-weight:900;min-height:36px}
 
 </style>
 </head>
@@ -7242,7 +7260,7 @@ function pcMount() {
   const table = `<g><rect x="-144" y="112" width="288" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-126" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="110" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="-120" y="150" width="236" height="10" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="4"/></g>`;
   COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-150 0 300 214" width="300" height="214" style="left:-150px;top:0">${table}${comp}${drum}</svg></div>`));
 }
-const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
+const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') { pcMount(); partyMount(); partyLayer(); } };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
 const _w3T = w3Triggers;
 w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 140 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { if (P.x > pc.x + 24) setAction('Caja de ritmos 🥁', () => openDrumBox(pc.b)); else setAction('Computador 💻', () => openArcade(pc.b.id)); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
@@ -7266,7 +7284,7 @@ function openBoard(b) {
   m.querySelectorAll('.bcol').forEach(e => e.onclick = () => { col = e.dataset.c; er = false; m.querySelectorAll('.bcol,.bsz').forEach(z => z.classList.remove('on')); e.classList.add('on'); });
   m.querySelectorAll('.bsz').forEach(e => e.onclick = () => { if (e.dataset.w === 'er') er = true; else { w = +e.dataset.w; er = false; } m.querySelectorAll('.bsz').forEach(z => z.classList.remove('on')); e.classList.add('on'); });
   $('#bclr', m).onclick = () => { const s = { b: b.id, clear: 1 }; drawSeg(s); if (typeof MP !== 'undefined' && MP.on) mpSend(Object.assign({ t: 'draw' }, s)); };
-  $('#bx', m).onclick = () => { drumStop(); BRD.open = null; closeModal(); };
+  $('#bx', m).onclick = () => { BRD.open = null; closeModal(); drumChip(); };
   m.querySelectorAll('[data-bt]').forEach(t => t.onclick = () => { m.querySelectorAll('[data-bt]').forEach(z => z.classList.toggle('on', z === t)); $('#bp-draw', m).hidden = t.dataset.bt !== 'draw'; $('#bp-drum', m).hidden = t.dataset.bt !== 'drum'; if (t.dataset.bt === 'drum') drumOpen(b, $('#bp-drum', m)); });
 }
 function drawSeg(s) {
@@ -7277,7 +7295,7 @@ function drawSeg(s) {
 
 function openDrumBox(b) {
   const m = openModal(`<div class="sheet boardw drumfull"><div class="shead"><b>🥁 Caja de ritmos · ${b.name.replace('Tablero', 'Mesa')}</b><button class="xbtn" id="dx">✕</button></div><div class="bpane" id="bp-drum"></div></div>`, 'full');
-  $('#dx', m).onclick = () => { drumStop(); closeModal(); };
+  $('#dx', m).onclick = () => { closeModal(); drumChip(); };
   drumOpen(b, $('#bp-drum', m));
 }
 
@@ -7374,6 +7392,49 @@ function drumOpen(b, el) {
 }
 
 
+
+/* ===== Interruptor de luces de fiesta ===== */
+if (S.party == null) S.party = false;
+const PARTY_COL = { kick: '#e5483a', snare: '#f2c14e', hat: '#5fb3dc', bass: '#9b59b6', syn: '#3f9a4a' };
+function partySwitchSVG(on) {
+  return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
+    <rect x="-26" y="-46" width="52" height="56" rx="10" fill="#fffdf7" stroke="#2b1d16" stroke-width="4"/>
+    <rect x="-16" y="${on ? -40 : -16}" width="32" height="26" rx="7" fill="${on ? '#ffd23f' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="4"/>
+    ${on ? '<g><circle cx="-18" cy="-52" r="5" fill="#e5483a"/><circle cx="0" cy="-58" r="5" fill="#3f9a4a"/><circle cx="18" cy="-52" r="5" fill="#2f7cf6"/></g>' : ''}
+    <text x="0" y="22" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#5b2a6e">FIESTA</text></svg>`;
+}
+function partyMount() {
+  if (MAP !== 'world' || !elWorld) return;
+  COMPUTERS.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'spr tap pswitch'; d.id = 'psw' + i;
+    d.style.transform = `translate(${c.x + 175}px, ${c.y + 120}px)`;
+    d.innerHTML = partySwitchSVG(!!S.party);
+    d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); partyToggle(); };
+    elWorld.appendChild(d);
+  });
+}
+function partyRefresh() { COMPUTERS.forEach((c, i) => { const d = $('#psw' + i); if (d) d.innerHTML = partySwitchSVG(!!S.party); }); }
+function partyToggle() {
+  S.party = !S.party; save(); partyRefresh();
+  const L = partyLayer(); if (L) L.hidden = !S.party;
+  snd('toggle', .6, S.party ? 1.2 : .8) || tone(S.party ? 880 : 420, .12, 'sine', .1);
+  toast(S.party ? '🎉 ¡Luces de fiesta! Apaga la luz con el botón de Noche para que se vean mejor' : 'Luces de fiesta apagadas');
+}
+function partyLayer() {
+  let L = $('#party'); if (!L) {
+    L = document.createElement('div'); L.id = 'party'; L.hidden = !S.party;
+    L.innerHTML = Object.keys(PARTY_COL).map(k => `<i class="pl pl-${k}" style="--c:${PARTY_COL[k]}"></i>`).join('') + '<b class="plbeam"></b><b class="plbeam b2"></b>';
+    const g = $('#game'); if (g) g.appendChild(L);
+  }
+  return L;
+}
+function partyHit(k) {
+  if (!S.party) return;
+  const L = partyLayer(); if (!L || L.hidden) return;
+  const e = L.querySelector('.pl-' + k); if (!e) return;
+  e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+}
 /* ---- teclado del sintetizador ---- */
 const SY = { ctx: null, w: 'triangle' };
 function synthChain(A) {
@@ -7502,7 +7563,8 @@ function drumMixApply(b) {
   D.hp.frequency.setTargetAtTime(20 * Math.pow(60, hp), A.currentTime, .05);
 }
 function drumHit(k, i, b, t) {
-  const A = ac(); if (!A) return; const D = drumBus(A); const g = A.createGain(); g.connect(D.ch[k] || A.destination);
+  const A = ac(); if (!A) return; const D = drumBus(A);
+  try { if (S.party) setTimeout(() => partyHit(k), Math.max(0, (t - A.currentTime) * 1000)); } catch (e) { } const g = A.createGain(); g.connect(D.ch[k] || A.destination);
   const f = (n) => 440 * Math.pow(2, (n - 69) / 12);
   if (k === 'kick') { const o = A.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); o.start(t); o.stop(t + .32); }
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
@@ -7557,6 +7619,20 @@ window.__obj = () => ({ BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MA
 window.__drum = (i) => openDrumBox(BOARDS[i || 0]);
 window.__plats = () => MAPS.world.solids.filter(s => s.plat).map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, id: s.id || '' }));
 window.__dpg = (pg) => drumPageTo(pg, BOARDS[0]);
+
+/* chip para parar la caja de ritmos desde el mundo */
+function drumChip() {
+  let c = $('#drumchip');
+  if (!DR.on) { if (c) c.hidden = true; return; }
+  if (!c) {
+    c = document.createElement('div'); c.id = 'drumchip';
+    c.innerHTML = '<span>🥁 Sonando</span><button id="dchs">■ Parar</button>';
+    ($('#hud') || $('#app')).appendChild(c);
+    $('#dchs').onclick = () => { drumStop(); c.hidden = true; sfx.tap(); };
+  }
+  c.hidden = false;
+}
+window.__party = () => ({ on: S.party, toggle: partyToggle, hit: partyHit });
 
 /* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
 const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
