@@ -1328,6 +1328,19 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 #friend.dance:after{color:#00e5ff;text-shadow:0 0 10px #00e5ff,0 0 2px #fff;animation-delay:calc(var(--bt,1.2s)*-.5)}
 @keyframes dnote{0%{transform:translateY(20px) rotate(-10deg);opacity:0}30%{opacity:1}100%{transform:translateY(-40px) rotate(10deg);opacity:0}}
 #drumchip .dchx{background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:36px;min-height:36px;padding:0;font-weight:900;font-size:16px}
+.dcell{position:relative}
+.dcell.lstart:not(.lend){border-top-right-radius:0;border-bottom-right-radius:0}
+.dcell.lhold{border-radius:0;box-shadow:-4px 0 0 var(--lc)}
+.dcell.lhold.lend{border-radius:0 8px 8px 0}
+.dcell.r-bass2{--lc:#2aa58c}.dcell.r-syn2{--lc:#c79be0}
+.dcell .lh{position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:22px;height:30px;display:flex;align-items:center;justify-content:center;background:#fffcf6;color:#2b1d16;border:2px solid #2b1d16;border-radius:7px;font-size:11px;line-height:1;z-index:2;cursor:ew-resize;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.dsetp{position:fixed;inset:0;z-index:50;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center}
+.dsetb{background:#fffcf6;border:4px solid #2b1d16;border-radius:24px;padding:14px 20px 18px;max-width:min(860px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.dsetb .shead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dsetl{display:flex;justify-content:space-around;gap:10px;margin:10px 0 14px}
+.dsetl label{display:flex;flex-direction:column;align-items:center;font:900 13px Nunito,system-ui;color:#2b1d16;position:relative}
+.dsetl em{font-style:normal;font-size:12px;color:#5a4a3a;margin-top:4px}
+.dsetl label:before{content:"";position:absolute;left:8px;right:8px;top:calc(50% + 2px);height:2px;background:#e5483a;opacity:.6;pointer-events:none}
 
 </style>
 </head>
@@ -7385,7 +7398,7 @@ function openDrumBox(b) {
 if (!S.drum) S.drum = {};
 const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte 2', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
 const FX_PARENT = { syn2: 'syn', bass2: 'bass' };
-const VOL_DEF = { bass: 1.15, kick: 1 };
+const VOL_DEF = { bass: 1.2, kick: 1 };
 const PROG = [0, 0, 0, 0, 9, 9, 9, 9, 5, 5, 5, 5, 7, 7, 7, 7], CHORD = { 0: [0, 4, 7], 9: [-3, 0, 4], 5: [-7, -3, 0], 7: [-5, -1, 2] };
 const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14], BASS_STEPS = [0, 0, 7, 0, 5, 5, 7, 5, 0, 0, 7, 0, 3, 3, 5, 7];
 const DRUM_PRICE = 15, DRUM_MIN = 5;
@@ -7406,18 +7419,30 @@ const DRUM_BASE = {
   bass: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   syn: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   syn2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  bass2: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+  bass2: [4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0]
 };
+const LONG_ROWS = ['bass2', 'syn2'];
 function drumFillPage(p, pg) { for (const [, k] of DRUM_ROWS) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; }
 function drumPat(id) {
   if (!S.drum[id]) { S.drum[id] = {}; for (const [, k] of DRUM_ROWS) S.drum[id][k] = DRUM_BASE[k].slice(); }
   const p = S.drum[id];
   if (!p.pages) p.pages = 1;
   for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) { p[k] = []; if (DRUM_BASE[k]) for (let pg = 0; pg < p.pages; pg++) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; } while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
+  if (!p.lv) { p.lv = 1; const LEN = DRUM_MAXP * 16; for (const k of LONG_ROWS) { const a = p[k]; for (let i = 0; i < LEN; i++) if (a[i]) { let g = 1; while (g < 16 && i + g < LEN && !a[i + g] && (i + g) % 16) g++; a[i] = g; } } }
+  if (!p.v4) { p.v4 = 1; p.vol = p.vol || {}; if (p.vol.bass == null || p.vol.bass < 1.2) p.vol.bass = 1.2; }
   if (!p.v3) { p.v3 = 1; p.vol = p.vol || {}; for (const k in VOL_DEF) if (p.vol[k] == null || p.vol[k] < VOL_DEF[k]) p.vol[k] = VOL_DEF[k]; }
   return p;
 }
 let drumPg = 0, drumDrag = null;
+/* filas de notas largas: el valor guardado es la duración en pasos */
+function longPaint(row, pat, k) {
+  if (!row) return; const cells = row.querySelectorAll('.dcell'); if (!cells.length) return; const base = Math.floor((+cells[0].dataset.i) / 16) * 16;
+  cells.forEach(c => { c.classList.remove('on', 'lhold', 'lstart', 'lend'); const h = c.querySelector('.lh'); if (h) h.remove(); });
+  for (let j = 0; j < 16; j++) { const L = pat[k][base + j] || 0; if (!L) continue; const n = Math.min(L, 16 - j);
+    for (let q = 0; q < n; q++) { const c = cells[j + q]; c.classList.add('on'); if (q) c.classList.add('lhold'); }
+    cells[j].classList.add('lstart'); const e = cells[j + n - 1]; e.classList.add('lend'); e.insertAdjacentHTML('beforeend', `<b class="lh" data-st="${base + j}">▶</b>`); j += n - 1; }
+}
+function longStart(pat, k, i) { const a = pat[k], base = Math.floor(i / 16) * 16; for (let j = i; j >= base; j--) if (a[j]) return j + a[j] > i ? j : -1; return -1; }
 function drumOpen(b, el) {
   if (!S.freeDrum && !((S.drumUntil || 0) > Date.now())) { S.freeDrum = 1; S.drumUntil = Date.now() + 60000; save(); toast('🎁 ¡Tu primer minuto es gratis!'); }
   const paid = (S.drumUntil || 0) > Date.now();
@@ -7428,7 +7453,7 @@ function drumOpen(b, el) {
     return;
   }
   const pat = drumPat(b.id);
-  el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dclr">Limpiar</button></div>
+  el.innerHTML = `<div class="dtop"><button class="btn" id="dplay">▶ Tocar</button><span class="dleft" id="dleft"></span><button class="btn ghost sm" id="dset">⚙️ Ajustes</button><button class="btn ghost sm" id="dclr">Limpiar</button></div>
     <div class="dpages">${Array.from({ length: pat.pages }, (_, i) => `<button class="dpg ${i === drumPg ? 'on' : ''}" data-pg="${i}">Página ${i + 1}</button>`).join('')}${pat.pages < DRUM_MAXP ? '<button class="dpg add" id="dpadd">+ página</button>' : ''}${pat.pages > 1 ? '<button class="dpg del" id="dpdel">− quitar</button>' : ''}</div>
     <div class="dgrid" id="dgrid">${DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>
       <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button></span>
@@ -7454,22 +7479,37 @@ function drumOpen(b, el) {
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez</p>`;
-  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
+  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
+    let LR = null;
     grid.addEventListener('pointerdown', (e) => {
       const c = e.target.closest && e.target.closest('.dcell'); if (!c) return;
       e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
-      drumDrag = pat[c.dataset.k][+c.dataset.i] ? 0 : 1; setCell(c, drumDrag);
+      const k = c.dataset.k, i = +c.dataset.i;
+      if (LONG_ROWS.indexOf(k) >= 0) {
+        const row = c.closest('.drow'), h = e.target.closest('.lh');
+        if (h) { LR = { k, st: +h.dataset.st, row }; return; }
+        const st = longStart(pat, k, i);
+        if (st >= 0) { pat[k][st] = 0; longPaint(row, pat, k); save(); sfx.tap(); return; }
+        pat[k][i] = 1; longPaint(row, pat, k); save(); try { drumHit(k, i, b, ac().currentTime); } catch (er) { }
+        LR = { k, st: i, row }; return;
+      }
+      drumDrag = pat[k][i] ? 0 : 1; setCell(c, drumDrag);
     });
     grid.addEventListener('pointermove', (e) => {
+      if (LR) { const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest && t.closest('.dcell'); let end = null;
+        if (c && c.dataset.k === LR.k) end = +c.dataset.i; else { const cs = LR.row.querySelectorAll('.dcell'), r0 = cs[0].getBoundingClientRect(), r1 = cs[15].getBoundingClientRect(); if (e.clientX > r1.right) end = +cs[15].dataset.i; else if (e.clientX < r0.left) end = LR.st; }
+        if (end == null) return; const base = Math.floor(LR.st / 16) * 16; let mx = base + 16 - LR.st; for (let q = 1; q < mx; q++) if (pat[LR.k][LR.st + q]) { mx = q; break; }
+        const L = Math.max(1, Math.min(mx, end - LR.st + 1)); if (pat[LR.k][LR.st] !== L) { pat[LR.k][LR.st] = L; longPaint(LR.row, pat, LR.k); tone(300 + L * 25, .03, 'triangle', .03); } return; }
       if (drumDrag == null) return;
       const t = document.elementFromPoint(e.clientX, e.clientY);
       const c = t && t.closest && t.closest('.dcell'); if (c && grid.contains(c)) setCell(c, drumDrag);
     });
-    const up = () => { if (drumDrag != null) { drumDrag = null; save(); } };
+    const up = () => { if (LR) { LR = null; save(); } if (drumDrag != null) { drumDrag = null; save(); } };
     grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up);
   }
+  for (const k of LONG_ROWS) { const c0 = el.querySelector(`.dcell[data-k="${k}"]`); if (c0) longPaint(c0.closest('.drow'), pat, k); }
   pat.mute = pat.mute || {}; pat.solo = pat.solo || {}; pat.rev = pat.rev || {};
   el.querySelectorAll('[data-mute]').forEach(t => t.onclick = () => { const k = t.dataset.mute; pat.mute[k] = !pat.mute[k]; save(); sfx.tap(); drumMixApply(b); drumOpen(b, el); });
   el.querySelectorAll('[data-solo]').forEach(t => {
@@ -7508,6 +7548,19 @@ function drumOpen(b, el) {
   const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; drumFillPage(pat, drumPg); save(); sfx.ok(); drumOpen(b, el); };
   const pd = $('#dpdel', el); if (pd) pd.onclick = () => { pat.pages = Math.max(1, pat.pages - 1); drumPg = Math.min(drumPg, pat.pages - 1); save(); sfx.tap(); drumOpen(b, el); };
   $('#dplay', el).onclick = () => { if (DR.on) drumStop(); else drumStart(b); $('#dplay', el).textContent = DR.on ? '■ Parar' : '▶ Tocar'; };
+  $('#dset', el).onclick = () => {
+    sfx.tap(); let o = el.querySelector('.dsetp'); if (o) { o.remove(); return; }
+    pat.trim = pat.trim || {};
+    el.insertAdjacentHTML('afterbegin', `<div class="dsetp"><div class="dsetb"><div class="shead"><b>⚙️ Volumen de cada instrumento</b><button class="xbtn" id="dsx">✕</button></div>
+      <p class="dmsg small">Todos empiezan en la mitad. Súbelos o bájalos para equilibrar la canción.</p>
+      <div class="dsl dsetl">${DRUM_ROWS.map(([n, k]) => `<label>${n}<input class="vsl" type="range" data-trim="${k}" min="0" max="1" step="0.01" value="${pat.trim[k] != null ? pat.trim[k] : .5}"><em>${Math.round((pat.trim[k] != null ? pat.trim[k] : .5) * 200)}%</em></label>`).join('')}</div>
+      <div class="wbtns"><button class="btn ghost" id="dsr">Todos a la mitad</button><button class="btn" id="dsok">Listo</button></div></div></div>`);
+    o = el.querySelector('.dsetp');
+    const close = () => { o.remove(); save(); };
+    $('#dsx', o).onclick = close; $('#dsok', o).onclick = close; o.onclick = (e) => { if (e.target === o) close(); };
+    o.querySelectorAll('[data-trim]').forEach(sl => sl.oninput = () => { pat.trim[sl.dataset.trim] = +sl.value; sl.nextElementSibling.textContent = Math.round(sl.value * 200) + '%'; drumMixApply(b); });
+    $('#dsr', o).onclick = () => { pat.trim = {}; o.querySelectorAll('[data-trim]').forEach(sl => { sl.value = .5; sl.nextElementSibling.textContent = '100%'; }); drumMixApply(b); save(); sfx.tap(); };
+  };
   $('#dclr', el).onclick = () => { for (const [, k] of DRUM_ROWS) pat[k].fill(0); save(); drumOpen(b, el); };
   const tl = () => { const l = (S.drumUntil || 0) - Date.now(); const e = $('#dleft'); if (!e) return; if (l <= 0) { drumStop(); drumOpen(b, el); return; } e.textContent = `⏱ ${Math.floor(l / 60000)}:${String(Math.floor(l / 1000) % 60).padStart(2, '0')}`; setTimeout(tl, 1000); }; tl();
 }
@@ -7716,7 +7769,7 @@ function drumMixApply(b) {
   const solos = Object.keys(p.solo).filter(k => p.solo[k]);
   for (const [, k] of DRUM_ROWS) {
     const on = (solos.length ? solos.indexOf(k) >= 0 : true) && !p.mute[k];
-    D.ch[k].gain.setTargetAtTime(on ? 1 : 0, t0, .02); if (FX_PARENT[k]) continue;
+    const tr = p.trim && p.trim[k] != null ? p.trim[k] : .5; D.ch[k].gain.setTargetAtTime(on ? Math.pow(tr * 2, 2) : 0, t0, .02); if (FX_PARENT[k]) continue;
     D.vol[k].gain.setTargetAtTime(Math.pow(p.vol[k] == null ? (VOL_DEF[k] || .85) : p.vol[k], 1.6) * 1.15, t0, .03);
     D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * 1.4, t0, .05);
     D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * 1.5, t0, .05);
@@ -7739,14 +7792,14 @@ function drumHit(k, i, b, t) {
     const pp = drumPat(b.id), sc = pp.sc == null ? .6 : pp.sc; if (D.duck && sc > 0 && !(pp.mute && pp.mute.kick)) { const dg = D.duck.gain; dg.cancelScheduledValues(t); dg.setValueAtTime(dg.value, t); dg.linearRampToValueAtTime(1 - sc * .85, t + .008); dg.setTargetAtTime(1, t + .05, .09); } }
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
   else if (k === 'bass2' || k === 'syn2') {
-    const pp = drumPat(b.id), LEN = (pp.pages || 1) * 16, stp = 60 / ((b.bpm || 100) * 4); let gap = 1; while (gap < 16 && !pp[k][(i + gap) % LEN]) gap++;
+    const pp = drumPat(b.id), LEN = (pp.pages || 1) * 16, stp = 60 / ((b.bpm || 100) * 4); const gap = Math.max(1, Math.min(16, +pp[k][i] || 1)); void LEN;
     const dur = Math.max(stp * .9, gap * stp - .02), st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0, rt = PROG[st], fl = A.createBiquadFilter(); fl.connect(g);
     if (k === 'bass2') { const nn = b.root - 24 + pgt + rt + (rt > 6 ? -12 : 0); for (const [ty, dt2, vv] of [['sawtooth', 0, .2], ['sine', 0, .55], ['sawtooth', 7, .12]]) { const o = A.createOscillator(), og = A.createGain(); o.type = ty; o.frequency.value = f(nn); o.detune.value = dt2; og.gain.value = vv; o.connect(og); og.connect(fl); o.start(t); o.stop(t + dur + .3); }
-      fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(320, t + Math.min(.6, dur)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.62, t + .012); g.gain.setValueAtTime(.55, t + Math.max(.02, dur - .06)); g.gain.exponentialRampToValueAtTime(.001, t + dur + .25); }
+      fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(320, t + Math.min(.6, dur)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.8, t + .012); g.gain.setValueAtTime(.72, t + Math.max(.02, dur - .06)); g.gain.exponentialRampToValueAtTime(.001, t + dur + .25); }
     else { const ch = CHORD[rt] || [0, 4, 7]; for (const iv of ch) for (const dtn of [-9, 9]) { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f(b.root + pgt + iv); o.detune.value = dtn; o.connect(fl); o.start(t); o.stop(t + dur + .5); }
       fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(500, t); fl.frequency.linearRampToValueAtTime(2600, t + Math.min(.5, dur * .6)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .08); g.gain.setValueAtTime(.07, t + Math.max(.09, dur - .05)); g.gain.exponentialRampToValueAtTime(.001, t + dur + .45); }
   }
-  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; const st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0; const nn = b.root + pgt + (k === 'bass' ? BASS_STEPS[st] - 12 : SYN_STEPS[st]); o.frequency.value = isFinite(f(nn)) ? f(nn) : 220; fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .5 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
+  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; const st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0; const nn = b.root + pgt + (k === 'bass' ? BASS_STEPS[st] - 12 : SYN_STEPS[st]); o.frequency.value = isFinite(f(nn)) ? f(nn) : 220; fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .66 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
 }
 function drumNow(i, b) {
   const pg = Math.floor(i / 16);
@@ -7768,6 +7821,7 @@ function drumPageTo(pg, b) {
     c.classList.toggle('on', !!(pat[k] && pat[k][i2]));
     c.classList.remove('now');
   });
+  for (const k of LONG_ROWS) { const c0 = document.querySelector(`.dcell[data-k="${k}"]`); if (c0) longPaint(c0.closest('.drow'), pat, k); }
   DR.lastCell = null;
   document.querySelectorAll('.dpg[data-pg]').forEach(t => t.classList.toggle('on', +t.dataset.pg === pg));
 }
