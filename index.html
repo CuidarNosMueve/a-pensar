@@ -1217,7 +1217,14 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dch.mst{background:#f4ead8;border-color:#c9bfae}
 .dsl{display:flex;gap:10px}
 .dsl label{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:900;color:#6b5a4a;gap:4px}
-.vsl{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:34px;height:clamp(90px,16dvh,150px);accent-color:#2aa58c;touch-action:none}
+.vsl{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:50px;height:clamp(110px,19dvh,180px);background:transparent;touch-action:none;margin:0;cursor:pointer}
+.vsl::-webkit-slider-runnable-track{width:12px;height:100%;background:linear-gradient(90deg,#1b1726,#3a3350 40%,#1b1726);border:2px solid #0f0d16;border-radius:7px;box-shadow:inset 0 0 6px rgba(0,0,0,.8)}
+.vsl::-moz-range-track{width:12px;height:100%;background:#2b2540;border:2px solid #0f0d16;border-radius:7px}
+.vsl::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:26px;margin-left:-19px;border-radius:7px;background:linear-gradient(180deg,#fffdf7 0 46%,#2b1d16 46% 54%,#cfc7b6 54% 100%);border:3px solid #2b1d16;box-shadow:0 3px 0 rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.4) inset}
+.vsl::-moz-range-thumb{width:46px;height:26px;border-radius:7px;background:linear-gradient(180deg,#fffdf7 0 46%,#2b1d16 46% 54%,#cfc7b6 54% 100%);border:3px solid #2b1d16}
+.vsl:active::-webkit-slider-thumb{background:linear-gradient(180deg,#ffe9a8 0 46%,#2b1d16 46% 54%,#e0b43c 54% 100%)}
+.dsl label,.synctl label{position:relative;padding:4px 2px 2px}
+.dsl label::before,.synctl label:has(.vsl)::before{content:"";position:absolute;left:50%;top:22px;bottom:4px;width:34px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,rgba(43,29,22,.25) 0 2px,transparent 2px 14px);pointer-events:none;border-radius:3px}
 .synfull{width:100vw;max-width:100vw;height:100dvh;border-radius:0;display:flex;flex-direction:column}
 .synfull .dbody{flex:1;display:flex;flex-direction:column;gap:6px;overflow:auto}
 .synfull .kbd2{height:clamp(190px,40dvh,340px)}
@@ -2600,10 +2607,10 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
 const MAPS = {
   world: {
-    bounds: [-3600, -3700, 5480, 500], spawn: [270, 0],
+    bounds: [-3600, -3700, 6280, 500], spawn: [270, 0],
     solids: [
-      { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 1540, h: 500 },
-      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 5400, y: -3400, w: 80, h: 3900 },
+      { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 2340, h: 500 },
+      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 6200, y: -3400, w: 80, h: 3900 },
       { x: 880, y: -130, w: 100, h: 130, id: 'tube' },
       { x: 1480, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
@@ -2695,8 +2702,8 @@ function worldStaticSVG() {
   // muelle
   o.push(`<rect x="3440" y="-6" width="60" height="12" fill="#6b4a2b"/>`);
   // pared con ventana al escritorio
-  o.push(shd(`<g><rect x="4220" y="-300" width="200" height="300" fill="#e8dcc6"/><rect x="4252" y="-240" width="136" height="136" rx="10" fill="#2b4a63"/><rect x="4262" y="-230" width="116" height="116" rx="6" fill="url(#deskg)"/>
-    ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${4272 + (i % 3) * 36}" y="${-220 + Math.floor(i / 3) * 40}" width="24" height="24" rx="6" fill="${DESK_APPS[i][1]}"/>`).join('')}<rect x="4246" y="-108" width="148" height="10" fill="#9c6a3c"/></g>`));
+  o.push(shd(`<g><rect x="5450" y="-300" width="200" height="300" fill="#e8dcc6"/><rect x="5482" y="-240" width="136" height="136" rx="10" fill="#2b4a63"/><rect x="5492" y="-230" width="116" height="116" rx="6" fill="url(#deskg)"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${5502 + (i % 3) * 36}" y="${-220 + Math.floor(i / 3) * 40}" width="24" height="24" rx="6" fill="${DESK_APPS[i][1]}"/>`).join('')}<rect x="5476" y="-108" width="148" height="10" fill="#9c6a3c"/></g>`));
   // plataformas de la torre
 
   // telescopio
@@ -2716,7 +2723,7 @@ function worldStaticSVG() {
   // carteles
   const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3115, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true], [1890, -2300, 9], [2560, -2300, 10]];
   for (const [x, y, n, up] of signs) o.push(signSVG(x, y, n, GAMES[n].name, up));
-  o.push(`<g filter="url(#stk)"><rect x="4255" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="4320" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
+  o.push(`<g filter="url(#stk)"><rect x="5485" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="5550" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
   for (const [x, y, up] of M.plates) o.push(plateSVG(x, y, up));
   o.push(propsSVG());
   return [o.join(''), fg.join('')];
@@ -3071,7 +3078,7 @@ function triggers0() {
   actionFn = null;
   const g = P.ground, b = box();
   if (MAP === 'desk') {
-    if (g && g.id === 'back') dwell('back', () => goMap('world', [4315, 0]));
+    if (g && g.id === 'back') dwell('back', () => goMap('world', [5545, 0]));
     if (g && g.app === 7) dwell('app7', () => openArcade('puerto'));
     if (g && g.app === 10) dwell('app10', () => openBoard({ id: 'escritorio', name: 'Dibujo del escritorio', root: 64, bpm: 100 }));
     if (g && g.app === 3) dwell('app3', () => openMap());
@@ -3098,7 +3105,7 @@ function triggers0() {
   if (g && P.grav > 0 && Math.abs(P.x - 2300) < 150 && P.y > -40 && !actionFn) setAction('Bajar al hueco', () => { P.x = 2300; P.y = 20; P.vy = 200; P.ground = null; });
   if (g && Math.abs(P.x - 3010) < 46 && g.y === 0) dwell('cannon', () => enterAct(3));
   if (g && g.id === 'boat' && !MG) dwell('boat', () => enterAct(4));
-  if (g && Math.abs(P.x - 4315) < 55 && g.y === 0) dwell('desk', () => goMap('desk', [120, -40]));
+  if (g && Math.abs(P.x - 5545) < 55 && g.y === 0) dwell('desk', () => goMap('desk', [120, -40]));
   if (g && g.id === 'tele' && Math.abs(P.x - 4990) < 50) dwell('tele', () => enterAct(5));
   if (!(P.dwellBlock > P.t) && hit(b, { x: 4656, y: -2060, w: 26, h: 150 })) enterAct(6);
   toolTriggers(g);
@@ -3909,8 +3916,8 @@ const UI = [
   { t: 'toggle', x: 480, y: -130, w: 96, h: 48, label: 'Música' },
   { t: 'text', x: 1015, y: -360, w: 250, h: 54, label: 'Tu nombre', ph: 'Escribe aquí…' },
   { t: 'button', x: 1810, y: -130, w: 140, h: 50, label: 'Aceptar', c: '#2f7cf6' },
-  { t: 'slider', x: 2420, y: -140, w: 230, h: 34, label: 'Volumen' },
-  { t: 'icon', x: 3150, y: -126, w: 86, h: 86, app: 2, label: 'Música' },
+  { t: 'slider', x: 600, y: -2420, w: 230, h: 34, label: 'Volumen' },
+  { t: 'icon', x: -200, y: -2420, w: 86, h: 86, app: 2, label: 'Música' },
   { t: 'icon', x: -1300, y: -2420, w: 86, h: 86, app: 5, label: 'Fotos' },
   { t: 'check', x: -3480, y: -130, w: 210, h: 52, label: 'Hacer la tarea' },
   { t: 'check', x: -3180, y: -120, w: 210, h: 52, label: 'Cuidar al bebé' },
@@ -3989,7 +3996,7 @@ if (!S.bt) S.bt = [];
 if (!S.btOff) S.btOff = [];
 const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
-  const g = [[1360, -260], [1970, -200], [2480, -300], [3180, -300], [5350, -320], [-500, -2300], [-3075, -240], [-1600, -200]];
+  const g = [[900, -300], [1970, -200], [2480, -300], [3000, -300], [6150, -240], [-500, -2300], [-3075, -240], [-1600, -200]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
   [5, 12].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y - 180]); });
   g.push([3300, -3100, 1]);
@@ -6408,7 +6415,7 @@ const DARK = { x0: -2560, x1: 2150, y0: -2950, y1: -1900 };
 const LAMP = { x: 900, y: -2300 };
 let CAMOVR = null, W3I = { on: 0 };
 const GATES = [
-  { id: 'seq', x: 1447, y: 0 }, { id: 'clas', x: 2160, y: 0 }, { id: 'ana', x: 2855, y: 0 }, { id: 'odd', x: 3990, y: 0 }, { id: 'maze', x: 4468, y: 0 },
+  { id: 'seq', x: 1447, y: 0 }, { id: 'clas', x: 2160, y: 0 }, { id: 'ana', x: 2855, y: 0 }, { id: 'odd', x: 3990, y: 0 }, { id: 'maze', x: 4420, y: 0 },
   { id: 'diff', x: 5275, y: -1000 }, { id: 'tan', x: 5295, y: -2200 }, { id: 'eq', x: 5035, y: -2650 }, { id: 'ded', x: 4450, y: -3100, up: true },
 ];
 const SWITCHES = [[-250, 0], [-3500, 0], [3885, 0]];
@@ -7204,7 +7211,7 @@ function powersFrame() {
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: -450, y: -210, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 755, y: -210, root: 62, bpm: 112 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 720, y: -210, root: 62, bpm: 112 },
   { id: 'puerto', name: 'Tablero del puerto', x: 3400, y: -210, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2100, y: -2510, root: 55, bpm: 120 },
 ];
@@ -7226,7 +7233,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: 1140, puerto: 5180, pasarela: 2420 };
+const PC_X = { inicio: -80, pueblo: 1210, puerto: 5900, pasarela: 2420 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -7878,9 +7885,9 @@ if (!S.pasos) S.pasos = {};
 const PASOS = [
   { id: 'p1', x: 1540, ej: { gi: 0, n: 10 } },
   { id: 'p2', x: 2060, mb: 'seq' },
-  { id: 'p3', x: 2770, ej: { gi: 1, n: 10 }, mb: 'clas' },
-  { id: 'p4', x: 3100, mb: 'ana' },
-  { id: 'p6', x: 4190, mb: 'odd', ej: { gi: 3, n: 10 } },
+  { id: 'p3', x: 2690, ej: { gi: 1, n: 10 }, mb: 'clas' },
+  { id: 'p4', x: 3160, mb: 'ana' },
+  { id: 'p6', x: 4200, mb: 'odd', ej: { gi: 3, n: 10 } },
   { id: 'p7', x: 4600, mb: 'maze' },
 ];
 const pasoDone = (p) => !!S.pasos[p.id];
