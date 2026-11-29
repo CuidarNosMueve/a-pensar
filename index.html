@@ -1052,6 +1052,34 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .earnrow{display:flex;justify-content:center;margin:-2px 0 6px}
 .earnb{background:#2aa58c;color:#fff;border-radius:16px;font-weight:900}
 .dpay .earnb{margin-top:10px}
+.party{position:absolute;inset:0;pointer-events:none;z-index:46;overflow:hidden}
+.party .pcf{position:absolute;top:-6%;width:var(--w);height:var(--h);background:#f2c14e;border-radius:2px;animation:pcfA 2.6s linear var(--d) forwards}
+@keyframes pcfA{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),112vh) rotate(var(--r));opacity:.9}}
+.party .pfw{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);animation:pfwA 1.5s ease-out var(--d) infinite}
+@keyframes pfwA{0%{transform:scale(.4);opacity:1;box-shadow:0 0 0 0 var(--c)}70%{opacity:.9}100%{transform:scale(1.1);opacity:0;box-shadow:0 0 0 90px rgba(255,255,255,0)}}
+.party .pjet{position:absolute;left:50%;top:58%;font-size:84px;transform:translate(-50%,0);animation:pjetA 2.6s ease-in forwards;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+@keyframes pjetA{0%{transform:translate(-50%,40px) scale(.4) rotate(-12deg);opacity:0}25%{transform:translate(-50%,0) scale(1.2) rotate(-8deg);opacity:1}70%{transform:translate(-50%,-30px) scale(1.1) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-320px) scale(.7) rotate(14deg);opacity:0}}
+.jetw{background:linear-gradient(90deg,#ffd23f,#f29e4c);color:#3a2a1e;font-family:"Archivo Black";font-size:21px;border-radius:16px;padding:10px 14px;margin:8px 0;border:4px solid #2b1d16;text-align:center;animation:jetwA 1s ease-in-out infinite}
+.jetw small{font-family:Nunito,system-ui;font-weight:900;font-size:14px}
+.jetw .jeti{font-size:26px}
+@keyframes jetwA{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.gseq svg{position:absolute}
+#glassS.gshake{animation:gsh .09s linear infinite}
+@keyframes gsh{0%,100%{filter:none}50%{filter:brightness(1.6)}}
+.fbsvg.bflee{animation:bflee 2.2s cubic-bezier(.4,0,.9,1) forwards;transform-origin:50% 90%}
+@keyframes bflee{0%{transform:translate(0,0) scale(1)}15%{transform:translate(-26px,10px) scale(1.06) rotate(-6deg)}30%{transform:translate(30px,-6px) scale(1) rotate(5deg)}100%{transform:translate(-900px,-420px) scale(.18) rotate(-40deg);opacity:0}}
+.pressfx{width:0;height:0}
+.pressfx::after{content:"";position:absolute;left:-46px;top:-26px;width:92px;height:52px;border-radius:26px;border:5px solid #e5483a;animation:prfx .42s ease-out forwards}
+@keyframes prfx{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.paso{z-index:1}
+.paso .pbeam{position:absolute;left:-26px;top:-330px;width:52px;height:330px;border-radius:10px;background:linear-gradient(180deg,rgba(226,72,58,.15),rgba(226,72,58,.55));border:4px solid #e5483a;box-shadow:0 0 22px rgba(229,72,58,.6);animation:pbeamA 1.4s ease-in-out infinite}
+@keyframes pbeamA{0%,100%{opacity:.85}50%{opacity:.5}}
+.paso .plock{position:absolute;left:-22px;top:-200px;width:44px;height:44px;border-radius:50%;background:#fffdf7;border:4px solid #2b1d16;display:grid;place-items:center;font-size:22px}
+.paso .ptag{position:absolute;left:-110px;top:-390px;width:220px;text-align:center;background:#fffdf7;border:4px solid #2b1d16;border-radius:14px;font-family:"Archivo Black";font-size:15px;color:#c0392b;padding:5px 6px}
+.paso.open .pbeam,.paso.open .plock,.paso.open .ptag{display:none}
+.paso.hit .pbeam{animation:none;background:rgba(255,255,255,.75);border-color:#fff}
+.pbit2{width:10px;height:10px;border-radius:50%;background:#ffd23f;animation:pb2 .9s ease-out forwards}
+@keyframes pb2{to{transform:translate(var(--dx),-120px);opacity:0}}
 
 </style>
 </head>
@@ -2371,7 +2399,7 @@ const MAPS = {
     bounds: [-3600, -3700, 5480, 500], spawn: [270, 0],
     solids: [
       { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 1540, h: 500 },
-      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -3240, y: -2300, w: 6140, h: 40, id: 'walk' }, { x: -3290, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -3480, y: -760, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -3400, y: -1520, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: 5400, y: -3400, w: 80, h: 3900 },
+      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 5400, y: -3400, w: 80, h: 3900 },
       { x: 880, y: -130, w: 100, h: 130, id: 'tube' },
       { x: 1480, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
@@ -2382,7 +2410,7 @@ const MAPS = {
       { x: 2200, y: -3400, w: 3200, h: 300, id: 'ceil' },
       ...[[2460, 70], [2760, 56], [3080, 84], [3420, 60], [3660, 78], [4140, 64], [4520, 86], [4980, 62], [5240, 76]].map(([x, h]) => ({ x, y: -3100, w: 56, h, id: 'ctop' })),
     ],
-    plates: [-2400, -2310, -2050, -1900, -1810, -1480, -1340, -1250, -950, -760, -640, -550].map(x => [x, 0]),
+    plates: [-2100, -2010, -1740, -1480, -1390, -1300, -980, -830, -740, -520, -430].map(x => [x, 0]),
   },
   desk: { bounds: [0, -900, 1400, 0], spawn: [120, -40], solids: [], plates: [] },
 };
@@ -2430,12 +2458,13 @@ function worldStaticSVG() {
   // suelo
   for (const s of M.solids.slice(0, 3)) o.push(shd(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#f7f2ea"/><rect x="${s.x}" y="0" width="${s.w}" height="20" rx="10" fill="#ffffff"/><path d="M${s.x + 12} 20 H${s.x + s.w - 12}" stroke="#e1d7c6" stroke-width="2"/>${Array.from({ length: Math.floor(s.w / 260) }, (_, i) => { const xx = s.x + 40 + i * 260; return `<rect x="${xx}" y="52" width="44" height="44" rx="12" fill="${PLAT_COL[i % 6]}" opacity=".85"/><rect x="${xx + 60}" y="58" width="${110 + (i * 37) % 60}" height="12" rx="6" fill="#d9cfbf"/><rect x="${xx + 60}" y="80" width="${70 + (i * 23) % 50}" height="10" rx="5" fill="#e8e0d2"/><path d="M${xx} 124 H${xx + 240}" stroke="#ece4d6" stroke-width="2"/>`; }).join('')}`, 0, 8));
   for (const [x, y] of [[1480, -2360], [1610, -2360], [1610, -2420]]) o.push(shd(`<g><rect x="${x}" y="${y}" width="60" height="60" rx="10" fill="#6b5a8a" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 10}" y="${y + 10}" width="40" height="14" rx="5" fill="#a89bd0"/><circle cx="${x + 20}" cy="${y + 42}" r="5" fill="#a89bd0"/><circle cx="${x + 40}" cy="${y + 42}" r="5" fill="#a89bd0"/></g>`, 0, 5));
+  for (const [x, y] of [[-2720, -190], [-2920, -350], [-2720, -510]]) o.push(shd(`<g><rect x="${x}" y="${y}" width="120" height="18" rx="8" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 14}" y="${y + 18}" width="12" height="26" fill="#9c6a3c"/><rect x="${x + 94}" y="${y + 18}" width="12" height="26" fill="#9c6a3c"/></g>`, 0, 5));
   // pozo de paredes: se sube saltando de pared a pared
   {
     const col = (x0, w) => shd(`<rect x="${x0}" y="-2300" width="${w}" height="2320" rx="10" fill="#8a6a46"/><rect x="${x0 + 7}" y="-2292" width="${w - 14}" height="2300" rx="7" fill="#c9a06a"/>` + Array.from({ length: 24 }, (_, i) => `<rect x="${x0 + 9}" y="${-2280 + i * 96}" width="${w - 18}" height="7" rx="3" fill="#8a6a46" opacity=".55"/>`).join(''), 0, 6);
-    o.push(col(-3600, 60)); o.push(col(-3290, 50));
-    [[-3480, -760], [-3400, -1520]].forEach(([x, y]) => o.push(shd(`<rect x="${x}" y="${y}" width="100" height="18" rx="7" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/>`, 0, 5)));
-    o.push(`<g filter="url(#stk)"><rect x="-3560" y="-180" width="300" height="86" rx="18" fill="#fffdf7" stroke="#3b2416" stroke-width="4"/><text x="-3410" y="-146" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="22" fill="#5b2a6e">POZO DE PAREDES</text><text x="-3410" y="-118" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="16" fill="#8a7a68">Pégate a una pared y salta a la otra</text></g>`);
+    o.push(col(-2550, 50)); o.push(col(-2200, 50));
+    [[-2480, -780], [-2370, -1480]].forEach(([x, y]) => o.push(shd(`<rect x="${x}" y="${y}" width="100" height="18" rx="7" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/>`, 0, 5)));
+    o.push(`<g filter="url(#stk)"><rect x="-2520" y="-330" width="300" height="86" rx="18" fill="#fffdf7" stroke="#3b2416" stroke-width="4"/><text x="-2370" y="-296" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="22" fill="#5b2a6e">POZO DE PAREDES</text><text x="-2370" y="-268" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="16" fill="#8a7a68">Pégate a una pared y salta a la otra</text></g>`);
   }
   // sección de lecturas
   o.push(`<g filter="url(#stk)"><rect x="-2460" y="-150" width="2010" height="150" rx="26" fill="#fff" opacity=".55"/><g transform="translate(-635 0)"><rect x="-1060" y="-330" width="480" height="96" rx="24" fill="#fff"/><rect x="-1040" y="-312" width="60" height="60" rx="16" fill="#d4573a"/><g transform="translate(-1028 -300) scale(.36)"><path d="M50 24 Q30 14 10 20 L10 80 Q30 74 50 84 Q70 74 90 80 L90 20 Q70 14 50 24Z" fill="#fbf8f1"/><path d="M50 24 L50 84" stroke="#d4573a" stroke-width="5"/></g><text x="-964" y="-286" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="30" fill="#3a2a1e">Lecturas</text><text x="-964" y="-258" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#8a7a68">Pisa un botón para leer un cuento · salta los huecos para no pisarlos</text></g></g>`);
@@ -2621,16 +2650,37 @@ function physics(dt) {
   }
   if (P.ground && !prevGround) { P.vyLand = Math.abs(vy0); landed(); }
 }
+function platePress(px, py) {
+  snd('click', .45, 1.15) || tone(540, .06, 'square', .06);
+  if (!elWorld) return;
+  const d = document.createElement('div'); d.className = 'spr pressfx';
+  d.style.transform = `translate(${px}px, ${py - 10}px)`;
+  elWorld.appendChild(d); setTimeout(() => d.remove(), 420);
+}
 function bumpHead(s) { if (s.id === 'block') { blockHits++; sfx.tap(); tone(300 + blockHits * 120, .12, 'square', .08); $('#blockG').style.transform = `translateY(-${8}px)`; setTimeout(() => $('#blockG') && ($('#blockG').style.transform = ''), 120); if (blockHits >= 3) { blockHits = 0; enterAct(7); } } }
 let blockHits = 0;
 function landed() {
   P.land = P.t; if (P.vyLand > 500) snd('land', Math.min(.6, P.vyLand / 2000), .9 + Math.random() * .2);
   if (MAP === 'world' && P.ground && (P.ground.ui || P.ground.plat)) uiLand(P.ground);
   if (MAP === 'world' && P.ground && P.ground.prop) propHit(P.ground.prop);
-  if (MAP !== 'world' || P.t < (P.noPlate || 0)) return;
+  platesTouch();
+}
+/* los botones de lectura se oprimen también al pasar caminando o corriendo por encima */
+function platesTouch() {
+  if (MAP !== 'world' || P.lock || modalOpen() || !P.ground) return;
+  let on = null;
   for (const [px, py, up] of MAPS.world.plates) {
-    if (Math.abs(P.x - px) < 40 && Math.abs(P.y - (up ? py : py)) < 16 && (!!up === P.grav < 0)) { if (typeof plateBroken === 'function' && plateBroken(px, py)) { if (!P.pbT || P.t - P.pbT > 2) { P.pbT = P.t; toast('Este botón está roto: arréglalo con cinta o con el dedo'); } return; } if (babyBusy()) { babyNag(); return; } openReading(); return; }
+    if (Math.abs(P.x - px) < 44 && Math.abs(P.y - py) < 20 && (!!up === P.grav < 0)) { on = [px, py, up]; break; }
   }
+  if (!on) { P.plateOn = null; return; }
+  const [px, py] = on;
+  if (P.plateOn === px) return;              // ya lo está pisando
+  P.plateOn = px;
+  if (P.t < (P.noPlate || 0)) return;
+  if (typeof plateBroken === 'function' && plateBroken(px, py)) { if (!P.pbT || P.t - P.pbT > 2) { P.pbT = P.t; toast('Este botón está roto: arréglalo con cinta o con el dedo'); } return; }
+  if (typeof platePress === 'function') platePress(px, py);
+  if (babyBusy()) { babyNag(); return; }
+  openReading();
 }
 
 /* ---------- bucle ---------- */
@@ -2640,6 +2690,7 @@ function frame(ts) {
   const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts;
   P.t += dt;
   if (!P.lock && !modalOpen()) physics(dt);
+  if (MAP === 'world' && !P.lock && !modalOpen()) platesTouch();
   if (MG) mgFrame(dt);
   if (MAP === 'world') lidFrame();
   if (MAP === 'world' && !modalOpen() && elWorld) enemiesFrame(dt);
@@ -2665,7 +2716,7 @@ const ease = (p) => 1 - Math.pow(1 - p, 3);
 function render() {
   VW = innerWidth; VH = innerHeight; Z = window.__zoom || clampN(Math.min(VW / 1100, VH / 760), 0.55, 1.1);
   const [x0, y0, x1, y1] = MAPS[MAP].bounds;
-  let tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10) - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 330 : 0);
+  let tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10) - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 120 : 0);
   let cl = .35, cl2 = .12;
   if (typeof CAMOVR !== 'undefined' && CAMOVR && P.t < CAMOVR.t) { tx = CAMOVR.x; ty = CAMOVR.y; cl = .06; cl2 = .06; }
   camX += (tx - camX) * cl; camY += (ty - camY) * cl2;
@@ -4427,7 +4478,7 @@ const ENEMY_DEF = [
   ['punto', 700, 870, 0],
   ['pez', 3600, 3600, 30], ['pez', 3760, 3760, 30],
   // el pozo de paredes: aquí sí hay malos
-  ['chispa', -3520, -3340, -520], ['bolita', -3520, -3340, -1180], ['chispa', -3520, -3340, -1760], ['cubo', -3520, -3340, -2120],
+  ['chispa', -2470, -2290, -540], ['bolita', -2470, -2290, -1180], ['chispa', -2470, -2290, -1740], ['cubo', -2470, -2290, -2120],
   ['borron', 4400, 4800, -3100, 1], ['tijereta', 4300, 4700, -2950, 1], ['espejo', 4950, 5250, -3100, 1],
   ['bolita', 3480, 3620, -3100, 1], ['punto', 2860, 3020, -3100, 1], ['pincho', 2300, 2440, -3100, 1], ['chispa', 3700, 4100, -2960, 1],
   // la pasarela (zona oscura)
@@ -5542,6 +5593,7 @@ function arenaEnd(won, quit) {
   save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 0);
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
   try { bossBurst(); } catch (e) { }
+  if (id === 'final') { try { finalParty(flyWon); } catch (e) { } }
   A.winT = setTimeout(() => { if (A.on) { try { const b = $('#aok'); if (b) b.click(); else close(); } catch (e) { arenaForceClose(); } } }, 12000);
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
   c.innerHTML = `<div class="act2 awin"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">🧠 ¡Aprendiste algo nuevo!</p><p class="small">Las monedas se ganan resolviendo los juegos de lógica y matemáticas.</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
@@ -6127,6 +6179,21 @@ function beltFrame(A, dt) {
 }
 window.__fp = (n) => finalPhase(ARENA, n);
 
+/* fiesta grande al vencer al Gran Garabato */
+function finalParty(jet) {
+  const host = $('#arena') || $('#app'); if (!host) return;
+  const d = document.createElement('div'); d.className = 'party'; host.appendChild(d);
+  const COLS = ['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6', '#9b59b6', '#ff7eb6', '#fbf8f1'];
+  let html = '';
+  for (let i = 0; i < 90; i++) html += `<i class="pcf" style="left:${(i * 37) % 100}%;background:${COLS[i % 7]};--d:${((i % 14) * .13).toFixed(2)}s;--x:${((i * 53) % 200) - 100}px;--r:${(i * 97) % 360}deg;--w:${7 + (i % 4) * 4}px;--h:${9 + (i % 3) * 6}px"></i>`;
+  for (let i = 0; i < 5; i++) html += `<i class="pfw" style="left:${12 + i * 19}%;top:${18 + (i % 3) * 14}%;--d:${(i * .42).toFixed(2)}s;--c:${COLS[i % 7]}"></i>`;
+  if (jet) html += '<i class="pjet">🚀</i>';
+  d.innerHTML = html;
+  [0, .25, .5, .8, 1.2].forEach((t, i) => setTimeout(() => { snd('coin', .5, 1 + i * .12) || tone(660 + i * 110, .12, 'sine', .08); }, t * 1000));
+  setTimeout(() => { snd('win', .7, 1.1); }, 400);
+  setTimeout(() => d.remove(), 6000);
+}
+
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
 const GLASS = { x: -3540, y: -520, w: 990, h: 24, id: 'glass' };
@@ -6197,11 +6264,54 @@ buildWorld = function () { _bw3(); if (MAP === 'world') w3Mount(); };
 
 /* al vencer: el vidrio se rompe y caes junto a las lecturas */
 function finalBroken() {
-  S.glassBroken = true; S.final = true; S.tauntDue = true; save(); glassSet(false); gatesRefresh();
-  P.x = BOSS_SPOT.x + 160; P.y = GLASS.y - 2; P.vy = 0; P.grav = 1; P.ground = null;
-  snd('crack', .9); snd('boom_big', .6, 1.4); shakeHUD();
-  glassBurst();
-  toast('¡El vidrio se rompió! El Gran Garabato huyó…');
+  S.final = true; S.tauntDue = true; save();
+  P.x = BOSS_SPOT.x + 160; P.y = GLASS.y - 2; P.vy = 0; P.grav = 1; P.ground = null; P.lock = true; P.vx = 0;
+  CAMOVR = { x: GLASS.x + GLASS.w / 2 + 300, y: GLASS.y - 60, t: P.t + 5.2 };
+  const gs = $('#glassS'); if (gs) gs.classList.add('gshake');
+  glassCracks();
+  setTimeout(() => {
+    S.glassBroken = true; save(); glassSet(false); gatesRefresh();
+    if (gs) gs.classList.remove('gshake');
+    snd('crack', .9); snd('boom_big', .6, 1.4); shakeHUD();
+    glassBurst();
+  }, 1500);
+  setTimeout(() => bossFlee(), 1900);
+  setTimeout(() => { P.lock = false; CAMOVR = null; toast('¡El vidrio se rompió! El Gran Garabato huyó…'); }, 4200);
+}
+/* las grietas van creciendo antes de reventar */
+function glassCracks() {
+  if (!elWorld) return;
+  const el = document.createElement('div'); el.className = 'spr gseq';
+  el.style.transform = `translate(${GLASS.x}px, ${GLASS.y + 12}px)`;
+  const svg = `<svg viewBox="0 -70 ${GLASS.w} 140" width="${GLASS.w}" height="140" style="left:0;top:-70px;overflow:visible"></svg>`;
+  el.innerHTML = svg; elWorld.appendChild(el);
+  const g = el.firstElementChild;
+  const wave = (n, len) => {
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const x0 = 40 + Math.random() * (GLASS.w - 80), up = Math.random() < .5 ? -1 : 1;
+      let d = `M${x0.toFixed(0)} 0`, x = x0, y = 0;
+      for (let k = 0; k < 4; k++) { x += (Math.random() - .5) * 46; y += up * (len / 4) * (.7 + Math.random() * .6); d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; }
+      h += `<path d="${d}" stroke="#fff" stroke-width="${(4 - Math.random()).toFixed(1)}" fill="none" stroke-linejoin="round" opacity=".95"/>`;
+      h += `<path d="${d}" stroke="#7fc6e6" stroke-width="7" fill="none" stroke-linejoin="round" opacity=".35"/>`;
+    }
+    g.insertAdjacentHTML('beforeend', h);
+    snd('crack', .45, 1.5 - n * .05) || tone(900 - n * 60, .07, 'square', .05);
+    shakeHUD && shakeHUD();
+  };
+  wave(3, 26); setTimeout(() => wave(5, 46), 420); setTimeout(() => wave(8, 68), 850); setTimeout(() => wave(10, 92), 1200);
+  setTimeout(() => el.remove(), 1700);
+}
+/* el Gran Garabato se va de ahí */
+function bossFlee() {
+  const fb = $('#fbossS'); if (!fb) return;
+  fb.hidden = false;
+  const sv = fb.querySelector('svg'); const say = $('#fsay');
+  if (say) { say.hidden = false; say.textContent = '¡Nooo! ¡Me voy, pero vuelvo más fuerte!'; }
+  if (sv) sv.classList.add('bflee');
+  snd('boom_small', .5, .7) || tone(180, .5, 'sawtooth', .07);
+  for (let i = 0; i < 10; i++) setTimeout(() => { try { puff(BOSS_SPOT.x + (Math.random() - .5) * 220, BOSS_SPOT.y - Math.random() * 220); } catch (e) { } }, i * 110);
+  setTimeout(() => { if (say) say.hidden = true; if (sv) sv.classList.remove('bflee'); fb.hidden = true; }, 2200);
 }
 function glassRepair() {
   S.glassBroken = false; save(); glassSet(true); gatesRefresh();
@@ -6997,6 +7107,67 @@ function drumStart(b) {
   }; tick();
 }
 function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelectorAll('.dcell.now').forEach(c => c.classList.remove('now')); }
+window.__obj = () => ({ BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MAPS.world.plates, PROPS: (typeof PROPS !== 'undefined' ? PROPS : []) });
+
+/* ===== Puertas del camino: hay que hacer ejercicios y vencer a los malos para seguir ===== */
+if (!S.pasos) S.pasos = {};
+const PASOS = [
+  { id: 'p1', x: 1540, ej: { gi: 0, n: 10 } },
+  { id: 'p2', x: 2060, mb: 'seq' },
+  { id: 'p3', x: 2770, ej: { gi: 1, n: 10 }, mb: 'clas' },
+  { id: 'p4', x: 2940, mb: 'ana' },
+  { id: 'p5', x: 3900, ej: { gi: 3, n: 10 } },
+  { id: 'p6', x: 4300, mb: 'odd' },
+  { id: 'p7', x: 4600, mb: 'maze' },
+];
+const pasoDone = (p) => !!S.pasos[p.id];
+function pasoOk(p) {
+  if (pasoDone(p)) return true;
+  if (p.mb && !(S.mb && S.mb[p.mb])) return false;
+  if (p.ej && doneSet(GAMES[p.ej.gi].id).size < p.ej.n) return false;
+  return true;
+}
+function pasoWhat(p) {
+  if (p.mb && !(S.mb && S.mb[p.mb])) return `Primero tienes que vencer a ${BINFO[p.mb].name}`;
+  if (p.ej) { const d = doneSet(GAMES[p.ej.gi].id).size; return `Necesitas ${p.ej.n} niveles de ${GAMES[p.ej.gi].name}. Llevas ${d}`; }
+  return 'Aún no puedes pasar';
+}
+function pasosMount() {
+  if (MAP !== 'world' || !elWorld) return;
+  let L = document.createElement('div'); L.id = 'pasosL'; elWorld.appendChild(L);
+  PASOS.forEach(p => {
+    const ok = pasoOk(p);
+    const d = document.createElement('div'); d.className = 'spr paso' + (ok ? ' open' : '');
+    d.id = 'paso-' + p.id; d.style.transform = `translate(${p.x}px, 0px)`;
+    d.innerHTML = `<div class="pbeam"></div><div class="plock">${p.mb ? '⚔️' : '🧠'}</div><div class="ptag">${p.mb ? BINFO[p.mb].name : GAMES[p.ej.gi].name + ' · ' + p.ej.n}</div>`;
+    L.appendChild(d);
+  });
+}
+function pasoRefresh(p) { const e = $('#paso-' + p.id); if (e) e.classList.toggle('open', pasoOk(p)); }
+let pasoT = 0;
+function pasosFrame() {
+  if (MAP !== 'world' || !elWorld || P.grav < 0 || P.y < -420) return;
+  for (const p of PASOS) {
+    if (pasoOk(p)) {
+      if (!pasoDone(p)) { S.pasos[p.id] = 1; save(); pasoRefresh(p); pasoOpenFx(p); }
+      continue;
+    }
+    if (P.x > p.x - 54 && P.x < p.x + 10) {
+      P.x = p.x - 54; if (P.vx > 0) P.vx = 0;
+      const e = $('#paso-' + p.id); if (e && !e.classList.contains('hit')) { e.classList.add('hit'); setTimeout(() => e.classList.remove('hit'), 300); }
+      if (P.t - pasoT > 2.4) { pasoT = P.t; toast('🚪 ' + pasoWhat(p)); snd('click', .4, .6) || tone(220, .12, 'square', .06); }
+    }
+  }
+}
+function pasoOpenFx(p) {
+  toast('🚪 ¡Se abrió el paso! Ya puedes seguir');
+  snd('magic', .6, 1.3) || tone(880, .2, 'sine', .08);
+  if (!elWorld) return;
+  for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.className = 'spr pbit2'; d.style.transform = `translate(${p.x}px, ${-20 - i * 24}px)`; d.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px'); elWorld.appendChild(d); setTimeout(() => d.remove(), 900); }
+}
+const _bwP = buildWorld; buildWorld = function () { _bwP(); pasosMount(); };
+const _w3TP = w3Triggers; w3Triggers = function (g) { _w3TP(g); pasosFrame(); };
+window.__pasos = () => ({ PASOS, pasoOk });
 
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
