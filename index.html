@@ -2836,7 +2836,8 @@ function showLevelGrid() {
 }
 function playLevel(lv, variant = 0) {
   const { gi, upside } = actCtx, g = GAMES[gi];
-  const Pz = g.gen(lv, rng(seedFor(gi, lv) + variant * 7919), FIGS);
+  S.psalt = ((S.psalt || 0) + 1) % 100000; save();
+  const Pz = g.gen(lv, rng(seedFor(gi, lv) + variant * 7919 + S.psalt * 7717), FIGS);
   const m = openModal(`<div class="act ${upside ? 'upside' : ''}">
     <header class="bar"><button class="back" aria-label="Volver a niveles">${backIcon}</button><h1>${g.name}</h1><span class="tries" id="tries"></span><span class="pill">Nivel ${lv}</span></header>
     <div class="tip">${pencil}<span>${g.tip}</span></div><div class="stage" id="stage"></div>${watchersSVG()}</div>`, 'full');
@@ -3587,7 +3588,7 @@ function openBT(i) {
     later(f, ms) { setTimeout(() => { if (BTC === C && !C.solved) f(); }, ms); },
   };
   C.max = P0.opt ? 1 : 3;
-  const run = () => { C.strikes = 0; btTries(); svg.innerHTML = ''; C.items = []; C.solved = false; $('#bth', m).textContent = ''; const b = $('#btm', m); b.hidden = true; b.classList.remove('ok'); C.q(P0.q); P0.make(C); };
+  const run = () => { C.strikes = 0; btTries(); svg.innerHTML = ''; C.items = []; C.solved = false; $('#bth', m).textContent = ''; const b = $('#btm', m); b.hidden = true; b.classList.remove('ok'); C.q(typeof P0.q === 'function' ? P0.q() : P0.q); P0.make(C); };
   $('#bx', m).onclick = () => { BTC = null; closeModal(); };
   $('#brs', m).onclick = () => { sfx.tap(); run(); };
   $('#bh', m).onclick = () => { sfx.tap(); $('#bth', m).textContent = P0.h; };
@@ -3613,10 +3614,23 @@ function btReward(i) {
 }
 
 /* ---------- los 20 acertijos ---------- */
-const optCards = (C, list, ok, okMsg) => list.forEach(([inner, lab], k) => C.add(ART2.card(inner, lab), 130 + k * (540 / Math.max(1, list.length - 1)), 230, { tap: () => k === ok ? C.win(okMsg) : C.no('Mmm… no') }));
+const optCards = (C, list, ok, okMsg) => {
+  const idx = list.map((_, i) => i).sort(() => Math.random() - .5), arr = idx.map(i => list[i]), ok2 = idx.indexOf(ok);
+  arr.forEach(([inner, lab], k) => C.add(ART2.card(inner, lab), 130 + k * (540 / Math.max(1, arr.length - 1)), 230, { tap: () => k === ok2 ? C.win(okMsg) : C.no('Mmm… no') }));
+};
+const BTNUM = { big: true };
 const BTP = [
-  { opt: true, q: 'Toca el número <b>más grande</b>', h: 'No hablamos del valor… mira el tamaño.', make(C) {
-    [[50, 150, 120, 70], [99, 650, 110, 70], [12, 640, 360, 60], [3, 340, 260, 300]].forEach(([n, x, y, s]) => C.add(ART2.num(n, s), x, y, { tap: () => n === 3 ? C.win('¡Es el más grande de tamaño!') : C.no(n === 99 ? 'Tiene el mayor valor… pero no es el más grande' : 'Ese es pequeñito') }));
+  { opt: true, q: () => { BTNUM.big = Math.random() < .5; return `Toca el número <b>más ${BTNUM.big ? 'grande' : 'pequeño'}</b>`; }, h: 'No hablamos del valor… mira el tamaño de cada número.', make(C) {
+    const spots = [[150, 120], [650, 110], [640, 360], [340, 260]].sort(() => Math.random() - .5);
+    const nums = [3, 12, 50, 99].sort(() => Math.random() - .5);
+    const sizes = BTNUM.big ? [300, 70, 60, 70] : [26, 150, 210, 170];
+    const sz = sizes.slice(); // el objetivo es el primero de la lista
+    const list = nums.map((n, k) => ({ n, x: spots[k][0], y: spots[k][1], s: sz[k] }));
+    const target = BTNUM.big ? list.reduce((a, b) => b.s > a.s ? b : a) : list.reduce((a, b) => b.s < a.s ? b : a);
+    const valMax = list.reduce((a, b) => b.n > a.n ? b : a), valMin = list.reduce((a, b) => b.n < a.n ? b : a);
+    list.forEach((o) => C.add(ART2.num(o.n, o.s), o.x, o.y, { tap: () => o === target
+      ? C.win(BTNUM.big ? '¡Ese es el más grande de tamaño!' : '¡Ese es el más pequeñito de tamaño!')
+      : C.no(o === (BTNUM.big ? valMax : valMin) ? 'Ese tiene el ' + (BTNUM.big ? 'mayor' : 'menor') + ' valor… pero mira el TAMAÑO' : 'Mira bien el tamaño de las letras') }));
   } },
   { q: 'Ayuda al pato a llegar al agua', h: 'El pato no se mueve… ¿y si el agua va hacia él?', make(C) {
     C.bg(`<rect width="800" height="460" fill="#e9f5e1"/>`);
