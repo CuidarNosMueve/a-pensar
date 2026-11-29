@@ -765,7 +765,10 @@ body.arena #daily,body.arena #bact,body.arena #crychip,body.arena #toolchip{disp
 .snz{position:absolute;width:16px;height:16px;border-radius:50%;background:#bfe3f2;border:2px solid #2b1d16;animation:snzA .9s forwards}@keyframes snzA{to{transform:translate(60px,-20px) scale(.2);opacity:0}}
 .note{position:absolute;font-size:34px;color:#5b2a6e;animation:noteA 1.4s forwards}@keyframes noteA{to{transform:translateY(-90px) rotate(20deg);opacity:0}}
 .dance .pupsvg{animation:danceA .45s ease-in-out infinite;transform-origin:50% 90%}@keyframes danceA{25%{transform:rotate(-10deg) translateY(-6px)}75%{transform:rotate(10deg) translateY(-6px)}}
-.sleepz .pupsvg{transform:rotate(-8deg);transform-origin:50% 95%}
+.sleepz .pupsvg{transform:translate(0,14px) rotate(-90deg);transform-origin:50% 96%;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.sleepz .eyes{display:none}.sleepz .eyc{display:inline}
+.sleepz .pupsvg .pup{animation:slbreath 2.6s ease-in-out infinite}
+@keyframes slbreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .zz2{position:absolute;font-family:"Archivo Black";font-size:30px;color:#fbf8f1;-webkit-text-stroke:2px #2b1d16;animation:noteA 1.5s forwards}
 .catsock{position:absolute;left:10px;top:-60px;font-size:26px}
 .plane,.bird,.cat,.peel{z-index:6}
@@ -1157,6 +1160,54 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pclv button{font-size:clamp(10px,1.3vw,14px)}
 .pcwi svg{max-width:clamp(70px,12vw,150px);height:auto}
 
+/* El Robot */
+.rb{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rbgrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(420px,70vw);aspect-ratio:1;background:#fffdf2;border:5px solid #2b1d16;border-radius:14px;overflow:hidden}
+.rbc{border:1px solid #e3d9c8;display:grid;place-items:center;font-size:clamp(14px,3.4vw,26px)}
+.rbc.wall{background:#6b5a4a}
+.rbkid{position:absolute;display:grid;place-items:center;font-size:clamp(16px,4vw,30px);transition:left .22s,top .22s}
+.rbkid.hop{animation:rbhop .3s}
+@keyframes rbhop{50%{transform:translateY(-16%) scale(1.1)}}
+.rbprog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rbs{width:clamp(34px,6vw,48px);height:clamp(34px,6vw,48px);display:grid;place-items:center;background:#fffdf7;border:3px solid #2b1d16;border-radius:10px;font-size:clamp(16px,3vw,24px)}
+.rbs.q{background:#ffe9a8;color:#c0392b;font-family:"Archivo Black"}
+.rbopts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rbo{font-size:clamp(20px,4vw,32px);display:grid;place-items:center}
+.rbmini{display:grid;grid-template-columns:repeat(var(--n),1fr);width:clamp(54px,9vw,78px);aspect-ratio:1;gap:1px}
+.rbmini i{background:#efe7d8;border-radius:2px}
+.rbmini i.w{background:#6b5a4a}
+.rbmini i.on{background:#e5483a}
+
+/* Programar */
+.pg{display:flex;flex-direction:column;gap:8px;width:100%}
+.pggoal{font-family:"Archivo Black";font-size:clamp(14px,2.2vw,19px);color:#5b2a6e;text-align:center;margin:0}
+.pgmain{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.pggrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(360px,52vw);aspect-ratio:1;background:#eaf7e6;border:5px solid #2b1d16;border-radius:14px;overflow:hidden}
+.pgc{border:1px solid #cfe3c8;display:grid;place-items:center;font-size:clamp(13px,3vw,24px)}
+.pgc.wall{background:#6b5a4a}
+.pgkid{position:absolute;display:grid;place-items:center;transition:left .2s,top .2s}
+.pgkb{font-size:clamp(16px,3.6vw,28px);position:relative;transition:transform .2s}
+.pgkb i{position:absolute;left:50%;top:-30%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid #c0392b}
+.pgside{display:flex;flex-direction:column;gap:8px;min-width:min(330px,88vw)}
+.pgpal{display:flex;flex-wrap:wrap;gap:6px}
+.pgb{display:flex;flex-direction:column;align-items:center;background:#fffdf7;border:3px solid #2b1d16;border-radius:12px;padding:6px 8px;min-width:62px}
+.pgb span{font-size:20px}.pgb small{font-size:10px;font-weight:900;color:#6b5a4a}
+.pgb.lp{background:#ffe9a8}
+.pgrow{background:#fffdf2;border:3px dashed #c9bfae;border-radius:12px;padding:6px 8px}
+.pgrow.lp{border-color:#e0b43c;background:#fffaea}
+.pgrow b{font-size:13px;color:#6b5a4a}
+.pgslots{display:flex;flex-wrap:wrap;gap:4px;min-height:38px;align-items:center}
+.pgs{width:34px;height:34px;border-radius:9px;border:2px solid #2b1d16;background:#fff;font-size:17px}
+.pgempty{font-size:12px;color:#a89b8a;font-style:normal}
+.pgbtns{display:flex;gap:8px}
+.pgmsg{font-weight:900;color:#2aa58c;min-height:20px;margin:0;font-size:14px}
+.pgmsg.bad{color:#c0392b}
+.pg{background:#fffdf7;border:4px solid #2b1d16;border-radius:18px;padding:10px 12px;max-width:min(980px,96vw);margin:0 auto}
+.pggoal{color:#c0392b}
+.pgb span{line-height:1}
+.pgb[data-c="L"] span,.pgb[data-c="R"] span{font-size:26px;color:#2b4a63;font-weight:900}
+.rb{background:#fffdf7;border:4px solid #2b1d16;border-radius:18px;padding:12px;max-width:min(680px,94vw);margin:0 auto}
+
 </style>
 </head>
 <body>
@@ -1536,7 +1587,7 @@ function genOdd(L, R) {
 
 /* ============ 5. LABERINTO ============ */
 function genMaze(L, R) {
-  const cols = Math.min(4 + Math.floor((L - 1) / 4), 16), rows = cols;
+  const cols = Math.min(5 + Math.floor((L - 1) / 2), 20), rows = cols;
   const W = Array.from({ length: cols * rows }, () => ({ N: 1, S: 1, E: 1, W: 1 }));
   const id = (c, r) => r * cols + c;
   const seen = new Set([0]); const st = [[0, 0]];
@@ -1763,6 +1814,63 @@ function genDeduc(L, R) {
   return { grid, n, sol, clues: R.shuffle(clues) };
 }
 
+
+/* ===== El Robot: secuencias de instrucciones (sección nueva) ===== */
+const ROB_D = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+function robSim(P0, prog) {
+  let x = P0.start[0], y = P0.start[1];
+  for (const m of prog) {
+    const d = ROB_D[m]; if (!d) continue;
+    const nx = x + d[0], ny = y + d[1];
+    if (nx < 0 || ny < 0 || nx >= P0.n || ny >= P0.n) continue;
+    if (P0.walls.some(w => w[0] === nx && w[1] === ny)) continue;
+    x = nx; y = ny;
+  }
+  return [x, y];
+}
+function genRobot(L, R) {
+  const n = L <= 5 ? 3 : L <= 14 ? 4 : L <= 28 ? 5 : 6;
+  const steps = Math.min(9, 3 + Math.floor(L / 6));
+  const nw = L >= 10 ? Math.min(5, Math.floor((L - 6) / 8)) : 0;
+  const askEnd = L >= 16 && R() < .35;
+  for (let tries = 0; tries < 60; tries++) {
+    const walls = [];
+    const P0 = { n, walls, start: [R.int(n), R.int(n)] };
+    for (let i = 0; i < nw; i++) { const w = [R.int(n), R.int(n)]; if (w[0] === P0.start[0] && w[1] === P0.start[1]) continue; if (!walls.some(q => q[0] === w[0] && q[1] === w[1])) walls.push(w); }
+    // camino al azar
+    const prog = []; let x = P0.start[0], y = P0.start[1]; const seen = [[x, y]];
+    for (let i = 0; i < steps; i++) {
+      const opts = R.shuffle(['U', 'D', 'L', 'R']).filter(m => {
+        const d = ROB_D[m], nx = x + d[0], ny = y + d[1];
+        return nx >= 0 && ny >= 0 && nx < n && ny < n && !walls.some(w => w[0] === nx && w[1] === ny) && !seen.some(q => q[0] === nx && q[1] === ny);
+      });
+      if (!opts.length) break;
+      const m = opts[0], d = ROB_D[m]; x += d[0]; y += d[1]; seen.push([x, y]); prog.push(m);
+    }
+    if (prog.length < Math.max(3, steps - 2)) continue;
+    const goal = [x, y];
+    if (goal[0] === P0.start[0] && goal[1] === P0.start[1]) continue;
+    P0.goal = goal; P0.prog = prog;
+    if (askEnd) {
+      const cells = [];
+      for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (!(xx === goal[0] && yy === goal[1]) && !walls.some(w => w[0] === xx && w[1] === yy)) cells.push([xx, yy]);
+      const near = R.shuffle(cells.filter(c => Math.abs(c[0] - goal[0]) + Math.abs(c[1] - goal[1]) <= 2));
+      const far = R.shuffle(cells);
+      const distr = [...near, ...far].filter((c, i, a) => a.findIndex(q => q[0] === c[0] && q[1] === c[1]) === i).slice(0, 3);
+      if (distr.length < 3) continue;
+      const opts = R.shuffle([goal, ...distr]);
+      return { kind: 'llega', n, walls, start: P0.start, goal, prog, opts, correct: opts.findIndex(o => o[0] === goal[0] && o[1] === goal[1]) };
+    }
+    const miss = R.int(prog.length);
+    const cand = ['U', 'D', 'L', 'R'];
+    const ok = cand.filter(m => { const pr = prog.slice(); pr[miss] = m; const e = robSim(P0, pr); return e[0] === goal[0] && e[1] === goal[1]; });
+    if (ok.length !== 1) continue;
+    const opts = R.shuffle(cand.slice());
+    return { kind: 'falta', n, walls, start: P0.start, goal, prog, miss, opts, correct: opts.indexOf(prog[miss]) };
+  }
+  // respaldo sencillo
+  return { kind: 'falta', n: 3, walls: [], start: [0, 0], goal: [2, 0], prog: ['R', 'R'], miss: 1, opts: ['R', 'U', 'D', 'L'], correct: 0 };
+}
 const GAMES = [
   { id: 'seq', name: 'Secuencias', gen: genSeq, tip: '¿Qué sigue?' },
   { id: 'clas', name: 'Clasificación', gen: genClas, tip: 'Toca todos los que cumplen' },
@@ -1773,10 +1881,12 @@ const GAMES = [
   { id: 'tan', name: 'Tangram', gen: genTangram, tip: 'Arrastra las piezas · toca para girar' },
   { id: 'eq', name: 'Acertijos', gen: genRiddle, tip: '¿Cuánto vale?' },
   { id: 'ded', name: 'Deducción', gen: genDeduc, tip: 'Usa las pistas' },
+  { id: 'rob', name: 'El Robot', gen: genRobot, tip: 'Lee las flechas: ¿cuál falta para llegar a la estrella?' },
+  { id: 'prog', name: 'Programar', gen: (...a) => genProg(...a), tip: 'Arma el programa con los botones y dale Ejecutar' },
 ];
 const seedFor = (gi, L) => 7919 * (gi + 1) + 104729 * L;
 
-if (false) module.exports = { GAMES, rng, seedFor, drawItem, itemKey, ruleTest, inPoly, tgOrient, TG_CANON, perms, solveCount };
+if (false) module.exports = { GAMES, rng, seedFor, genRobot, robSim, drawItem, itemKey, ruleTest, inPoly, tgOrient, TG_CANON, perms, solveCount };
 
 window.TANGRAM_FIGS = [{"L1":[[1,2],[3,2],[1,4]],"L2":[[3,2],[3,4],[1,4]],"M":[[1,2],[3,2],[2,1]],"Q":[[3,3],[4,3],[4,4],[3,4]],"S1":[[3,2],[3,3],[4,3]],"S2":[[0,4],[1,4],[1,3]],"P":[[2,0],[2,1],[3,2],[3,1]]},{"L1":[[2,0],[4,2],[2,2]],"L2":[[2,2],[4,2],[2,4]],"Q":[[1,1.5],[2,1.5],[2,2.5],[1,2.5]],"M":[[0,1],[0,3],[1,2]],"S1":[[2,0],[3,0],[3,1]],"P":[[3,0],[4,1],[4,2],[3,1]],"S2":[[3,3],[4,2],[4,3]]},{"L1":[[0,4],[2,4],[2,6]],"L2":[[2,4],[4,4],[2,6]],"Q":[[2,3],[3,3],[3,4],[2,4]],"S1":[[2,2],[2,3],[3,3]],"M":[[2,2],[2,4],[1,3]],"P":[[2,1],[2,2],[3,1],[3,0]],"S2":[[0,4],[0,5],[1,5]]},{"S2":[[1,2.5],[1,3.5],[0,2.5]],"S1":[[1.0,2.5],[2.0,2.5],[1.0,3.5]],"Q":[[2.0,1.5],[1.0,1.5],[1.0,2.5],[2.0,2.5]],"L1":[[2.0,1.0],[4.0,1.0],[2.0,3.0]],"P":[[2.0,1.0],[3.0,1.0],[4.0,0.0],[3.0,0.0]],"M":[[0.5,0.5],[2.5,0.5],[1.5,1.5]],"L2":[[4.0,3.0],[4.0,1.0],[2.0,3.0]]},{"S1":[[2.5,0],[2.5,1],[1.5,0]],"S2":[[1.5,1.0],[1.5,0.0],[2.5,1.0]],"L2":[[2.5,1.0],[0.5,1.0],[2.5,3.0]],"P":[[1.0,2.5],[1.0,1.5],[0.0,0.5],[0.0,1.5]],"L1":[[2.5,2.5],[4.5,2.5],[2.5,0.5]],"M":[[3.0,3.5],[1.0,3.5],[2.0,2.5]],"Q":[[0.5,0.0],[0.5,1.0],[1.5,1.0],[1.5,0.0]]},{"S2":[[3.5,3.5],[2.5,3.5],[3.5,2.5]],"L2":[[2.0,2.0],[2.0,4.0],[4.0,2.0]],"Q":[[3.0,1.0],[3.0,2.0],[2.0,2.0],[2.0,1.0]],"S1":[[2.0,1.0],[3.0,1.0],[2.0,0.0]],"L1":[[2.0,2.0],[2.0,0.0],[0.0,2.0]],"M":[[3.0,0.0],[3.0,2.0],[4.0,1.0]],"P":[[1.0,4.0],[1.0,3.0],[2.0,2.0],[2.0,3.0]]},{"L2":[[1.0,2.5],[1.0,0.5],[3.0,2.5]],"S1":[[1.0,1.5],[0.0,1.5],[1.0,2.5]],"M":[[4.0,1.5],[2.0,1.5],[3.0,2.5]],"P":[[4.0,1.5],[3.0,1.5],[2.0,0.5],[3.0,0.5]],"L1":[[0.0,2.5],[0.0,4.5],[2.0,2.5]],"S2":[[1.5,1.0],[2.5,1.0],[1.5,0.0]],"Q":[[2.0,2.5],[2.0,3.5],[3.0,3.5],[3.0,2.5]]},{"M":[[1,1.0],[1,3.0],[0,2.0]],"Q":[[1.0,1.5],[1.0,2.5],[2.0,2.5],[2.0,1.5]],"S1":[[1.0,1.5],[1.0,0.5],[2.0,1.5]],"L2":[[2.0,1.0],[2.0,3.0],[4.0,1.0]],"S2":[[2.0,2.5],[1.0,2.5],[2.0,3.5]],"L1":[[1.0,4.5],[1.0,2.5],[3.0,4.5]],"P":[[4.0,1.0],[3.0,1.0],[2.0,0.0],[3.0,0.0]]},{"L1":[[3.0,2.5],[1.0,2.5],[3.0,0.5]],"L2":[[2.5,2.5],[2.5,4.5],[0.5,2.5]],"S2":[[0.0,3.0],[1.0,3.0],[0.0,2.0]],"Q":[[3.0,1.0],[4.0,1.0],[4.0,2.0],[3.0,2.0]],"P":[[3.5,0.0],[2.5,0.0],[1.5,1.0],[2.5,1.0]],"S1":[[1.5,1.0],[2.5,1.0],[1.5,2.0]],"M":[[0.5,4.5],[2.5,4.5],[1.5,3.5]]},{"S2":[[1,2.5],[0,2.5],[1,1.5]],"L1":[[1.0,2.5],[3.0,2.5],[1.0,0.5]],"Q":[[1.0,0.5],[1.0,1.5],[0.0,1.5],[0.0,0.5]],"S1":[[1.5,2.5],[2.5,2.5],[1.5,3.5]],"P":[[1.5,4.5],[1.5,3.5],[2.5,2.5],[2.5,3.5]],"L2":[[2.5,0.0],[0.5,0.0],[2.5,2.0]],"M":[[3.0,5.0],[3.0,3.0],[2.0,4.0]]},{"S1":[[2.0,2.0],[3.0,2.0],[2.0,3.0]],"Q":[[3.0,2.0],[3.0,1.0],[2.0,1.0],[2.0,2.0]],"L2":[[2.0,0.0],[0.0,0.0],[2.0,2.0]],"S2":[[3.0,1.0],[3.0,0.0],[2.0,1.0]],"P":[[1.0,4.0],[1.0,3.0],[2.0,2.0],[2.0,3.0]],"L1":[[3.0,4.0],[3.0,2.0],[1.0,4.0]],"M":[[0.5,1.5],[0.5,3.5],[1.5,2.5]]},{"S1":[[1.0,2.0],[1.0,1.0],[2.0,2.0]],"M":[[3.0,1.0],[1.0,1.0],[2.0,2.0]],"S2":[[1.0,1.0],[0.0,1.0],[1.0,2.0]],"Q":[[1.0,1.0],[1.0,0.0],[0.0,0.0],[0.0,1.0]],"L2":[[3.0,3.0],[1.0,3.0],[3.0,1.0]],"P":[[2.5,3.0],[1.5,3.0],[0.5,4.0],[1.5,4.0]],"L1":[[0.0,2.0],[2.0,2.0],[0.0,4.0]]},{"L2":[[3.5,1.0],[3.5,3.0],[1.5,1.0]],"P":[[2.5,2.0],[1.5,2.0],[0.5,1.0],[1.5,1.0]],"Q":[[3.5,2.5],[3.5,1.5],[4.5,1.5],[4.5,2.5]],"L1":[[1.0,3.5],[1.0,1.5],[3.0,3.5]],"M":[[2.5,1.0],[4.5,1.0],[3.5,0.0]],"S1":[[1.5,1.0],[1.5,0.0],[2.5,1.0]],"S2":[[1.0,2.5],[0.0,2.5],[1.0,3.5]]},{"M":[[0.5,1.0],[2.5,1.0],[1.5,2.0]],"S1":[[0.5,2.0],[1.5,2.0],[0.5,1.0]],"L1":[[2.5,2.0],[0.5,2.0],[2.5,4.0]],"S2":[[2.0,1.0],[2.0,0.0],[1.0,1.0]],"P":[[1.0,3.5],[1.0,2.5],[0.0,1.5],[0.0,2.5]],"L2":[[3.5,2.0],[3.5,0.0],[1.5,2.0]],"Q":[[3.5,2.0],[2.5,2.0],[2.5,3.0],[3.5,3.0]]},{"L1":[[1.0,2],[1.0,0],[3.0,2]],"S2":[[1.0,0.0],[1.0,1.0],[0.0,0.0]],"Q":[[0.0,2.0],[0.0,1.0],[1.0,1.0],[1.0,2.0]],"L2":[[1.0,2.0],[1.0,4.0],[3.0,2.0]],"S1":[[1.0,2.5],[0.0,2.5],[1.0,3.5]],"M":[[1.5,3.5],[3.5,3.5],[2.5,2.5]],"P":[[4.0,2.0],[3.0,2.0],[2.0,1.0],[3.0,1.0]]},{"L1":[[2.0,3.5],[2.0,1.5],[4.0,3.5]],"S2":[[2.0,2.0],[2.0,3.0],[1.0,2.0]],"S1":[[3.0,1.5],[2.0,1.5],[3.0,2.5]],"Q":[[3.0,1.5],[3.0,0.5],[2.0,0.5],[2.0,1.5]],"L2":[[0.0,3.0],[2.0,3.0],[0.0,1.0]],"M":[[1.0,2.0],[1.0,0.0],[0.0,1.0]],"P":[[4.0,3.5],[4.0,2.5],[3.0,1.5],[3.0,2.5]]},{"S2":[[2.0,3.5],[2.0,4.5],[1.0,3.5]],"L1":[[2.5,3.5],[2.5,1.5],[0.5,3.5]],"M":[[1.0,1.0],[1.0,3.0],[2.0,2.0]],"Q":[[3.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]],"P":[[0.0,3.0],[0.0,2.0],[1.0,1.0],[1.0,2.0]],"S1":[[2.0,1.0],[3.0,1.0],[2.0,2.0]],"L2":[[0.0,0.0],[0.0,2.0],[2.0,0.0]]},{"Q":[[3.0,1.0],[3.0,2.0],[2.0,2.0],[2.0,1.0]],"S1":[[2.0,2.0],[3.0,2.0],[2.0,3.0]],"M":[[2.0,3.0],[4.0,3.0],[3.0,2.0]],"P":[[2.0,1.0],[3.0,1.0],[4.0,0.0],[3.0,0.0]],"L2":[[2.0,0.5],[0.0,0.5],[2.0,2.5]],"L1":[[0.0,2.5],[0.0,0.5],[2.0,2.5]],"S2":[[3.5,3.0],[3.5,4.0],[2.5,3.0]]},{"L2":[[1.0,2.5],[1.0,0.5],[3.0,2.5]],"S1":[[2.0,2.5],[1.0,2.5],[2.0,3.5]],"M":[[1.0,0.0],[1.0,2.0],[0.0,1.0]],"P":[[2.5,1.0],[2.5,2.0],[3.5,3.0],[3.5,2.0]],"L1":[[4.5,1.0],[4.5,3.0],[2.5,1.0]],"S2":[[2.5,1.0],[2.5,0.0],[3.5,1.0]],"Q":[[2.0,2.5],[3.0,2.5],[3.0,3.5],[2.0,3.5]]},{"P":[[0.5,0.5],[1.5,0.5],[2.5,1.5],[1.5,1.5]],"S1":[[2.0,0.0],[2.0,1.0],[1.0,0.0]],"L1":[[3.5,1.5],[3.5,3.5],[1.5,1.5]],"M":[[0.5,0.5],[0.5,2.5],[1.5,1.5]],"S2":[[1.0,3.0],[0.0,3.0],[1.0,2.0]],"Q":[[3.5,1.5],[4.5,1.5],[4.5,2.5],[3.5,2.5]],"L2":[[1.5,3.5],[1.5,1.5],[3.5,3.5]]},{"P":[[1.5,1.0],[2.5,1.0],[3.5,2.0],[2.5,2.0]],"L1":[[4.0,2.0],[4.0,4.0],[2.0,2.0]],"Q":[[2.5,1.0],[2.5,0.0],[1.5,0.0],[1.5,1.0]],"S2":[[1.5,2.5],[2.5,2.5],[1.5,1.5]],"S1":[[2.5,3.5],[2.5,2.5],[3.5,3.5]],"M":[[2.0,1.5],[0.0,1.5],[1.0,0.5]],"L2":[[0.5,2.5],[0.5,4.5],[2.5,2.5]]},{"L1":[[2,1.0],[2,3.0],[0,1.0]],"S1":[[1.0,3.0],[2.0,3.0],[1.0,2.0]],"Q":[[0.5,0.0],[1.5,0.0],[1.5,1.0],[0.5,1.0]],"M":[[0.5,3.0],[2.5,3.0],[1.5,4.0]],"L2":[[0.0,4.5],[0.0,2.5],[2.0,4.5]],"P":[[1.5,4.0],[2.5,4.0],[3.5,3.0],[2.5,3.0]],"S2":[[3.5,3.0],[2.5,3.0],[3.5,2.0]]},{"S1":[[2.0,1.5],[3.0,1.5],[2.0,2.5]],"L1":[[2.0,3.0],[2.0,1.0],[0.0,3.0]],"P":[[2.0,2.5],[3.0,2.5],[4.0,1.5],[3.0,1.5]],"S2":[[2.0,3.0],[2.0,4.0],[1.0,3.0]],"Q":[[3.0,3.5],[3.0,2.5],[2.0,2.5],[2.0,3.5]],"M":[[4.0,3.5],[4.0,1.5],[3.0,2.5]],"L2":[[1.0,0.0],[1.0,2.0],[3.0,0.0]]},{"S2":[[3.5,3.5],[3.5,2.5],[4.5,3.5]],"Q":[[3.5,2.5],[2.5,2.5],[2.5,3.5],[3.5,3.5]],"P":[[3.5,1.5],[3.5,2.5],[4.5,3.5],[4.5,2.5]],"L2":[[4.0,0.0],[4.0,2.0],[2.0,0.0]],"S1":[[3.5,2.5],[3.5,1.5],[2.5,2.5]],"M":[[2.0,2.0],[2.0,0.0],[3.0,1.0]],"L1":[[2.0,2.5],[0.0,2.5],[2.0,0.5]]},{"L2":[[3.0,2.0],[3.0,4.0],[1.0,2.0]],"S1":[[1.5,3.5],[2.5,3.5],[1.5,2.5]],"Q":[[2.0,1.0],[2.0,2.0],[3.0,2.0],[3.0,1.0]],"M":[[3.0,2.5],[3.0,0.5],[4.0,1.5]],"S2":[[2.5,3.5],[1.5,3.5],[2.5,4.5]],"P":[[0.0,1.0],[1.0,1.0],[2.0,2.0],[1.0,2.0]],"L1":[[2.0,0.0],[2.0,2.0],[0.0,0.0]]},{"M":[[4.0,1.5],[2.0,1.5],[3.0,0.5]],"L1":[[1.0,1.5],[3.0,1.5],[1.0,3.5]],"P":[[3.5,2.0],[2.5,2.0],[1.5,3.0],[2.5,3.0]],"Q":[[0.0,3.5],[0.0,2.5],[1.0,2.5],[1.0,3.5]],"S1":[[2.0,1.5],[1.0,1.5],[2.0,0.5]],"L2":[[4.5,3.0],[4.5,1.0],[2.5,3.0]],"S2":[[1.5,0.0],[2.5,0.0],[1.5,1.0]]},{"L2":[[2.5,1.5],[2.5,3.5],[0.5,1.5]],"S1":[[2.5,2.0],[2.5,3.0],[3.5,2.0]],"P":[[0.0,2.0],[1.0,2.0],[2.0,3.0],[1.0,3.0]],"S2":[[2.0,1.5],[2.0,0.5],[1.0,1.5]],"L1":[[2.0,3.0],[2.0,5.0],[0.0,3.0]],"Q":[[3.0,3.5],[2.0,3.5],[2.0,4.5],[3.0,4.5]],"M":[[0.5,0.0],[2.5,0.0],[1.5,1.0]]},{"S2":[[3.5,1],[2.5,1],[3.5,0]],"M":[[4.5,1.0],[2.5,1.0],[3.5,2.0]],"S1":[[2.0,0.5],[2.0,1.5],[3.0,0.5]],"L1":[[2.0,0.0],[0.0,0.0],[2.0,2.0]],"L2":[[1.0,3.0],[3.0,3.0],[1.0,1.0]],"P":[[1.0,2.0],[1.0,3.0],[0.0,4.0],[0.0,3.0]],"Q":[[0.0,1.0],[0.0,2.0],[1.0,2.0],[1.0,1.0]]},{"S1":[[3.5,3.0],[2.5,3.0],[3.5,2.0]],"S2":[[2.5,3.0],[2.5,4.0],[3.5,3.0]],"P":[[2.0,3.5],[2.0,2.5],[3.0,1.5],[3.0,2.5]],"L2":[[5.0,3.5],[5.0,1.5],[3.0,3.5]],"M":[[2.5,2.0],[2.5,0.0],[3.5,1.0]],"Q":[[2.5,0.5],[2.5,1.5],[1.5,1.5],[1.5,0.5]],"L1":[[2.0,2.0],[2.0,4.0],[0.0,2.0]]},{"S1":[[1.0,3.0],[1.0,2.0],[2.0,3.0]],"P":[[2.0,3.0],[1.0,3.0],[0.0,4.0],[1.0,4.0]],"L1":[[2.5,4.5],[2.5,2.5],[0.5,4.5]],"L2":[[2.0,1.0],[2.0,3.0],[4.0,1.0]],"Q":[[1.0,2.0],[0.0,2.0],[0.0,3.0],[1.0,3.0]],"M":[[2.0,1.0],[4.0,1.0],[3.0,0.0]],"S2":[[2.0,2.0],[2.0,1.0],[1.0,2.0]]},{"Q":[[4.0,3.0],[4.0,4.0],[3.0,4.0],[3.0,3.0]],"L2":[[2.0,3.0],[2.0,1.0],[4.0,3.0]],"M":[[4.0,2.0],[4.0,4.0],[5.0,3.0]],"L1":[[2.0,2.0],[2.0,0.0],[0.0,2.0]],"P":[[1.0,4.0],[1.0,3.0],[2.0,2.0],[2.0,3.0]],"S2":[[5.0,2.0],[4.0,2.0],[5.0,3.0]],"S1":[[2.0,4.0],[2.0,3.0],[1.0,4.0]]},{"M":[[1,1.0],[1,3.0],[0,2.0]],"S2":[[1.0,2.0],[2.0,2.0],[1.0,1.0]],"L2":[[3.0,2.0],[1.0,2.0],[3.0,4.0]],"L1":[[2.0,0.0],[0.0,0.0],[2.0,2.0]],"Q":[[3.0,2.5],[3.0,3.5],[4.0,3.5],[4.0,2.5]],"P":[[4.0,1.0],[3.0,1.0],[2.0,2.0],[3.0,2.0]],"S1":[[2.0,4.0],[2.0,3.0],[3.0,4.0]]},{"Q":[[2.0,2.5],[2.0,3.5],[1.0,3.5],[1.0,2.5]],"M":[[1.0,4.0],[1.0,2.0],[0.0,3.0]],"S1":[[2.0,2.5],[1.0,2.5],[2.0,1.5]],"S2":[[0.5,1.5],[1.5,1.5],[0.5,2.5]],"L2":[[2.0,2.5],[4.0,2.5],[2.0,0.5]],"P":[[1.5,0.0],[2.5,0.0],[3.5,1.0],[2.5,1.0]],"L1":[[4.5,0.0],[4.5,2.0],[2.5,0.0]]},{"L2":[[2.5,2.5],[2.5,4.5],[0.5,2.5]],"P":[[2.5,2.5],[2.5,3.5],[3.5,4.5],[3.5,3.5]],"Q":[[1.5,1.5],[0.5,1.5],[0.5,2.5],[1.5,2.5]],"S1":[[1.5,1.5],[1.5,0.5],[0.5,1.5]],"S2":[[3.5,2.5],[3.5,3.5],[2.5,2.5]],"L1":[[0.0,0.0],[0.0,2.0],[2.0,0.0]],"M":[[1.0,3.0],[1.0,5.0],[2.0,4.0]]},{"P":[[1.0,3.0],[2.0,3.0],[3.0,4.0],[2.0,4.0]],"L2":[[2.5,3.0],[0.5,3.0],[2.5,1.0]],"L1":[[2.5,2.0],[2.5,0.0],[4.5,2.0]],"Q":[[4.5,3.0],[3.5,3.0],[3.5,2.0],[4.5,2.0]],"M":[[5.0,2.5],[5.0,0.5],[4.0,1.5]],"S2":[[1.0,1.5],[1.0,2.5],[2.0,1.5]],"S1":[[1.0,1.5],[0.0,1.5],[1.0,2.5]]},{"L1":[[1.5,2.5],[3.5,2.5],[1.5,4.5]],"Q":[[2.5,1.5],[2.5,2.5],[1.5,2.5],[1.5,1.5]],"S1":[[1.5,2.5],[1.5,1.5],[0.5,2.5]],"S2":[[1.0,1.0],[2.0,1.0],[1.0,2.0]],"P":[[2.0,4.0],[3.0,4.0],[4.0,3.0],[3.0,3.0]],"M":[[0.0,1.0],[2.0,1.0],[1.0,0.0]],"L2":[[3.5,0.5],[3.5,2.5],[1.5,0.5]]},{"L2":[[2.5,4.0],[0.5,4.0],[2.5,2.0]],"S2":[[1.5,4.0],[1.5,5.0],[2.5,4.0]],"M":[[1.0,3.5],[1.0,1.5],[2.0,2.5]],"P":[[0.5,1.0],[1.5,1.0],[2.5,2.0],[1.5,2.0]],"Q":[[1.0,2.0],[1.0,3.0],[0.0,3.0],[0.0,2.0]],"S1":[[0.5,1.0],[0.5,0.0],[1.5,1.0]],"L1":[[2.5,3.5],[4.5,3.5],[2.5,1.5]]},{"S2":[[3.0,3.0],[3.0,4.0],[2.0,3.0]],"Q":[[3.0,2.0],[3.0,3.0],[2.0,3.0],[2.0,2.0]],"L1":[[2.0,3.5],[0.0,3.5],[2.0,1.5]],"S1":[[3.0,2.0],[4.0,2.0],[3.0,3.0]],"L2":[[1.5,0.0],[1.5,2.0],[3.5,0.0]],"M":[[3.5,4.5],[1.5,4.5],[2.5,3.5]],"P":[[3.0,3.0],[3.0,4.0],[4.0,5.0],[4.0,4.0]]},{"S2":[[2.0,2.0],[2.0,1.0],[3.0,2.0]],"S1":[[2.0,1.0],[2.0,2.0],[1.0,1.0]],"L2":[[1.0,2.0],[1.0,4.0],[3.0,2.0]],"M":[[2.0,1.0],[4.0,1.0],[3.0,2.0]],"L1":[[2.5,4.5],[0.5,4.5],[2.5,2.5]],"Q":[[2.0,0.0],[2.0,1.0],[1.0,1.0],[1.0,0.0]],"P":[[0.0,5.0],[0.0,4.0],[1.0,3.0],[1.0,4.0]]},{"Q":[[1,1.5],[0,1.5],[0,0.5],[1,0.5]],"P":[[2.0,2.5],[2.0,1.5],[1.0,0.5],[1.0,1.5]],"L2":[[3.5,1.0],[3.5,3.0],[1.5,1.0]],"S2":[[3.0,1.0],[2.0,1.0],[3.0,0.0]],"S1":[[2.5,3.0],[2.5,2.0],[3.5,3.0]],"L1":[[3.5,3.0],[1.5,3.0],[3.5,5.0]],"M":[[3.5,5.0],[1.5,5.0],[2.5,4.0]]},{"P":[[0,1.0],[1,1.0],[2,2.0],[1,2.0]],"L1":[[0.5,3.5],[2.5,3.5],[0.5,1.5]],"S1":[[0.5,3.5],[0.5,4.5],[1.5,3.5]],"S2":[[1.0,1.0],[0.0,1.0],[1.0,0.0]],"M":[[1.5,2.5],[3.5,2.5],[2.5,3.5]],"Q":[[2.0,2.5],[3.0,2.5],[3.0,1.5],[2.0,1.5]],"L2":[[4.0,4.0],[2.0,4.0],[4.0,2.0]]},{"L1":[[3.0,3.0],[1.0,3.0],[3.0,1.0]],"S2":[[2.0,1.0],[2.0,2.0],[3.0,1.0]],"S1":[[2.0,3.0],[3.0,3.0],[2.0,4.0]],"M":[[2.0,2.0],[2.0,0.0],[1.0,1.0]],"Q":[[2.0,3.0],[1.0,3.0],[1.0,4.0],[2.0,4.0]],"P":[[3.0,2.0],[3.0,1.0],[4.0,0.0],[4.0,1.0]],"L2":[[0.0,2.0],[2.0,2.0],[0.0,0.0]]},{"P":[[2.5,3.0],[3.5,3.0],[4.5,4.0],[3.5,4.0]],"S2":[[4.0,2.5],[3.0,2.5],[4.0,3.5]],"M":[[2.0,4.5],[2.0,2.5],[3.0,3.5]],"S1":[[2.5,2.0],[2.5,3.0],[1.5,2.0]],"L2":[[2.5,1.0],[2.5,3.0],[4.5,1.0]],"L1":[[0.0,2.5],[2.0,2.5],[0.0,0.5]],"Q":[[4.5,0.0],[4.5,1.0],[3.5,1.0],[3.5,0.0]]},{"L1":[[0,5.0],[0,3.0],[2,5.0]],"L2":[[2.0,3.0],[0.0,3.0],[2.0,5.0]],"S1":[[2.0,3.0],[1.0,3.0],[2.0,2.0]],"M":[[1.0,3.0],[1.0,1.0],[2.0,2.0]],"S2":[[1.0,3.0],[0.0,3.0],[1.0,2.0]],"Q":[[2.0,3.5],[2.0,4.5],[3.0,4.5],[3.0,3.5]],"P":[[1.0,2.0],[1.0,1.0],[0.0,0.0],[0.0,1.0]]},{"S2":[[2.0,3.0],[1.0,3.0],[2.0,2.0]],"Q":[[2.0,2.0],[2.0,3.0],[3.0,3.0],[3.0,2.0]],"S1":[[2.0,2.0],[2.0,1.0],[3.0,2.0]],"M":[[3.0,2.0],[3.0,4.0],[4.0,3.0]],"L1":[[4.0,1.0],[2.0,1.0],[4.0,3.0]],"P":[[3.5,1.0],[2.5,1.0],[1.5,0.0],[2.5,0.0]],"L2":[[2.0,3.0],[0.0,3.0],[2.0,5.0]]},{"M":[[1.0,1.0],[3.0,1.0],[2.0,2.0]],"P":[[1.5,2.5],[1.5,1.5],[0.5,0.5],[0.5,1.5]],"L1":[[4.0,2.0],[4.0,0.0],[2.0,2.0]],"S1":[[2.0,2.0],[3.0,2.0],[2.0,3.0]],"L2":[[1.0,4.0],[1.0,2.0],[3.0,4.0]],"S2":[[3.0,3.0],[3.0,4.0],[2.0,3.0]],"Q":[[1.0,2.0],[1.0,3.0],[0.0,3.0],[0.0,2.0]]},{"S1":[[2.0,1.5],[3.0,1.5],[2.0,2.5]],"S2":[[2.0,1.5],[3.0,1.5],[2.0,0.5]],"L1":[[2.0,2.0],[2.0,0.0],[0.0,2.0]],"P":[[0.0,2.0],[1.0,2.0],[2.0,3.0],[1.0,3.0]],"M":[[1.5,2.5],[3.5,2.5],[2.5,3.5]],"Q":[[1.0,4.0],[1.0,3.0],[2.0,3.0],[2.0,4.0]],"L2":[[0.0,0.0],[2.0,0.0],[0.0,2.0]]},{"L1":[[3.5,2.5],[1.5,2.5],[3.5,0.5]],"P":[[3.0,0.0],[3.0,1.0],[2.0,2.0],[2.0,1.0]],"S1":[[3.5,1.5],[4.5,1.5],[3.5,2.5]],"S2":[[1.5,0.5],[2.5,0.5],[1.5,1.5]],"M":[[2.0,2.0],[0.0,2.0],[1.0,3.0]],"L2":[[5.0,3.0],[3.0,3.0],[5.0,1.0]],"Q":[[1.5,0.5],[1.5,1.5],[0.5,1.5],[0.5,0.5]]},{"S2":[[2.0,2.5],[2.0,3.5],[1.0,2.5]],"P":[[2.0,3.5],[1.0,3.5],[0.0,2.5],[1.0,2.5]],"L1":[[3.0,2.5],[1.0,2.5],[3.0,0.5]],"L2":[[3.0,1.0],[3.0,3.0],[5.0,1.0]],"M":[[2.5,3.5],[4.5,3.5],[3.5,2.5]],"S1":[[2.0,0.5],[3.0,0.5],[2.0,1.5]],"Q":[[3.0,1.0],[3.0,0.0],[4.0,0.0],[4.0,1.0]]},{"M":[[3.0,2],[3.0,0],[4.0,1]],"Q":[[2.0,1.5],[2.0,0.5],[3.0,0.5],[3.0,1.5]],"L2":[[2.0,2.0],[0.0,2.0],[2.0,0.0]],"S2":[[1.0,0.0],[1.0,1.0],[2.0,0.0]],"S1":[[3.5,2.5],[3.5,1.5],[2.5,2.5]],"L1":[[4.0,2.5],[4.0,4.5],[2.0,2.5]],"P":[[1.5,3.0],[2.5,3.0],[3.5,4.0],[2.5,4.0]]}];
 /* ===== Catálogo de la tienda e íconos (caja 100x100) ===== */
@@ -2510,6 +2620,8 @@ const ACTS = [
   { g: 6, kind: 'balloon', x: 4670, y: -1900 },
   { g: 7, kind: 'block', x: 5040, y: -2470 },
   { g: 8, kind: 'swirl', x: 3900, y: -3040, upside: true },
+  { g: 9, kind: 'door', x: 1800, y: -2300, label: 'Entrar' },
+  { g: 10, kind: 'door', x: 2700, y: -2300, label: 'Entrar' },
 ];
 
 /* ---------- dibujo estático ---------- */
@@ -2584,7 +2696,7 @@ function worldStaticSVG() {
   for (let i = 0; i < 11; i++) { const x = 2320 + i * 280; o.push(`<circle cx="${x + 20}" cy="-3094" r="13" fill="#7a6aa0"/><circle cx="${x + 20}" cy="-3097" r="6" fill="#c3b6e0"/>`); }
 
   // carteles
-  const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3115, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true]];
+  const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3115, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true], [1890, -2300, 9], [2560, -2300, 10]];
   for (const [x, y, n, up] of signs) o.push(signSVG(x, y, n, GAMES[n].name, up));
   o.push(`<g filter="url(#stk)"><rect x="4255" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="4320" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
   for (const [x, y, up] of M.plates) o.push(plateSVG(x, y, up));
@@ -3780,7 +3892,7 @@ const UI = [
   { t: 'button', x: 1810, y: -130, w: 140, h: 50, label: 'Aceptar', c: '#2f7cf6' },
   { t: 'slider', x: 2420, y: -140, w: 230, h: 34, label: 'Volumen' },
   { t: 'icon', x: 3150, y: -126, w: 86, h: 86, app: 2, label: 'Música' },
-  { t: 'icon', x: 4700, y: -150, w: 86, h: 86, app: 5, label: 'Fotos' },
+  { t: 'icon', x: -1300, y: -2420, w: 86, h: 86, app: 5, label: 'Fotos' },
   { t: 'check', x: -3480, y: -130, w: 210, h: 52, label: 'Hacer la tarea' },
   { t: 'check', x: -3180, y: -120, w: 210, h: 52, label: 'Cuidar al bebé' },
   { t: 'search', x: -2880, y: -140, w: 200, h: 52, ph: 'Buscar' },
@@ -4302,7 +4414,7 @@ const PROPS = [
   { k: 'fan', x: 300, base: -2300, w: 70, h: 90, label: 'Ventilador' },
   { k: 'minican', x: -1150, w: 66, h: 46, label: 'Cañoncito' },
   { k: 'tomato', x: 1300, base: -2300, w: 74, h: 56, label: 'Tomates' },
-  { k: 'tnt', x: 5330, w: 64, h: 60, label: '¡Peligro!' },
+  { k: 'tnt', x: -1800, base: -2300, w: 64, h: 60, label: '¡Peligro!' },
 ];
 PROPS.forEach(p => { p.y = (p.base || 0) - p.h; MAPS.world.solids.push({ x: p.x, y: p.y, w: p.w, h: p.h, oneway: true, prop: p }); });
 function propSVG(p) {
@@ -7075,7 +7187,7 @@ const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: -450, y: -210, root: 60, bpm: 96 },
   { id: 'pueblo', name: 'Tablero del pueblo', x: 755, y: -210, root: 62, bpm: 112 },
   { id: 'puerto', name: 'Tablero del puerto', x: 3400, y: -210, root: 57, bpm: 104 },
-  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2510, root: 55, bpm: 120 },
+  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2100, y: -2510, root: 55, bpm: 120 },
 ];
 const BW = 640, BH = 400;
 const BRD = { cv: {}, open: null, saveT: 0 };
@@ -7095,7 +7207,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: 1140, puerto: 5100, pasarela: 2380 };
+const PC_X = { inicio: -80, pueblo: 1140, puerto: 5180, pasarela: 2420 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -7150,8 +7262,16 @@ const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14
 const DRUM_PRICE = 15, DRUM_MIN = 5;
 const DR = { on: false, step: 0, timer: null, b: null };
 const DRUM_MAXP = 4;
+const DRUM_BASE = {
+  kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+  snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+  hat: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1],
+  bass: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  syn: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+};
+function drumFillPage(p, pg) { for (const [, k] of DRUM_ROWS) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; }
 function drumPat(id) {
-  if (!S.drum[id]) S.drum[id] = { kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], hat: Array(16).fill(0).map((_, i) => i % 2 ? 1 : 0), bass: Array(16).fill(0), syn: Array(16).fill(0) };
+  if (!S.drum[id]) S.drum[id] = { kick: DRUM_BASE.kick.slice(), snare: DRUM_BASE.snare.slice(), hat: DRUM_BASE.hat.slice(), bass: DRUM_BASE.bass.slice(), syn: DRUM_BASE.syn.slice() };
   const p = S.drum[id];
   if (!p.pages) p.pages = 1;
   for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) p[k] = []; while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
@@ -7211,7 +7331,7 @@ function drumOpen(b, el) {
   { const kb = $('#dkey', el); if (kb) kb.onclick = () => { sfx.tap(); openSynth(b); }; }
   drumMixApply(b);
   el.querySelectorAll('[data-pg]').forEach(t => t.onclick = () => { drumPg = +t.dataset.pg; sfx.tap(); drumOpen(b, el); });
-  const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; save(); sfx.ok(); drumOpen(b, el); };
+  const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; drumFillPage(pat, drumPg); save(); sfx.ok(); drumOpen(b, el); };
   const pd = $('#dpdel', el); if (pd) pd.onclick = () => { pat.pages = Math.max(1, pat.pages - 1); drumPg = Math.min(drumPg, pat.pages - 1); save(); sfx.tap(); drumOpen(b, el); };
   $('#dplay', el).onclick = () => { if (DR.on) drumStop(); else drumStart(b); $('#dplay', el).textContent = DR.on ? '■ Parar' : '▶ Tocar'; };
   $('#dclr', el).onclick = () => { for (const [, k] of DRUM_ROWS) pat[k].fill(0); save(); drumOpen(b, el); };
@@ -7337,6 +7457,16 @@ function drumHit(k, i, b, t) {
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
   else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; o.frequency.value = f(b.root + (k === 'bass' ? BASS_STEPS[i] - 12 : SYN_STEPS[i])); fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
 }
+function drumPageTo(pg, b) {
+  if (pg === drumPg) return;
+  const grid = document.querySelector('#dgrid'); if (!grid) { drumPg = pg; return; }
+  drumPg = pg;
+  const pat = drumPat(b.id);
+  grid.innerHTML = DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>` +
+    `<span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}">~</button></span>` +
+    Array.from({ length: 16 }, (_, j) => { const i = pg * 16 + j; return `<button class="dcell ${pat[k][i] ? 'on' : ''} ${j % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`; }).join('') + `</div>`).join('');
+  document.querySelectorAll('.dpg[data-pg]').forEach(t => t.classList.toggle('on', +t.dataset.pg === pg));
+}
 function drumStart(b) {
   const A = ac(); if (!A) return; DR.on = true; DR.b = b; DR.step = 0; DR.next = A.currentTime + .05; const dt = 60 / b.bpm / 4;
   if (MUS.g) MUS.g.gain.setTargetAtTime(0, A.currentTime, .2);
@@ -7348,8 +7478,7 @@ function drumStart(b) {
       for (const [, k] of DRUM_ROWS) if (pat[k][i]) drumHit(k, i, b, DR.next);
       const ii = i;
       setTimeout(() => {
-        const pg = Math.floor(ii / 16);
-        if (pg !== drumPg && document.querySelector('.dgrid')) { drumPg = pg; const host = document.querySelector('.dgrid').parentElement; if (host && host.id === 'bp-drum') drumOpen(b, host); }
+        drumPageTo(Math.floor(ii / 16), b);
         document.querySelectorAll('.dcell').forEach(c => c.classList.toggle('now', +c.dataset.i === ii));
       }, Math.max(0, (DR.next - A.currentTime) * 1000));
       DR.next += dt; DR.step++;
@@ -7360,6 +7489,200 @@ function drumStart(b) {
 function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelectorAll('.dcell.now').forEach(c => c.classList.remove('now')); }
 window.__obj = () => ({ BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MAPS.world.plates, PROPS: (typeof PROPS !== 'undefined' ? PROPS : []) });
 window.__drum = (i) => openDrumBox(BOARDS[i || 0]);
+window.__plats = () => MAPS.world.solids.filter(s => s.plat).map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, id: s.id || '' }));
+
+/* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
+const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
+const PG_ACT = { wood: 'W', stone: 'S', food: 'C', lamp: 'G' };
+const PG_ICO = { F: '⬆️', L: '↺', R: '↻', W: '🪓', S: '⛏️', C: '🧺', G: '💡' };
+const PG_NAME = { F: 'Avanzar', L: 'Girar izq.', R: 'Girar der.', W: 'Cortar', S: 'Picar', C: 'Recoger', G: 'Prender' };
+const PG_ITEM = { wood: '🌳', stone: '🪨', food: '🍎', lamp: '💡', star: '⭐' };
+
+function genProg(L, R) {
+  const n = L <= 6 ? 4 : L <= 18 ? 5 : 6;
+  const pool = L <= 5 ? [] : L <= 11 ? ['wood'] : L <= 16 ? ['wood', 'stone'] : L <= 22 ? ['wood', 'stone', 'food'] : ['wood', 'stone', 'food', 'lamp'];
+  const loop = L >= 24;
+  if (loop) {
+    // corredor: la solución es repetir un bloque
+    const g = 1 + (L % 2);                     // pasos entre recursos
+    const m = Math.min(5, 3 + Math.floor((L - 24) / 8));   // repeticiones
+    const t = pool[R.int(pool.length)];
+    const items = [], walls = [];
+    const horiz = R() < .5;
+    const sx = 0, sy = horiz ? R.int(n) : 0;
+    let x = sx, y = sy;
+    for (let i = 0; i < m; i++) {
+      for (let k = 0; k < g; k++) { if (horiz) x++; else y++; }
+      if (x >= n || y >= n) break;
+      items.push({ x, y, t });
+    }
+    if (items.length < 2) return genProg(10, R);
+    const body = Array.from({ length: g }, () => 'F').concat([PG_ACT[t]]);
+    return { n, walls, start: [sx, sy], dir: horiz ? 1 : 2, items, loop: true, loopN: items.length, body, max: 3, goal: `Repite el bloque para ${t === 'wood' ? 'cortar todos los árboles' : t === 'stone' ? 'picar todas las piedras' : t === 'food' ? 'recoger toda la comida' : 'prender todas las luces'}` };
+  }
+  for (let tr = 0; tr < 40; tr++) {
+    const walls = [];
+    const nw = L >= 12 ? Math.min(4, Math.floor((L - 8) / 6)) : 0;
+    const start = [R.int(n), R.int(n)];
+    for (let i = 0; i < nw; i++) { const w = [R.int(n), R.int(n)]; if ((w[0] === start[0] && w[1] === start[1])) continue; if (!walls.some(q => q[0] === w[0] && q[1] === w[1])) walls.push(w); }
+    let x = start[0], y = start[1], d = R.int(4);
+    const prog = [], items = [], nItems = pool.length ? Math.min(4, 1 + Math.floor(L / 7)) : 0;
+    const steps = 2 + Math.floor(L / 8);
+    const free = (nx, ny) => nx >= 0 && ny >= 0 && nx < n && ny < n && !walls.some(w => w[0] === nx && w[1] === ny);
+    let placed = 0, guard = 0;
+    while ((placed < nItems || (!nItems && prog.length < steps)) && guard++ < 60) {
+      // girar hacia una dirección con camino libre
+      const turns = R.shuffle([0, 1, 2, 3]);
+      let nd = d;
+      for (const q of turns) { const dd = PG_DIRS[q]; if (free(x + dd[0], y + dd[1])) { nd = q; break; } }
+      let diff = (nd - d + 4) % 4;
+      if (diff === 1) prog.push('R'); else if (diff === 3) prog.push('L'); else if (diff === 2) { prog.push('R'); prog.push('R'); }
+      d = nd;
+      const walk = 1 + R.int(2);
+      for (let k = 0; k < walk; k++) { const dd = PG_DIRS[d]; if (!free(x + dd[0], y + dd[1])) break; x += dd[0]; y += dd[1]; prog.push('F'); }
+      if (nItems && !items.some(it => it.x === x && it.y === y) && !(x === start[0] && y === start[1])) {
+        const t = pool[R.int(pool.length)];
+        items.push({ x, y, t }); prog.push(PG_ACT[t]); placed++;
+      }
+    }
+    if (!nItems) { if (!items.length) items.push({ x, y, t: 'star' }); if (x === start[0] && y === start[1]) continue; }
+    if (items.length < Math.max(1, nItems)) continue;
+    if (prog.length < 2) continue;
+    return { n, walls, start, dir: R.int(4) === 0 ? d : (d + 2) % 4, items, loop: false, max: prog.length + 3, goal: items[0].t === 'star' ? 'Llega a la estrella' : 'Recoge todo lo que hay en el mapa' };
+  }
+  return { n: 4, walls: [], start: [0, 0], dir: 1, items: [{ x: 2, y: 0, t: 'star' }], loop: false, max: 5, goal: 'Llega a la estrella' };
+}
+
+RENDER.prog = function (stage, P, win) {
+  const cmds = ['F', 'L', 'R'].concat([...new Set(P.items.map(i => PG_ACT[i.t]).filter(Boolean))]);
+  let main = [], body = [], running = false, loopN = P.loopN || 3;
+  const st = { x: P.start[0], y: P.start[1], d: P.dir, got: [] };
+  stage.innerHTML = `<div class="pg">
+    <p class="pggoal">🎯 ${P.goal}${P.loop ? ` · bloque ×${loopN}` : ''}</p>
+    <div class="pgmain">
+      <div class="pggrid" id="pggrid"></div>
+      <div class="pgside">
+        <div class="pgpal" id="pgpal">${cmds.map(c => `<button class="pgb" data-c="${c}"><span>${PG_ICO[c]}</span><small>${PG_NAME[c]}</small></button>`).join('')}${P.loop ? `<button class="pgb lp" data-c="LOOP"><span>🔁</span><small>Repetir ×${loopN}</small></button>` : ''}</div>
+        <div class="pgrow"><b>Programa</b><div class="pgslots" id="pgmain"></div><small id="pgcnt"></small></div>
+        ${P.loop ? `<div class="pgrow lp"><b>🔁 Bloque</b><div class="pgslots" id="pgbody"></div></div>` : ''}
+        <div class="pgbtns"><button class="btn" id="pgrun">▶ Ejecutar</button><button class="btn ghost" id="pgclr">Borrar</button></div>
+        <p class="pgmsg" id="pgmsg"></p>
+      </div>
+    </div></div>`;
+  const grid = $('#pggrid', stage);
+  const drawGrid = () => {
+    const cell = 100 / P.n;
+    grid.style.setProperty('--n', P.n);
+    grid.innerHTML = Array.from({ length: P.n * P.n }, (_, i) => {
+      const x = i % P.n, y = Math.floor(i / P.n);
+      const w = P.walls.some(q => q[0] === x && q[1] === y);
+      const it = P.items.find(q => q.x === x && q.y === y && !q.got);
+      return `<div class="pgc ${w ? 'wall' : ''}">${it ? `<span class="pgit">${PG_ITEM[it.t]}</span>` : ''}</div>`;
+    }).join('') + `<div class="pgkid" id="pgkid"></div>`;
+    place();
+  };
+  const place = () => {
+    const k = $('#pgkid', stage); if (!k) return;
+    k.style.left = (st.x * 100 / P.n) + '%'; k.style.top = (st.y * 100 / P.n) + '%';
+    k.style.width = k.style.height = (100 / P.n) + '%';
+    k.innerHTML = `<div class="pgkb" style="transform:rotate(${st.d * 90}deg)">🤖<i></i></div>`;
+  };
+  const target = () => P.loop ? (main.includes('LOOP') ? body : main) : main;
+  const draw = () => {
+    const mk = (arr, id) => { const e = $('#' + id, stage); if (!e) return; e.innerHTML = arr.map((c, i) => `<button class="pgs" data-del="${i}" data-w="${id}">${c === 'LOOP' ? '🔁' : PG_ICO[c]}</button>`).join('') || '<i class="pgempty">toca los botones de la izquierda</i>'; };
+    mk(main, 'pgmain'); if (P.loop) mk(body, 'pgbody');
+    const c = $('#pgcnt', stage); if (c) c.textContent = `${main.length} / ${P.max}`;
+    stage.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (running) return; const a = b.dataset.w === 'pgmain' ? main : body; a.splice(+b.dataset.del, 1); draw(); sfx.tap(); });
+  };
+  const msg = (t, bad) => { const e = $('#pgmsg', stage); if (e) { e.textContent = t; e.className = 'pgmsg' + (bad ? ' bad' : ''); } };
+  stage.querySelectorAll('.pgb').forEach(b => b.onclick = () => {
+    if (running) return;
+    const c = b.dataset.c;
+    if (c === 'LOOP') { if (main.includes('LOOP')) { msg('El bloque 🔁 ya está en el programa', 1); return; } main.push('LOOP'); }
+    else if (P.loop && main.includes('LOOP')) { if (body.length >= 6) { msg('El bloque está lleno', 1); return; } body.push(c); }
+    else { if (main.length >= P.max) { msg('No caben más órdenes: usa menos pasos', 1); return; } main.push(c); }
+    sfx.tap(); draw();
+  });
+  $('#pgclr', stage).onclick = () => { if (running) return; main = []; body = []; draw(); msg(''); };
+  const reset = () => { st.x = P.start[0]; st.y = P.start[1]; st.d = P.dir; P.items.forEach(i => i.got = false); drawGrid(); };
+  $('#pgrun', stage).onclick = () => {
+    if (running) return;
+    const flat = [];
+    for (const c of main) { if (c === 'LOOP') { for (let i = 0; i < loopN; i++) flat.push(...body); } else flat.push(c); }
+    if (!flat.length) { msg('Primero arma el programa con los botones', 1); return; }
+    running = true; reset(); msg('Ejecutando…');
+    let i = 0;
+    const stepT = () => {
+      if (!stage.isConnected) { running = false; return; }
+      if (i >= flat.length) {
+        running = false;
+        const left = P.items.filter(q => !q.got).length;
+        if (!left) { msg('¡Lo lograste! 🎉'); snd('win', .6); setTimeout(() => win(), 500); }
+        else { msg('Casi: te faltaron ' + left + '. Cambia el programa y vuelve a ejecutar', 1); sfx.bad(); }
+        return;
+      }
+      const c = flat[i++];
+      if (c === 'L') st.d = (st.d + 3) % 4;
+      else if (c === 'R') st.d = (st.d + 1) % 4;
+      else if (c === 'F') {
+        const d = PG_DIRS[st.d], nx = st.x + d[0], ny = st.y + d[1];
+        if (nx < 0 || ny < 0 || nx >= P.n || ny >= P.n || P.walls.some(w => w[0] === nx && w[1] === ny)) { msg('¡Se chocó! No puede avanzar por ahí', 1); sfx.bad(); running = false; return; }
+        st.x = nx; st.y = ny; snd('tap', .2, 1.2) || tone(520, .05, 'sine', .05);
+      } else {
+        const it = P.items.find(q => q.x === st.x && q.y === st.y && !q.got && PG_ACT[q.t] === c);
+        if (it) { it.got = true; snd('coin', .4, 1.3) || tone(880, .09); drawGrid(); }
+        else { msg('Aquí no hay nada para esa orden', 1); sfx.bad(); }
+      }
+      place();
+      setTimeout(stepT, 380);
+    };
+    setTimeout(stepT, 300);
+  };
+  drawGrid(); draw(); msg('');
+};
+
+/* ===== El Robot: leer la secuencia de flechas ===== */
+const ROB_ICO = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️' };
+RENDER.rob = function (stage, P, win) {
+  const cellHTML = (mark) => Array.from({ length: P.n * P.n }, (_, i) => {
+    const x = i % P.n, y = Math.floor(i / P.n);
+    const w = P.walls.some(q => q[0] === x && q[1] === y);
+    const g = P.goal[0] === x && P.goal[1] === y;
+    const m = mark && mark[0] === x && mark[1] === y;
+    return `<div class="rbc ${w ? 'wall' : ''} ${m ? 'mk' : ''}">${g ? '⭐' : ''}</div>`;
+  }).join('');
+  stage.innerHTML = `<div class="rb">
+    <div class="rbgrid" id="rbgrid" style="--n:${P.n}">${cellHTML()}<div class="rbkid" id="rbkid">🤖</div></div>
+    <div class="rbprog">${P.prog.map((m, i) => i === P.miss ? `<span class="rbs q" id="rbq">?</span>` : `<span class="rbs">${ROB_ICO[m]}</span>`).join('')}</div>
+    <div class="rbopts" id="rbopts"></div></div>`;
+  const place = (x, y, anim) => { const k = $('#rbkid', stage); if (!k) return; k.style.width = k.style.height = (100 / P.n) + '%'; k.style.left = (x * 100 / P.n) + '%'; k.style.top = (y * 100 / P.n) + '%'; if (anim) { k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); } };
+  place(P.start[0], P.start[1]);
+  const run = (prog, done) => {
+    let x = P.start[0], y = P.start[1], i = 0;
+    const st = () => {
+      if (!stage.isConnected) return;
+      if (i >= prog.length) return done && done([x, y]);
+      const d = ROB_D[prog[i++]];
+      const nx = x + d[0], ny = y + d[1];
+      if (nx >= 0 && ny >= 0 && nx < P.n && ny < P.n && !P.walls.some(w => w[0] === nx && w[1] === ny)) { x = nx; y = ny; place(x, y, true); snd('tap', .2, 1.3) || tone(600, .05, 'sine', .05); }
+      setTimeout(st, 340);
+    };
+    setTimeout(st, 260);
+  };
+  const row = $('#rbopts', stage);
+  if (P.kind === 'falta') {
+    row.innerHTML = P.opts.map((m, i) => `<button class="card opt rbo" data-i="${i}">${ROB_ICO[m]}</button>`).join('');
+  } else {
+    row.innerHTML = P.opts.map((c, i) => `<button class="card opt rbo mini" data-i="${i}"><span class="rbmini" style="--n:${P.n}">${Array.from({ length: P.n * P.n }, (_, k) => { const x = k % P.n, y = Math.floor(k / P.n); return `<i class="${P.walls.some(q => q[0] === x && q[1] === y) ? 'w' : ''} ${c[0] === x && c[1] === y ? 'on' : ''}"></i>`; }).join('')}</span></button>`).join('');
+  }
+  row.querySelectorAll('.rbo').forEach(b => b.onclick = () => {
+    if (+b.dataset.i === P.correct) {
+      b.classList.add('right'); row.querySelectorAll('.rbo').forEach(x2 => x2.disabled = true);
+      const prog = P.prog.slice(); if (P.kind === 'falta') { prog[P.miss] = P.opts[P.correct]; const q = $('#rbq', stage); if (q) { q.textContent = ROB_ICO[prog[P.miss]]; q.classList.remove('q'); } }
+      run(prog, () => setTimeout(win, 350));
+    } else { sfx.bad(); shake(b); b.classList.add('wrong'); }
+  });
+};
 
 /* ===== El escritorio: todas las apps funcionan ===== */
 if (!S.notas) S.notas = [];
@@ -7582,7 +7905,7 @@ const ARC_GAMES = [
 const ARCADE = { on: false };
 const fmtT = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const ARC3_ICON = 1;
-const SEC_GAMES = { inicio: [0], pueblo: [1, 2], puerto: [3, 4], pasarela: [5, 6, 7, 8] };
+const SEC_GAMES = { inicio: [0], pueblo: [1, 2], puerto: [3, 4], pasarela: [5, 6, 7, 8, 9, 10] };
 function openArcadeOld(sec) {
   if (sec) ARCADE.sec = sec;
   const m = openModal(`<div class="sheet arcw"><div class="shead"><b>💻 Mi computador</b><button class="xbtn" id="ax">✕</button></div>
