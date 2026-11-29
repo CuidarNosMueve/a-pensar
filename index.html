@@ -977,6 +977,19 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pbit{width:16px;height:10px;background:#e5483a;border:2px solid #2b1d16;border-radius:3px;animation:pbitA 1.2s ease-in forwards}
 @keyframes pbitA{to{transform:translate(var(--dx),520px) rotate(var(--r));opacity:0}}
 .plateb svg{position:absolute}
+/* mapa de niveles con plataformas */
+.lvmap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#eaf4ff,#fdf3e0)}
+.lvinner{position:relative}
+.lvpath{position:absolute;left:0;top:0;pointer-events:none}
+.lvplat{position:absolute;width:116px;height:92px;display:flex;align-items:flex-start;justify-content:center}
+.lvplat::after{content:"";position:absolute;left:8px;top:58px;width:100px;height:26px;border-radius:10px;background:#c58f57;border:4px solid #2b1d16;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.lvplat.ok::after{background:#7fd6a0}
+.lvplat.lock::after{background:#cfc8bd}
+.lvp{position:relative;z-index:1;width:70px;height:70px;border-radius:50%;border:4px solid #2b1d16;background:#fffcf6;font-family:"Archivo Black";font-size:24px;color:#2b1d16;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.lvp small{font-size:11px;font-weight:900;color:#8a7a6a;margin-top:-2px}
+.lvplat.ok .lvp{background:#f2c14e;color:#7a5a12}
+.lvplat.lock .lvp{opacity:.5}
+.lvp:not([disabled]):active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 
 </style>
 </head>
@@ -2738,6 +2751,7 @@ function triggers0() {
   if (g && g.id === 'tube') dwell('tube', () => enterAct(0));
   if (g && Math.abs(P.x - 1635) < 42 && g.y === 0) dwell('door', () => enterAct(1));
   if (P.x > 2240 && P.x < 2360 && P.y > 140 && P.grav > 0) enterAct(2);
+  if (g && P.grav > 0 && Math.abs(P.x - 2300) < 150 && P.y > -40 && !actionFn) setAction('Bajar al hueco', () => { P.x = 2300; P.y = 20; P.vy = 200; P.ground = null; });
   if (g && Math.abs(P.x - 3010) < 46 && g.y === 0) dwell('cannon', () => enterAct(3));
   if (g && g.id === 'boat' && !MG) dwell('boat', () => enterAct(4));
   if (g && Math.abs(P.x - 4315) < 55 && g.y === 0) dwell('desk', () => goMap('desk', [120, -40]));
@@ -2862,6 +2876,27 @@ function strike() {
 }
 function closeActivity() { roomStop(); closeModal(); const c = actCtx; actCtx = null; c && c.onClose && c.onClose(); }
 function showLevelGrid() {
+  const { gi, upside } = actCtx, g = GAMES[gi], d = doneSet(g.id);
+  const open = (lv) => lv === 1 || d.has(lv) || d.has(lv - 1);
+  const ROWS = 3, PER = Math.ceil(50 / ROWS), WD2 = PER * 150 + 120;
+  const pos = (i) => { const r = Math.floor(i / PER), c = i % PER, cc = r % 2 ? PER - 1 - c : c;
+    return [70 + cc * 150, 120 + r * 210 + Math.sin(c * 1.1 + r) * 34]; };
+  const pts = Array.from({ length: 50 }, (_, i) => pos(i));
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(0)} ${(p[1] + 26).toFixed(0)}`).join(' ');
+  const m = openModal(`<div class="act ${upside ? 'upside' : ''}">
+    <header class="bar"><button class="back" aria-label="Volver al mundo">${backIcon}</button><h1>${g.name}</h1><span class="pill">${d.size} / 50</span></header>
+    <div class="lvmap" id="lvmap"><div class="lvinner" style="width:${WD2}px;height:${120 + ROWS * 210}px">
+      <svg class="lvpath" viewBox="0 0 ${WD2} ${120 + ROWS * 210}" width="${WD2}" height="${120 + ROWS * 210}"><path d="${path}" stroke="#c9bfae" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="4 22" stroke-linejoin="round"/></svg>
+      ${Array.from({ length: 50 }, (_, i) => { const lv = i + 1, ok = d.has(lv), op = open(lv), [px2, py2] = pts[i];
+        return `<div class="lvplat ${ok ? 'ok' : ''} ${op ? '' : 'lock'}" style="left:${px2 - 58}px;top:${py2}px"><button class="lvp" data-l="${lv}" ${op ? '' : 'disabled'}>${ok ? '★' : op ? lv : '🔒'}<small>${lv}</small></button></div>`;
+      }).join('')}
+    </div></div>
+    ${watchersSVG()}</div>`, 'full');
+  const mp2 = $('#lvmap', m); const nxt = pts[Math.min(49, d.size)]; if (mp2 && nxt) setTimeout(() => { mp2.scrollLeft = Math.max(0, nxt[0] - mp2.clientWidth / 2); mp2.scrollTop = Math.max(0, nxt[1] - mp2.clientHeight / 2); }, 30);
+  $('.back', m).onclick = () => { sfx.tap(); closeActivity(); };
+  m.querySelectorAll('.lvp:not([disabled])').forEach(b => b.onclick = () => { sfx.tap(); playLevel(+b.dataset.l); });
+}
+function showLevelGridOld() {
   const { gi, upside } = actCtx, g = GAMES[gi], d = doneSet(g.id);
   const open = (lv) => lv === 1 || d.has(lv) || d.has(lv - 1);
   const m = openModal(`<div class="act ${upside ? 'upside' : ''}">
