@@ -4952,12 +4952,16 @@ function arenaEnd(won, quit) {
   const A = ARENA; if (!A.on || A.done) return; A.done = true;
   const a = $('#arena'); const id = A.id;
   const close = () => {
+    if (A.closing) return; A.closing = true;
     a.className = 'closing'; snd('tape', .5);
     setTimeout(() => {
-      a.hidden = true; a.className = ''; A.on = false; document.body.classList.remove('arena'); P.lock = false; P.noDwell = 'boss' + id; P.dwellBlock = P.t + 2;
-      if (!won) { HP = Math.max(HP, maxHP()); INV = P.t + 2; heartsUI(); }
-      if (won && id === 'final') finalBroken();
-      if (typeof gatesRefresh === 'function') gatesRefresh();
+      try {
+        a.hidden = true; a.className = ''; A.on = false; document.body.classList.remove('arena'); P.lock = false; P.noDwell = 'boss' + id; P.dwellBlock = P.t + 2;
+        $('#anoammo') && ($('#anoammo').hidden = true); A.paused = false;
+        if (!won) { HP = Math.max(HP, maxHP()); INV = P.t + 2; heartsUI(); }
+        if (won && id === 'final') { try { finalBroken(); } catch (e) { reportErr(e); } }
+        if (typeof gatesRefresh === 'function') gatesRefresh();
+      } catch (e) { reportErr(e); arenaForceClose(); }
     }, 700);
   };
   if (quit) return close();
@@ -4969,9 +4973,10 @@ function arenaEnd(won, quit) {
   S.coins += coins; save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 15);
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
   try { bossBurst(); } catch (e) { }
+  A.winT = setTimeout(() => { if (A.on) { try { const b = $('#aok'); if (b) b.click(); else close(); } catch (e) { arenaForceClose(); } } }, 12000);
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
   c.innerHTML = `<div class="act2 win"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
-  $('#aok', c).onclick = () => { sfx.tap(); c.hidden = true; close(); };
+  $('#aok', c).onclick = () => { sfx.tap(); clearTimeout(A.winT); c.hidden = true; close(); };
 }
 
 /* ---------- bucle de la pelea ---------- */
@@ -5276,6 +5281,7 @@ BOSS_FRAME.ded = (A, dt) => gravFrame(A, A.B, dt);
 /* 10. El Gran Garabato: usa todo lo aprendido */
 const FINAL_PH = [['ritmo', 'Tic-Tac: espera su ritmo'], ['colores', 'la Cajonera: dispara al color de la luz'], ['copias', 'el Rey Intruso: busca el diferente'], ['gravedad', 'el Detective: cambia la gravedad']];
 function finalPhase(A, n) {
+  if (n > 3) n = 3;
   const k = A.k, E = A.extra; A.ph = n; A.phHits = 0; A.phNeed = 2 + Math.floor(A.lvl / 2);
   $('#arena .aents').querySelectorAll('.aent:not(.aplat)').forEach(e => { if (!e.classList.contains('aboss') || true) e.remove(); });
   A.plats = []; A.pads = []; A.ceil = false; A.B = { art: 'final', sc: 1, x: A.W * .7, y: A.FY, t: 0 }; E.kings = null;
@@ -5310,7 +5316,8 @@ aHit = function (B, n = 1) {
   if (P.t < (B.inv || 0)) return false;
   const ok = _aHit0(B, n); if (!ok) return false;
   A.phHits++;
-  if (A.hp > 0 && A.phHits >= A.phNeed) setTimeout(() => { if (A.on && !A.done) finalPhase(A, A.ph + 1); }, 700);
+  if (A.hp > 0 && A.phHits >= A.phNeed && A.ph < 3) setTimeout(() => { if (A.on && !A.done) finalPhase(A, A.ph + 1); }, 700);
+  if (A.hp > 0 && A.phHits >= A.phNeed && A.ph >= 3) { A.phHits = 0; A.phNeed = Math.max(1, A.phNeed); }
   return true;
 };
 
