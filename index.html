@@ -1306,10 +1306,12 @@ function genAna(L, R) {
 
 /* ============ 4. ¿CUÁL NO VA? ============ */
 function genOdd(L, R) {
-  const n = L <= 3 ? 4 : L <= 9 ? 5 : 6;
-  const ODD_UNLOCK = [[1, 'shape'], [2, 'color'], [3, 'dir'], [4, 'face'], [5, 'shape2'], [6, 'pieodd'], [7, 'color2'], [8, 'parity'], [9, 'clockodd'], [11, 'size2'], [12, 'polyodd'], [14, 'mirrorL'], [16, 'quadodd'], [18, 'sides'], [20, 'gridodd'], [22, 'parity2'], [25, 'mirrorFish'], [28, 'pie2odd'], [31, 'quad2odd']];
+  const n = L <= 5 ? 4 : L <= 12 ? 5 : 6;
+  const ODD_UNLOCK = [[1, 'shape'], [2, 'color'], [3, 'shape2'], [4, 'color2'], [5, 'dir'], [6, 'size2'], [7, 'face'], [8, 'parity'], [9, 'pieodd'], [10, 'polyodd'], [12, 'clockodd'], [14, 'mirrorL'], [16, 'sides'], [18, 'quadodd'], [20, 'gridodd'], [22, 'parity2'], [25, 'mirrorFish'], [28, 'pie2odd'], [31, 'quad2odd']];
   const unO = ODD_UNLOCK.filter(([l]) => l <= L).map(([, t]) => t), freshO = ODD_UNLOCK.find(([l]) => l === L);
-  const fam = freshO ? freshO[1] : unO.slice(-6)[(L * 7 + R.int(4)) % Math.min(6, unO.length)];
+  const pool = unO.slice(-4), wsum = pool.map((_, i) => i + 1), tot = wsum.reduce((a, b) => a + b, 0);
+  let pickR = R.int(tot) + 1, famI = 0; for (let i = 0; i < pool.length; i++) { pickR -= wsum[i]; if (pickR <= 0) { famI = i; break; } }
+  const fam = freshO ? freshO[1] : pool[famI];
   const odd = R.int(n);
   let mk;
   if (fam === 'shape') { const [a, b] = R.sample(SHAPES, 2), c = R.pick(PAL); mk = (o) => ({ k: o ? b : a, c, s: 0.8 }); }
@@ -1337,6 +1339,12 @@ function genOdd(L, R) {
     mk = (o) => ({ k: o ? 'circle' : R.pick(['tri', 'square', 'pent', 'hex', 'star']), c: R.pick(PAL), s: R.pick([0.6, 0.9]) });
   }
   const items = Array.from({ length: n }, (_, i) => mk(i === odd));
+  // distractores: varían en parejas para que nunca haya DOS respuestas posibles
+  const pairs = (vals) => { const [v1, v2] = R.sample(vals, 2), a = []; for (let i = 0; i < n; i++) a.push(i < Math.ceil(n / 2) ? v1 : v2); return R.shuffle(a); };
+  const noCol = ['color', 'color2'], noSize = ['size2'], noRot = ['dir', 'mirrorL', 'mirrorFish', 'clockodd', 'pieodd', 'pie2odd', 'quadodd', 'quad2odd', 'gridodd'];
+  if (L >= 4 && noCol.indexOf(fam) < 0) { const cs = pairs(PAL); items.forEach((it, i) => it.c = cs[i]); }
+  if (L >= 7 && noSize.indexOf(fam) < 0) { const ss = pairs([0.6, 0.72, 0.9]); items.forEach((it, i) => it.s = ss[i]); }
+  if (L >= 10 && noRot.indexOf(fam) < 0) { const rs = pairs([0, 90, 180, 270]); items.forEach((it, i) => it.r = rs[i]); }
   return { items, odd, fam };
 }
 
@@ -4214,7 +4222,7 @@ function enemiesFrame(dt) {
   const eb = $('#berase'); if (eb) eb.classList.toggle('cool', t < ERASE);
 }
 function dmgEnemy(e) { e.hp--; if (e.hp <= 0) { killEnemy(e); e.hp = e.t === 'pieza' ? 2 : 1; } else { snd('pop', .4, 1.4); e.el.classList.add('hitf'); setTimeout(() => e.el.classList.remove('hitf'), 500); } }
-function killEnemy(e) { if (typeof funOn === 'function') funOn('stomp'); if (e.alive && MAP === 'world' && typeof albBonus === 'function' && albBonus(2)) { S.coins++; save(); updateHUD(); }
+function killEnemy(e) { if (typeof funOn === 'function') funOn('stomp'); if (false) { S.coins++; save(); updateHUD(); }
   e.alive = false; e.back = P.t + 25; e.el.style.display = 'none'; puff(e.x, e.up ? e.y + 20 : e.y - 20); snd('pop', .55, .8); setMood(P, 'laugh', 1.2); }
 function puff(x, y) { const d = document.createElement('div'); d.className = 'spr puff'; d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; $('#enL').appendChild(d); setTimeout(() => d.remove(), 600); }
 function hurt(kx) {
@@ -5124,14 +5132,13 @@ function arenaEnd(won, quit) {
   if (!won) { aSay('¡Casi! Recupera tus corazones y vuelve a intentarlo', 2.5); snd('wrong', .5, .7); setTimeout(close, 1800); setTimeout(() => { if (A.on) arenaForceClose(); }, 4200); return; }
   // ganó
   const info = BINFO[id], first = id !== 'final' && !S.mb[id];
-  const coins = id === 'final' ? 150 + 50 * S.fWins : first ? 60 : 10;
   let flyWon = false; if (id === 'final') { S.fWins++; if (!S.pw.includes(19)) { S.pw.push(19); flyWon = true; } } else S.mb[id] = true;
-  S.coins += coins; save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 15);
+  save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 0);
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
   try { bossBurst(); } catch (e) { }
   A.winT = setTimeout(() => { if (A.on) { try { const b = $('#aok'); if (b) b.click(); else close(); } catch (e) { arenaForceClose(); } } }, 12000);
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
-  c.innerHTML = `<div class="act2 awin"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
+  c.innerHTML = `<div class="act2 awin"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">🧠 ¡Aprendiste algo nuevo!</p><p class="small">Las monedas se ganan resolviendo los juegos de lógica y matemáticas.</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
   $('#aok', c).onclick = () => { sfx.tap(); clearTimeout(A.winT); c.hidden = true; close(); };
 }
 
@@ -6056,7 +6063,7 @@ function mpTeam(what, coins) { if (mpCoop()) mpSend({ t: 'team', what, coins });
 const _mpData0 = mpData;
 mpData = function (d) {
   if (d && d.t === 'hi' && d.mode && !MP.isHost) { MP.mode = d.mode; }
-  if (d && d.t === 'team') { S.coins += d.coins; save(); updateHUD(); toast(`🤝 ¡${MP.rname} ${d.what}! +${d.coins} monedas para el equipo`); snd('coin', .5, 1.2); return; }
+  if (d && d.t === 'team') { if (d.coins) { S.coins += d.coins; save(); updateHUD(); } toast(`🤝 ¡${MP.rname} ${d.what}!` + (d.coins ? ` +${d.coins} monedas para el equipo` : '')); snd('coin', .5, 1.2); return; }
   if (d && d.t === 'arena') { if (!mpCoop()) return; if (typeof ARENA !== 'undefined' && ARENA.on) return; mpInvite(d.id); return; }
   if (d && d.t === 'ap') { MP.ap = d; MP.apT = P.t; return; }
   if (d && d.t === 'bhit') { if (typeof ARENA !== 'undefined' && ARENA.on && ARENA.id === d.id && ARENA.started && !ARENA.done) { ARENA.hp -= d.n; snd('boom_small', .4, 1.4); if (ARENA.hp <= 0) setTimeout(() => arenaEnd(true), 400); } return; }
@@ -6448,7 +6455,7 @@ function powersFrame() {
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -360, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -360, root: 62, bpm: 112 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 1960, y: -360, root: 62, bpm: 112 },
   { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -360, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2660, root: 55, bpm: 120 },
 ];
@@ -6470,7 +6477,8 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const COMPUTERS = BOARDS.map(b => ({ x: b.id === 'inicio' ? b.x - 330 : b.x + 330, y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
+const PC_X = { inicio: -80, pueblo: 1680, puerto: 3300, pasarela: 3050 };
+const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="112" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
 }
@@ -6613,7 +6621,7 @@ function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6
   setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARCADE.boom = null; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, fast ? 420 : 1000); }
 function arcWin() {
   if (ARCADE.won) return; ARCADE.won = true; snd('win', .7); const g = ARCADE.g, lv = ARCADE.lv; let bonus = '';
-  if (S.arcLv[g] === lv && lv <= 5) { S.arcLv[g] = Math.min(6, lv + 1); S.coins += 10; bonus = '<p>+10 monedas</p>'; updateHUD(); } save();
+  if (S.arcLv[g] === lv && lv <= 5) { S.arcLv[g] = Math.min(6, lv + 1); bonus = '<p>¡Pantalla nueva desbloqueada!</p>'; updateHUD(); } save();
   arcMsg(lv >= 5 ? '🏆 ¡Terminaste todas las pantallas!' : `⭐ ¡Pantalla ${lv} superada!`, 0, `${bonus}<div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button>${lv < 5 ? `<button class="btn" onclick="arcNext()">Pantalla ${lv + 1} ▶</button>` : ''}</div>`);
 }
 function arcNext() { const g = ARCADE.g, lv = ARCADE.lv + 1; $('#amsg2').hidden = true; ARCADE.won = false; ARCADE.lv = lv; document.querySelector('#arcade .atop b').textContent = `${ARC_GAMES.find(x => x.id === g).name} · Pantalla ${lv}`; ARC_GAME[g].init(lv); arcMsg(`Pantalla ${lv}`, 1.2); }
@@ -6710,7 +6718,7 @@ ARC_GAME.run = {
       if (R.mag > 0 && o.t === 'c' && !o.hit && o.z < 14) o.l += (R.lx - o.l) * Math.min(1, dt * 4);
       const near = o.z < 1.2 && o.z > -.5 && !o.hit && Math.abs(o.l - R.lx) < (R.mag > 0 && o.t === 'c' ? 1.6 : .5);
       if (!near) continue;
-      if (o.t === 'c') { o.hit = 1; R.coins += R.x2 > 0 ? 2 : 1; snd('coin', .25, 1.6) || tone(1320, .05, 'square', .04); if (R.coins % 10 < (R.x2 > 0 ? 2 : 1)) { S.coins++; updateHUD(); } }
+      if (o.t === 'c') { o.hit = 1; R.coins += R.x2 > 0 ? 2 : 1; snd('coin', .25, 1.6) || tone(1320, .05, 'square', .04);  }
       else if (o.t === 'p') { o.hit = 1; snd('magic', .5, 1.4); if (o.k === 'mag') { R.mag = 7; arcMsg('🧲 ¡Imán de monedas!', 1.2); } if (o.k === 'x2') { R.x2 = 8; arcMsg('✖️2 ¡Monedas dobles!', 1.2); } if (o.k === 'jet') { R.jet = 4; arcMsg('🚀 ¡Cohete!', 1.2); } if (o.k === 'sh') { R.shield = 1; arcMsg('🛹 ¡Patineta: aguanta un golpe!', 1.4); } }
       else if (R.jet > 0) { }
       else if (o.t === 'v' && R.y > .8) { }
@@ -6802,7 +6810,7 @@ ARC_GAME.maze = {
     });
     for (const m of M.mons) {
       if (m.eaten || Math.hypot(m.fx - p.fx, m.fy - p.fy) >= .6) continue;
-      if (M.fright > 0) { m.eaten = 1; snd('pop', .6, 1.5); S.coins += 2; updateHUD(); arcMsg('😋 ¡Te comiste un monstruo! +2 🪙', 1.2); }
+      if (M.fright > 0) { m.eaten = 1; snd('pop', .6, 1.5); arcMsg('😋 ¡Te comiste un monstruo!', 1.2); }
       else arcDie();
     }
   },
