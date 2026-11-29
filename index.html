@@ -962,6 +962,12 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 #btdw b{position:absolute;left:-14px;top:-16px;font-size:26px;line-height:1}
 .polaroid{transform:rotate(var(--tilt,0deg))}
 .polaroid .phn{position:absolute;right:14px;bottom:10px;font-weight:900;color:#9a8c7c;font-size:13px}
+.tntfly svg{animation:tntSpin .7s linear infinite;transform-origin:50% 50%}
+@keyframes tntSpin{to{transform:rotate(360deg)}}
+#player .held.reload{animation:heldRe .5s ease-out}
+@keyframes heldRe{0%{opacity:0;transform:scale(.2) translateY(18px)}45%{opacity:0;transform:scale(.2) translateY(18px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.pctip.nudge{animation:pcNudge .6s}
+@keyframes pcNudge{0%,100%{transform:scale(1);color:#3a2a1e}30%{transform:scale(1.18);color:#e5483a}60%{transform:scale(1.05)}}
 
 </style>
 </head>
@@ -4470,9 +4476,10 @@ function toolUse() {
     const col = PAINT_COLS[paintI % PAINT_COLS.length];
     const sp = k === 'minican' ? { vx: 1000, vy: 0, life: 1.1, g: 0 } : k === 'tnt' ? { vx: 520, vy: -420, life: 1.4, g: 1 } : { vx: 680, vy: -180, life: 1.2, g: 1 };
     const s = { x, y, vx: f * sp.vx, vy: sp.vy, life: sp.life, ball: !!sp.g, tool: k, col, el: document.createElement('div') };
-    s.el.className = 'spr shot'; s.el.innerHTML = `<svg viewBox="0 0 100 100" width="${k === 'tnt' ? 44 : 34}" height="${k === 'tnt' ? 44 : 34}" style="left:-17px;top:-17px">${k === 'paint' ? `<circle cx="50" cy="50" r="34" fill="${col}" ${LTK}/><circle cx="38" cy="40" r="9" fill="#fff" opacity=".5"/>` : k === 'minican' ? `<circle cx="50" cy="50" r="30" fill="#2b2530" ${LTK}/><circle cx="40" cy="40" r="8" fill="#6a6470"/>` : toolIcon(k)}</svg>`;
+    s.el.className = 'spr shot' + (k === 'tnt' ? ' tntfly' : ''); const SZ = k === 'tnt' ? 62 : 34; s.el.innerHTML = `<svg viewBox="0 0 100 100" width="${SZ}" height="${SZ}" style="left:${-SZ / 2}px;top:${-SZ / 2}px">${k === 'paint' ? `<circle cx="50" cy="50" r="34" fill="${col}" ${LTK}/><circle cx="38" cy="40" r="9" fill="#fff" opacity=".5"/>` : k === 'minican' ? `<circle cx="50" cy="50" r="30" fill="#2b2530" ${LTK}/><circle cx="40" cy="40" r="8" fill="#6a6470"/>` : toolIcon(k)}</svg>`;
     ($('#enL') || elWorld).appendChild(s.el); SHOTS.push(s);
     shotCool = P.t + (k === 'tnt' ? .9 : k === 'minican' ? .6 : .3);
+    if (k === 'tnt') { const h = elPlayer && elPlayer.querySelector('.held'); if (h) { h.classList.add('reload'); setTimeout(() => h.classList.remove('reload'), 520); } }
     snd(k === 'minican' ? 'boom_small' : 'sling', .5, k === 'minican' ? 1.2 : 1.1);
     if (k === 'paint') paintI++;
   }
@@ -6890,7 +6897,7 @@ function openArcade(sec) {
   a.hidden = false;
   a.innerHTML = `<div class="pcroom">
     <div class="pcmon"><div class="pcscr" id="pcscr"><div class="pcpage" id="pcpage"></div><div class="pcbar"><button class="pchome" data-act="home">🏠 Inicio</button><span class="pcpath" id="pcpath"></span><span class="pccoin">🪙 <b id="pccoins"></b></span><span class="pcclock" id="pcclock"></span><button class="pcoff" data-act="off">⏻ Apagar</button></div><div class="pccur" id="pccur"></div></div><div class="pcstand"></div></div>
-    <div class="pcside"><div class="pctip">Mueve el ratón 🖱️<br>y toca el botón para elegir</div><div class="pcpad" id="pcpad"><div class="pcmouse" id="pcmouse"><div class="pcmb" id="pcclick"></div><div class="pcmb r"></div><div class="pcwheel"></div><svg class="pccord" viewBox="0 0 20 120" width="20" height="120"><path d="M10 0 Q2 40 12 70 T8 120" stroke="#2b1d16" stroke-width="4" fill="none"/></svg></div><div class="pcghost" id="pcghost" hidden>👆</div></div><button class="btn ghost sm pcexit" data-direct="off">Salir del computador</button></div></div>`;
+    <div class="pcside"><div class="pctip" id="pctip">Mueve el ratón 🖱️<br>y toca el botón para elegir</div><div class="pcpad" id="pcpad"><div class="pcmouse" id="pcmouse"><div class="pcmb" id="pcclick"></div><div class="pcmb r"></div><div class="pcwheel"></div><svg class="pccord" viewBox="0 0 20 120" width="20" height="120"><path d="M10 0 Q2 40 12 70 T8 120" stroke="#2b1d16" stroke-width="4" fill="none"/></svg></div><div class="pcghost" id="pcghost" hidden>👆</div></div><button class="btn ghost sm pcexit" data-direct="off">Salir del computador</button></div></div>`;
   const scr = $('#pcscr'); const r = scr.getBoundingClientRect();
   Object.assign(PC, { page: 'home', cx: scr.clientWidth * .5, cy: scr.clientHeight * .45, hov: null, mx: 0, my: 0 });
   pcPage('home'); pcCursor();
@@ -6907,7 +6914,7 @@ function openArcade(sec) {
   const up = () => { const d = PC.drag; PC.drag = null; if (!d) return; if (d.moved < 10 && performance.now() - d.t < 450) pcClick(); };
   pad.onpointerup = up; pad.onpointercancel = () => PC.drag = null;
   // tocar la pantalla directo también funciona (lleva la flechita ahí)
-  scr.onpointerdown = (e) => { const sr = scr.getBoundingClientRect(); PC.cx = e.clientX - sr.left - scr.clientLeft; PC.cy = e.clientY - sr.top - scr.clientTop; pcCursor(); pcClick(); };
+  scr.onpointerdown = (e) => { e.preventDefault(); const t = $('#pctip'); if (t) { t.classList.remove('nudge'); void t.offsetWidth; t.classList.add('nudge'); } snd('click', .3, .7); };
   a.querySelector('[data-direct="off"]').onclick = () => pcClose();
   if (!S.pcTut) $('#pcghost').hidden = false;
   clearInterval(PC.clk); PC.clk = setInterval(() => { if (!PC.on) return clearInterval(PC.clk); const c = $('#pcclock'); if (c) c.textContent = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); }, 1000);
