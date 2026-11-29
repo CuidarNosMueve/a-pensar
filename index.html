@@ -1353,6 +1353,37 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 @keyframes pcedg{to{opacity:.45}}
 .pracb.pcol{right:168px}.pracb.pbg{right:318px}
 .pracb{white-space:nowrap}
+.tcol{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.tsw{width:38px;height:38px;border-radius:50%;border:3px solid #2b1d16;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tsw.on{outline:4px solid #f3d23c;outline-offset:2px;transform:scale(1.1)}
+.dpcv.cyc canvas{animation:dpcyc 6s linear infinite}
+@keyframes dpcyc{from{filter:hue-rotate(0deg) saturate(1.3)}to{filter:hue-rotate(360deg) saturate(1.3)}}
+#dpcy.on{background:linear-gradient(90deg,#ff5c5c,#ffd23f,#6cff8a,#5fd0ff,#c79be0);color:#2b1d16}
+.dptime{font:900 15px Nunito,system-ui;color:#fff6d8;background:#2b1d16;border-radius:12px;padding:6px 10px;white-space:nowrap}
+.dpover{position:absolute;inset:0;z-index:20;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center}
+.dpob{background:#fffcf6;border:4px solid #2b1d16;border-radius:22px;padding:18px 24px;text-align:center;max-width:420px}
+.dpob b{font:900 22px "Archivo Black",Nunito;color:#2b1d16;display:block;margin-bottom:6px}
+.gnpc.gask{pointer-events:auto}
+.gbt{display:flex;gap:8px;margin-top:8px}.gbt .btn{min-height:40px}
+.gok{color:#3f9a4a!important}
+.ropaw{min-width:min(620px,92vw)}
+.ropac{font:900 18px Nunito,system-ui;background:#f3d23c;border:3px solid #2b1d16;border-radius:12px;padding:2px 12px}
+.ropat{position:relative;height:300px;margin:8px 0;border-radius:20px;background:repeating-linear-gradient(90deg,#c58f57 0 40px,#b8824c 40px 80px);border:4px solid #2b1d16;display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.ropa{width:220px;height:220px;border-radius:30px;background:radial-gradient(circle at 30% 25%,#fff8,transparent 60%),var(--c);border:4px solid #2b1d16;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.3,1.4,.5,1);box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.ropa span{font-size:130px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2));pointer-events:none}
+.ropa.in{animation:ropin .35s ease-out}@keyframes ropin{from{opacity:0;margin-top:-80px}}
+.ropa.flip span{animation:ropf .35s ease}@keyframes ropf{50%{transform:rotateY(90deg) scale(.8)}}
+.ropa.no{animation:ropno .3s}@keyframes ropno{25%{margin-left:-16px}75%{margin-left:16px}}
+.ropaar{position:absolute;font:900 70px Nunito,system-ui;color:#fff;text-shadow:0 0 0 #2b1d16,0 4px 0 #2b1d16,0 0 14px #2b1d16;pointer-events:none;animation:roparr .8s ease-in-out infinite alternate}
+.ropaar.d0{left:22px}.ropaar.d1{right:22px}.ropaar.d2{top:6px}.ropaar.d3{bottom:6px}
+@keyframes roparr{to{opacity:.55;transform:scale(1.15)}}
+.ropap{display:flex;gap:6px;justify-content:center;min-height:54px;flex-wrap:wrap}
+.ropap i{font-style:normal;font-size:30px;background:var(--c);border:3px solid #2b1d16;border-radius:10px;padding:2px 8px;animation:ropin .3s}
+.dpstamps{display:flex;gap:6px;overflow-x:auto;max-width:min(100%,900px);padding:4px 2px;scrollbar-width:thin}
+.dpstamps button{position:relative;flex:none;font-size:30px;min-width:52px;height:52px;border-radius:14px}
+.dpstamps button.lock{filter:grayscale(1);opacity:.55}
+.dpstamps button.lock.ask{filter:none;opacity:1;outline:3px solid #f3d23c}
+.dpstamps button em{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font:900 10px Nunito,system-ui;font-style:normal;background:#2b1d16;color:#fff6d8;border-radius:6px;padding:0 4px;white-space:nowrap}
 
 </style>
 </head>
@@ -8368,6 +8399,7 @@ function danceFrame() {
 const _w3TD = w3Triggers; w3Triggers = function (g) { _w3TD(g); try { danceFrame(); } catch (e) { } };
 window.__dance = () => ({ party: S.party, on: DR.on, lo: S.lightsOff, map: MAP, g: P.ground, vx: P.vx, h: P.holding, fr: !!document.getElementById('friend') });
 window.__setS = (k, v) => { S[k] = v; };
+window.__getS = (k) => S[k];
 
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
@@ -8409,7 +8441,7 @@ const plumiSVG = (x, y, r, ci) => { const C = PLUMI_C[ci || 0] || PLUMI_C[0]; re
 
 /* ---------- marco común ---------- */
 function arcStart(g, lv) {
-  ARCADE.on = true; ARCADE.g = g; ARCADE.lv = lv; ARCADE.dead = false; ARCADE.won = false; ARCADE.pause = false; ARCADE.boom = null; P.lock = true; document.body.classList.add('arcade');
+  ARCADE.on = true; ARCADE.g = g; ARCADE.lv = lv; ARCADE.dead = false; ARCADE.won = false; ARCADE.pause = false; ARCADE.boom = null; ARCADE.sess = (ARCADE.sess || 0) + 1; P.lock = true; document.body.classList.add('arcade');
   let a = $('#arcade'); if (!a) { a = document.createElement('div'); a.id = 'arcade'; $('#app').appendChild(a); }
   a.hidden = false;
   a.innerHTML = `<canvas id="arcv"></canvas><div class="atop"><button class="btn ghost sm" id="aqx">Salir</button><b>${ARC_GAMES.find(x => x.id === g).name} · Pantalla ${lv}</b><span id="atime"></span></div><div class="actl" id="actl"></div><div class="amsg2" id="amsg2" hidden></div>`;
@@ -8438,7 +8470,7 @@ function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { 
 function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); ARCADE.boom = { t: 0, bits: Array.from({ length: 14 }, () => ({ a: Math.random() * 6.28, v: 120 + Math.random() * 260, c: ['#e5483a', '#f2c14e', '#fff', '#ff7eb6'][Math.floor(Math.random() * 4)] })) }; shakeHUD();
   const fast = ARCADE.g === 'dash';
   if (!fast) arcMsg('¡Uy! Otra vez', 1);
-  setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARCADE.boom = null; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, fast ? 420 : 1000); }
+  const ses = ARCADE.sess; setTimeout(() => { if (!ARCADE.on || ARCADE.sess !== ses) return; ARCADE.dead = false; ARCADE.boom = null; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, fast ? 420 : 1000); }
 function arcWin() {
   if (ARCADE.won) return; ARCADE.won = true; snd('win', .7); const g = ARCADE.g, lv = ARCADE.lv; let bonus = '';
   if (S.arcLv[g] === lv && lv <= 5) { S.arcLv[g] = Math.min(6, lv + 1); bonus = '<p>¡Pantalla nueva desbloqueada!</p>'; updateHUD(); } save();
@@ -9219,8 +9251,8 @@ const R3 = {
     if (!g3Attach()) { ARC_GAME.run = RUN_OLD; return RUN_OLD.init(lv); }
     g3Kid.c = null;
     R.lv = lv; R.lane = 0; R.prev = 0; R.x = 0; R.y = 0; R.vy = 0; R.roll = 0; R.dist = 0; R.t = 0;
-    R.goal = 520 + lv * 190; R.spd0 = 11.5 + lv * 1.3; R.spd = R.spd0; R.coins = 0;
-    R.objs = []; R.genZ = 26; R.rnd = rng(1000 + lv * 77 + Math.floor(Math.random() * 9999));
+    R.goal = 520 + lv * 190; R.spd0 = 10.2 + lv * 1.2; R.spd = R.spd0; R.coins = 0;
+    R.objs = []; R.genZ = 40; R.rnd = rng(1000 + lv * 77 + Math.floor(Math.random() * 9999));
     R.mag = 0; R.x2 = 0; R.jet = 0; R.board = 0; R.shoe = 0; R.star = 0; R.slow = 0; R.pet = 0; R.petK = 0; R.petX = 0; R.petY = 0; R.petVy = 0; R.dust = []; R.stum = 0; R.chase = 2.6; R.land = 0; R.ph = 0; R.switchT = 0; R.fin = 0; R.puN = 3; R.fx = [];
     R.dead = 0; R.last = '';
     while (R.genZ < 130) R.gen();
@@ -9238,28 +9270,29 @@ const R3 = {
   coinRow(l, z, n, y, arc) { for (let i = 0; i < n; i++) this.objs.push({ t: 'c', l, z: z + i * 1.5, y: (y || 0) + (arc ? Math.sin((i + .5) / n * Math.PI) * arc : 0) }); },
   gen() {
     const R = this, r = R.rnd, n0 = R.objs.length, z = R.genZ, lv = R.lv, L = r.shuffle([-1, 0, 1]);
-    const pick = r.int(lv >= 2 ? 11 : 9); let len = 16;
+    const d = clampN(.06 + (lv - 1) * .11 + .42 * Math.min(1, R.genZ / R.goal), .08, .92); R.dif = d;
+    const pick = R.genZ < R.goal * .15 ? r.pick([0, 0, 1, 2]) : r() > d ? r.pick([0, 0, 1, 2, 3]) : r.int(lv >= 2 ? 11 : 9); let len = 16;
     if (R.genZ > R.goal - 30) { R.genZ += 40; return; }
     if (pick === 0) { R.coinRow(L[0], z, 7); len = 12; }
-    else if (pick === 1) { R.objs.push({ t: 'lo', l: L[0], z: z + 6 }); R.coinRow(L[0], z + 2.5, 6, .5, 1.5); if (r() < .6) R.objs.push({ t: 'lo', l: L[1], z: z + 6 }); len = 14; }
-    else if (pick === 2) { R.objs.push({ t: 'hi', l: L[0], z: z + 6 }); R.coinRow(L[0], z + 2, 6, 0); if (r() < .6) R.objs.push({ t: 'hi', l: L[1], z: z + 6 }); if (r() < .4) R.objs.push({ t: 'lo', l: L[2], z: z + 6 }); len = 14; }
+    else if (pick === 1) { R.objs.push({ t: 'lo', l: L[0], z: z + 6 }); R.coinRow(L[0], z + 2.5, 6, .5, 1.5); if (r() < d) R.objs.push({ t: 'lo', l: L[1], z: z + 6 }); len = 14; }
+    else if (pick === 2) { R.objs.push({ t: 'hi', l: L[0], z: z + 6 }); R.coinRow(L[0], z + 2, 6, 0); if (r() < d) R.objs.push({ t: 'hi', l: L[1], z: z + 6 }); if (r() < d * .6) R.objs.push({ t: 'lo', l: L[2], z: z + 6 }); len = 14; }
     else if (pick === 3) { const tl = 12 + r.int(8); R.train(L[0], z + 4, tl); R.coinRow(L[1], z + 4, 8); len = tl + 8; }
     else if (pick === 4) { const tl = 12 + r.int(6); R.train(L[0], z + 4, tl); R.train(L[1], z + 4 + r.int(4), tl); R.coinRow(L[2], z + 5, 8); len = tl + 12; }
     else if (pick === 5 || pick === 6) { // rampa al techo
       const tl = 14 + r.int(6); R.train(L[0], z + 7, tl, { ramp: 1 }); R.coinRow(L[0], z + 8, Math.floor(tl / 1.5) - 1, R.TH);
-      if (r() < .7) { R.train(L[1], z + 7 + tl + 2.2, 12); R.coinRow(L[1], z + 7 + tl + 3, 6, R.TH); R.objs.push({ t: 'lo', l: L[0], z: z + 7 + tl + 8 }); len = tl + 26; } else len = tl + 12;
-      R.objs.push({ t: r() < .5 ? 'lo' : 'hi', l: L[2], z: z + 12 });
+      if (r() < d + .15) { R.train(L[1], z + 7 + tl + 2.2, 12); R.coinRow(L[1], z + 7 + tl + 3, 6, R.TH); R.objs.push({ t: 'lo', l: L[0], z: z + 7 + tl + 8 }); len = tl + 26; } else len = tl + 12;
+      if (r() < d) R.objs.push({ t: r() < .5 ? 'lo' : 'hi', l: L[2], z: z + 12 });
     }
     else if (pick === 7) { R.train(L[0], z + 4, 12); R.objs.push({ t: 'lo', l: L[1], z: z + 9 }); R.objs.push({ t: 'hi', l: L[2], z: z + 9 }); R.coinRow(L[1], z + 6, 5, .5, 1.4); len = 20; }
     else if (pick === 8) { R.objs.push({ t: 'lo', l: L[0], z: z + 5 }); R.objs.push({ t: 'hi', l: L[0], z: z + 13 }); R.coinRow(L[0], z + 2, 4, .5, 1.4); R.train(L[1], z + 3, 14); len = 20; }
     else { // tren que viene de frente
-      const sp = 7 + lv; R.train(L[0], z + 30 + sp * 2.2, 14, { mv: sp }); R.coinRow(L[1], z + 4, 8); if (r() < .5) R.objs.push({ t: 'lo', l: L[2], z: z + 10 }); len = 22;
+      const sp = 7 + lv; R.train(L[0], z + 30 + sp * 2.2, 14, { mv: sp }); R.coinRow(L[1], z + 4, 8); if (r() < d * .7) R.objs.push({ t: 'lo', l: L[2], z: z + 10 }); len = 22;
     }
     for (let q = n0; q < R.objs.length; q++) { const o = R.objs[q]; if ((o.t === 'lo' || o.t === 'hi') && o.v == null) o.v = r.int(4); if (o.t === 'hi' && o.v === 1) o.w = r.pick(['ALTO', 'OJO', 'PASA', 'SALTA']); }
     // más pasadizos: letrero ancho o tubo largo que cubre dos carriles
-    if (r() < .22 + R.lv * .04) { const l0 = r.pick([-1, 0]); R.objs.push({ t: 'hi', l: l0, z: R.genZ + 6, v: 1, w: r.pick(['ALTO', 'OJO', 'PASA']) }, { t: 'hi', l: l0 + 1, z: R.genZ + 6, v: 1, w: '' }); R.coinRow(l0, R.genZ + 3, 5, 0); }
+    if (r() < d * .3) { const l0 = r.pick([-1, 0]); R.objs.push({ t: 'hi', l: l0, z: R.genZ + 6, v: 1, w: r.pick(['ALTO', 'OJO', 'PASA']) }, { t: 'hi', l: l0 + 1, z: R.genZ + 6, v: 1, w: '' }); R.coinRow(l0, R.genZ + 3, 5, 0); }
     if (--R.puN <= 0) { R.puN = 3 + r.int(3); const k = r.pick(['mag', 'x2', 'jet', 'board', 'shoe', 'star', 'slow', 'pet', 'pet']); R.objs.push({ t: 'p', k, l: L[2], z: z + len - 3, y: 0 }); }
-    R.genZ += len + 9 + R.spd * .35;
+    R.genZ += len + 9 + R.spd * .35 + (1 - d) * 18;
   },
   /* altura del piso bajo el corredor (techos de tren y rampas) */
   ground(x, z) {
@@ -9731,6 +9764,7 @@ function g2Bar(x, W, pr, col) { const bw = Math.min(360, W * .4), bx = W / 2 - b
 
 /* ================= CARROS TURBO 3D ================= */
 if (!S.carUp) S.carUp = { m: 0, g: 0, n: 0 }; if (S.carC == null) S.carC = 0;
+const CAR_COL = ['#e5483a', '#2f7cf6', '#f3d23c', '#3f9a4a', '#9b59b6', '#f2862e', '#ff7eb6', '#2b2f3c', '#fffcf6', '#2aa58c'];
 const CAR = {
   HW: 5.2, COLS: ['#2f7cf6', '#3f9a4a', '#f2b63c', '#9b59b6', '#2aa58c', '#ff7eb6'],
   cx(z) { const a = this.amp; return a * Math.sin(z / 95) + a * .55 * Math.sin(z / 41 + 1.3); },
@@ -9749,12 +9783,13 @@ const CAR = {
   key(k, d) { const C = this; if (k === 'arrowleft' || k === 'a') C.L = d; if (k === 'arrowright' || k === 'd') C.R = d; if (k === ' ' || k === 'arrowup' || k === 'w') C.nitOn = d; },
   taller() {
     const C = this, U = S.carUp, row = (k, ico, nm) => { const l = U[k], cost = 12 * (l + 1); return `<div class="tup"><span>${ico} ${nm}</span><i>${'●'.repeat(l)}${'○'.repeat(5 - l)}</i>${l >= 5 ? '<b>MÁX</b>' : `<button class="btn sm" data-up="${k}" ${S.carC < cost ? 'disabled' : ''}>🪙 ${cost}</button>`}</div>`; };
-    arcMsg('🔧 Taller', 0, `<p>Monedas de carrera: <b>🪙 ${S.carC}</b></p>${row('m', '🚀', 'Motor')}${row('g', '🛞', 'Agarre')}${row('n', '⚡', 'Turbo')}<div class="wbtns"><button class="btn" id="cgo">¡A correr!</button></div>`);
+    arcMsg('🔧 Taller', 0, `<p>Monedas de carrera: <b>🪙 ${S.carC}</b></p><div class="tcol">${CAR_COL.map((c, i) => `<button class="tsw ${(S.carCol || 0) === i ? 'on' : ''}" data-cc="${i}" style="background:${c}"></button>`).join('')}</div>${row('m', '🚀', 'Motor')}${row('g', '🛞', 'Agarre')}${row('n', '⚡', 'Turbo')}<div class="wbtns"><button class="btn" id="cgo">¡A correr!</button></div>`);
     const e = $('#amsg2'); e.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const k = b.dataset.up, cost = 12 * (U[k] + 1); if (S.carC < cost) return; S.carC -= cost; U[k]++; save(); sfx.ok(); C.vmax = 27 + U.m * 2.6; C.grip = 8 + U.g * 1.5; C.tank = 1 + U.n * .5; C.fuel = C.tank; C.taller(); });
+    e.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { S.carCol = +b.dataset.cc; save(); sfx.tap(); e.querySelectorAll('[data-cc]').forEach(o => o.classList.toggle('on', o === b)); });
     $('#cgo').onclick = () => { e.hidden = true; C.shop = false; C.count = 3.2; };
   },
   step(dt) {
-    const C = this; C.t += dt; if (C.shop) return;
+    const C = this; C.t += dt; if (C.shop) { const m = $('#amsg2'); if (!m || m.hidden || !m.querySelector('#cgo')) { C.shopT = (C.shopT || 0) + dt; if (C.shopT > .8) { C.shop = false; C.shopT = 0; C.count = 3.2; if (m) m.hidden = true; } } else C.shopT = 0; return; }
     if (C.count > 0) { const b = Math.ceil(C.count); C.count -= dt; if (Math.ceil(C.count) !== b) tone(C.count <= 0 ? 880 : 440, .15, 'square', .08); for (const r of C.riv) r.v = 0; if (C.count > 0) return; }
     if (C.fin) { C.fin += dt; C.spd *= 1 - dt * 1.2; C.z += C.spd * dt; return; }
     const st = (C.R ? 1 : 0) - (C.L ? 1 : 0); C.steer += (st - C.steer) * Math.min(1, dt * 9);
@@ -9811,7 +9846,7 @@ const CAR = {
       else if (o.t === 'cone') { const f = o.got === 2 ? t - o.fly : 0; g3Push(); g3T(ox + f * 3, .0 + f * 6 - f * f * 9, zz - f * 14); g3RZ(f * 9); g3Cone(0, 0, 0, .7, 1, .7, '#f2862e'); g3Box(0, 0, 0, .9, .08, .9, '#f2862e'); g3Box(0, .4, 0, .5, .14, .5, '#fffcf6'); g3Pop(); }
       else { for (let i = 0; i < 3; i++) { g3Push(); g3T(ox, .07, zz - i * 1.1 + ((t * 4) % 1.1)); g3S(2.6, .04, .5); g3Draw(G3.cube, i % 2 ? '#6cff8a' : '#ffd23f', 1); g3Pop(); } } }
     for (const r of C.riv) { const dz = r.z - Z; if (dz < -12 || dz > 180) continue; const rx = C.cx(r.z) + r.o, a = Math.atan2(C.cx(r.z + 3) - C.cx(r.z), 3); g3Push(); g3T(rx, 0, wz(r.z)); g3RY(Math.PI - a); C.carModel(r.c, 0, 0, r.z * 2.6, false); g3Pop(); g3Shadow(rx, .02, wz(r.z), 2.4, 4.2, .35); }
-    g3Push(); g3T(C.X, 0, 0); g3RY(Math.PI - dcx * .6 - C.steer * .16 + (C.spin > 0 ? (1 - C.spin) * 12.56 : 0)); g3RZ(-C.steer * .06); C.carModel('#e5483a', C.steer, C.nit, Z * 2.6, true); g3Pop(); g3Shadow(C.X, .02, 0, 2.4, 4.2, .38);
+    g3Push(); g3T(C.X, 0, 0); g3RY(Math.PI - dcx * .6 - C.steer * .16 + (C.spin > 0 ? (1 - C.spin) * 12.56 : 0)); g3RZ(-C.steer * .06); C.carModel(CAR_COL[S.carCol || 0], C.steer, C.nit, Z * 2.6, true); g3Pop(); g3Shadow(C.X, .02, 0, 2.4, 4.2, .38);
     g3End();
     g2Pill(x, 16, 66, 110, `🪙 ${C.coins}`); g2Pill(x, 136, 66, 110, `${C.pos}º / 6`); g2Pill(x, W - 150, 66, 134, `${Math.round(C.spd * 5.5)} km/h`);
     g2Bar(x, W, Z / C.goal, '#f3d23c');
@@ -10017,6 +10052,52 @@ function gastoFire(force) {
 }
 setInterval(() => { if (performance.now() > GASTO.next && !GASTO.busy) { if (gastoFree()) gastoFire(); else GASTO.next = performance.now() + 20000; } }, 4000);
 window.__gasto = (i) => { if (i != null) GASTO.last = -1; if (i != null) { const n = gastoAmt(); if (!n) return 'sin plata'; GASTO.busy = true; GASTOS[i](n, () => { GASTO.busy = false; }); return n; } return gastoFire(true); };
+/* ===== Mamá pide ayuda: doblar la ropa a cambio de monedas ===== */
+const ROPA = { next: performance.now() + (200 + Math.random() * 120) * 1000 };
+const PRENDAS = [['👕', '#2f7cf6', 2], ['👖', '#3b5a9a', 2], ['🧦', '#e5483a', 1], ['👗', '#ff7eb6', 3], ['🩳', '#3f9a4a', 2], ['👚', '#9b59b6', 2], ['🧣', '#f2862e', 3]];
+function ropaAsk() {
+  if (GASTO.busy || !gastoFree()) return false; GASTO.busy = true;
+  const pay = 8 + Math.floor(Math.random() * 5), L = gastoLayer(), m = document.createElement('div');
+  m.className = 'gnpc gmom gask'; m.innerHTML = `<div class="gface">👩‍🦱</div><div class="gbag">🧺</div><div class="gsay">¿Me ayudas a doblar la ropa?<b>Te doy ${pay} 🪙</b><span class="gbt"><button class="btn sm" data-r="1">¡Sí!</button><button class="btn ghost sm" data-r="0">Ahora no</button></span></div>`;
+  L.appendChild(m); setTimeout(() => m.classList.add('in'), 30); tone(660, .1, 'triangle', .07); setTimeout(() => tone(880, .12, 'triangle', .07), 120);
+  const bye = (txt) => { m.querySelector('.gsay').innerHTML = txt; setTimeout(() => { m.classList.remove('in'); setTimeout(() => { m.remove(); GASTO.busy = false; }, 700); }, 1300); };
+  const auto = setTimeout(() => bye('Bueno, luego será 😌'), 14000);
+  m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { clearTimeout(auto); sfx.tap(); if (b.dataset.r === '1') { m.remove(); ropaGame(pay); } else bye('Bueno, luego será 😌'); });
+  ROPA.next = performance.now() + (300 + Math.random() * 240) * 1000; return true;
+}
+function ropaGame(pay) {
+  const N = 5, list = Array.from({ length: N }, () => PRENDAS[Math.floor(Math.random() * PRENDAS.length)]);
+  const dirs = [['←', -1, 0], ['→', 1, 0], ['↑', 0, -1], ['↓', 0, 1]];
+  let idx = 0, fold = 0, plan = [];
+  const m = openModal(`<div class="sheet ropaw"><div class="shead"><b>🧺 Doblar la ropa</b><span class="ropac" id="rpc">0 / ${N}</span></div>
+    <p class="dmsg small">Desliza el dedo hacia donde dice la flecha para doblar</p>
+    <div class="ropat" id="rpt"><div class="ropa" id="rpa"></div><div class="ropaar" id="rpr"></div></div>
+    <div class="ropap" id="rpp"></div></div>`, 'center');
+  document.body.classList.add('ropaon');
+  const el = $('#rpa', m), ar = $('#rpr', m), pile = $('#rpp', m), tbl = $('#rpt', m);
+  const show = () => { const [e, c, n] = list[idx]; fold = 0; plan = Array.from({ length: n }, () => dirs[Math.floor(Math.random() * 4)]); el.style.setProperty('--c', c); el.innerHTML = `<span>${e}</span>`; el.style.transform = 'scale(1)'; el.className = 'ropa in'; arrow(); };
+  const arrow = () => { const d = plan[fold]; ar.textContent = d[0]; ar.className = 'ropaar d' + dirs.indexOf(d); };
+  const done = () => { pile.insertAdjacentHTML('beforeend', `<i style="--c:${list[idx][1]}">${list[idx][0]}</i>`); idx++; $('#rpc', m).textContent = `${idx} / ${N}`;
+    if (idx >= N) { ar.textContent = ''; el.innerHTML = '<span>✨</span>'; sfx.ok(); setTimeout(() => { closeModal(); document.body.classList.remove('ropaon'); ropaPay(pay); }, 700); return; } setTimeout(show, 350); };
+  const doFold = (d) => { const want = plan[fold]; if (d !== want) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); tone(180, .1, 'square', .05); return; }
+    fold++; tone(420 + fold * 120, .07, 'triangle', .07); const sx = want[1] ? 1 - fold / (plan.length + 1) : 1, sy = want[2] ? 1 - fold / (plan.length + 1) : 1;
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); el.style.transform = `scale(${Math.max(.45, sx * (el._sx || 1))},${Math.max(.45, sy * (el._sy || 1))})`;
+    if (fold >= plan.length) { el._sx = el._sy = 1; ar.textContent = '✔'; setTimeout(done, 380); } else arrow(); };
+  let sx0 = 0, sy0 = 0, on = false;
+  tbl.onpointerdown = (e) => { e.preventDefault(); on = true; sx0 = e.clientX; sy0 = e.clientY; try { tbl.setPointerCapture(e.pointerId); } catch (er) { } };
+  tbl.onpointerup = (e) => { if (!on) return; on = false; const dx = e.clientX - sx0, dy = e.clientY - sy0; if (Math.hypot(dx, dy) < 30) return; const d = Math.abs(dx) > Math.abs(dy) ? dirs[dx < 0 ? 0 : 1] : dirs[dy < 0 ? 2 : 3]; doFold(d); };
+  show(); window.__ropa = { doFold: (i) => doFold(dirs[i]), cur: () => dirs.indexOf(plan[fold]) };
+}
+function ropaPay(pay) {
+  const L = gastoLayer(), m = document.createElement('div'); m.className = 'gnpc gmom'; m.innerHTML = `<div class="gface">👩‍🦱</div><div class="gbag">🧺</div><div class="gsay">¡Quedó perfecta! Toma 😘<b class="gok">+${pay} 🪙</b></div>`; L.appendChild(m);
+  setTimeout(() => m.classList.add('in'), 30);
+  setTimeout(() => { const r = m.getBoundingClientRect(), h = $('#coins').getBoundingClientRect();
+    for (let i = 0; i < Math.min(pay, 10); i++) { const c = document.createElement('i'); c.className = 'gcoin'; c.textContent = '🪙'; c.style.left = (r.left + 120) + 'px'; c.style.top = (r.top + 60) + 'px'; L.appendChild(c); setTimeout(() => { c.style.transform = `translate(${h.left - r.left - 110}px,${h.top - r.top - 54}px) scale(.7)`; }, 40 + i * 70); setTimeout(() => c.remove(), 1000 + i * 70); }
+    setTimeout(() => { S.coins += pay; save(); updateHUD(); const hc = $('#coins'); if (hc) { hc.classList.remove('gpinch'); void hc.offsetWidth; hc.classList.add('gpinch'); } sfx.ok(); }, 900);
+    setTimeout(() => { m.classList.remove('in'); setTimeout(() => { m.remove(); GASTO.busy = false; }, 700); }, 2600); }, 900);
+}
+setInterval(() => { if (performance.now() > ROPA.next && !GASTO.busy) { if (!ropaAsk()) ROPA.next = performance.now() + 20000; } }, 5000);
+window.__ropaAsk = () => { GASTO.busy = false; return ropaAsk(); };
 
 /* ===== Dibujo digital en el computador ===== */
 const DP = { on: false };
@@ -10026,15 +10107,20 @@ const DP_TOOLS = [
   ['rect', '⬜', 'Rectángulo'], ['circ', '⚪', 'Círculo'], ['relleno', '🪣', 'Relleno'], ['sello', '⭐', 'Sellos'], ['borrador', '🧽', 'Borrador'],
 ];
 const DP_COLS = ['#2b1d16', '#ffffff', '#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2aa58c', '#2f7cf6', '#5b2a6e', '#9b59b6', '#ff7eb6', '#8a5a3a'];
-const STAMPS = ['star', 'heart', 'flower', 'smile'];
+const STAMPS = ['⭐', '❤️', '🌸', '😊', '🦄', '🐶', '🐱', '🦖', '🚀', '🌈', '🍕', '🍦', '🎈', '⚽', '🏆', '👑', '🐸', '🐼', '🦋', '🐙', '🌻', '🍓', '🎸', '🚗', '🏰', '🌙', '☀️', '💎', '🎁', '🐬'], ST_PRICE = 8;
+function stOwned(i) { if (!S.dpSt) S.dpSt = [0, 1, 2]; return S.dpSt.indexOf(i) >= 0; }
 function openDigiPaint() {
+  if (S.arc.digi == null) S.arc.digi = 60000;
+  if (S.arc.digi <= 0) { if (typeof PC !== 'undefined' && PC.on) pcClose(true); const m = openModal(`<div class="sheet"><div class="shead"><b>🎨 Dibujo digital</b><button class="xbtn" id="dbx">✕</button></div><p class="dmsg">Se acabó tu tiempo de dibujo.</p><p class="dmsg small">Tienes 🪙 ${S.coins}</p><div class="wbtns"><button class="btn ghost" id="dbn">Ahora no</button><button class="btn" id="dbb">+2 min · ${ARC_PRICE} 🪙</button></div></div>`, 'center');
+    const back = () => { closeModal(); document.body.classList.remove('arcade'); P.lock = false; openArcade(); };
+    $('#dbx', m).onclick = back; $('#dbn', m).onclick = back; $('#dbb', m).onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc.digi += ARC_MS; save(); updateHUD(); sfx.ok(); openDigiPaint(); }; return; }
   closeModal(); if (typeof PC !== 'undefined' && PC.on) pcClose(true); DP.on = true; P.lock = true; document.body.classList.add('arcade');
   let a = $('#digi'); if (!a) { a = document.createElement('div'); a.id = 'digi'; $('#app').appendChild(a); }
   a.hidden = false; Object.assign(DP, { tool: 'lapiz', col: '#2b1d16', w: 8, undo: [], stamp: 0, hue: 0 });
-  a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button></div>
+  a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button><button class="btn ghost sm" id="dpcy">🌈 Ciclo</button><span class="dptime" id="dpti"></span></div>
     <div class="dpmain"><div class="dptools">${DP_TOOLS.map(([k, ic, n]) => `<button class="dpt ${k === 'lapiz' ? 'on' : ''}" data-t="${k}" title="${n}"><span>${ic}</span><small>${n}</small></button>`).join('')}</div>
     <div class="dpcv"><canvas id="dpc" width="1200" height="760"></canvas><canvas id="dpo" width="1200" height="760"></canvas></div></div>
-    <div class="dpbot">${DP_COLS.map((c, i) => `<button class="dpcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="dpcc" value="#2b1d16"><span class="dpsl">Grosor <input type="range" id="dpw" min="1" max="60" value="8"></span><span class="dpsl">Opacidad <input type="range" id="dpa" min="10" max="100" value="100"></span><span class="dpstamps" id="dpst" hidden>${STAMPS.map((s, i) => `<button data-s="${i}" class="${i === 0 ? 'on' : ''}">${['⭐', '❤️', '🌸', '😊'][i]}</button>`).join('')}</span></div>`;
+    <div class="dpbot">${DP_COLS.map((c, i) => `<button class="dpcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="dpcc" value="#2b1d16"><span class="dpsl">Grosor <input type="range" id="dpw" min="1" max="60" value="8"></span><span class="dpsl">Opacidad <input type="range" id="dpa" min="10" max="100" value="100"></span><span class="dpstamps" id="dpst" hidden>${STAMPS.map((s, i) => `<button data-s="${i}" class="${i === 0 ? 'on' : ''} ${stOwned(i) ? '' : 'lock'}">${s}${stOwned(i) ? '' : `<em>🔒 ${ST_PRICE}</em>`}</button>`).join('')}</span></div>`;
   const c = $('#dpc'), o = $('#dpo'), x = c.getContext('2d'), ox = o.getContext('2d');
   DP.c = c; DP.x = x; DP.ox = ox; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
   $('#dpx').onclick = () => { DP.on = false; a.hidden = true; a.innerHTML = ''; document.body.classList.remove('arcade'); P.lock = false; openArcade(); };
@@ -10042,11 +10128,22 @@ function openDigiPaint() {
   $('#dpn').onclick = () => { dpPush(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); };
   $('#dps').onclick = () => { try { const g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); g.unshift(c.toDataURL('image/jpeg', .75)); localStorage.setItem('apensar_gal', JSON.stringify(g.slice(0, 12))); toast('💾 ¡Dibujo guardado en la galería!'); snd('magic', .5); } catch (e) { toast('No hay espacio: borra dibujos viejos de la galería'); } };
   $('#dpg').onclick = dpGallery;
+  $('#dpcy').onclick = () => { const cv = a.querySelector('.dpcv'); const on = cv.classList.toggle('cyc'); $('#dpcy').classList.toggle('on', on); sfx.tap(); toast(on ? '🌈 ¡Los colores dan la vuelta a la rueda!' : 'Colores normales'); };
+  clearInterval(DP.tick); const tl = () => { const e = $('#dpti'); if (e) e.textContent = '⏱ ' + fmtT(Math.max(0, S.arc.digi)); }; tl();
+  DP.tick = setInterval(() => { if (!DP.on) { clearInterval(DP.tick); return; } if (DP.pauseT) return; S.arc.digi -= 1000; tl(); if (S.arc.digi % 5000 === 0) save();
+    if (S.arc.digi <= 0) { S.arc.digi = 0; save(); DP.pauseT = true; const ov = document.createElement('div'); ov.className = 'dpover'; ov.innerHTML = `<div class="dpob"><b>⏱ Se acabó tu tiempo</b><p>Tu dibujo sigue aquí. ¿Quieres más tiempo?</p><div class="wbtns"><button class="btn ghost" id="dpoS">💾 Guardar y salir</button><button class="btn" id="dpoB">+2 min · ${ARC_PRICE} 🪙</button></div></div>`; a.appendChild(ov);
+      $('#dpoS').onclick = () => { $('#dps').click(); $('#dpx').click(); };
+      $('#dpoB').onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc.digi += ARC_MS; save(); updateHUD(); sfx.ok(); ov.remove(); DP.pauseT = false; tl(); }; } }, 1000);
+  DP.pauseT = false;
   a.querySelectorAll('.dpt').forEach(b => b.onclick = () => { DP.tool = b.dataset.t; a.querySelectorAll('.dpt').forEach(z => z.classList.toggle('on', z === b)); $('#dpst').hidden = DP.tool !== 'sello'; });
   a.querySelectorAll('.dpcol').forEach(b => b.onclick = () => { DP.col = b.dataset.c; $('#dpcc').value = DP.col; a.querySelectorAll('.dpcol').forEach(z => z.classList.toggle('on', z === b)); });
   $('#dpcc').oninput = (e) => { DP.col = e.target.value; a.querySelectorAll('.dpcol').forEach(z => z.classList.remove('on')); };
   $('#dpw').oninput = (e) => DP.w = +e.target.value; $('#dpa').oninput = (e) => DP.al = +e.target.value / 100; DP.al = 1;
-  a.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { DP.stamp = +b.dataset.s; a.querySelectorAll('[data-s]').forEach(z => z.classList.toggle('on', z === b)); });
+  a.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s;
+    if (!stOwned(i)) { if (!b.classList.contains('ask')) { a.querySelectorAll('[data-s].ask').forEach(z => { z.classList.remove('ask'); z.querySelector('em').textContent = '🔒 ' + ST_PRICE; }); b.classList.add('ask'); b.querySelector('em').textContent = `¿Comprar? ${ST_PRICE}🪙`; sfx.tap(); return; }
+      if (S.coins < ST_PRICE) { toast(`Te faltan ${ST_PRICE - S.coins} monedas`); b.classList.remove('ask'); b.querySelector('em').textContent = '🔒 ' + ST_PRICE; return; }
+      S.coins -= ST_PRICE; S.dpSt.push(i); save(); updateHUD(); sfx.ok(); b.classList.remove('lock', 'ask'); const em = b.querySelector('em'); if (em) em.remove(); toast(`¡Nuevo sticker ${STAMPS[i]}!`); }
+    DP.stamp = i; a.querySelectorAll('[data-s]').forEach(z => z.classList.toggle('on', z === b)); });
   const pos = (e) => { const r = o.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * o.width, (e.clientY - r.top) / r.height * o.height, e.pressure || .5]; };
   o.onpointerdown = (e) => { e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch (er) { } const p = pos(e); dpPush(); DP.pts = [p]; DP.start = p; DP.len = 0; dpDown(p); };
   o.onpointermove = (e) => { if (!DP.pts) return; const p = pos(e), l = DP.pts[DP.pts.length - 1]; const d = Math.hypot(p[0] - l[0], p[1] - l[1]); if (d < 1.5) return; DP.len += d; DP.pts.push(p); dpMove(l, p); };
@@ -10088,14 +10185,9 @@ function dpDab(p) { const x = DP.x, r = DP.w * 1.2, g = x.createRadialGradient(p
 function dpSpray(p) { const x = DP.x; dpStyle(x, 1); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * DP.w * 2; x.fillRect(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, 1.6, 1.6); } }
 function dpShape(x, a, b) { dpStyle(x, Math.max(2, DP.w * .6)); x.beginPath(); if (DP.tool === 'linea') { x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); } else if (DP.tool === 'rect') x.rect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); else x.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, 0, 0, 7); x.stroke(); }
 function dpStampAt(cx, cy) {
-  const x = DP.x, r = Math.max(14, DP.w * 2.2); dpStyle(x, 3); x.strokeStyle = '#2b1d16'; x.beginPath();
-  if (DP.stamp === 0) { for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = i * Math.PI / 5 - Math.PI / 2; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); }
-  if (DP.stamp === 1) { x.moveTo(cx, cy + r * .8); x.bezierCurveTo(cx - r * 1.4, cy - r * .2, cx - r * .5, cy - r * 1.1, cx, cy - r * .35); x.bezierCurveTo(cx + r * .5, cy - r * 1.1, cx + r * 1.4, cy - r * .2, cx, cy + r * .8); }
-  if (DP.stamp === 2) { for (let i = 0; i < 5; i++) { const a = i * 1.2566; x.moveTo(cx, cy); x.ellipse(cx + Math.cos(a) * r * .55, cy + Math.sin(a) * r * .55, r * .5, r * .3, a, 0, 7); } }
-  if (DP.stamp === 3) { x.arc(cx, cy, r, 0, 7); }
-  x.fill(); x.stroke();
-  if (DP.stamp === 2) { x.fillStyle = '#f2c14e'; x.beginPath(); x.arc(cx, cy, r * .25, 0, 7); x.fill(); }
-  if (DP.stamp === 3) { x.fillStyle = '#2b1d16'; x.beginPath(); x.arc(cx - r * .35, cy - r * .2, r * .12, 0, 7); x.arc(cx + r * .35, cy - r * .2, r * .12, 0, 7); x.fill(); x.lineWidth = 3; x.beginPath(); x.arc(cx, cy + r * .05, r * .5, .3, Math.PI - .3); x.stroke(); }
+  const x = DP.x, r = Math.max(16, DP.w * 2.4); if (!stOwned(DP.stamp)) DP.stamp = 0;
+  x.save(); x.globalAlpha = DP.al; x.globalCompositeOperation = 'source-over'; x.font = `${Math.round(r * 2.2)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.translate(cx, cy); x.rotate((Math.random() - .5) * .3); x.fillText(STAMPS[DP.stamp] || '⭐', 0, r * .08); x.restore();
   snd('pop', .3, 1.5);
 }
 function dpFill(sx, sy) {
@@ -10191,7 +10283,7 @@ function pcPage(pg) {
   $('#pccoins').textContent = S.coins;
   if (pg === 'home') {
     $('#pcpath').textContent = 'Escritorio';
-    box.innerHTML = `<div class="pcdesk">${PC_APPS().map(ap => `<div class="pcico" data-act="open:${ap.id}" style="--c:${ap.c}"><div class="pcicoi">${ap.ico}</div><b>${ap.name}</b>${ap.id === 'digi' ? '<small>Gratis</small>' : `<small>⏱ ${fmtT(S.arc[ap.id])}</small>`}</div>`).join('')}</div>`;
+    box.innerHTML = `<div class="pcdesk">${PC_APPS().map(ap => `<div class="pcico" data-act="open:${ap.id}" style="--c:${ap.c}"><div class="pcicoi">${ap.ico}</div><b>${ap.name}</b><small>⏱ ${fmtT(S.arc[ap.id] == null ? 60000 : S.arc[ap.id])}</small></div>`).join('')}</div>`;
   } else {
     const g = ARC_GAMES.find(x => x.id === pg), lv = S.arcLv[pg] || 1, t = S.arc[pg];
     $('#pcpath').textContent = 'Escritorio › ' + g.name;
