@@ -1448,6 +1448,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .bbanner b{display:block;font:900 38px "Archivo Black",Nunito;color:#2b1d16}.bbanner span{font-weight:900;font-size:19px;color:#3f9a4a}.bbanner.out{opacity:0;transform:translate(-50%,-30px)}
 .pasomsg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:12px;background:#fffcf6;border:5px solid #2b1d16;border-radius:20px;padding:14px 18px;font-weight:900;font-size:21px;color:#2b1d16;box-shadow:0 0 0 6px #f2862e;max-width:90vw;transition:opacity .6s}.pasomsg.out{opacity:0}.pasomsg button{background:#2b1d16;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:900}
 .pasomsg .pgo{width:auto;height:auto;border-radius:14px;background:#3f9a4a;border:3px solid #2b1d16;padding:8px 14px;font-size:17px;white-space:nowrap}
+.retryb{position:fixed;inset:0;z-index:80;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center}.retryb>div{background:#fffcf6;border:5px solid #2b1d16;border-radius:24px;padding:20px 28px;text-align:center;max-width:440px;animation:sfPop .4s cubic-bezier(.3,1.6,.5,1)}.retryb b{font:900 24px "Archivo Black",Nunito;color:#2b1d16}.retryb p{font-weight:800;color:#5a4a3a}
 
 </style>
 </head>
@@ -3442,7 +3443,7 @@ function strike() {
   actCtx.strikes++; triesUI();
   const t = $('#tries'); if (t) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
   if (actCtx.strikes < TRIES && GAMES[actCtx.gi].id !== 'diff' && GAMES[actCtx.gi].id !== 'maze') { actCtx.playing = false; const { lv, variant } = actCtx; setTimeout(() => { if (actCtx && $('#stage')) playLevel(lv, variant + 1); }, 900); }
-  if (actCtx.strikes >= TRIES) { actCtx.playing = false; toast('Se acabaron las ' + TRIES + ' oportunidades. ¡Piensa con calma y vuelve a intentarlo!'); setTimeout(() => closeActivity(), 1100); }
+  if (actCtx.strikes >= TRIES) { actCtx.playing = false; const { lv } = actCtx; setTimeout(() => { if (actCtx) retryBox('Se acabaron las ' + TRIES + ' oportunidades', () => { if (actCtx && $('#stage')) playLevel(lv, 0); }, () => closeActivity()); }, 900); }
 }
 /* jugar un nivel para ganar monedas desde cualquier parte */
 function playToEarn(after) {
@@ -4015,6 +4016,14 @@ function start() {
   requestAnimationFrame(frame);
 }
 
+function retryBox(msg, onRetry, onExit) {
+  const host = elModal(); const old = $('#retryb'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'retryb'; d.className = 'retryb'; d.innerHTML = `<div><b>😅 ${msg}</b><p>¡Piensa con calma y vuelve a intentarlo!</p><div class="wbtns"><button class="btn ghost" id="rtx">Salir</button><button class="btn" id="rtr">🔁 Reintentar</button></div></div>`;
+  host.appendChild(d); sfx.tap && 0;
+  $('#rtr', d).onclick = () => { d.remove(); sfx.tap(); onRetry(); };
+  $('#rtx', d).onclick = () => { d.remove(); onExit(); };
+}
+
 /* ===== Dentro de los juegos: un nivel de plataformas que se mueve a la derecha ===== */
 const R = { on: false, kind: 'tube', grav: 1, x: 0, y: 0, vx: 0, vy: 0, ground: null, face: 1, plats: [], ext: [], tick: 0, armed: false, dwell: 0, wp: 0, cam: 0, WW: 0 };
 const RF = { x: 0, y: 0, vx: 0, vy: 0, ground: null, face: 1, wp: 0, t: 0, dur: 2, tx: 0, st: 'idle' };
@@ -4287,7 +4296,7 @@ function btTries() { const t = $('#btt'); if (!t || !BTC) return; const mx = BTC
 function btStrike() {
   const C = BTC; if (!C || C.solved) return;
   C.strikes = (C.strikes || 0) + 1; btTries();
-  if (C.strikes >= (C.max || 3)) { C.solved = true; setTimeout(() => { if (BTC === C) { BTC = null; closeModal(); toast(C.max === 1 ? 'Solo había una oportunidad. ¡Piénsalo bien y vuelve a intentarlo!' : 'Se acabaron las 3 oportunidades. ¡Vuelve a intentarlo con calma!'); } }, 1000); }
+  if (C.strikes >= (C.max || 3)) { C.solved = true; setTimeout(() => { if (BTC === C) retryBox(C.max === 1 ? 'Solo había una oportunidad' : 'Se acabaron las 3 oportunidades', () => { const r = $('#brs'); if (r) r.click(); }, () => { BTC = null; closeModal(); }); }, 1000); }
 }
 function openBT(i) {
   const m = openModal(`<div class="sheet btw"><div class="shead"><b>Acertijo ${(S.bt || []).length + 1} de ${BT_SPOTS.length}</b><button class="hintb" id="bh" aria-label="Pista">${bulbSVG(false).replace('width="62" height="85"', 'width="26" height="36"')}Pista</button><span class="tries bt" id="btt"></span><button class="xbtn" id="bx" aria-label="Cerrar">✕</button></div>
@@ -10548,7 +10557,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '148'; let updChk = 0, updBusy = false;
+const BUILD_ID = '149'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
