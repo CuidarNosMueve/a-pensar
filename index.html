@@ -171,7 +171,7 @@ button:focus-visible{outline:4px solid var(--oro);outline-offset:3px}
 body{overflow:hidden;background:#1b1416;position:fixed;inset:0}
 body::after{z-index:13}
 #app{position:fixed;inset:0;overflow:hidden}
-#app.quake{animation:quake .5s}
+#app.quake,#arena.quake{animation:quake .5s}
 @keyframes quake{20%{transform:translate(calc(var(--q)*-14px),calc(var(--q)*8px))}40%{transform:translate(calc(var(--q)*12px),calc(var(--q)*-10px))}60%{transform:translate(calc(var(--q)*-8px),calc(var(--q)*6px))}80%{transform:translate(calc(var(--q)*5px),0)}}
 #game{position:absolute;inset:0;overflow:hidden;z-index:1}
 #sky{position:absolute;inset:0;background:linear-gradient(#a85d78,#ee8a62 45%,#f9c983 75%,#fbe0a6)}
@@ -656,7 +656,7 @@ body.painting #joyzone,body.painting #joy,body.painting #bj,body.painting #bact,
 .aent svg{position:absolute;overflow:visible}
 .aent.aplat{width:auto;height:22px;border-radius:11px;background:#fff;border:4px solid #2b1d16;box-shadow:0 6px 0 rgba(0,0,0,.25);z-index:3}
 .aent.apad{z-index:4}.aent.apad svg{position:static}
-.aboss.vuln{filter:drop-shadow(0 0 12px #fff6a8)}
+.aboss.vuln{filter:none}
 .aboss.hitf{animation:hitf .12s 4}
 .aplayer{position:absolute;left:0;top:0;width:0;height:0;z-index:5}.aplayer svg{position:absolute}
 .ahz{position:absolute;inset:0;z-index:6;pointer-events:none}
@@ -909,6 +909,7 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .anab b{font-family:"Archivo Black";font-size:24px;color:#e5483a}.anab p{margin:0;font-weight:700;color:#3a2a1e}.anal{color:#2f7cf6!important}
 .anap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.anap .off{opacity:.45}
 /* --- vida y peso de los jefes --- */
+.aboss{will-change:transform}
 .aboss::after{content:"";position:absolute;left:-70px;top:-16px;width:140px;height:30px;border-radius:50%;background:radial-gradient(rgba(20,10,30,.42),rgba(20,10,30,0) 70%);pointer-events:none}
 .aboss>svg{transform-origin:50% 100%;animation:bIdle 2.6s ease-in-out infinite}
 @keyframes bIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
@@ -926,10 +927,10 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 @keyframes bDrop{0%{transform:translateY(-120vh) scale(.8,1.25)}62%{transform:translateY(0) scale(1.3,.7)}80%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
 .aboss.bdefeat>svg{animation:bDef .9s forwards}
 @keyframes bDef{0%{transform:scale(1,1)}25%{transform:rotate(-9deg) scale(1.08,.92)}50%{transform:rotate(9deg)}75%{transform:rotate(-6deg) scale(1.12,.86)}100%{transform:scale(.2) rotate(40deg);opacity:0}}
-.aboss.hitf>svg{filter:drop-shadow(0 0 0 #fff) brightness(3) saturate(0)}
+.aboss.hitf>svg{animation:bHitFl .1s 3}@keyframes bHitFl{50%{opacity:.35}}
 .aring{position:absolute;left:0;top:0;pointer-events:none;z-index:9}
-.aring::after{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:7px solid #fff6a8;animation:aRingA .42s ease-out forwards}
-@keyframes aRingA{to{left:-120px;top:-120px;width:240px;height:240px;border-width:2px;opacity:0}}
+.aring::after{content:"";position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:6px solid #fff6a8;will-change:transform,opacity;animation:aRingA .4s ease-out forwards}
+@keyframes aRingA{from{transform:scale(.3);opacity:1}to{transform:scale(1.9);opacity:0}}
 .abit{position:absolute;left:0;top:0;pointer-events:none;z-index:9}
 .abit::after{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:14px;border:2px solid #2b1d16;border-radius:3px;background:inherit;animation:aBitA .9s ease-out forwards}
 .abit.big::after{width:22px;height:26px;animation-duration:1.5s}
@@ -4186,7 +4187,7 @@ function bossHit(B, n, kind) {
     $('#ok', m).onclick = closeModal; heartsUI();
   }
 }
-function shakeHUD() { const g = $('#app'); g.classList.remove('quake'); void g.offsetWidth; g.style.setProperty('--q', .5); g.classList.add('quake'); }
+function shakeHUD() { const g = (typeof ARENA !== 'undefined' && ARENA.on && $('#arena')) || $('#app'); g.classList.remove('quake'); void g.offsetWidth; g.style.setProperty('--q', .5); g.classList.add('quake'); }
 /* ---------- jefe de cada actividad (dentro del juego) ---------- */
 function roomBossSetup() {
   const gi = actCtx ? actCtx.gi : 0;
@@ -4859,7 +4860,7 @@ function aEnt(cls, html) { const d = document.createElement('div'); d.className 
 function aBossEl(B) {
   if (!B.el) { B.el = aEnt('aboss'); }
   const k = ARENA.BK * (B.sc || 1);
-  const slow = (B.art || ARENA.id) === 'seq' || B.art === 'final' ? Math.floor((B.t || 0) * 1.6) : 0;
+  const slow = (B.art || ARENA.id) === 'seq' || B.art === 'final' ? Math.floor((B.t || 0)) : 0;
   const key = [B.st, B.vuln, B.tgt, B.open, B.cracks, B.var, B.glow, B.look, (B.spots || []).length, Math.round((B.tongue || 0) / 20), slow].join('|');
   if (!B.svg || B.sk !== k) {
     B.sk = k; B.el.innerHTML = `<svg viewBox="-150 -330 300 340" width="${300 * k}" height="${340 * k}" style="left:${-150 * k}px;top:${-330 * k}px"></svg>`;
@@ -4899,8 +4900,8 @@ function aHit(B, n = 1) {
   if (P.t < (B.inv || 0)) return false;
   B.inv = P.t + .6; ARENA.hp -= n; snd('boom_small', .55, 1.2); shakeHUD(); setMood(P, 'laugh', 1.2);
   const ring = aEnt('aring'); ring.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => ring.remove(), 450);
-  for (let i = 0; i < 7; i++) { const p = aEnt('abit'); p.style.cssText = `--dx:${(Math.random() - .5) * 260}px;--dy:${-120 - Math.random() * 180}px;--rt:${(Math.random() - .5) * 720}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6'][i % 4]}`; p.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => p.remove(), 900); }
-  const fx = aEnt('apuff', '<i></i><i></i><i></i><i></i><i></i>'); fx.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => fx.remove(), 600);
+  for (let i = 0; i < 4; i++) { const p = aEnt('abit'); p.style.cssText = `--dx:${(Math.random() - .5) * 260}px;--dy:${-120 - Math.random() * 180}px;--rt:${(Math.random() - .5) * 720}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6'][i % 4]}`; p.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => p.remove(), 900); }
+  const fx = aEnt('apuff', '<i></i><i></i><i></i>'); fx.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => fx.remove(), 600);
   if (ARENA.hp <= 0) setTimeout(() => { try { arenaEnd(true); } catch (e) { reportErr(e); ARENA.done = false; ARENA.on = true; arenaForceClose(); } }, 500);
   return true;
 }
@@ -5454,7 +5455,7 @@ function bossBurst() {
   for (const B of list) {
     if (!B.el) continue;
     B.el.classList.add('bdefeat'); setTimeout(() => { if (B.el) B.el.style.opacity = 0; }, 900);
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 16; i++) {
       const p = aEnt('abit big'); const ang = Math.random() * 6.28, sp = 120 + Math.random() * 360;
       p.style.cssText = `--dx:${Math.cos(ang) * sp}px;--dy:${Math.sin(ang) * sp - 160}px;--rt:${(Math.random() - .5) * 900}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6', '#9b59b6', '#3f9a4a'][i % 6]}`;
       p.style.transform = `translate(${B.x}px, ${(B.ceil ? B.y + 110 : B.y - 110) * 1}px)`;
