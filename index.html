@@ -7462,7 +7462,7 @@ function drumBus(A) {
   const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 20;
   const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000;
   master.connect(hp); hp.connect(lp); lp.connect(A.destination);
-  const conv = A.createConvolver(); conv.buffer = makeIR(A, 2.2);
+  const conv = A.createConvolver(); conv.buffer = makeIR(A, 1.2);
   const rout = A.createGain(); rout.gain.value = .9; conv.connect(rout); rout.connect(master);
   DAU.master = master; DAU.hp = hp; DAU.lp = lp; DAU.conv = conv;
   const dly = A.createDelay(1.2); dly.delayTime.value = .3;
@@ -7506,6 +7506,14 @@ function drumHit(k, i, b, t) {
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
   else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; o.frequency.value = f(b.root + (k === 'bass' ? BASS_STEPS[i] - 12 : SYN_STEPS[i])); fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
 }
+function drumNow(i, b) {
+  const pg = Math.floor(i / 16);
+  if (pg !== drumPg) drumPageTo(pg, b);
+  const prev = DR.lastCell;
+  if (prev && prev.isConnected) prev.classList.remove('now');
+  const c = document.querySelector('.dcell[data-i="' + i + '"]');
+  if (c) { c.classList.add('now'); DR.lastCell = c; } else DR.lastCell = null;
+}
 function drumPageTo(pg, b) {
   if (pg === drumPg) return;
   const grid = document.querySelector('#dgrid'); if (!grid) { drumPg = pg; return; }
@@ -7517,22 +7525,24 @@ function drumPageTo(pg, b) {
   document.querySelectorAll('.dpg[data-pg]').forEach(t => t.classList.toggle('on', +t.dataset.pg === pg));
 }
 function drumStart(b) {
-  const A = ac(); if (!A) return; DR.on = true; DR.b = b; DR.step = 0; DR.next = A.currentTime + .05; const dt = 60 / b.bpm / 4;
+  const A = ac(); if (!A) return;
+  try { if (A.state === 'suspended') A.resume(); } catch (e) { }
+  DR.on = true; DR.b = b; DR.step = 0; DR.next = A.currentTime + .08; DR.lastCell = null;
+  const dt = Math.max(.04, 60 / ((b.bpm || 100) * 4));
   if (MUS.g) MUS.g.gain.setTargetAtTime(0, A.currentTime, .2);
   const tick = () => {
     if (!DR.on) return; const pat = drumPat(b.id);
-    const LEN = 16 * (pat.pages || 1);
-    while (DR.next < A.currentTime + .12) {
+    const LEN = Math.max(16, 16 * (pat.pages || 1));
+    if (DR.next < A.currentTime) DR.next = A.currentTime + .02;      // si el reloj se atrasó, no acumular
+    let guard = 0;
+    while (DR.next < A.currentTime + .12 && guard++ < 8) {
       const i = DR.step % LEN;
       for (const [, k] of DRUM_ROWS) if (pat[k][i]) drumHit(k, i, b, DR.next);
-      const ii = i;
-      setTimeout(() => {
-        drumPageTo(Math.floor(ii / 16), b);
-        document.querySelectorAll('.dcell').forEach(c => c.classList.toggle('now', +c.dataset.i === ii));
-      }, Math.max(0, (DR.next - A.currentTime) * 1000));
+      const ii = i, when = Math.max(0, (DR.next - A.currentTime) * 1000);
+      setTimeout(() => { drumNow(ii, b); }, when);
       DR.next += dt; DR.step++;
     }
-    DR.timer = setTimeout(tick, 25);
+    DR.timer = setTimeout(tick, 30);
   }; tick();
 }
 function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelectorAll('.dcell.now').forEach(c => c.classList.remove('now')); }
