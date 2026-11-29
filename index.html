@@ -4921,7 +4921,7 @@ function aHz(o) { const A = ARENA, r = (o.r || 18) * A.k; const h = Object.assig
 function arenaStart(id) {
   if (ARENA.on || modalOpen()) return;
   const W = innerWidth, H = innerHeight, k = clampN(H / 820 * .72, .5, .85);
-  Object.assign(ARENA, { on: true, id, W, H, k, BK: k * 1.15, FY: H - 150, CY: 150, J: 1000 * Math.sqrt(k / .72), hz: [], sh: [], tick: 0, started: false, done: false, plats: [], pads: [], extra: {} });
+  Object.assign(ARENA, { on: true, id, W, H, k, BK: k * 1.15, FY: H - 150, CY: 150, J: 1000 * Math.sqrt(k / .72), hz: [], sh: [], tick: 0, started: false, done: false, closing: false, paused: false, endT: 0, ph: -1, winT: 0, plats: [], pads: [], extra: {} });
   const info = BINFO[id], A = ARENA; A.lvl = id === 'final' ? S.fWins : 0;
   A.max = A.hp = id === 'final' ? 12 : info.hp;
   P.lock = true; P.vx = 0; document.body.classList.add('arena');
@@ -4970,7 +4970,7 @@ function arenaEnd(won, quit) {
     }, 700);
   };
   if (quit) return close();
-  if (!won) { aSay('¡Casi! Recupera tus corazones y vuelve a intentarlo', 2.5); snd('wrong', .5, .7); setTimeout(close, 1800); return; }
+  if (!won) { aSay('¡Casi! Recupera tus corazones y vuelve a intentarlo', 2.5); snd('wrong', .5, .7); setTimeout(close, 1800); setTimeout(() => { if (A.on) arenaForceClose(); }, 4200); return; }
   // ganó
   const info = BINFO[id], first = id !== 'final' && !S.mb[id];
   const coins = id === 'final' ? 150 + 50 * S.fWins : first ? 60 : 10;
@@ -5327,7 +5327,8 @@ aHit = function (B, n = 1) {
   return true;
 };
 
-function arenaForceClose() { const A = ARENA, a = $('#arena'); if (a) { a.hidden = true; a.className = ''; } A.on = false; A.done = true; document.body.classList.remove('arena'); P.lock = false; if (typeof gatesRefresh === 'function') try { gatesRefresh(); } catch (e) { } }
+function arenaForceClose() { const A = ARENA; A.closing = false; A.paused = false; clearTimeout(A.winT);
+  const a = $('#arena'); if (a) { a.hidden = true; a.className = ''; } A.on = false; A.done = true; document.body.classList.remove('arena'); P.lock = false; if (typeof gatesRefresh === 'function') try { gatesRefresh(); } catch (e) { } }
 
 /* ---------- pistas visuales: qué hacer para ganarle ---------- */
 const HICON = {
