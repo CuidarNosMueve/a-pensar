@@ -861,6 +861,47 @@ body.arcade #hud{display:none}
 .ahow{display:flex;align-items:center;gap:4px;margin:6px 0 10px;background:#f4ead8;border-radius:14px;padding:8px;border:2px dashed #c9bfae}
 .ahow div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ahow small{font-weight:900;font-size:12px;color:#3a2a1e;text-align:center;line-height:1.1}.ahow i{font-style:normal;font-weight:900;color:#8a7a6a}
 svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{width:auto;flex:1;max-width:280px}
+/* mi computador */
+#pc{position:absolute;inset:0;z-index:40;background:radial-gradient(ellipse at 40% 30%,#f3e6cf,#d8c4a2);display:flex;align-items:center;justify-content:center}#pc[hidden]{display:none}
+.pcroom{display:flex;align-items:center;gap:3vw;padding:20px}
+.pcmon{display:flex;flex-direction:column;align-items:center}
+.pcscr{position:relative;width:min(64vw,(100vh - 150px)*1.6);aspect-ratio:16/10;background:linear-gradient(160deg,#7fd6c8,#5aa9e6 55%,#9b8fe0);border:18px solid #2b2f3c;border-radius:22px;box-shadow:0 0 0 4px #1a1c24,0 14px 30px rgba(0,0,0,.35);overflow:hidden;cursor:none;touch-action:none}
+.pcstand{width:22%;height:46px;background:linear-gradient(#4a4f5e,#2b2f3c);clip-path:polygon(30% 0,70% 0,85% 100%,15% 100%);border-radius:0 0 8px 8px}
+.pcpage{position:absolute;inset:0 0 46px 0;padding:16px;overflow:hidden}
+.pcbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:rgba(20,22,32,.82);display:flex;align-items:center;gap:10px;padding:0 8px;color:#fff;font-weight:900}
+.pcbar button{border:none;border-radius:10px;font-weight:900;font-size:16px;padding:6px 12px;color:#fff;transition:transform .12s}
+.pchome{background:#3f9a4a}.pcoff{background:#e5483a}.pcpath{flex:1;font-size:15px;opacity:.9}.pccoin,.pcclock{font-size:15px}
+.pcbar button.hov{transform:scale(1.12);box-shadow:0 0 0 3px #fff}
+.pcdesk{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;height:100%;align-content:center}
+.pcico{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:18px;transition:transform .15s,background .15s}
+.pcicoi{width:min(9vw,110px);aspect-ratio:1;background:#fffcf6;border:4px solid #2b1d16;border-radius:22px;padding:8px;box-shadow:0 6px 0 var(--c)}
+.pcico b{color:#fff;text-shadow:0 2px 0 #2b1d16,0 0 6px #2b1d16;font-size:16px;text-align:center;line-height:1.1}.pcico small{background:rgba(255,255,255,.85);border-radius:8px;padding:0 6px;font-weight:900;font-size:12px;color:#2b1d16}
+.pcico.hov{transform:scale(1.1);background:rgba(255,255,255,.3)}
+.pcwin{height:100%;background:#fffcf6;border:4px solid #2b1d16;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;animation:pcOpen .25s}
+@keyframes pcOpen{from{transform:scale(.6);opacity:0}}
+.pcwt{background:var(--c);display:flex;align-items:center;padding:6px 8px 6px 16px;border-bottom:4px solid #2b1d16}.pcwt b{flex:1;color:#fff;font-family:"Archivo Black";font-size:20px;text-shadow:0 2px 0 #2b1d16}
+.pcx{width:46px;height:40px;border:3px solid #2b1d16;border-radius:10px;background:#e5483a;color:#fff;font-weight:900;font-size:20px}.pcx.hov{transform:scale(1.15)}
+.pcwb{flex:1;display:flex;gap:14px;padding:12px;min-height:0}.pcwi{width:28%;flex:none}.pcwi svg{width:100%}
+.pcwc{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}.pcwc p{margin:0;font-weight:700;color:#3a2a1e;font-size:15px}
+.pctime{font-weight:900;color:#2b1d16}.pctime.zero{color:#e5483a}
+.pclv{display:flex;gap:6px}.pclv button{flex:1;border:3px solid #2b1d16;border-radius:12px;background:#fff;font-size:22px;font-weight:900;display:flex;flex-direction:column;align-items:center;padding:4px 0;transition:transform .12s}
+.pclv button small{font-size:10px}.pclv .now{background:#f2c14e}.pclv .done{background:#bfe8c4}.pclv .lock{opacity:.45}.pclv button.hov{transform:scale(1.12)}
+.pcwbtn{display:flex;gap:8px;flex-wrap:wrap}.pcwbtn button{border:3px solid #2b1d16;border-radius:12px;font-weight:900;font-size:15px;padding:8px 12px;transition:transform .12s}
+.pcbuy{background:#2f7cf6;color:#fff}.pclvl{background:#3f9a4a;color:#fff}.pcwbtn button.hov{transform:scale(1.08)}
+.pccur{position:absolute;left:0;top:0;pointer-events:none;z-index:5;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
+.pcrip{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:4px solid #fff;pointer-events:none;animation:pcRip .45s forwards;z-index:4}@keyframes pcRip{to{width:80px;height:80px;left:-40px;top:-40px;opacity:0}}
+.pcside{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pctip{font-weight:900;color:#3a2a1e;text-align:center;font-size:15px}
+.pcpad{position:relative;width:min(24vw,250px);height:min(44vh,300px);background:#3a6fd8;border-radius:22px;border:4px solid #2b1d16;box-shadow:inset 0 0 0 8px rgba(255,255,255,.15),0 8px 0 rgba(0,0,0,.2);touch-action:none}
+.pcmouse{position:absolute;left:50%;top:50%;width:88px;height:128px;transform:translate(-50%,-50%);background:linear-gradient(#fbf8f1,#ddd3c2);border:4px solid #2b1d16;border-radius:44px 44px 40px 40px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.pcmb{position:absolute;left:0;top:0;width:50%;height:46%;border-right:2px solid #2b1d16;border-bottom:3px solid #2b1d16;border-radius:40px 0 0 0;background:#f2c14e}.pcmb.r{left:50%;border-right:none;border-radius:0 40px 0 0;background:transparent}
+.pcwheel{position:absolute;left:calc(50% - 6px);top:16px;width:12px;height:24px;border-radius:6px;background:#2b1d16}
+.pccord{position:absolute;left:34px;top:-118px;pointer-events:none}
+.pcmouse.clk .pcmb{background:#e5a92a;transform:translateY(2px)}
+.pcghost{position:absolute;left:50%;top:60%;font-size:44px;pointer-events:none;animation:pcGh 2s ease-in-out infinite}.pcghost[hidden]{display:none}
+@keyframes pcGh{0%{transform:translate(-80%,0)}40%{transform:translate(20%,-40px)}60%{transform:translate(20%,-40px) scale(.85)}100%{transform:translate(-80%,0)}}
+.pcexit{margin-top:4px}
+.pccord{top:-58px;height:60px}.pctip{margin-bottom:14px}
 
 </style>
 </head>
@@ -2684,7 +2725,7 @@ function reportErr(e) { if (reportErr.n > 3) return; reportErr.n = (reportErr.n 
 
 /* ===== Ventanas: actividades, premios, tienda, lecturas, bebé ===== */
 const elModal = () => $('#modal');
-const modalOpen = () => !!$('#modal').firstElementChild || (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden) || (typeof ARENA !== 'undefined' && ARENA.on) || (typeof ARCADE !== 'undefined' && ARCADE.on);
+const modalOpen = () => !!$('#modal').firstElementChild || (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden) || (typeof ARENA !== 'undefined' && ARENA.on) || (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof PC !== 'undefined' && PC.on) || (typeof DP !== 'undefined' && DP.on);
 function openModal(html, cls = '') {
   const m = elModal(); m.innerHTML = `<div class="mwrap ${cls}">${html}</div>`; m.classList.add('on'); document.body.classList.add('modal');
   keys.l = keys.r = false; return m.firstElementChild;
@@ -6022,7 +6063,7 @@ const ARC_GAMES = [
 const ARCADE = { on: false };
 const fmtT = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const SEC_GAMES = { inicio: [0], pueblo: [1, 2], puerto: [3, 4], pasarela: [5, 6, 7, 8] };
-function openArcade(sec) {
+function openArcadeOld(sec) {
   if (sec) ARCADE.sec = sec;
   const m = openModal(`<div class="sheet arcw"><div class="shead"><b>💻 Mi computador</b><button class="xbtn" id="ax">✕</button></div>
     <div class="arcl">${ARC_GAMES.map(g => `<div class="arcg" style="--c:${g.c}"><div class="arcico">${arcIcon(g.id)}</div><div class="arci"><b>${g.name}</b><p>${g.d}</p><div class="arclv">${[1, 2, 3, 4, 5].map(l => `<button class="lvb ${l <= S.arcLv[g.id] ? 'on' : ''} ${l < S.arcLv[g.id] ? 'done' : ''}" data-g="${g.id}" data-l="${l}" ${l > S.arcLv[g.id] ? 'disabled' : ''}>${l < S.arcLv[g.id] ? '★' : l}</button>`).join('')}</div></div>
@@ -6068,7 +6109,7 @@ function arcLoop(now) {
   requestAnimationFrame(arcLoop);
 }
 function arcBuy() { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[ARCADE.g] += ARC_MS; save(); updateHUD(); ARCADE.pause = false; $('#amsg2').hidden = true; sfx.ok(); }
-function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); }
+function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); try { if (ARCADE.g) pcPage(ARCADE.g); } catch (e) { } }
 function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); arcMsg('¡Uy! Otra vez', 1); setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, 1000); }
 function arcWin() {
   if (ARCADE.won) return; ARCADE.won = true; snd('win', .7); const g = ARCADE.g, lv = ARCADE.lv; let bonus = '';
@@ -6254,7 +6295,7 @@ const DP_TOOLS = [
 const DP_COLS = ['#2b1d16', '#ffffff', '#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2aa58c', '#2f7cf6', '#5b2a6e', '#9b59b6', '#ff7eb6', '#8a5a3a'];
 const STAMPS = ['star', 'heart', 'flower', 'smile'];
 function openDigiPaint() {
-  closeModal(); DP.on = true; P.lock = true; document.body.classList.add('arcade');
+  closeModal(); if (typeof PC !== 'undefined' && PC.on) pcClose(true); DP.on = true; P.lock = true; document.body.classList.add('arcade');
   let a = $('#digi'); if (!a) { a = document.createElement('div'); a.id = 'digi'; $('#app').appendChild(a); }
   a.hidden = false; Object.assign(DP, { tool: 'lapiz', col: '#2b1d16', w: 8, undo: [], stamp: 0, hue: 0 });
   a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button></div>
@@ -6263,7 +6304,7 @@ function openDigiPaint() {
     <div class="dpbot">${DP_COLS.map((c, i) => `<button class="dpcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="dpcc" value="#2b1d16"><span class="dpsl">Grosor <input type="range" id="dpw" min="1" max="60" value="8"></span><span class="dpsl">Opacidad <input type="range" id="dpa" min="10" max="100" value="100"></span><span class="dpstamps" id="dpst" hidden>${STAMPS.map((s, i) => `<button data-s="${i}" class="${i === 0 ? 'on' : ''}">${['⭐', '❤️', '🌸', '😊'][i]}</button>`).join('')}</span></div>`;
   const c = $('#dpc'), o = $('#dpo'), x = c.getContext('2d'), ox = o.getContext('2d');
   DP.c = c; DP.x = x; DP.ox = ox; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  $('#dpx').onclick = () => { DP.on = false; a.hidden = true; a.innerHTML = ''; document.body.classList.remove('arcade'); P.lock = false; };
+  $('#dpx').onclick = () => { DP.on = false; a.hidden = true; a.innerHTML = ''; document.body.classList.remove('arcade'); P.lock = false; openArcade(); };
   $('#dpu').onclick = () => { const u = DP.undo.pop(); if (u) x.putImageData(u, 0, 0); };
   $('#dpn').onclick = () => { dpPush(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); };
   $('#dps').onclick = () => { try { const g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); g.unshift(c.toDataURL('image/jpeg', .75)); localStorage.setItem('apensar_gal', JSON.stringify(g.slice(0, 12))); toast('💾 ¡Dibujo guardado en la galería!'); snd('magic', .5); } catch (e) { toast('No hay espacio: borra dibujos viejos de la galería'); } };
@@ -6344,6 +6385,92 @@ function dpGallery() {
   w.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const im = new Image(); im.onload = () => { dpPush(); DP.x.drawImage(im, 0, 0, DP.c.width, DP.c.height); w.remove(); }; im.src = g[+b.dataset.o]; });
   w.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { g.splice(+b.dataset.d, 1); localStorage.setItem('apensar_gal', JSON.stringify(g)); w.remove(); dpGallery(); });
 }
+
+/* ===== Mi computador: pantalla + mouse para navegar ===== */
+const PC = { on: false };
+const PC_APPS = () => [
+  ...ARC_GAMES.map(g => ({ id: g.id, name: g.name, c: g.c, ico: arcIcon(g.id) })),
+  { id: 'digi', name: 'Dibujo digital', c: '#f2862e', ico: `<svg viewBox="0 0 100 100"><rect x="8" y="14" width="84" height="64" rx="8" fill="#fff" stroke="#2b1d16" stroke-width="4"/><path d="M18 64 Q34 30 50 52 T82 34" stroke="#e5483a" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="62" y="58" width="30" height="10" rx="3" fill="#f2c14e" stroke="#2b1d16" stroke-width="3" transform="rotate(-40 77 63)"/></svg>` },
+];
+const CURSOR_SVG = (hand) => hand
+  ? `<svg viewBox="0 0 40 44" width="40" height="44"><path d="M14 22 V6 a4 4 0 0 1 8 0 V18 a4 4 0 0 1 8 2 V22 a4 4 0 0 1 7 3 V32 Q37 42 25 42 H20 Q12 42 8 34 L3 25 a3.5 3.5 0 0 1 6 -3 Z" fill="#fff" stroke="#2b1d16" stroke-width="3" stroke-linejoin="round"/></svg>`
+  : `<svg viewBox="0 0 30 42" width="30" height="42"><path d="M3 3 L3 34 L11 27 L17 40 L23 37 L17 24 L27 24Z" fill="#fff" stroke="#2b1d16" stroke-width="3" stroke-linejoin="round"/></svg>`;
+function openArcade(sec) {
+  if (sec) ARCADE.sec = sec;
+  closeModal(); PC.on = true; P.lock = true; P.vx = 0; document.body.classList.add('arcade');
+  let a = $('#pc'); if (!a) { a = document.createElement('div'); a.id = 'pc'; $('#app').appendChild(a); }
+  a.hidden = false;
+  a.innerHTML = `<div class="pcroom">
+    <div class="pcmon"><div class="pcscr" id="pcscr"><div class="pcpage" id="pcpage"></div><div class="pcbar"><button class="pchome" data-act="home">🏠 Inicio</button><span class="pcpath" id="pcpath"></span><span class="pccoin">🪙 <b id="pccoins"></b></span><span class="pcclock" id="pcclock"></span><button class="pcoff" data-act="off">⏻ Apagar</button></div><div class="pccur" id="pccur"></div></div><div class="pcstand"></div></div>
+    <div class="pcside"><div class="pctip">Mueve el ratón 🖱️<br>y toca el botón para elegir</div><div class="pcpad" id="pcpad"><div class="pcmouse" id="pcmouse"><div class="pcmb" id="pcclick"></div><div class="pcmb r"></div><div class="pcwheel"></div><svg class="pccord" viewBox="0 0 20 120" width="20" height="120"><path d="M10 0 Q2 40 12 70 T8 120" stroke="#2b1d16" stroke-width="4" fill="none"/></svg></div><div class="pcghost" id="pcghost" hidden>👆</div></div><button class="btn ghost sm pcexit" data-direct="off">Salir del computador</button></div></div>`;
+  const scr = $('#pcscr'); const r = scr.getBoundingClientRect();
+  Object.assign(PC, { page: 'home', cx: scr.clientWidth * .5, cy: scr.clientHeight * .45, hov: null, mx: 0, my: 0 });
+  pcPage('home'); pcCursor();
+  // mouse: arrastrar mueve la flechita, tocar hace clic
+  const pad = $('#pcpad'), ms = $('#pcmouse');
+  pad.onpointerdown = (e) => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (er) { } PC.drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, onBtn: e.target.id === 'pcclick' }; $('#pcghost').hidden = true; S.pcTut = 1; };
+  pad.onpointermove = (e) => {
+    const d = PC.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
+    const sr = scr.getBoundingClientRect(), pr = pad.getBoundingClientRect(), g = Math.max(1.4, sr.width / pr.width * 1.1);
+    PC.cx = clampN(PC.cx + dx * g, 4, scr.clientWidth - 6); PC.cy = clampN(PC.cy + dy * g, 4, scr.clientHeight - 6);
+    const lx = Math.max(0, (pr.width - 110) / 2), ly = Math.max(0, (pr.height - 150) / 2); PC.mx = clampN(PC.mx + dx, -lx, lx); PC.my = clampN(PC.my + dy, -ly, ly);
+    pcCursor();
+  };
+  const up = () => { const d = PC.drag; PC.drag = null; if (!d) return; if (d.moved < 10 && performance.now() - d.t < 450) pcClick(); };
+  pad.onpointerup = up; pad.onpointercancel = () => PC.drag = null;
+  // tocar la pantalla directo también funciona (lleva la flechita ahí)
+  scr.onpointerdown = (e) => { const sr = scr.getBoundingClientRect(); PC.cx = e.clientX - sr.left - scr.clientLeft; PC.cy = e.clientY - sr.top - scr.clientTop; pcCursor(); pcClick(); };
+  a.querySelector('[data-direct="off"]').onclick = () => pcClose();
+  if (!S.pcTut) $('#pcghost').hidden = false;
+  clearInterval(PC.clk); PC.clk = setInterval(() => { if (!PC.on) return clearInterval(PC.clk); const c = $('#pcclock'); if (c) c.textContent = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+  $('#pcclock').textContent = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+  snd('magic', .3, 1.6);
+}
+function pcClose(keepLock) {
+  PC.on = false; clearInterval(PC.clk); const a = $('#pc'); if (a) { a.hidden = true; a.innerHTML = ''; }
+  if (!keepLock) { document.body.classList.remove('arcade'); P.lock = false; }
+}
+function pcCursor() {
+  const c = $('#pccur'), scr = $('#pcscr'); if (!c || !scr) return;
+  const sr = scr.getBoundingClientRect(); const el = document.elementFromPoint(sr.left + scr.clientLeft + PC.cx, sr.top + scr.clientTop + PC.cy);
+  const t = el && el.closest && el.closest('#pcscr [data-act]');
+  if (t !== PC.hov) { if (PC.hov) PC.hov.classList.remove('hov'); PC.hov = t; if (t) { t.classList.add('hov'); snd('click', .15, 2); } c.innerHTML = CURSOR_SVG(!!t); }
+  if (!c.innerHTML) c.innerHTML = CURSOR_SVG(false);
+  c.style.transform = `translate(${PC.cx - (t ? 14 : 3)}px, ${PC.cy - 3}px)`;
+  const m = $('#pcmouse'); if (m) m.style.transform = `translate(calc(-50% + ${PC.mx}px), calc(-50% + ${PC.my}px))`;
+}
+function pcClick() {
+  const m = $('#pcmouse'); if (m) { m.classList.remove('clk'); void m.offsetWidth; m.classList.add('clk'); }
+  snd('click', .45, 1.3);
+  const t = PC.hov; if (!t) return;
+  const ripple = document.createElement('div'); ripple.className = 'pcrip'; ripple.style.transform = `translate(${PC.cx}px, ${PC.cy}px)`; $('#pcscr').appendChild(ripple); setTimeout(() => ripple.remove(), 500);
+  const [act, a1, a2] = t.dataset.act.split(':');
+  if (act === 'home') pcPage('home');
+  else if (act === 'off') pcClose();
+  else if (act === 'open') { if (a1 === 'digi') { openDigiPaint(); return; } pcPage(a1); }
+  else if (act === 'play') { if (S.arc[a1] <= 0) { toast('Se acabó el tiempo de este juego'); return; } pcClose(true); arcStart(a1, +a2); return; }
+  else if (act === 'buy') { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); sfx.bad(); return; } S.coins -= ARC_PRICE; S.arc[a1] += ARC_MS; save(); updateHUD(); sfx.ok(); pcPage(a1); }
+  else if (act === 'level') { pcClose(true); ARCADE.on = true; arcLevel(); return; }
+  PC.hov = null; pcCursor();
+}
+function pcPage(pg) {
+  PC.page = pg; const box = $('#pcpage'); if (!box) return;
+  $('#pccoins').textContent = S.coins;
+  if (pg === 'home') {
+    $('#pcpath').textContent = 'Escritorio';
+    box.innerHTML = `<div class="pcdesk">${PC_APPS().map(ap => `<div class="pcico" data-act="open:${ap.id}" style="--c:${ap.c}"><div class="pcicoi">${ap.ico}</div><b>${ap.name}</b>${ap.id === 'digi' ? '<small>Gratis</small>' : `<small>⏱ ${fmtT(S.arc[ap.id])}</small>`}</div>`).join('')}</div>`;
+  } else {
+    const g = ARC_GAMES.find(x => x.id === pg), lv = S.arcLv[pg] || 1, t = S.arc[pg];
+    $('#pcpath').textContent = 'Escritorio › ' + g.name;
+    box.innerHTML = `<div class="pcwin" style="--c:${g.c}"><div class="pcwt"><b>${g.name}</b><button class="pcx" data-act="home">✕</button></div><div class="pcwb">
+      <div class="pcwi">${arcIcon(g.id)}</div><div class="pcwc"><p>${g.d}</p><div class="pctime ${t <= 0 ? 'zero' : ''}">⏱ Te quedan <b>${fmtT(t)}</b></div>
+      <div class="pclv">${[1, 2, 3, 4, 5].map(l => l <= lv && t > 0 ? `<button data-act="play:${pg}:${l}" class="${l < lv ? 'done' : 'now'}">${l < lv ? '★' : '▶'}<small>Pantalla ${l}</small></button>` : `<button class="lock">${l <= lv ? '⏱' : '🔒'}<small>Pantalla ${l}</small></button>`).join('')}</div>
+      <div class="pcwbtn"><button data-act="buy:${pg}" class="pcbuy">+2 min · 🪙${ARC_PRICE}</button>${t <= 0 ? '<button data-act="level" class="pclvl">📚 Hacer un nivel y ganar monedas</button>' : ''}</div></div></div></div>`;
+  }
+  pcCursor();
+}
+
+window.__pc = () => PC;
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
