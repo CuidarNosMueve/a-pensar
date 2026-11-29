@@ -7712,6 +7712,7 @@ function drumPat(id) {
   for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) { p[k] = []; if (DRUM_BASE[k]) for (let pg = 0; pg < p.pages; pg++) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; } while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
   if (!p.lv) { p.lv = 1; const LEN = DRUM_MAXP * 16; for (const k of LONG_ROWS) { const a = p[k]; for (let i = 0; i < LEN; i++) if (a[i]) { let g = 1; while (g < 16 && i + g < LEN && !a[i + g] && (i + g) % 16) g++; a[i] = g; } } }
   if (!p.v5) { p.v5 = 1; p.trim = {}; }
+  if (!p.v6) { p.v6 = 1; if (p.flt) for (const k in p.flt) p.flt[k] = clampN(+p.flt[k] * .5, 0, .5); p.mf = (p.hp || 0) > .05 ? .5 + p.hp * .5 : (p.lp == null ? .5 : p.lp * .5); }
   if (!p.v4) { p.v4 = 1; p.vol = p.vol || {}; if (p.vol.bass == null || p.vol.bass < 1.2) p.vol.bass = 1.2; }
   if (!p.v3) { p.v3 = 1; p.vol = p.vol || {}; for (const k in VOL_DEF) if (p.vol[k] == null || p.vol[k] < VOL_DEF[k]) p.vol[k] = VOL_DEF[k]; }
   return p;
@@ -7750,7 +7751,7 @@ function drumOpen(b, el) {
     <div class="dmixer">
       ${DRUM_ROWS.filter(([, k]) => !FX_PARENT[k]).map(([n, k]) => `<div class="dch"><b>${k === 'syn' ? 'Sintes' : k === 'bass' ? 'Bajos' : n}</b>
         <div class="dsl"><label class="vlab">Volumen<input class="vsl" type="range" data-fx="vol" data-k="${k}" min="0" max="1.2" step="0.01" value="${pat.vol && pat.vol[k] != null ? pat.vol[k] : (VOL_DEF[k] || .85)}"></label>
-        ${FLT_ROWS.indexOf(k) >= 0 ? `<label class="">Filtro<input class="vsl" type="range" data-fx="flt" data-k="${k}" min="0" max="1" step="0.01" value="${pat.flt && pat.flt[k] != null ? pat.flt[k] : 1}"></label>` : ''}
+        ${FLT_ROWS.indexOf(k) >= 0 ? `<label class="">Filtro<input class="vsl" type="range" data-fx="flt" data-k="${k}" min="0" max="1" step="0.01" value="${pat.flt && pat.flt[k] != null ? pat.flt[k] : .5}"></label>` : ''}
         ${RES_ROWS.indexOf(k) >= 0 ? `<label class="">Reson.<input class="vsl" type="range" data-fx="res" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.res && pat.res[k]) || 0}"></label>` : ''}
         <label class="">Eco<input class="vsl" type="range" data-fx="dly" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.dly && pat.dly[k]) || 0}"></label>
         <label class="">Repite<input class="vsl" type="range" data-fx="fb" data-k="${k}" min="0" max="0.86" step="0.01" value="${pat.fb && pat.fb[k] != null ? pat.fb[k] : .45}"></label>
@@ -7759,8 +7760,7 @@ function drumOpen(b, el) {
         <button class="dknob" data-knob="${k}" style="--r:${(DLY_KNOB.indexOf((pat.dt2 && pat.dt2[k]) || '=') / (DLY_KNOB.length - 1)) * 270 - 135}deg"><i></i><span>${((pat.dt2 && pat.dt2[k]) || '=') === '=' ? 'Eco =' : (DLY_DIV.find(d => d[0] === pat.dt2[k]) || ['', ''])[1]}</span></button></div>`).join('')}
       <div class="dch mst"><b>Todo</b>
         <div class="dsl"><label class="vlab">Volumen<input class="vsl" type="range" id="dmv" min="0" max="1.2" step="0.01" value="${pat.mv == null ? .9 : pat.mv}"></label>
-        <label>Graves<input class="vsl" type="range" id="dhp" min="0" max="1" step="0.01" value="${pat.hp == null ? 0 : pat.hp}"></label>
-        <label>Agudos<input class="vsl" type="range" id="dlp" min="0" max="1" step="0.01" value="${pat.lp == null ? 1 : pat.lp}"></label>
+        <label>Filtro<input class="vsl" type="range" id="dlp" min="0" max="1" step="0.01" value="${pat.mf == null ? .5 : pat.mf}"></label>
         <label>Bombeo<input class="vsl" type="range" id="dsc" min="0" max="1" step="0.01" value="${pat.sc == null ? .6 : pat.sc}"></label>
         <label>Reson.<input class="vsl" type="range" id="dq" min="0" max="1" step="0.01" value="${pat.q == null ? 0 : pat.q}"></label>
         <label>Eco vel.<input class="vsl" type="range" id="ddt" min="0.06" max="1.6" step="0.01" value="${pat.dt == null ? .3 : pat.dt}" ${(pat.dsync || '4d') !== 'free' ? 'disabled' : ''}></label></div>
@@ -7834,7 +7834,7 @@ function drumOpen(b, el) {
   { const a = $('#dall', el); if (a) a.onclick = () => { pat.solo = {}; pat.mute = {}; save(); sfx.ok(); drumMixApply(b); drumOpen(b, el); }; }
   { const h = $('#dhp', el), l = $('#dlp', el);
     if (h) h.oninput = () => { pat.hp = +h.value; save(); drumMixApply(b); };
-    if (l) l.oninput = () => { pat.lp = +l.value; save(); drumMixApply(b); }; }
+    if (l) l.oninput = () => { pat.mf = +l.value; save(); drumMixApply(b); }; }
   { const kb = $('#dkey', el); if (kb) kb.onclick = () => { sfx.tap(); openSynth(b); }; }
   drumMixApply(b);
   el.querySelectorAll('[data-pg]').forEach(t => t.onclick = () => { drumPg = +t.dataset.pg; sfx.tap(); drumOpen(b, el); });
@@ -8051,6 +8051,8 @@ function distCurve(amt) {
 }
 function distComp(amt) { if (!(amt > 0.001)) return 1; distCurve(amt); return DIST_C[Math.round(amt * 50)].comp; }
 const FLT_ROWS = ['syn', 'bass', 'kick', 'snare'], RES_ROWS = ['syn', 'bass'];
+/* filtro de DJ: en la mitad suena todo; hacia abajo se van los agudos (paso bajo); hacia arriba se van los graves (paso alto) */
+function djFilt(v) { v = clampN(+v, 0, 1); if (v <= .5) return { lp: 90 * Math.pow(200, v * 2), hp: 20 }; return { lp: 20000, hp: 20 * Math.pow(400, (v - .5) * 2) }; }
 function drumBus(A) {
   if (DAU.ctx === A) return DAU;
   DAU.ctx = A;
@@ -8070,7 +8072,7 @@ function drumBus(A) {
     if (FX_PARENT[k]) continue;
     const g = A.createGain(); g.gain.value = 1; const inp = A.createGain(); g.connect(inp); DAU.inp[k] = inp; let node = inp;
     if (DIST_ROWS.indexOf(k) >= 0) { const ws = A.createWaveShaper(); ws.oversample = '4x'; const po = A.createGain(); node.connect(ws); ws.connect(po); node = po; DAU.ws[k] = ws; DAU.post[k] = po; }
-    if (FLT_ROWS.indexOf(k) >= 0) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000; node.connect(f); node = f; DAU.flt[k] = f; }
+    if (FLT_ROWS.indexOf(k) >= 0) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000; node.connect(f); node = f; DAU.flt[k] = f; const fh = A.createBiquadFilter(); fh.type = 'highpass'; fh.frequency.value = 20; node.connect(fh); node = fh; DAU.flth = DAU.flth || {}; DAU.flth[k] = fh; }
     const v = A.createGain(); v.gain.value = .85; node.connect(v); v.connect(k === 'kick' || k === 'snare' || k === 'hat' ? master : duck);
     const r = A.createGain(); r.gain.value = 0; v.connect(r); r.connect(conv);
     const e = mkEcho(A, duck), d = A.createGain(); d.gain.value = 0; v.connect(d); d.connect(e.in);
@@ -8092,13 +8094,12 @@ function drumMixApply(b) {
     D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * 1.4, t0, .05);
     D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * 1.5, t0, .05);
     D.echo[k].set(chDlyTime(p, b, k), p.fb[k] == null ? .45 : p.fb[k], t0);
-    if (D.flt[k]) { const fv = p.flt[k] == null ? 1 : p.flt[k]; D.flt[k].frequency.setTargetAtTime(160 * Math.pow(110, fv), t0, .05); D.flt[k].Q.setTargetAtTime(RES_ROWS.indexOf(k) >= 0 ? .7 + (p.res[k] || 0) * 16 : .7, t0, .05); }
+    if (D.flt[k]) { const fv = p.flt[k] == null ? .5 : p.flt[k], dj = djFilt(fv), q = RES_ROWS.indexOf(k) >= 0 ? .7 + (p.res[k] || 0) * 16 : .7; D.flt[k].frequency.setTargetAtTime(dj.lp, t0, .05); D.flt[k].Q.setTargetAtTime(q, t0, .05); if (D.flth && D.flth[k]) { D.flth[k].frequency.setTargetAtTime(dj.hp, t0, .05); D.flth[k].Q.setTargetAtTime(q, t0, .05); } }
     if (D.ws[k]) { const a = p.dist[k] || 0; D.ws[k].curve = distCurve(a); D.post[k].gain.setTargetAtTime(distComp(a), t0, .05); }
   }
   { const q = .7 + (p.q == null ? 0 : p.q) * 11; D.lp.Q.setTargetAtTime(q, t0, .05); D.hp.Q.setTargetAtTime(q, t0, .05); }
   const lp = p.lp == null ? 1 : p.lp, hp = p.hp == null ? 0 : p.hp;
-  D.lp.frequency.setTargetAtTime(200 * Math.pow(90, lp), t0, .05);
-  D.hp.frequency.setTargetAtTime(20 * Math.pow(60, hp), t0, .05);
+  { const dj = djFilt(p.mf == null ? .5 : p.mf); D.lp.frequency.setTargetAtTime(dj.lp, t0, .05); D.hp.frequency.setTargetAtTime(dj.hp, t0, .05); void lp; void hp; }
   D.mvol.gain.setTargetAtTime(Math.pow(p.mv == null ? .9 : p.mv, 1.6) * 1.2, t0, .03);
 }
 function drumHit(k, i, b, t) {
@@ -8253,7 +8254,7 @@ function drumSwitchUI(kb) { S.dsel[kb.baseId] = { song: kb.song, sec: kb.sec }; 
 window.__dsong = { dKey, dBoard, go: (s, c) => { const e = document.querySelector(`[data-song="${s}"]`); }, DR };
 
 /* ===== Caja de ritmos en vivo: ruido blanco con filtro + LFO, sonido que siempre sube (Shepard-Risset) y 8 pads con bancos ===== */
-if (!S.live) S.live = { nf: .55, nl: .3, nr: .25, sv: .6, ss: .35, bank: 0 };
+if (!S.live) S.live = { nf: .7, nl: .3, nr: .25, sv: .6, ss: .35, bank: 0 };
 const LV = { A: null, out: null, rev: null, nz: null, sh: null, shT: 0 };
 function lvBus() {
   const A = ac(); if (!A) return null;
@@ -8271,16 +8272,17 @@ function lvNoise(on) {
   if (LV.nz) return;
   const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   const src = A.createBufferSource(); src.buffer = buf; src.loop = true;
-  const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 1.2;
-  const lfo = A.createOscillator(); lfo.type = 'sine'; const lg = A.createGain(); lfo.connect(lg); lg.connect(hp.frequency);
+  const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 14; const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 14;  /* mucha resonancia */ hp.connect(lp);
+  const lfo = A.createOscillator(); lfo.type = 'sine'; const lg = A.createGain(), lgl = A.createGain(); lfo.connect(lg); lg.connect(hp.frequency); lfo.connect(lgl); lgl.connect(lp.frequency);
   const g = A.createGain(); g.gain.value = 0; const dry = A.createGain(); dry.gain.value = .35; const wet = A.createGain(); wet.gain.value = 1;
-  src.connect(hp); hp.connect(g); g.connect(dry); dry.connect(LV.out); g.connect(wet); wet.connect(LV.rev);
-  src.start(); lfo.start(); g.gain.setTargetAtTime(.22, A.currentTime, .3);
-  LV.nz = { src, hp, lfo, lg, g }; lvNoiseSet();
+  src.connect(hp); lp.connect(g); g.connect(dry); dry.connect(LV.out); g.connect(wet); wet.connect(LV.rev);
+  src.start(); lfo.start(); g.gain.setTargetAtTime(.12, A.currentTime, .3);
+  LV.nz = { src, hp, lp, lfo, lg, lgl, g }; lvNoiseSet();
 }
 function lvNoiseSet() {
-  const n = LV.nz, A = LV.A; if (!n || !A) return; const f = lvHz(S.live.nf), t = A.currentTime;
-  n.hp.frequency.setTargetAtTime(f, t, .05); n.lg.gain.setTargetAtTime(f * .95 * S.live.nl, t, .05); n.lfo.frequency.setTargetAtTime(lvRate(S.live.nr), t, .05);
+  const n = LV.nz, A = LV.A; if (!n || !A) return; const dj = djFilt(S.live.nf), t = A.currentTime, hiOn = S.live.nf > .5;
+  n.hp.frequency.setTargetAtTime(dj.hp, t, .05); n.lp.frequency.setTargetAtTime(dj.lp, t, .05);
+  n.lg.gain.setTargetAtTime(hiOn ? dj.hp * .95 * S.live.nl : 0, t, .05); n.lgl.gain.setTargetAtTime(!hiOn && S.live.nf < .5 ? dj.lp * .95 * S.live.nl : 0, t, .05); n.lfo.frequency.setTargetAtTime(lvRate(S.live.nr), t, .05);
 }
 /* ---- sonido que siempre sube: glissando de Shepard-Risset (una sola nota que se dobla hacia arriba, en varias octavas a la vez) ---- */
 function lvShep(on) {
@@ -10981,7 +10983,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '174'; let updChk = 0, updBusy = false;
+const BUILD_ID = '175'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
