@@ -860,6 +860,7 @@ body.arcade #hud{display:none}
 @keyframes hBob{to{transform:translateY(-12px)}}@keyframes hBobU{to{transform:translateY(12px)}}@keyframes hPulse{to{transform:scale(1.18)}}
 .ahow{display:flex;align-items:center;gap:4px;margin:6px 0 10px;background:#f4ead8;border-radius:14px;padding:8px;border:2px dashed #c9bfae}
 .ahow div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ahow small{font-weight:900;font-size:12px;color:#3a2a1e;text-align:center;line-height:1.1}.ahow i{font-style:normal;font-weight:900;color:#8a7a6a}
+svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{width:auto;flex:1;max-width:280px}
 
 </style>
 </head>
@@ -1604,6 +1605,7 @@ const itemIcon = (id) => ICONS2[id](ITEM[id]);
 const KIDDEF = [
   { id: 'a', name: 'Luc', skin: '#f2c8a4', skin2: '#dcab85', hair: '#6e4a2a', hairHi: '#c9a35e', shirt: '#dca12a', shirt2: '#b8841c', pants: '#3b3a3c', shoes: '#2b2829', hairStyle: 'swoop', collar: false, eye: '#3f8fd0' },
   { id: 'b', name: 'Alex', skin: '#c88f66', skin2: '#b17a54', hair: '#15100d', hairHi: '#3b2e27', shirt: '#1f2a4a', shirt2: '#141c36', pants: '#2d5bb5', shoes: null, shorts: true, hairStyle: 'bowl', size: 1.09, collar: false, eye: '#4a2a16' },
+  { id: 'c', name: 'Leandro', adult: true, skin: '#b9825a', skin2: '#9f6c46', hair: '#0f0b09', hairHi: '#3a2e28', shirt: '#2a7a6e', shirt2: '#1d5a51', pants: '#2b2f3c', shoes: '#4a2f22', hairStyle: 'afro', size: 1.38, collar: false, eye: '#3a2214' },
 ];
 
 function torsoFill(d, ropa) {
@@ -1667,7 +1669,13 @@ function puppetSVG(d, eq = {}, opt = {}) {
     + `<g class="mx m-scared"><path d="M59.5 57.5 l2.8 -2.4 l2.8 2.4 l2.8 -2.4 l2.8 2.4 l2.8 -2.4" stroke="#7a2418" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
     + `<ellipse cx="53" cy="52" rx="5.5" ry="3.4" fill="#f08f7a" opacity=".45"/>`;
   let hair;
-  if (d.hairStyle === 'swoop') hair = `<path d="M22 46 Q15 10 50 8 Q80 6 84.5 32 Q85 38 81 41 Q79 31 73 28 Q65 35 54 30 Q46 35 38 32 Q34 38 33 48 Q27 54 22 46Z" fill="${d.hair}" ${O}/>`
+  if (d.hairStyle === 'afro') {
+    const cl = [[52, 6, 30], [28, 14, 22], [76, 14, 22], [16, 34, 17], [88, 32, 15], [40, -6, 20], [66, -6, 20], [52, -14, 18], [20, 52, 12]];
+    face = `<g>${cl.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 2.4}" fill="${LN}"/>`).join('')}${cl.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${d.hair}"/>`).join('')}<path d="M24 -2 Q36 -14 52 -16 M60 -14 Q76 -12 86 4 M10 30 Q8 40 12 48" stroke="${d.hairHi}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="4" r="2" fill="${d.hairHi}"/><circle cx="70" cy="2" r="2" fill="${d.hairHi}"/><circle cx="22" cy="26" r="1.8" fill="${d.hairHi}"/></g>` + face;
+    hair = `<path d="M23 40 Q20 12 52 10 Q82 10 83.5 30 Q76 22 64 24 Q52 20 40 25 Q31 29 30 40Z" fill="${d.hair}"/>`
+      + `<path d="M44 58 Q50 66 60 66 Q72 66 78 54 Q80 62 72 68 Q60 74 48 68 Q42 64 44 58Z" fill="${d.hair}" opacity=".85"/><path d="M61 52.5 Q67 50 73 52.5" stroke="${d.hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  }
+  else if (d.hairStyle === 'swoop') hair = `<path d="M22 46 Q15 10 50 8 Q80 6 84.5 32 Q85 38 81 41 Q79 31 73 28 Q65 35 54 30 Q46 35 38 32 Q34 38 33 48 Q27 54 22 46Z" fill="${d.hair}" ${O}/>`
     + `<path d="M30 32 Q34 18 46 13" stroke="${d.hairHi}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M52 12 Q68 11 77 22" stroke="${d.hairHi}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 20 Q60 18 68 23" stroke="${d.hairHi}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/><path d="M26 40 Q25 46 28 50" stroke="${d.hairHi}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
   else hair = `<path d="M20 52 Q12 8 52 6 Q86 6 85.5 34 L83 39 Q78 32 70 33 Q61 30 53 32 Q45 31 39 34 Q36 44 35 54 Q25 60 20 52Z" fill="${d.hair}" ${O}/>`
     + `<path d="M30 22 Q38 11 52 10" stroke="${d.hairHi}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 11 Q74 12 80 24" stroke="${d.hairHi}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M45 19 Q56 16 67 20" stroke="${d.hairHi}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>`;
@@ -2144,6 +2152,7 @@ const TOTAL_LEVELS = GAMES.length * 50 + BT_N;
 const NS = 'http://www.w3.org/2000/svg';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const other = () => S.char === 'a' ? 'b' : 'a';
+if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {};
 const DEF = (id) => KIDDEF.find(k => k.id === id);
 
 /* ---------- mapas ---------- */
@@ -2965,11 +2974,11 @@ function openReading() {
 
 /* ---------- elegir personaje y menú ---------- */
 function openCharSelect(first) {
-  const card = (id) => `<div class="ccard"><svg viewBox="-20 -34 140 214" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1}) translate(-50 -170)">${puppetSVG(DEF(id), S.eq[id] || {})}</g></svg>
+  const card = (id) => `<div class="ccard"><svg viewBox="${id === 'c' ? '-44 -116 188 296' : '-20 -34 140 214'}" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1}) translate(-50 -170)">${puppetSVG(DEF(id), S.eq[id] || {})}</g></svg>
     <input class="cname" data-id="${id}" value="${esc(S.names[id])}" aria-label="Nombre del personaje" maxlength="14">
     <button class="btn" data-pick="${id}">Jugar con este</button></div>`;
-  const m = openModal(`<div class="csel"><h1 class="apph">¿Quién juega?</h1><p class="appsub">Elige tu personaje. Puedes cambiarle el nombre.</p><div class="ccards">${card('a')}${card('b')}</div>
-    <p class="dmsg small">El otro niño te acompaña y arregla lo que rompas.</p>${first ? '' : '<div class="wbtns"><button class="btn ghost" id="cx">Cerrar</button></div>'}</div>`, 'full');
+  const m = openModal(`<div class="csel"><h1 class="apph">¿Quién juega?</h1><p class="appsub">Elige tu personaje. Puedes cambiarle el nombre.</p><div class="ccards">${card('a')}${card('b')}${card('c')}</div>
+    <p class="dmsg small">Un amigo te acompaña y arregla lo que rompas.</p>${first ? '' : '<div class="wbtns"><button class="btn ghost" id="cx">Cerrar</button></div>'}</div>`, 'full');
   m.querySelectorAll('.cname').forEach(i => i.oninput = () => { S.names[i.dataset.id] = i.value.slice(0, 14) || DEF(i.dataset.id).name; save(); });
   m.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { ac(); S.char = b.dataset.pick; save(); closeModal(); buildWorld(); updateHUD(); if (!S.tut) openHelp(true); });
   if (!first) $('#cx', m).onclick = closeModal;
