@@ -246,7 +246,7 @@ body.modal #catch{display:none}
 .mwrap.full{background:radial-gradient(ellipse 90% 70% at 45% 22%,#5a3d2c 0%,#2c1f1b 52%,#140e10 100%)}
 .mwrap.center{display:grid;place-items:center;padding:20px}
 .act,.shop,.reading,.csel{max-width:1120px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
-.act.upside{transform:rotate(180deg)}
+.act.upside{transform:none}
 .watchers{position:fixed;right:0;bottom:0;width:min(220px,24vw);pointer-events:none;opacity:.95;filter:drop-shadow(4px 8px 6px rgba(0,0,0,.5))}
 .act.upside .watchers{position:absolute}
 .choose{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
@@ -806,7 +806,9 @@ body.painting #pwbar,body.mg #pwbar{display:none}
 .boardS .bframe{position:absolute;left:-110px;top:0;width:220px;height:150px;background:#9c6a3c;border:5px solid #2b1d16;border-radius:10px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
 .boardS img{display:block;width:100%;height:100%;object-fit:cover;background:#1f3b33;border-radius:4px}
 .boardS .bframe span{position:absolute;right:-10px;top:-16px;background:#fff;border:3px solid #2b1d16;border-radius:12px;padding:2px 8px;font-size:16px}
-.boardS .blegs{position:absolute;left:-90px;top:150px;width:180px;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.boardS .blegs{position:absolute;left:-74px;top:148px;width:148px;height:64px}
+.boardS .blegs::before,.boardS .blegs::after{content:"";position:absolute;top:0;width:18px;height:64px;background:#9c6a3c;border:5px solid #2b1d16;border-radius:5px;box-sizing:border-box}
+.boardS .blegs::before{left:0}.boardS .blegs::after{right:0}
 .boardw{width:min(980px,97vw)}.btabs{display:flex;gap:6px;flex:1;justify-content:center}.btabs .tab{background:#f4ead8;color:#3a2a1e}.btabs .tab.on{background:#2b1d16;color:#fff}
 .bcv{background:#9c6a3c;border:5px solid #2b1d16;border-radius:14px;padding:8px}.bcv canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:none;cursor:crosshair}
 .btools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.bcol{width:38px;height:38px;border-radius:50%;border:3px solid #2b1d16}.bcol.on{box-shadow:0 0 0 4px #fff,0 0 0 7px #2b1d16}
@@ -1043,6 +1045,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .wstk{z-index:2;cursor:pointer}
 .wstk svg{position:absolute;filter:drop-shadow(0 3px 5px rgba(0,0,0,.28))}
 .wstk.peel{transition:transform .3s,opacity .3s;transform:scale(.4) rotate(40deg);opacity:0}
+.swlab{animation:swlabA 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes swlabA{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+#player.onwall{filter:drop-shadow(0 0 0 transparent)}
 
 </style>
 </head>
@@ -2362,16 +2367,17 @@ const MAPS = {
     bounds: [-3600, -3700, 5480, 500], spawn: [270, 0],
     solids: [
       { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 1540, h: 500 },
-      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: 5400, y: -3400, w: 80, h: 3900 },
+      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -3240, y: -2300, w: 6140, h: 40, id: 'walk' }, { x: -3290, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -3480, y: -760, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -3400, y: -1520, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: 5400, y: -3400, w: 80, h: 3900 },
       { x: 880, y: -130, w: 100, h: 130, id: 'tube' },
       { x: 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
       ...[[4540, -70, 150], [4700, -140, 180], [4950, -280, 160], [5180, -420, 190], [4900, -560, 160], [4650, -700, 180], [4880, -860, 220, 'tele'], [5180, -1000, 190], [4950, -1150, 150], [4700, -1300, 170], [4950, -1450, 160], [5200, -1600, 190], [4950, -1760, 140], [4700, -1900, 170], [4950, -2050, 160], [5200, -2200, 190], [4890, -2350, 260], [4700, -2500, 170], [4950, -2650, 170], [5180, -2780, 210]]
         .flatMap((q, i, A) => { const out = [[q[0] - 20, q[1], q[2] + 40, q[3]]]; const n = A[i + 1]; if (n) out.push([(q[0] + n[0]) / 2 + (q[2] + n[2]) / 4 - 85, (q[1] + n[1]) / 2, 170, 'step']); return out; })
         .map(([x, y, w, id]) => ({ x, y, w, h: 26, plat: true, oneway: true, id: id === 'step' ? undefined : id, step: id === 'step' })),
       { x: 5010, y: -2530, w: 60, h: 60, id: 'block' },
-      { x: 2800, y: -3400, w: 2600, h: 300, id: 'ceil' },
+      { x: 2200, y: -3400, w: 3200, h: 300, id: 'ceil' },
+      ...[[2460, 70], [2760, 56], [3080, 84], [3420, 60], [3660, 78], [4140, 64], [4520, 86], [4980, 62], [5240, 76]].map(([x, h]) => ({ x, y: -3100, w: 56, h, id: 'ctop' })),
     ],
-    plates: Array.from({ length: 10 }, (_, i) => [-2400 + i * 210, 0]),
+    plates: [-2400, -2310, -2050, -1900, -1810, -1480, -1340, -1250, -950, -760, -640, -550].map(x => [x, 0]),
   },
   desk: { bounds: [0, -900, 1400, 0], spawn: [120, -40], solids: [], plates: [] },
 };
@@ -2418,6 +2424,13 @@ function worldStaticSVG() {
   fg.push(`<g transform="translate(-3100 0) scale(1 1.73)"><path d="M-500 -1500 L-380 -1500 Q-400 -800 -360 0 L-500 0Z" fill="#8a1f28"/><path d="M-470 -1500 Q-480 -700 -440 0" stroke="#7e1b24" stroke-width="10" fill="none"/></g>`);
   // suelo
   for (const s of M.solids.slice(0, 3)) o.push(shd(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#f7f2ea"/><rect x="${s.x}" y="0" width="${s.w}" height="20" rx="10" fill="#ffffff"/><path d="M${s.x + 12} 20 H${s.x + s.w - 12}" stroke="#e1d7c6" stroke-width="2"/>${Array.from({ length: Math.floor(s.w / 260) }, (_, i) => { const xx = s.x + 40 + i * 260; return `<rect x="${xx}" y="52" width="44" height="44" rx="12" fill="${PLAT_COL[i % 6]}" opacity=".85"/><rect x="${xx + 60}" y="58" width="${110 + (i * 37) % 60}" height="12" rx="6" fill="#d9cfbf"/><rect x="${xx + 60}" y="80" width="${70 + (i * 23) % 50}" height="10" rx="5" fill="#e8e0d2"/><path d="M${xx} 124 H${xx + 240}" stroke="#ece4d6" stroke-width="2"/>`; }).join('')}`, 0, 8));
+  // pozo de paredes: se sube saltando de pared a pared
+  {
+    const col = (x0, w) => shd(`<rect x="${x0}" y="-2300" width="${w}" height="2320" rx="10" fill="#8a6a46"/><rect x="${x0 + 7}" y="-2292" width="${w - 14}" height="2300" rx="7" fill="#c9a06a"/>` + Array.from({ length: 24 }, (_, i) => `<rect x="${x0 + 9}" y="${-2280 + i * 96}" width="${w - 18}" height="7" rx="3" fill="#8a6a46" opacity=".55"/>`).join(''), 0, 6);
+    o.push(col(-3600, 60)); o.push(col(-3290, 50));
+    [[-3480, -760], [-3400, -1520]].forEach(([x, y]) => o.push(shd(`<rect x="${x}" y="${y}" width="100" height="18" rx="7" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/>`, 0, 5)));
+    o.push(`<g filter="url(#stk)"><rect x="-3560" y="-180" width="300" height="86" rx="18" fill="#fffdf7" stroke="#3b2416" stroke-width="4"/><text x="-3410" y="-146" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="22" fill="#5b2a6e">POZO DE PAREDES</text><text x="-3410" y="-118" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="16" fill="#8a7a68">Pégate a una pared y salta a la otra</text></g>`);
+  }
   // sección de lecturas
   o.push(`<g filter="url(#stk)"><rect x="-2460" y="-150" width="2010" height="150" rx="26" fill="#fff" opacity=".55"/><g transform="translate(-635 0)"><rect x="-1060" y="-330" width="480" height="96" rx="24" fill="#fff"/><rect x="-1040" y="-312" width="60" height="60" rx="16" fill="#d4573a"/><g transform="translate(-1028 -300) scale(.36)"><path d="M50 24 Q30 14 10 20 L10 80 Q30 74 50 84 Q70 74 90 80 L90 20 Q70 14 50 24Z" fill="#fbf8f1"/><path d="M50 24 L50 84" stroke="#d4573a" stroke-width="5"/></g><text x="-964" y="-286" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="30" fill="#3a2a1e">Lecturas</text><text x="-964" y="-258" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#8a7a68">Pisa un botón para leer un cuento · salta los huecos para no pisarlos</text></g></g>`);
   // hueco: vacío
@@ -2455,8 +2468,9 @@ function worldStaticSVG() {
 
   o.push(shd(`<g transform="translate(5300 -2930)"><path d="M0 -20 L0 20 M-12 8 L0 20 L12 8" stroke="#fbf8f1" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(180)"/></g>`));
   // techo y mundo de cabeza
-  o.push(shd(`<rect x="2800" y="-3400" width="2600" height="300" fill="#4b3f6b"/><path d="M2800 -3106 ${Array.from({ length: 65 }, (_, i) => `Q${2820 + i * 40} ${-3100 + (i % 2 ? 0 : 12)} ${2840 + i * 40} -3106`).join(' ')} L5400 -3100 L2800 -3100Z" fill="#a85d78"/>`, 0, -8));
-  for (let i = 0; i < 9; i++) { const x = 2900 + i * 280; o.push(`<circle cx="${x + 20}" cy="-3094" r="13" fill="#7a6aa0"/><circle cx="${x + 20}" cy="-3097" r="6" fill="#c3b6e0"/>`); }
+  o.push(shd(`<rect x="2200" y="-3400" width="3200" height="300" fill="#4b3f6b"/><path d="M2200 -3106 ${Array.from({ length: 80 }, (_, i) => `Q${2220 + i * 40} ${-3100 + (i % 2 ? 0 : 12)} ${2240 + i * 40} -3106`).join(' ')} L5400 -3100 L2200 -3100Z" fill="#a85d78"/>`, 0, -8));
+  for (const [x, h] of [[2460, 70], [2760, 56], [3080, 84], [3420, 60], [3660, 78], [4140, 64], [4520, 86], [4980, 62], [5240, 76]]) o.push(shd(`<g><rect x="${x}" y="-3100" width="56" height="${h}" rx="12" fill="#7a6aa0" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 10}" y="${-3100 + h - 16}" width="36" height="10" rx="5" fill="#c3b6e0"/><circle cx="${x + 18}" cy="${-3100 + 20}" r="4" fill="#c3b6e0"/><circle cx="${x + 38}" cy="${-3100 + 20}" r="4" fill="#c3b6e0"/></g>`, 0, 4));
+  for (let i = 0; i < 11; i++) { const x = 2320 + i * 280; o.push(`<circle cx="${x + 20}" cy="-3094" r="13" fill="#7a6aa0"/><circle cx="${x + 20}" cy="-3097" r="6" fill="#c3b6e0"/>`); }
 
   // carteles
   const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3115, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true]];
@@ -2528,7 +2542,9 @@ function buildWorld() {
     UI.forEach(u => { live += liveSVG(u.x - 10, u.y - 34, u.w + 30, u.h + 64, `<g id="ui-${u.i}" filter="url(#stk)">${uiOne(u)}</g>`); });
     live += liveSVG(5000, -2540, 84, 90, BLOCKG);
     live += `<div class="spr" id="lidS"><svg class="lsvg" style="left:0;top:-4px;overflow:visible" width="120" height="22" viewBox="0 -4 120 22"><rect x="0" y="-4" width="120" height="20" rx="4" fill="#c58f57" stroke="#3b2416" stroke-width="3"/><path d="M10 6 H110" stroke="#9c6a3c" stroke-width="3"/></svg></div>`;
-    live += `<div class="spr"><svg class="swirlS" style="left:5250px;top:-2910px" width="100" height="100" viewBox="5250 -2910 100 100">${spiral(5300, -2860, 46, '#5b2a6e', '#c79be0')}</svg><svg class="swirlS" style="left:3846px;top:-3094px" width="108" height="108" viewBox="3846 -3094 108 108">${spiral(3900, -3040, 50, '#c0392b', '#f3d27c')}</svg><svg class="lsvg" id="swirl2w" style="left:3840px;top:-3100px" width="120" height="120" viewBox="3840 -3100 120 120"><g id="swirl2" style="transform-origin:3900px -3040px">${spiral(3900, -3040, 56, '#c0392b', '#f3d27c')}</g></svg></div>`;
+    const swLab = (x, y, dir, l1, l2) => { const ry = dir > 0 ? y - 164 : y + 172, t1 = dir > 0 ? y - 136 : y + 204, t2 = dir > 0 ? y - 112 : y + 228, ab = dir > 0 ? y - 96 : y + 166, at = dir > 0 ? y - 58 : y + 118, by = dir > 0 ? y - 170 : y + 108;
+      return `<svg class="lsvg swlab" style="left:${x - 150}px;top:${by}px" width="300" height="135" viewBox="${x - 150} ${by} 300 135"><g><rect x="${x - 140}" y="${ry}" width="280" height="62" rx="18" fill="#fffdf7" stroke="#3b2416" stroke-width="4"/><text x="${x}" y="${t1}" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="24" fill="#c0392b">${l1}</text><text x="${x}" y="${t2}" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="24" fill="#c0392b">${l2}</text><path d="M${x} ${at} L${x - 20} ${ab} L${x + 20} ${ab}Z" fill="#c0392b"/></g></svg>`; };
+    live += `<div class="spr"><svg class="swirlS" style="left:5250px;top:-2910px" width="100" height="100" viewBox="5250 -2910 100 100">${spiral(5300, -2860, 46, '#5b2a6e', '#c79be0')}</svg><svg class="swirlS" style="left:3846px;top:-3094px" width="108" height="108" viewBox="3846 -3094 108 108">${spiral(3900, -3040, 50, '#c0392b', '#f3d27c')}</svg><svg class="lsvg" id="swirl2w" style="left:3840px;top:-3100px" width="120" height="120" viewBox="3840 -3100 120 120"><g id="swirl2" style="transform-origin:3900px -3040px">${spiral(3900, -3040, 56, '#c0392b', '#f3d27c')}</g></svg>${swLab(3900, -3040, -1, '¡Métete', 'en el espiral!')}${swLab(5300, -2860, 1, '¡Entra al espiral!', 'Vas al mundo al revés')}</div>`;
   }
   WD = [];
   elWorld.innerHTML = `<div id="tilesB"></div>${live}
@@ -2566,6 +2582,7 @@ function physics(dt) {
   if (Math.abs(dir) > .05) P.face = Math.sign(dir);
   if (P.ground) P.dj = 0;
   if (keys.j && P.ground) { P.vy = -JUMP * P.grav * (1 - m * 0.35) * (typeof jmpMul === 'function' ? jmpMul() : 1); P.ground = null; snd('jump', .35, .9 + Math.random() * .2) || sfx.tap(); }
+  else if (keys.j && P.wall) { P.vy = -JUMP * .92 * P.grav; P.vx = -P.wall * 560; P.face = -P.wall; P.wjT = P.t + .22; P.dj = 0; P.wall = 0; P.ground = null; snd('jump', .4, 1.15) || sfx.tap(); puff(P.x + P.face * -20, P.y - 60); }
   else if (keys.j && (P.dj || 0) < (has(2) ? 1 : 0) + (has(8) ? 1 : 0)) { P.dj = (P.dj || 0) + 1; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
   keys.j = false;
   P.vy += G * P.grav * dt;
@@ -2575,6 +2592,16 @@ function physics(dt) {
   P.x += P.vx * dt;
   let b = box();
   for (const s of solids()) if (!s.oneway && hit(b, s)) { if (P.vx > 0) P.x = s.x - P.w / 2; else if (P.vx < 0) P.x = s.x + s.w + P.w / 2; P.vx = 0; b = box(); }
+  // pared: el personaje se pega y salta de lado a lado
+  P.wall = 0;
+  if (!P.ground && P.t > (P.wjT || 0) && P.vy * P.grav > -60) {
+    const touch = (d) => { const pb = { x: P.x + d * (P.w / 2) - 2, y: b.y + 8, w: 8, h: Math.max(20, P.h - 24) };
+      return solids().some(q => !q.oneway && !q.prop && q.h >= 100 && hit(pb, q)); };
+    const dd = axis();
+    if (touch(1) && dd > .12) P.wall = 1; else if (touch(-1) && dd < -.12) P.wall = -1;
+    if (P.wall) { if (P.vy * P.grav > 150) P.vy = 150 * P.grav; P.face = P.wall; if (Math.random() < .25) puff(P.x + P.wall * 26, P.y - 40 * P.grav); }
+  }
+  if (elPlayer) elPlayer.classList.toggle('onwall', !!P.wall);
   // eje y
   const prevGround = P.ground, prevY = P.y, vy0 = P.vy;
   P.y += P.vy * dt; P.ground = null;
@@ -3602,7 +3629,7 @@ function roomFrame(dt) {
 /* ===== El nivel como pantalla de app: elementos de interfaz sobre los que se salta ===== */
 const UI = [
   { t: 'toggle', x: 480, y: -130, w: 96, h: 48, label: 'Música' },
-  { t: 'text', x: 1020, y: -160, w: 250, h: 54, label: 'Tu nombre', ph: 'Escribe aquí…' },
+  { t: 'text', x: 1015, y: -360, w: 250, h: 54, label: 'Tu nombre', ph: 'Escribe aquí…' },
   { t: 'button', x: 1810, y: -130, w: 140, h: 50, label: 'Aceptar', c: '#2f7cf6' },
   { t: 'slider', x: 2420, y: -140, w: 230, h: 34, label: 'Volumen' },
   { t: 'icon', x: 3150, y: -126, w: 86, h: 86, app: 2, label: 'Música' },
@@ -3931,6 +3958,45 @@ const BTP = [
     const r = C.add(ART2.rocket, 400, 340, { tap: () => C.no('Necesita fuego') });
     C.add(ICO('encendedor', 1.3), 660, 360, { drag: true, drop: (it) => { if (Math.abs(it.x - r.x) < 110 && it.y > r.y + 10) { it.swap(''); r.swap(ART2.rocket + `<g transform="translate(0 56)">${ART2.fire}</g>`); tone(120, 1.2, 'sawtooth', .08); let y = 340; const t = setInterval(() => { y -= 12; r.set(400, y); if (y < -200) clearInterval(t); }, 30); C.win('¡3, 2, 1… despegue!'); } } });
   } },
+  /* ---- acertijos difíciles (los últimos bombillos) ---- */
+  { opt: true, q: '¿Cuál vaso se llena <b>primero</b>?', h: 'Sigue el camino del agua: hay tubos tapados.', make(C) {
+    const ok = Math.floor(Math.random() * 4), XS = [140, 320, 500, 680];
+    C.bg('<rect width="800" height="460" fill="#eaf4ff"/>');
+    C.add('<g><rect x="-34" y="-46" width="68" height="54" rx="8" fill="#5fb3dc" stroke="#2b1d16" stroke-width="4"/><path d="M0 8 V46" stroke="#9aa3ad" stroke-width="16"/><path d="M-20 -30 Q0 -44 20 -30" stroke="#fff" stroke-width="4" fill="none"/></g>', 410, 70);
+    C.add('<rect x="-290" y="-10" width="580" height="20" rx="10" fill="#9aa3ad" stroke="#2b1d16" stroke-width="4"/>', 410, 128);
+    XS.forEach((x, k) => {
+      C.add(`<rect x="-10" y="0" width="20" height="140" fill="#9aa3ad" stroke="#2b1d16" stroke-width="4"/>${k === ok ? '' : `<g><rect x="-26" y="54" width="52" height="18" rx="5" fill="#e5483a" stroke="#2b1d16" stroke-width="4"/><path d="M-14 58 L14 68 M14 58 L-14 68" stroke="#fff" stroke-width="4"/></g>`}`, x, 136);
+      C.add('<g><path d="M-36 -52 L36 -52 L27 52 L-27 52Z" fill="#dff1fb" stroke="#2b1d16" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -44 L-24 40" stroke="#fff" stroke-width="5"/></g>', x, 350, { tap: () => k === ok ? C.win('¡Ese! El agua solo pasa por el tubo abierto') : C.no('Ese tubo está tapado: el agua no llega') });
+    });
+  } },
+  { opt: true, q: 'Un <b>perro</b> pesa igual que <b>2 gatos</b>. Un <b>gato</b> pesa igual que <b>3 pollitos</b>. ¿Cuántos pollitos pesa el perro?', h: 'Un gato son 3 pollitos… y el perro son DOS gatos.', make(C) {
+    C.add(ICO('perro', 1.1), 150, 130); C.add('<text text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="46" fill="#3a2a1e">=</text>', 235, 145);
+    C.add(ICO('gato', 1), 310, 130); C.add(ICO('gato', 1), 395, 130);
+    C.add(ICO('gato', 1), 520, 130); C.add('<text text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="46" fill="#3a2a1e">=</text>', 590, 145);
+    C.add(ICO('pollito', .9), 650, 130); C.add(ICO('pollito', .9), 715, 130); C.add(ICO('pollito', .9), 780, 130);
+    [4, 5, 6, 8].forEach((n, k) => C.add(`<g><circle r="48" fill="#fffdf7" stroke="#2b1d16" stroke-width="5"/><text y="18" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="46" fill="#3a2a1e">${n}</text></g>`, 160 + k * 170, 350, { tap: () => n === 6 ? C.win('¡Sí! 2 gatos = 6 pollitos') : C.no('Cuenta otra vez: cada gato son 3 pollitos') }));
+  } },
+  { opt: true, q: '¿Cuántos <b>triángulos</b> hay en la figura?', h: 'Hay chiquitos… y también los grandes que se forman con dos chiquitos.', make(C) {
+    C.add('<g><rect x="-105" y="-105" width="210" height="210" fill="#fff6dc" stroke="#2b1d16" stroke-width="6"/><path d="M-105 -105 L105 105 M105 -105 L-105 105" stroke="#2b1d16" stroke-width="6"/></g>', 400, 150);
+    [4, 6, 8, 10].forEach((n, k) => C.add(`<g><circle r="44" fill="#fffdf7" stroke="#2b1d16" stroke-width="5"/><text y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="42" fill="#3a2a1e">${n}</text></g>`, 170 + k * 160, 380, { tap: () => n === 8 ? C.win('¡Ocho! 4 chiquitos y 4 grandes') : C.no('Te faltan (o te sobran) algunos. Mira los grandes también') }));
+  } },
+  { opt: true, q: '¿Qué número sigue? <b>2, 6, 12, 20, 30, …</b>', h: 'Mira cuánto crece cada salto: 4, 6, 8, 10…', make(C) {
+    C.add('<text text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="54" fill="#5b2a6e">2 · 6 · 12 · 20 · 30 · ?</text>', 400, 150);
+    C.add('<text text-anchor="middle" font-family="Nunito,system-ui" font-weight="900" font-size="30" fill="#8a7a68">+4   +6   +8   +10   +?</text>', 400, 215);
+    [36, 40, 42, 44].forEach((n, k) => C.add(`<g><circle r="46" fill="#fffdf7" stroke="#2b1d16" stroke-width="5"/><text y="17" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="42" fill="#3a2a1e">${n}</text></g>`, 165 + k * 165, 360, { tap: () => n === 42 ? C.win('¡Exacto! El salto era +12') : C.no('Los saltos van de 2 en 2: 4, 6, 8, 10… ¿y después?') }));
+  } },
+  { q: 'Toca los colores del <b>más oscuro</b> al <b>más claro</b>', h: 'Empieza por el más oscuro de todos y sigue en orden.', make(C) {
+    const L = [10, 26, 42, 58, 74], pos = [0, 1, 2, 3, 4].sort(() => Math.random() - .5);
+    let next = 0; const its = [];
+    pos.forEach((li, k) => {
+      const c = `hsl(262 46% ${L[li]}%)`;
+      const it = C.add(`<rect x="-58" y="-58" width="116" height="116" rx="16" fill="${c}" stroke="#2b1d16" stroke-width="5"/>`, 150 + k * 125, 260, { tap: () => {
+        if (li === next) { next++; it.swap(`<rect x="-58" y="-58" width="116" height="116" rx="16" fill="${c}" stroke="#2b1d16" stroke-width="5"/><text y="14" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="40" fill="#fff">${next}</text>`); tone(420 + next * 90, .09, 'sine', .1); if (next >= 5) C.win('¡Del más oscuro al más claro!'); }
+        else { next = 0; its.forEach((q, j) => q.swap(`<rect x="-58" y="-58" width="116" height="116" rx="16" fill="hsl(262 46% ${L[pos[j]]}%)" stroke="#2b1d16" stroke-width="5"/>`)); C.no('Ese no era el que seguía. Empieza otra vez por el más oscuro'); }
+      } });
+      its.push(it);
+    });
+  } },
 ];
 function svgTop(C) { /* mantiene el sol arrastrable por encima de las montañas */ const s = C.items.find(it => it.o.drag); if (s) C.svg.appendChild(s.g); }
 
@@ -3988,7 +4054,8 @@ function btAskOn(i) {
   };
 }
 
-window.__bt = () => ({ BT_SPOTS, BTD, btIsOff });
+window.__bt = () => ({ BT_SPOTS, BTD, btIsOff, n: BTP.length });
+window.__btp = (k) => { S.btMap = S.btMap || {}; S.btMap[0] = k; openBT(0); };
 
 /* cada bombillo da un acertijo distinto, y van de fácil a difícil */
 function btPick(i) {
@@ -3997,8 +4064,11 @@ function btPick(i) {
   const used = Object.values(S.btMap).map(Number);
   const free = BTP.map((_, k) => k).filter(k => used.indexOf(k) < 0);
   if (!free.length) { S.btMap[i] = Math.floor(Math.random() * BTP.length); save(); return S.btMap[i]; }
-  const band = free.slice(0, 3);                      // los 3 más fáciles que quedan
-  const k = band[Math.floor(Math.random() * band.length)];
+  const tot = Math.max(2, (typeof BT_SPOTS !== 'undefined' ? BT_SPOTS.length : 11));
+  const prog = Math.min(1, used.length / (tot - 1));           // 0 al principio, 1 en el último
+  const target = Math.round((.3 + .7 * prog) * (free.length - 1)); // empieza ya con algo de nivel y termina en los más difíciles
+  const band = free.slice(Math.max(0, target - 1), Math.min(free.length, target + 2));
+  const k = band.length ? band[Math.floor(Math.random() * band.length)] : free[free.length - 1];
   S.btMap[i] = k; save(); return k;
 }
 
@@ -4335,9 +4405,10 @@ const CPS = [[270, 0], [1300, 0], [2395, 0], [4195, 0], [4790, -140], [5025, -11
 const ENEMY_DEF = [
   ['punto', 700, 870, 0],
   ['pez', 3600, 3600, 30], ['pez', 3760, 3760, 30],
-  ['punto', 4905, 5050, -560], ['camaleon', 5190, 5360, -1000], ['tijereta', 4720, 5150, -650],
-  ['pieza', 4700, 5250, -1500], ['bolita', 4705, 4860, -2500], ['chispa', 4750, 5250, -2300], ['cubo', 4960, 5140, -2050],
+  // el pozo de paredes: aquí sí hay malos
+  ['chispa', -3520, -3340, -520], ['bolita', -3520, -3340, -1180], ['chispa', -3520, -3340, -1760], ['cubo', -3520, -3340, -2120],
   ['borron', 4400, 4800, -3100, 1], ['tijereta', 4300, 4700, -2950, 1], ['espejo', 4950, 5250, -3100, 1],
+  ['bolita', 3480, 3620, -3100, 1], ['punto', 2860, 3020, -3100, 1], ['pincho', 2300, 2440, -3100, 1], ['chispa', 3700, 4100, -2960, 1],
   // la pasarela (zona oscura)
   ['punto', 2250, 2450, -2300], ['cubo', 1700, 1900, -2300], ['pincho', 1100, 1300, -2300], ['espejo', 400, 700, -2300],
   ['bolita', -300, -50, -2300], ['borron', -900, -600, -2300], ['camaleon', -1700, -1400, -2300], ['tijereta', -100, 300, -2450],
@@ -6133,7 +6204,7 @@ function w3Frame(dt) {
 function w3Triggers(g) {
   if (MAP !== 'world') return;
   // caer del techo a la pasarela
-  if (P.grav < 0 && P.x < 2790 && P.y < -3000) { P.grav = 1; P.vy = 200; P.y += 4; toast('¡Te caíste del techo!'); snd('jump', .4, .6); }
+  if (P.grav < 0 && P.x < 2190 && P.y < -3000) { P.grav = 1; P.vy = 200; P.y += 4; toast('¡Te caíste del techo!'); snd('jump', .4, .6); }
   // linterna
   if (!S.linterna && Math.abs(P.x - LAMP.x) < 50 && Math.abs(P.y - LAMP.y) < 60) { S.linterna = true; save(); snd('magic', .7); toast('¡Encontraste la linterna! Ahora ves en la oscuridad'); setMood(P, 'laugh', 2); gatesRefresh(); }
   if (!g) return;
@@ -6768,10 +6839,10 @@ function powersFrame() {
 
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
-  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -360, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 1740, y: -360, root: 62, bpm: 112 },
-  { id: 'puerto', name: 'Tablero del puerto', x: 3760, y: -360, root: 57, bpm: 104 },
-  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2660, root: 55, bpm: 120 },
+  { id: 'inicio', name: 'Tablero de la cuna', x: -450, y: -210, root: 60, bpm: 96 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 1680, y: -210, root: 62, bpm: 112 },
+  { id: 'puerto', name: 'Tablero del puerto', x: 3430, y: -210, root: 57, bpm: 104 },
+  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2510, root: 55, bpm: 120 },
 ];
 const BW = 640, BH = 400;
 const BRD = { cv: {}, open: null, saveT: 0 };
@@ -6791,15 +6862,19 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: 1030, puerto: 4670, pasarela: 3050 };
+const PC_X = { inicio: -80, pueblo: 1140, puerto: 4730, pasarela: 2380 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
-  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="112" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
+  const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
+  const drum = `<g transform="translate(78 0)"><rect x="-44" y="52" width="88" height="60" rx="11" fill="#3a2f55" stroke="#2b1d16" stroke-width="5"/><rect x="-34" y="58" width="68" height="20" rx="5" fill="#f3d23c" stroke="#2b1d16" stroke-width="3"/><text x="0" y="74" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#3a2f55">RITMOS</text>${pads}<circle cx="52" cy="46" r="7" fill="#9aa3ad" stroke="#2b1d16" stroke-width="3"/><path d="M-30 52 L-30 44 M-18 52 L-18 40" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/></g>`;
+  const comp = `<g transform="translate(-54 0)"><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></g>`;
+  const table = `<g><rect x="-144" y="112" width="288" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-126" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="110" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="-120" y="150" width="236" height="10" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="4"/></g>`;
+  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-150 0 300 214" width="300" height="214" style="left:-150px;top:0">${table}${comp}${drum}</svg></div>`));
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
 const _w3T = w3Triggers;
-w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 75 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { setAction('Computador 💻', () => openArcade(pc.b.id)); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
+w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 140 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { if (P.x > pc.x + 24) setAction('Caja de ritmos 🥁', () => openDrumBox(pc.b)); else setAction('Computador 💻', () => openArcade(pc.b.id)); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
 
 /* ---------- ventana del tablero ---------- */
 function openBoard(b) {
@@ -6827,6 +6902,12 @@ function drawSeg(s) {
   const c = boardCanvas(s.b), xs = [c.getContext('2d')]; const live = BRD.open === s.b && $('#bcv'); if (live) xs.push($('#bcv').getContext('2d'));
   for (const x of xs) { if (s.clear) { x.fillStyle = '#1f3b33'; x.fillRect(0, 0, BW, BH); continue; } x.strokeStyle = s.c; x.lineWidth = s.w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(s.a[0], s.a[1]); x.lineTo(s.p[0] + .01, s.p[1]); x.stroke(); }
   boardSave(s.b);
+}
+
+function openDrumBox(b) {
+  const m = openModal(`<div class="sheet boardw"><div class="shead"><b>🥁 Caja de ritmos · ${b.name.replace('Tablero', 'Mesa')}</b><button class="xbtn" id="dx">✕</button></div><div class="bpane" id="bp-drum"></div></div>`, 'center');
+  $('#dx', m).onclick = () => { drumStop(); closeModal(); };
+  drumOpen(b, $('#bp-drum', m));
 }
 
 /* ---------- caja de ritmos: 16 pasos, notas ya definidas ---------- */
