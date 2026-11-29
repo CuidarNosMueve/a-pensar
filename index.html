@@ -2452,7 +2452,7 @@ function buildWorld() {
   document.body.classList.toggle('in-desk', MAP === 'desk');
 }
 function dressAll() {
-  const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(id), S.eq[id] || {})}</svg><div class="held"></div>`; };
+  const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px" class="pupsvg">${puppetSVG(DEF(id), S.eq[id] || {})}</svg><div class="held"></div>`; };
   mk(elPlayer, S.char); mk(elFriend, other());
   elPets.innerHTML = '';
   for (const id of [S.char, other()]) {
@@ -2624,7 +2624,7 @@ function friendRepair(dt) {
 }
 function leapShow(on) {
   const el = $('#fxfriend');
-  if (on) { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="position:absolute;left:-80px;top:-200px;overflow:visible">${puppetSVG(DEF(other()), S.eq[other()] || {})}<g transform="translate(80 -40) scale(.5)">${itemIcon('cinta')}</g></svg>`; el.dataset.ex = 'o'; el.hidden = false; $('#fx').classList.remove('empty'); }
+  if (on) { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="position:absolute;left:-80px;top:-197px;overflow:visible">${puppetSVG(DEF(other()), S.eq[other()] || {})}<g transform="translate(80 -40) scale(.5)">${itemIcon('cinta')}</g></svg>`; el.dataset.ex = 'o'; el.hidden = false; $('#fx').classList.remove('empty'); }
   else { el.hidden = true; el.innerHTML = ''; }
 }
 function dressFriendHold() { const h = elFriend && elFriend.querySelector('.held'); if (h) h.innerHTML = F.hold ? `<svg viewBox="0 0 100 100" width="70" height="70">${itemIcon(F.hold)}</svg>` : ''; }
@@ -3355,7 +3355,7 @@ function roomBuild() {
 function roomStart(kind, upside) {
   roomEnsure();
   Object.assign(R, { shots: [], on: true, kind, grav: upside ? -1 : 1, vx: 0, vy: 0, ground: null, face: 1, armed: false, dwell: 0, plats: [], tick: 0, cam: 0, built: false });
-  const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px">${puppetSVG(DEF(id), S.eq[id] || {})}</svg>`; };
+  const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px">${puppetSVG(DEF(id), S.eq[id] || {})}</svg>`; };
   mk($('#rpl'), S.char); mk($('#rfr'), other());
   $('#rex').innerHTML = exitSVG(kind);
 }
@@ -5085,7 +5085,7 @@ function arenaStart(id) {
   $('#app').appendChild(cr); snd('crack', .7); shakeHUD();
   setTimeout(() => { cr.remove(); a.className = 'open'; snd('boom_small', .5, .7); }, 650);
   // jugador
-  const pl = $('#apl'); pl.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</svg>`;
+  const pl = $('#apl'); pl.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px" class="pupsvg">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</svg>`;
   A.p = { x: W * .2, y: A.FY, vx: 0, vy: 0, grav: 1, ground: true, face: 1, dj: 0, wp: 0, prevY: A.FY };
   BOSS_SETUP[id](A);
   layoutArena();
@@ -5991,7 +5991,7 @@ const _da0 = dressAll;
 dressAll = function () {
   _da0();
   if (MP.on && MP.rchar && elFriend) {
-    elFriend.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><div class="held"></div>`;
+    elFriend.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><div class="held"></div>`;
     elPets && elPets.querySelectorAll(`[data-who="${other()}"]`).forEach(e => e.remove());
   }
   if (MP.on && !dressAll.inHi) { dressAll.inHi = true; mpSend(mpHello()); dressAll.inHi = false; }
@@ -6084,7 +6084,7 @@ arenaFrame = function (dt) {
   if (P.t - (MP.apS || 0) > .1) { MP.apS = P.t; mpSend({ t: 'ap', id: A.id, x: p.x / A.W, y: p.y / A.H, g: p.grav, f: p.face, m: Math.abs(p.vx) > 30 ? 1 : 0, gr: p.ground ? 1 : 0 }); }
   let e = $('#apl2'); if (!e) { e = document.createElement('div'); e.id = 'apl2'; e.className = 'aplayer'; $('#arena').appendChild(e); }
   const r = MP.ap; if (!r || r.id !== A.id || P.t - (MP.apT || 0) > 3) { e.hidden = true; return; }
-  if (e.dataset.c !== MP.rchar) { e.dataset.c = MP.rchar; e.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-200px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><b class="apname">${esc(MP.rname)}</b>`; }
+  if (e.dataset.c !== MP.rchar) { e.dataset.c = MP.rchar; e.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px" class="pupsvg">${puppetSVG(DEF(MP.rchar), MP.req || {})}</svg><b class="apname">${esc(MP.rname)}</b>`; }
   e.hidden = false; const k = A.k * .94;
   e.x = (e.x ?? r.x * A.W) + (r.x * A.W - (e.x ?? 0)) * Math.min(1, dt * 12); e.y = (e.y ?? r.y * A.H) + (r.y * A.H - (e.y ?? 0)) * Math.min(1, dt * 12);
   e.style.transform = `translate(${e.x}px, ${e.y}px) scale(${r.f * k}, ${r.g * k})`; e.wp = (e.wp || 0) + dt; posePuppet(e, e.wp, !!r.m, !r.gr, false);
