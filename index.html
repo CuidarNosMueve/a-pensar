@@ -1048,6 +1048,10 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .swlab{animation:swlabA 1.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes swlabA{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 #player.onwall{filter:drop-shadow(0 0 0 transparent)}
+.abelt.apoof{transition:opacity .22s ease-in;opacity:0}
+.earnrow{display:flex;justify-content:center;margin:-2px 0 6px}
+.earnb{background:#2aa58c;color:#fff;border-radius:16px;font-weight:900}
+.dpay .earnb{margin-top:10px}
 
 </style>
 </head>
@@ -2369,6 +2373,7 @@ const MAPS = {
       { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 1540, h: 500 },
       { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -3240, y: -2300, w: 6140, h: 40, id: 'walk' }, { x: -3290, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -3480, y: -760, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -3400, y: -1520, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: 5400, y: -3400, w: 80, h: 3900 },
       { x: 880, y: -130, w: 100, h: 130, id: 'tube' },
+      { x: 1480, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
       ...[[4540, -70, 150], [4700, -140, 180], [4950, -280, 160], [5180, -420, 190], [4900, -560, 160], [4650, -700, 180], [4880, -860, 220, 'tele'], [5180, -1000, 190], [4950, -1150, 150], [4700, -1300, 170], [4950, -1450, 160], [5200, -1600, 190], [4950, -1760, 140], [4700, -1900, 170], [4950, -2050, 160], [5200, -2200, 190], [4890, -2350, 260], [4700, -2500, 170], [4950, -2650, 170], [5180, -2780, 210]]
         .flatMap((q, i, A) => { const out = [[q[0] - 20, q[1], q[2] + 40, q[3]]]; const n = A[i + 1]; if (n) out.push([(q[0] + n[0]) / 2 + (q[2] + n[2]) / 4 - 85, (q[1] + n[1]) / 2, 170, 'step']); return out; })
@@ -2424,6 +2429,7 @@ function worldStaticSVG() {
   fg.push(`<g transform="translate(-3100 0) scale(1 1.73)"><path d="M-500 -1500 L-380 -1500 Q-400 -800 -360 0 L-500 0Z" fill="#8a1f28"/><path d="M-470 -1500 Q-480 -700 -440 0" stroke="#7e1b24" stroke-width="10" fill="none"/></g>`);
   // suelo
   for (const s of M.solids.slice(0, 3)) o.push(shd(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#f7f2ea"/><rect x="${s.x}" y="0" width="${s.w}" height="20" rx="10" fill="#ffffff"/><path d="M${s.x + 12} 20 H${s.x + s.w - 12}" stroke="#e1d7c6" stroke-width="2"/>${Array.from({ length: Math.floor(s.w / 260) }, (_, i) => { const xx = s.x + 40 + i * 260; return `<rect x="${xx}" y="52" width="44" height="44" rx="12" fill="${PLAT_COL[i % 6]}" opacity=".85"/><rect x="${xx + 60}" y="58" width="${110 + (i * 37) % 60}" height="12" rx="6" fill="#d9cfbf"/><rect x="${xx + 60}" y="80" width="${70 + (i * 23) % 50}" height="10" rx="5" fill="#e8e0d2"/><path d="M${xx} 124 H${xx + 240}" stroke="#ece4d6" stroke-width="2"/>`; }).join('')}`, 0, 8));
+  for (const [x, y] of [[1480, -2360], [1610, -2360], [1610, -2420]]) o.push(shd(`<g><rect x="${x}" y="${y}" width="60" height="60" rx="10" fill="#6b5a8a" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 10}" y="${y + 10}" width="40" height="14" rx="5" fill="#a89bd0"/><circle cx="${x + 20}" cy="${y + 42}" r="5" fill="#a89bd0"/><circle cx="${x + 40}" cy="${y + 42}" r="5" fill="#a89bd0"/></g>`, 0, 5));
   // pozo de paredes: se sube saltando de pared a pared
   {
     const col = (x0, w) => shd(`<rect x="${x0}" y="-2300" width="${w}" height="2320" rx="10" fill="#8a6a46"/><rect x="${x0 + 7}" y="-2292" width="${w - 14}" height="2300" rx="7" fill="#c9a06a"/>` + Array.from({ length: 24 }, (_, i) => `<rect x="${x0 + 9}" y="${-2280 + i * 96}" width="${w - 18}" height="7" rx="3" fill="#8a6a46" opacity=".55"/>`).join(''), 0, 6);
@@ -2659,8 +2665,10 @@ const ease = (p) => 1 - Math.pow(1 - p, 3);
 function render() {
   VW = innerWidth; VH = innerHeight; Z = window.__zoom || clampN(Math.min(VW / 1100, VH / 760), 0.55, 1.1);
   const [x0, y0, x1, y1] = MAPS[MAP].bounds;
-  const tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10) - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 330 : 0);
-  camX += (tx - camX) * 0.35; camY += (ty - camY) * 0.12;
+  let tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10) - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 330 : 0);
+  let cl = .35, cl2 = .12;
+  if (typeof CAMOVR !== 'undefined' && CAMOVR && P.t < CAMOVR.t) { tx = CAMOVR.x; ty = CAMOVR.y; cl = .06; cl2 = .06; }
+  camX += (tx - camX) * cl; camY += (ty - camY) * cl2;
   camX = clampN(camX, x0 + VW / 2 / Z, Math.max(x0 + VW / 2 / Z, x1 - VW / 2 / Z));
   if (MAP === 'world') camY = Math.min(camY, -0.3 * VH / Z); else camY = clampN(camY, y0 + VH / 2 / Z, y1 - VH / 2 / Z + 40);
   elWorld.style.transform = `translate(${VW / 2 - camX * Z}px, ${VH / 2 - camY * Z}px) scale(${Z})`;
@@ -2955,6 +2963,17 @@ function strike() {
   if (actCtx.strikes < TRIES && GAMES[actCtx.gi].id !== 'diff' && GAMES[actCtx.gi].id !== 'maze') { actCtx.playing = false; const { lv, variant } = actCtx; setTimeout(() => { if (actCtx && $('#stage')) playLevel(lv, variant + 1); }, 900); }
   if (actCtx.strikes >= TRIES) { actCtx.playing = false; toast('Se acabaron las ' + TRIES + ' oportunidades. ¡Piensa con calma y vuelve a intentarlo!'); setTimeout(() => closeActivity(), 1100); }
 }
+/* jugar un nivel para ganar monedas desde cualquier parte */
+function playToEarn(after) {
+  let pick = null;
+  for (let gi = 0; gi < GAMES.length; gi++) { const d = doneSet(GAMES[gi].id); for (let lv = 1; lv <= 50; lv++) if (!d.has(lv) && (lv === 1 || d.has(lv - 1))) { if (!pick || lv < pick.lv) pick = { gi, lv }; break; } }
+  if (!pick) pick = { gi: 0, lv: 1 };
+  const c0 = S.coins;
+  closeModal();
+  openActivity(pick.gi, false, () => { setTimeout(() => { const won = S.coins - c0; toast(won > 0 ? `¡Ganaste ${won} monedas!` : 'Cuando quieras lo vuelves a intentar'); if (after) after(won); }, 220); });
+  setTimeout(() => { try { playLevel(pick.lv); } catch (e) { } toast(`🎮 ${GAMES[pick.gi].name} · nivel ${pick.lv}: gánalo para ganar monedas`); }, 400);
+}
+const earnBtn = (id) => `<button class="btn ghost sm earnb" id="${id}">🎮 Jugar un nivel y ganar monedas</button>`;
 window.__lv = (gi) => openActivity(gi, false, () => { });
 function closeActivity() { roomStop(); closeModal(); const c = actCtx; actCtx = null; c && c.onClose && c.onClose(); }
 function showLevelGrid() {
@@ -3104,6 +3123,7 @@ function openShop() {
   const m = openModal(`<div class="shop">
     <header class="bar"><button class="back" aria-label="Cerrar tienda">${backIcon}</button><h1>Tienda</h1><span class="pill">${coinSVG(22)} ${S.coins}</span></header>
     <p class="shopinfo">Para tenerlo todo te faltan <b>${allLeft}</b> monedas. ¡Gana niveles, completa el reto del día y llena el álbum!</p>
+    <div class="earnrow">${earnBtn('shearn')}</div>
     <div class="tabs"><button class="tab hot ${shopTab === 'municion' ? 'on' : ''}" data-c="municion">Munición</button><button class="tab hot ${shopTab === 'poderes' ? 'on' : ''}" data-c="poderes">Poderes</button><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
     ${shopTab === 'municion' ? ammoHTML() : shopTab === 'poderes' ? powersHTML() : shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
     <div class="sgrid" ${extra ? 'hidden' : ''}>${items.map(i => {
@@ -3113,6 +3133,7 @@ function openShop() {
         ${has ? (cat.slot ? `<button class="sbtn" data-eq="${i.id}">${worn ? 'Quitar' : 'Usar'}</button>` : `<span class="tag">En tu mochila · ${usesFor(i.id)} usos</span>`)
           : can ? `<button class="sbtn buy" data-buy="${i.id}">Comprar</button>` : `<span class="tag">Te faltan ${i.p - S.coins}</span>`}</div>`; }).join('')}</div></div>`, 'full');
   $('.back', m).onclick = () => { closeModal(); updateHUD(); };
+  { const eb = $('#shearn', m); if (eb) eb.onclick = () => { sfx.tap(); playToEarn(() => setTimeout(openShop, 250)); }; }
   surpriseMount(m);
   if (shopTab === 'municion') bindAmmo(m); if (shopTab === 'poderes') bindPowers(m); if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.c; sfx.tap(); openShop(); });
@@ -5629,7 +5650,10 @@ function colorShot(A, B, s, spots, noBody) {
   spots = spots.slice().sort((a, b) => cd(a.box) - cd(b.box));
   for (const sp of spots) if (sHit(s, sp.box)) {
     if (P.t < (B.inv || 0)) return true;
-    if (sp.i === B.tgt) { if (aHit(B)) { B.open = sp.i; setTimeout(() => { B.open = -1; B.dirty = true; }, 500); aSay('¡Ese era! ¡Bien apuntado!', 1.4); let n; do n = Math.floor(Math.random() * 3); while (n === B.tgt); B.tgt = n; B.dirty = true; } }
+    if (sp.i === B.tgt) { if (aHit(B)) { B.open = sp.i; setTimeout(() => { B.open = -1; B.dirty = true; }, 500); aSay('¡Ese era! ¡Bien apuntado!', 1.4);
+      const fin = A.hp <= 0 || A.done || (A.id === 'final' && A.phHits >= A.phNeed);
+      if (fin) { B.tgt = -1; B.spotsOn = false; B.dirty = true; }
+      else { let n; do n = Math.floor(Math.random() * 3); while (n === B.tgt); B.tgt = n; B.dirty = true; } } }
     else { aSay('¡Ese no! Mira el color de la luz', 1.6); snd('wrong', .4, 1.2); for (let i = -1; i <= 1; i++) aHz({ kind: A.id === 'final' ? 'ink' : 'sock', x: B.x, y: B.y - 200 * A.BK, vx: toward(B, A) * (260 + i * 90) * A.k / .72, vy: -520 * A.k / .72, g: 1, r: 18 }); }
     return true;
   }
@@ -6045,12 +6069,18 @@ function beltFamily(A, quiet) {
   try { g = genOdd(1 + Math.floor(Math.random() * 8), rng(Math.floor(Math.random() * 999983))); } catch (e) { g = null; }
   if (g && g.items && g.items.length > 1) E.fam = { good: g.items.filter((_, i) => i !== g.odd), bad: g.items[g.odd] };
   else E.fam = { good: [{ k: 'star', c: '#f2c14e', s: .8 }], bad: { k: 'circle', c: '#2f7cf6', s: .8 } };
+  // las figuras viejas se van antes de que salgan las nuevas
+  const be = E.belt;
+  if (be) {
+    for (const it of be.list) { if (it.gone) continue; it.gone = true; const el = it.el; if (el) { el.classList.add('apoof'); setTimeout(() => el.remove(), 260); } }
+    be.list = []; be.cd = Math.max(be.cd, .75); be.sinceBad = 0;
+  }
   if (!quiet) aSay('¡Figuras nuevas! Rompe solo la que no va', 2);
 }
 function beltSetup(A, art) {
   const k = A.k, E = A.extra;
   A.plats = [{ x: A.W * .5 - 110 * k, w: 220 * k, y: A.FY - 300 * k }];
-  A.B = { art, sc: art === 'final' ? .8 : 1, x: A.W * .5, y: A.FY - 300 * k, harmless: true, vuln: false, cd: 2.6, t: 0, st: 'idle', face: 1 };
+  A.B = { art, sc: art === 'final' ? .8 : 1, x: A.W * .5, y: A.FY - 300 * k, harmless: art !== 'final', vuln: false, cd: 2.6, t: 0, st: 'idle', face: 1 };
   E.belt = { list: [], cd: .7, sinceBad: 0 };
   beltFamily(A, true);
   aSay('Mira las figuras que pasan: ¡rompe solo la que NO va!', 2.6);
@@ -6060,6 +6090,7 @@ function beltFrame(A, dt) {
   B.t += dt; B.cd -= dt;
   if (B.st === 'hurt' && B.t > (B.hurtT || 0)) B.st = 'idle';
   if (B.cd <= 0) { B.cd = 3 / (1 + .15 * (A.lvl || 0)); const d = Math.sign(A.p.x - B.x) || 1; B.look = d; aHz({ kind: 'ink', x: B.x + d * 50 * A.BK, y: B.y - 120 * A.BK, vx: d * 300 * k / .72, vy: -260 * k / .72, g: 1, r: 18 }); snd('sling', .35, 1.2); }
+  if (!B.harmless) { const bx = bBox(B, 170, 240); if (ov(pBox(), bx)) aHurt(Math.sign(A.p.x - B.x) || 1); }
   be.cd -= dt;
   if (be.cd <= 0) {
     be.cd = Math.max(.8, 1.6 - (A.lvl || 0) * .12);
@@ -6094,13 +6125,15 @@ function beltFrame(A, dt) {
   be.list = be.list.filter(x => !x.gone);
   B.dirty = true; aBossEl(B);
 }
+window.__fp = (n) => finalPhase(ARENA, n);
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
 const GLASS = { x: -3540, y: -520, w: 990, h: 24, id: 'glass' };
 const BOSS_SPOT = { x: -3080, y: -520 };
 const DARK = { x0: -2560, x1: 2150, y0: -2950, y1: -1900 };
-const LAMP = { x: 1880, y: -2300 };
+const LAMP = { x: 900, y: -2300 };
+let CAMOVR = null, W3I = { on: 0 };
 const GATES = [
   { id: 'seq', x: 1447, y: 0 }, { id: 'clas', x: 2160, y: 0 }, { id: 'ana', x: 2855, y: 0 }, { id: 'odd', x: 3990, y: 0 }, { id: 'maze', x: 4468, y: 0 },
   { id: 'diff', x: 5275, y: -1000 }, { id: 'tan', x: 5295, y: -2200 }, { id: 'eq', x: 5035, y: -2650 }, { id: 'ded', x: 4450, y: -3100, up: true },
@@ -6179,15 +6212,28 @@ function darkLayer() { let d = $('#darkov'); if (!d) { d = document.createElemen
 function inDark() { return MAP === 'world' && P.x > DARK.x0 && P.x < DARK.x1 && P.y > DARK.y0 && P.y < DARK.y1; }
 function w3Frame(dt) {
   if (!elWorld) return;
-  const d = darkLayer(), dark = inDark(), off = !!S.lightsOff && MAP === 'world';
+  const d = darkLayer(), inD = inDark(), off = !!S.lightsOff && MAP === 'world';
+  // antes de que se apague la luz: la cámara muestra dónde está la linterna
+  if (inD && !S.linterna && !W3I.on && !W3I.done && !modalOpen()) {
+    W3I.on = 1; W3I.done = 1; P.lock = true; P.vx = 0;
+    CAMOVR = { x: LAMP.x, y: LAMP.y - 60, t: P.t + 3.4 };
+    toast('¡Mira! Allá adelante brilla la linterna. Ve por ella antes de que se apague la luz');
+    snd('magic', .5, 1.3);
+    setTimeout(() => { W3I.on = 0; P.lock = false; CAMOVR = null; }, 3400);
+  }
+  const dark = inD && !W3I.on;
   if (!(dark || off) || (typeof ARENA !== 'undefined' && ARENA.on)) { if (d.style.display !== 'none') d.style.display = 'none'; }
   else {
-    const sx = VW / 2 + (P.x - camX) * Z, sy = VH / 2 + (P.y - 70 * P.grav - camY) * Z;
-    const r = (dark ? (S.linterna ? 250 : 46) : 210) * Z, a = dark ? .97 : .7;
+    const ahead = dark && S.linterna ? P.face * 130 : 0;
+    const sx = VW / 2 + (P.x + ahead - camX) * Z, sy = VH / 2 + (P.y - 70 * P.grav - camY) * Z;
+    const r = (dark ? (S.linterna ? 275 : 46) : 210) * Z, a = dark ? (S.linterna ? .93 : .97) : .7;
     if (d.style.display !== 'block') d.style.display = 'block';
     const hole = $('#darkhole'), SZ = Math.max(VW, VH) * 3, key = r.toFixed(0) + a;
     if (hole.dataset.k !== key) { hole.dataset.k = key; hole.style.width = hole.style.height = SZ + 'px'; hole.style.background = `radial-gradient(circle at center, rgba(8,6,20,0) 0, rgba(8,6,20,0) ${(r * .55).toFixed(0)}px, rgba(8,6,20,${a}) ${r.toFixed(0)}px)`; }
     hole.style.transform = `translate(${(sx - SZ / 2).toFixed(0)}px, ${(sy - SZ / 2).toFixed(0)}px)`;
+    { const hl = elPlayer && elPlayer.querySelector('.held');
+      if (hl && dark && S.linterna && !FX.tool) { if (hl.dataset.lt !== '1') { hl.dataset.lt = '1'; hl.innerHTML = '<svg viewBox="0 0 70 40" width="70" height="40" style="position:absolute;left:0;top:96px;overflow:visible"><rect x="4" y="12" width="34" height="18" rx="5" fill="#3a4a5a" stroke="#2b1d16" stroke-width="3"/><rect x="36" y="6" width="16" height="30" rx="4" fill="#9aa3ad" stroke="#2b1d16" stroke-width="3"/><path d="M52 10 L96 -10 L96 52 L52 32Z" fill="#fff3b0" opacity=".75"/></svg>'; } }
+      else if (hl && hl.dataset.lt === '1') { hl.dataset.lt = ''; hl.innerHTML = ''; } }
     const h = $('#lampHint');
     if (dark && !S.linterna) { h.hidden = false; h.style.transform = `translate(${(VW / 2 + (LAMP.x - camX) * Z).toFixed(0)}px, ${(VH / 2 + (LAMP.y - 40 - camY) * Z).toFixed(0)}px)`; } else h.hidden = true;
   }
@@ -6921,8 +6967,9 @@ function drumOpen(b, el) {
   if (!S.freeDrum && !((S.drumUntil || 0) > Date.now())) { S.freeDrum = 1; S.drumUntil = Date.now() + 60000; save(); toast('🎁 ¡Tu primer minuto es gratis!'); }
   const paid = (S.drumUntil || 0) > Date.now();
   if (!paid) {
-    el.innerHTML = `<div class="dpay"><b>🥁 Caja de ritmos</b><p>Prende y apaga los cuadritos para hacer tu propia canción: bombo, caja, platillo, bajo y sintetizador. Tu canción queda guardada en este tablero.</p><p class="dprice">${DRUM_MIN} minutos por ${coinSVG(18)} ${DRUM_PRICE}</p><button class="btn" id="dpay" ${S.coins < DRUM_PRICE ? 'disabled' : ''}>${S.coins < DRUM_PRICE ? 'Te faltan ' + (DRUM_PRICE - S.coins) + ' monedas' : 'Pagar y tocar'}</button></div>`;
+    el.innerHTML = `<div class="dpay"><b>🥁 Caja de ritmos</b><p>Prende y apaga los cuadritos para hacer tu propia canción: bombo, caja, platillo, bajo y sintetizador. Tu canción queda guardada en este tablero.</p><p class="dprice">${DRUM_MIN} minutos por ${coinSVG(18)} ${DRUM_PRICE}</p><button class="btn" id="dpay" ${S.coins < DRUM_PRICE ? 'disabled' : ''}>${S.coins < DRUM_PRICE ? 'Te faltan ' + (DRUM_PRICE - S.coins) + ' monedas' : 'Pagar y tocar'}</button>${typeof earnBtn === 'function' ? earnBtn('dearn') : ''}</div>`;
     const pb = $('#dpay', el); if (pb && S.coins >= DRUM_PRICE) pb.onclick = () => { S.coins -= DRUM_PRICE; S.drumUntil = Date.now() + DRUM_MIN * 60000; save(); updateHUD(); sfx.ok(); drumOpen(b, el); };
+    const eb = $('#dearn', el); if (eb) eb.onclick = () => { sfx.tap(); playToEarn(() => setTimeout(() => openDrumBox(b), 250)); };
     return;
   }
   const pat = drumPat(b.id);
