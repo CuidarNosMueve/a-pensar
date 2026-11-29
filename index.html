@@ -1144,10 +1144,10 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .synw{width:min(860px,96vw)}
 .kbd2{position:relative;height:190px;background:#2b2540;border-radius:14px;overflow:hidden;touch-action:none;margin:6px 0}
 .kbd2 .wk{position:absolute;top:0;bottom:0;background:#fffdf7;border:2px solid #2b1d16;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:900;font-size:11px;color:#8a7a68}
-.kbd2 .wk.sc{background:#dff5e3}.kbd2 .wk.ch{background:#ffe9a8}
+.kbd2 .wk.sc{background:#bdeccb;box-shadow:inset 0 -6px 0 rgba(47,107,69,.35)}
 .kbd2 .wk.down{background:#ffd23f}
 .kbd2 .bk{position:absolute;top:0;height:60%;background:#2b2540;border:2px solid #000;border-radius:0 0 7px 7px;z-index:2}
-.kbd2 .bk.sc{background:#2f6b45}.kbd2 .bk.ch{background:#8a6a12}
+.kbd2 .bk.sc{background:#2f8f55}
 .kbd2 .bk.down{background:#ffd23f}
 .synctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .synctl label{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:12px;color:#6b5a4a}
@@ -7501,18 +7501,21 @@ function synthChain(A) {
   Object.assign(SY, { out, hp, lp, dly, fb, wet, dry, rev, ws, po });
   return SY;
 }
-let SYV = 0;
+let SYV = 0; const SYVS = [];
 function synthNote(n, dur = .7) {
   const A = ac(); if (!A) return; const C = synthChain(A), t = A.currentTime;
-  if (SYV >= 8) return; SYV++; setTimeout(() => { SYV = Math.max(0, SYV - 1); }, (dur + .1) * 1000);
+  while (SYVS.length >= 16) { const v = SYVS.shift(); try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(.0001, t, .01); v.o.stop(t + .06); } catch (e) { } }
   const o = A.createOscillator(), g = A.createGain();
+  const vo = { o, g }; SYVS.push(vo);
+  o.onended = () => { const j = SYVS.indexOf(vo); if (j >= 0) SYVS.splice(j, 1); };
+  setTimeout(() => { const j = SYVS.indexOf(vo); if (j >= 0) SYVS.splice(j, 1); }, (dur + .3) * 1000);
   o.type = SY.w; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g); g.connect(C.out); o.start(t); o.stop(t + dur + .06);
 }
 const NOTE_N = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
 function openSynth(b) {
-  const root = b.root || 60, scale = [0, 2, 4, 5, 7, 9, 11], chord = [0, 4, 7];
+  const root = b.root || 60, scale = [0, 2, 4, 7, 9], chord = [0, 4, 7];
   if (!S.syn) S.syn = { lp: .7, hp: 0, dt: .28, dw: .5, rv: .5, w: 'triangle' };
   const Y = S.syn; SY.w = Y.w || 'triangle';
   const keys = [];
@@ -7521,10 +7524,10 @@ function openSynth(b) {
   const wW = 100 / white.length;
   const m = openModal(`<div class="sheet dsk synw synfull"><div class="shead"><b>🎹 Sintetizador</b><button class="xbtn" id="syx">✕</button></div>
     <div class="dbody">
-      <p class="dmsg small">Las teclas <b>verdes</b> son las de la tonalidad y las <b>doradas</b> son las del acorde: suenan bien juntas.</p>
+      <p class="dmsg small">Toca solo las teclas <b>resaltadas</b>: todas suenan bien juntas, en cualquier orden.</p>
       <div class="kbd2" id="kbd2">
-        ${white.map((k, i) => `<button class="wk ${k.inChord ? 'ch' : k.inScale ? 'sc' : ''}" data-n="${k.n}" style="left:${(i * wW).toFixed(3)}%;width:${wW.toFixed(3)}%"><span>${NOTE_N[k.rel]}</span></button>`).join('')}
-        ${black.map(k => { const before = white.filter(w => w.n < k.n).length; return `<button class="bk ${k.inChord ? 'ch' : k.inScale ? 'sc' : ''}" data-n="${k.n}" style="left:calc(${(before * wW).toFixed(3)}% - ${wW * .3}%);width:${(wW * .6).toFixed(3)}%"></button>`; }).join('')}
+        ${white.map((k, i) => `<button class="wk ${k.inScale ? 'sc' : ''}" data-n="${k.n}" style="left:${(i * wW).toFixed(3)}%;width:${wW.toFixed(3)}%"><span>${NOTE_N[k.rel]}</span></button>`).join('')}
+        ${black.map(k => { const before = white.filter(w => w.n < k.n).length; return `<button class="bk ${k.inScale ? 'sc' : ''}" data-n="${k.n}" style="left:calc(${(before * wW).toFixed(3)}% - ${wW * .3}%);width:${(wW * .6).toFixed(3)}%"></button>`; }).join('')}
       </div>
       <div class="synctl">
         <label>Graves<input class="vsl" type="range" id="syhp" min="0" max="1" step="0.01" value="${Y.hp}"></label>
