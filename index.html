@@ -3478,7 +3478,7 @@ const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
   const g = [[528, -130], [1145, -160], [-2600, 0], [1880, -130], [1500, -2300], [2535, -140], [-500, -2300], [3293, -236], [3193, -126], [-3075, -240], [-3375, -130], [-2780, -140]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
-  [1, 5, 7, 9, 12, 13].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y]); });
+  [1, 5, 7, 9, 12, 13].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y - 180]); });
   g.push([3300, -3100, 1], [4650, -3100, 1]);
   return g.map(([x, y, up]) => ({ x, y, up: !!up }));
 })();
@@ -4222,7 +4222,7 @@ function shotsFrame(dt, extra) {
     if (s.bounce) { s.vy += 1800 * dt; const sy = s.y; const fl = solids().find(q => s.x > q.x && s.x < q.x + q.w && sy + s.vy * dt >= q.y && sy <= q.y + 4 && s.vy > 0); if (fl) { s.y = fl.y - 2; s.vy = -560; } }
     if (!s.el) { s.el = document.createElement('div'); s.el.className = 'spr shot'; s.el.innerHTML = '<svg viewBox="0 0 60 14" width="60" height="14" style="left:-30px;top:-7px"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg>'; L.appendChild(s.el); }
     s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; extra && extra(s);
-    if (s.life <= 0) s.dead = true; else if (solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) { if (s.bounce && s.vy >= 0) { s.y -= 6; s.vy = -560; } else { s.dead = true; s.hitWall = true; } }
+    if (s.life <= 0) s.dead = true; else if (solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) { if (s.bounce && s.vy >= 0) { s.y -= 6; s.vy = -560; } else { s.dead = true; s.hitWall = true; if (typeof worldDamageW === 'function' && MAP === 'world' && Math.random() < .85) worldDamageW(s.x, s.y, Math.random() < .5 ? 'crack' : 'hole', 14 + Math.random() * 12); } }
     if (s.tool && s.ball && s.y > -4 && s.vy > 0 && P.grav > 0) { s.dead = true; s.y = -4; }
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) scaleX(${Math.sign(s.vx)})`;
   }
@@ -4363,12 +4363,31 @@ let RUB = null;
 addEventListener('pointerdown', (e) => {
   if (FX.tool) return;
   const t = e.target; if (t.closest && t.closest('.appbar,#bj,#bshoot,#berase,#bact,#ritb,#mgx,#toolchip,#crychip,#powerb,#kbd,#joy,.xbtn,input,.ritual,#rpad')) return;
-  if (!FX.fingerHit(e.clientX, e.clientY)) return;
-  e.stopPropagation(); e.preventDefault(); RUB = e.pointerId; FX.fingerRub(e.clientX, e.clientY);
+  const onFx = FX.fingerHit(e.clientX, e.clientY), onWd = !onFx && worldFingerHit(e.clientX, e.clientY);
+  if (!onFx && !onWd) return;
+  e.stopPropagation(); e.preventDefault(); RUB = e.pointerId;
+  if (onFx) FX.fingerRub(e.clientX, e.clientY); else worldFingerRub(e.clientX, e.clientY);
 }, true);
-addEventListener('pointermove', (e) => { if (RUB === e.pointerId) { e.stopPropagation(); FX.fingerRub(e.clientX, e.clientY); } }, true);
+addEventListener('pointermove', (e) => { if (RUB === e.pointerId) { e.stopPropagation(); FX.fingerRub(e.clientX, e.clientY); worldFingerRub(e.clientX, e.clientY); } }, true);
 addEventListener('pointerup', (e) => { if (RUB === e.pointerId) { RUB = null; e.stopPropagation(); } }, true);
 addEventListener('pointercancel', (e) => { if (RUB === e.pointerId) RUB = null; }, true);
+
+/* arreglar con el dedo también lo que el bebé láser rompe en el mundo */
+function worldFingerHit(sx, sy) {
+  if (MAP !== 'world' || !WD.length || FX.tool || modalOpen()) return false;
+  const wx = camX + (sx - VW / 2) / Z, wy = camY + (sy - VH / 2) / Z;
+  return WD.some(w => !w.fixed && Math.hypot(w.x - wx, w.y - wy) < Math.max(44, (w.r || 30) * 1.2));
+}
+function worldFingerRub(sx, sy) {
+  if (MAP !== 'world' || !WD.length || FX.tool) return 0;
+  const wx = camX + (sx - VW / 2) / Z, wy = camY + (sy - VH / 2) / Z; let n = 0;
+  for (const w of WD) {
+    if (w.fixed || Math.hypot(w.x - wx, w.y - wy) > Math.max(48, (w.r || 30) * 1.2)) continue;
+    w.fixed = true; n++; w.el.classList.add('fixing'); const el = w.el; setTimeout(() => el.remove(), 400);
+  }
+  if (n) { WD = WD.filter(w => !w.fixed); snd('tape', .4, 1.2) || tone(520, .08, 'triangle', .08); if (typeof setMood === 'function') setMood(P, 'laugh', .8); }
+  return n;
+}
 
 /* ===== Objetos que se pueden coger y usar: pintura, tomates, TNT, cañoncito, ventilador ===== */
 const TOOLS = {
@@ -5194,7 +5213,7 @@ BOSS_FRAME.clas = (A, dt) => {
   stdStomp(A, B, 190, 240, 'Ella es de madera dura: ¡dispárale al cajón del color de la luz!');
   aBossEl(B);
 };
-BOSS_SHOT.clas = (A, s) => { const B = A.B, K = A.BK; return colorShot(A, B, s, [0, 1, 2].map(i => ({ i, box: { x: B.x - 76 * K, y: B.y + (-170 + i * 50) * K, w: 152 * K, h: 46 * K } }))); };
+BOSS_SHOT.clas = (A, s) => { const B = A.B, K = A.BK; return colorShot(A, B, s, [0, 1, 2].map(i => ({ i, box: { x: B.x - 100 * K, y: B.y + (-196 + i * 50) * K, w: 200 * K, h: 82 * K } }))); };
 
 /* 3. Espejón: pensar al revés */
 BOSS_SETUP.ana = (A) => {
@@ -6360,10 +6379,10 @@ function powersFrame() {
 
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
-  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -500, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -500, root: 62, bpm: 112 },
-  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -500, root: 57, bpm: 104 },
-  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2600, root: 55, bpm: 120 },
+  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -360, root: 60, bpm: 96 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -360, root: 62, bpm: 112 },
+  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -360, root: 57, bpm: 104 },
+  { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2660, root: 55, bpm: 120 },
 ];
 const BW = 640, BH = 400;
 const BRD = { cv: {}, open: null, saveT: 0 };
@@ -6383,9 +6402,9 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const COMPUTERS = BOARDS.map(b => ({ x: b.id === 'inicio' ? b.x - 200 : b.x + 200, y: b.y + 20, b }));
+const COMPUTERS = BOARDS.map(b => ({ x: b.id === 'inicio' ? b.x - 330 : b.x + 330, y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
-  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-70 0 140 130" width="140" height="130" style="left:-70px;top:0"><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
+  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="128" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="146" width="16" height="66" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="146" width="16" height="66" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
