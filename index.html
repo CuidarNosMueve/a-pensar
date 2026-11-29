@@ -7703,6 +7703,8 @@ function longPaint(row, pat, k, live) {
 }
 function longStart(pat, k, i) { const a = pat[k], base = Math.floor(i / 16) * 16; for (let j = i; j >= base; j--) if (a[j]) return j + a[j] > i ? j : -1; return -1; }
 function drumOpen(b, el) {
+  /* en la caja de ritmos los botones no suenan; los cuadritos solo suenan al tocarlos si la canción no está sonando */
+  const sfx = { tap() { }, ok() { }, bad() { }, good() { } }, snd = () => true, tone = () => { };
   if (!S.freeDrum && !((S.drumUntil || 0) > Date.now())) { S.freeDrum = 1; S.drumUntil = Date.now() + 60000; save(); toast('🎁 ¡Tu primer minuto es gratis!'); }
   const paid = (S.drumUntil || 0) > Date.now();
   if (!paid) {
@@ -7738,7 +7740,7 @@ function drumOpen(b, el) {
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez · En las filas largas: arrastra una nota para alargarla, tócala sin arrastrar para quitarla</p>`;
-  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || (k === 'perc' ? !!pat[k][i] === !!v : pat[k][i] === v)) return; pat[k][i] = v; if (k === 'perc') percPaint(c.closest('.drow'), pat); else c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
+  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || (k === 'perc' ? !!pat[k][i] === !!v : pat[k][i] === v)) return; pat[k][i] = v; if (k === 'perc') percPaint(c.closest('.drow'), pat); else c.classList.toggle('on', !!v); if (v) { try { if (!DR.on) drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
     let LR = null;
@@ -7749,7 +7751,7 @@ function drumOpen(b, el) {
       if (LONG_ROWS.indexOf(k) >= 0) {
         const row = c.closest('.drow'), st = longStart(pat, k, i);
         if (st >= 0) { LR = { k, st, row, x0: e.clientX, moved: false, del: true }; return; } // otra vez: arrastrar alarga, solo tocar borra
-        pat[k][i] = 1; longPaint(row, pat, k); save(); try { drumHit(k, i, b, ac().currentTime); } catch (er) { }
+        pat[k][i] = 1; longPaint(row, pat, k); save(); try { if (!DR.on) drumHit(k, i, b, ac().currentTime); } catch (er) { }
         LR = { k, st: i, row, x0: e.clientX, moved: false }; return;
       }
       drumDrag = pat[k][i] ? 0 : 1; setCell(c, drumDrag);
@@ -10788,7 +10790,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '168'; let updChk = 0, updBusy = false;
+const BUILD_ID = '169'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
