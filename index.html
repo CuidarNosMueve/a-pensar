@@ -2629,6 +2629,7 @@ function fallToStart() {
 /* ---------- entrar a actividades ---------- */
 function enterAct(i, o = {}) {
   if (P.lock && !o.skipMG) return;
+  if (!o.skipMG && (MG || P.dwellBlock > P.t)) return;
   const A = ACTS[i];
   if (!o.skipMG && SCENE_HINT[A.kind]) { const ret0 = { x: P.x, y: P.y, grav: P.grav }; sceneGame(A.kind, () => enterAct(i, { skipMG: true, ret: ret0, skipAnim: ['cannon', 'boat', 'balloon'].includes(A.kind) }), () => { P.lock = false; P.hidden = false; P.rot = 0; P.noDwell = A.kind; if (A.kind !== 'cannon' && A.kind !== 'boat') { Object.assign(P, ret0); P.vy = 0; } if (A.kind === 'boat') { const bt = solids().find(s => s.id === 'boat'); bt.x = 3530; placeBoat(); } }); return; }
   P.lock = true; P.vx = 0;
