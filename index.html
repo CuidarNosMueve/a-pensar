@@ -2545,6 +2545,11 @@ function triggers0() {
   const g = P.ground, b = box();
   if (MAP === 'desk') {
     if (g && g.id === 'back') dwell('back', () => goMap('world', [4315, 0]));
+    if (g && g.app === 7) dwell('app7', () => openArcade());
+    if (g && g.app === 10) dwell('app10', () => openBoard({ id: 'escritorio', name: 'Dibujo del escritorio', root: 64, bpm: 100 }));
+    if (g && g.app === 2) dwell('app2', () => musNext());
+    if (g && g.app === 5) dwell('app5', () => takePhoto());
+    if (g && g.app === 3) dwell('app3', () => openMap());
     if (P.y > 200) { P.x = 120; P.y = -40; }
     return;
   }
@@ -5812,9 +5817,9 @@ function powersFrame() {
 
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
-  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -560, root: 60, bpm: 96 },
-  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -560, root: 62, bpm: 112 },
-  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -540, root: 57, bpm: 104 },
+  { id: 'inicio', name: 'Tablero de la cuna', x: 250, y: -500, root: 60, bpm: 96 },
+  { id: 'pueblo', name: 'Tablero del pueblo', x: 2050, y: -500, root: 62, bpm: 112 },
+  { id: 'puerto', name: 'Tablero del puerto', x: 3690, y: -500, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2720, y: -2600, root: 55, bpm: 120 },
 ];
 const BW = 640, BH = 400;
@@ -5835,10 +5840,14 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); };
-function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 160 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
+const COMPUTERS = BOARDS.map(b => ({ x: b.id === 'inicio' ? b.x - 200 : b.x + 200, y: b.y + 20, b }));
+function pcMount() {
+  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-70 0 140 130" width="140" height="130" style="left:-70px;top:0"><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
+}
+const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
+function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
 const _w3T = w3Triggers;
-w3Triggers = function (g) { _w3T(g); const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
+w3Triggers = function (g) { _w3T(g); if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const pc = COMPUTERS.find(c => Math.abs(P.x - c.x) < 75 && P.y > c.y && P.y - c.y < 720); if (pc && !actionFn) { setAction('Computador 🕹️', () => openArcade()); return; } const b = boardNear(); if (b && !actionFn) setAction('Tablero ✏️', () => openBoard(b)); };
 
 /* ---------- ventana del tablero ---------- */
 function openBoard(b) {
