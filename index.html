@@ -1535,6 +1535,22 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dsg.on{background:#2b1d16;color:#fff6d8}.dsg.sec.on{background:#2aa58c;border-color:#1e7f74;color:#fff}
 .dsg.new{opacity:.55;border-style:dashed}
 .dsg.q{animation:dsq .6s ease-in-out infinite alternate;background:#f3d23c}@keyframes dsq{to{transform:scale(1.1)}}
+/* en vivo: perillas y pads */
+.dlive{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;margin:6px 0 8px;touch-action:none}
+.lvbox{background:#2b1d16;border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:10px;color:#fff6d8}
+.lvbox>b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;letter-spacing:1px}
+.lvk{display:flex;flex-direction:column;align-items:center;gap:2px}.lvk small{font-weight:800;font-size:11px;opacity:.85}
+.lvsm{display:flex;flex-direction:column;gap:4px}
+.lknob{--r:0deg;width:42px;height:42px;border-radius:50%;border:3px solid #fff6d8;background:radial-gradient(circle at 35% 30%,#6b5646,#1b1210);position:relative;touch-action:none;padding:0}
+.lknob.big{width:76px;height:76px;border-width:4px;background:radial-gradient(circle at 35% 30%,#f2862e,#8a3a12)}
+.lknob i{position:absolute;left:50%;top:6%;width:4px;height:38%;margin-left:-2px;background:#fff6d8;border-radius:2px;transform-origin:50% 115%;transform:rotate(var(--r))}
+.lknob.big i{transform-origin:50% 120%}
+.lvon{border:3px solid #fff6d8;background:#4a3a30;color:#fff6d8;border-radius:12px;font-weight:900;padding:6px 10px;font-size:14px}.lvon.on{background:#3f9a4a}
+.lvbox.pads{flex-direction:column;gap:6px}
+.lvbanks{display:flex;gap:6px}.lvbk{border:2px solid #fff6d8;border-radius:10px;background:transparent;color:#fff6d8;font-weight:900;font-size:13px;padding:3px 10px}.lvbk.on{background:var(--c)}
+.lvpads{display:grid;grid-template-columns:repeat(4,64px);grid-template-rows:repeat(2,52px);gap:6px}
+.lvpad{border:none;border-radius:12px;background:var(--c);color:#fff;font-weight:900;font-size:12px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);touch-action:none;padding:2px}
+.lvpad.hit{animation:lvhit .25s ease-out}@keyframes lvhit{0%{filter:brightness(1.8);transform:scale(.92)}100%{filter:none;transform:none}}
 
 </style>
 </head>
@@ -8236,6 +8252,126 @@ function drumSwitchUI(kb) { S.dsel[kb.baseId] = { song: kb.song, sec: kb.sec }; 
   }; }
 window.__dsong = { dKey, dBoard, go: (s, c) => { const e = document.querySelector(`[data-song="${s}"]`); }, DR };
 
+/* ===== Caja de ritmos en vivo: ruido blanco con filtro + LFO, sonido que siempre sube (Shepard-Risset) y 8 pads con bancos ===== */
+if (!S.live) S.live = { nf: .55, nl: .3, nr: .25, sv: .6, ss: .35, bank: 0 };
+const LV = { A: null, out: null, rev: null, nz: null, sh: null, shT: 0 };
+function lvBus() {
+  const A = ac(); if (!A) return null;
+  if (LV.A === A && LV.out) return A;
+  LV.A = A; LV.out = A.createGain(); LV.out.gain.value = .9; LV.out.connect(A.destination);
+  LV.rev = A.createConvolver(); LV.rev.buffer = makeIR(A, 4.5); const rg = A.createGain(); rg.gain.value = .9; LV.rev.connect(rg); rg.connect(LV.out);
+  return A;
+}
+const lvHz = (v) => 120 * Math.pow(100, v);            // filtro: 120 Hz … 12 kHz
+const lvRate = (v) => .05 * Math.pow(160, v);          // LFO: 0.05 … 8 Hz
+/* ---- ruido blanco → filtro paso alto (LFO senoidal) → mucha reverb ---- */
+function lvNoise(on) {
+  const A = lvBus(); if (!A) return;
+  if (!on) { if (LV.nz) { const n = LV.nz; n.g.gain.setTargetAtTime(0, A.currentTime, .25); setTimeout(() => { try { n.src.stop(); n.lfo.stop(); } catch (e) { } }, 1500); LV.nz = null; } return; }
+  if (LV.nz) return;
+  const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = A.createBufferSource(); src.buffer = buf; src.loop = true;
+  const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 1.2;
+  const lfo = A.createOscillator(); lfo.type = 'sine'; const lg = A.createGain(); lfo.connect(lg); lg.connect(hp.frequency);
+  const g = A.createGain(); g.gain.value = 0; const dry = A.createGain(); dry.gain.value = .35; const wet = A.createGain(); wet.gain.value = 1;
+  src.connect(hp); hp.connect(g); g.connect(dry); dry.connect(LV.out); g.connect(wet); wet.connect(LV.rev);
+  src.start(); lfo.start(); g.gain.setTargetAtTime(.22, A.currentTime, .3);
+  LV.nz = { src, hp, lfo, lg, g }; lvNoiseSet();
+}
+function lvNoiseSet() {
+  const n = LV.nz, A = LV.A; if (!n || !A) return; const f = lvHz(S.live.nf), t = A.currentTime;
+  n.hp.frequency.setTargetAtTime(f, t, .05); n.lg.gain.setTargetAtTime(f * .95 * S.live.nl, t, .05); n.lfo.frequency.setTargetAtTime(lvRate(S.live.nr), t, .05);
+}
+/* ---- sonido que siempre sube: glissando de Shepard-Risset (una sola nota que se dobla hacia arriba, en varias octavas a la vez) ---- */
+function lvShep(on) {
+  const A = lvBus(); if (!A) return;
+  if (!on) { if (LV.sh) { const s = LV.sh; s.g.gain.setTargetAtTime(0, A.currentTime, .4); clearInterval(s.iv); setTimeout(() => s.osc.forEach(o => { try { o.stop(); } catch (e) { } }), 2500); LV.sh = null; } return; }
+  if (LV.sh) return;
+  const N = 8, FMIN = 30, g = A.createGain(); g.gain.value = 0; const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;
+  g.connect(lp); lp.connect(LV.out); const wet = A.createGain(); wet.gain.value = .5; lp.connect(wet); wet.connect(LV.rev);
+  const osc = [], gs = [];
+  for (let i = 0; i < N; i++) { const o = A.createOscillator(); o.type = 'sine'; const og = A.createGain(); og.gain.value = 0; o.connect(og); og.connect(g); o.start(); osc.push(o); gs.push(og); }
+  let ph = 0, last = A.currentTime;
+  const step = () => {
+    const now = A.currentTime, dt = Math.min(.2, now - last); last = now;
+    ph = (ph + dt / (2.5 + (1 - S.live.ss) * 14)) % 1;            // tiempo por octava: 2.5 s … 16.5 s
+    for (let i = 0; i < N; i++) {
+      const pos = (i + ph) / N, f = FMIN * Math.pow(2, pos * N), amp = Math.pow(Math.sin(Math.PI * pos), 2) * .11;   // campana: suenan fuerte las del medio
+      osc[i].frequency.setTargetAtTime(f, now, .03); gs[i].gain.setTargetAtTime(amp, now, .03);
+    }
+  };
+  step(); const iv = setInterval(step, 40);
+  g.gain.setTargetAtTime(S.live.sv * .9, A.currentTime, .5);
+  LV.sh = { osc, gs, g, iv };
+}
+function lvShepSet() { if (LV.sh && LV.A) LV.sh.g.gain.setTargetAtTime(S.live.sv * .9, LV.A.currentTime, .08); }
+/* ---- pads: 8 sonidos por banco ---- */
+const LV_BANKS = [
+  { n: 'Golpes', c: '#e5483a', p: [['Bombo', 'kick'], ['Caja', 'snare'], ['Palmas', 'clap'], ['Platillo', 'hat'], ['Tom', 'tom'], ['Bloque', 'wood'], ['Crash', 'crash'], ['Cajón', 'cajon']] },
+  { n: 'Efectos', c: '#7a4fd6', p: [['Láser', 'laser'], ['Sube', 'riser'], ['Baja', 'drop'], ['Viento', 'whoosh'], ['Sirena', 'siren'], ['Moneda', 'coin'], ['Boing', 'boing'], ['Explosión', 'boom']] },
+  { n: 'Acordes', c: '#2aa58c', p: [['Do', 'c0'], ['La m', 'c9'], ['Fa', 'c5'], ['Sol', 'c7'], ['Bajo Do', 'b0'], ['Bajo La', 'b9'], ['Bajo Fa', 'b5'], ['Bajo Sol', 'b7']] },
+];
+function lvPad(id) {
+  const A = lvBus(); if (!A) return; const t = A.currentTime + .005, out = A.createGain(); out.connect(LV.out); const wet = A.createGain(); wet.gain.value = .25; out.connect(wet); wet.connect(LV.rev);
+  const osc = (ty, f0, f1, dur, vol, dl) => { dl = dl || 0; const o = A.createOscillator(), g = A.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t + dl); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dl + dur); g.gain.setValueAtTime(0, t + dl); g.gain.linearRampToValueAtTime(vol, t + dl + .003); g.gain.exponentialRampToValueAtTime(.001, t + dl + dur); o.connect(g); g.connect(out); o.start(t + dl); o.stop(t + dl + dur + .05); };
+  const nz = (type, f, dur, vol, q, f1) => { const len = Math.floor(A.sampleRate * (dur + .1)), b = A.createBuffer(1, len, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = b; const fl = A.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = q || 1; const g = A.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(fl); fl.connect(g); g.connect(out); s.start(t); s.stop(t + dur + .05); };
+  const mf = (n) => 440 * Math.pow(2, (n - 69) / 12), root = 60;
+  switch (id) {
+    case 'kick': osc('sine', 160, 42, .45, 1.1); break;
+    case 'snare': nz('highpass', 1000, .22, .7); osc('triangle', 230, 160, .12, .4); break;
+    case 'clap': nz('bandpass', 1300, .16, .9, 1.5); nz('bandpass', 1100, .05, .6, 2); break;
+    case 'hat': nz('highpass', 7000, .08, .5); break;
+    case 'tom': osc('sine', 200, 110, .3, .9); break;
+    case 'wood': osc('sine', 1100, 900, .06, .7); break;
+    case 'crash': nz('highpass', 4000, 1.6, .5); break;
+    case 'cajon': osc('sine', 95, 60, .16, 1); nz('bandpass', 1500, .05, .4); break;
+    case 'laser': osc('square', 1800, 120, .3, .15); break;
+    case 'riser': nz('bandpass', 300, 1.2, .6, 4, 6000); osc('sawtooth', 200, 1200, 1.2, .06); break;
+    case 'drop': osc('sine', 800, 40, 1, .5); break;
+    case 'whoosh': nz('bandpass', 3000, .7, .7, 2, 300); break;
+    case 'siren': { const o = A.createOscillator(), g = A.createGain(), l = A.createOscillator(), lg = A.createGain(); o.type = 'triangle'; o.frequency.value = 700; l.frequency.value = 3; lg.gain.value = 250; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.4); o.connect(g); g.connect(out); o.start(t); l.start(t); o.stop(t + 1.5); l.stop(t + 1.5); break; }
+    case 'coin': osc('square', 988, 0, .08, .12); osc('square', 1319, 0, .3, .12, .08); break;
+    case 'boing': osc('sine', 150, 600, .35, .5); break;
+    case 'boom': osc('sine', 90, 30, 1.2, 1); nz('lowpass', 800, 1.2, .9, 1, 100); break;
+    default: {
+      const rt = +id.slice(1), ch = (CHORD[rt] || [0, 4, 7]);
+      if (id[0] === 'c') ch.concat([ch[0] + 12]).forEach((iv, n) => osc('sawtooth', mf(root + 12 + iv), 0, .6, .07, n * .015));
+      else { osc('sawtooth', mf(root - 24 + rt + (rt > 6 ? -12 : 0)), 0, .5, .25); osc('sine', mf(root - 24 + rt + (rt > 6 ? -12 : 0)), 0, .6, .4); }
+    }
+  }
+}
+/* ---- perillas ---- */
+function lvKnob(el, key, onSet) {
+  const paint = () => { el.style.setProperty('--r', (S.live[key] * 270 - 135) + 'deg'); };
+  paint(); let st = null;
+  el.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); st = { y: e.clientY, x: e.clientX, v: S.live[key] }; try { el.setPointerCapture(e.pointerId); } catch (er) { } };
+  el.onpointermove = (e) => { if (!st) return; const dv = ((st.y - e.clientY) + (e.clientX - st.x)) / 180; S.live[key] = clampN(st.v + dv, 0, 1); paint(); onSet(); };
+  el.onpointerup = el.onpointercancel = () => { if (st) { st = null; save(); } };
+}
+{ const _dOL = drumOpen; drumOpen = function (b, el) {
+    _dOL(b, el);
+    const top = el.querySelector('.dsongs') || el.querySelector('.dpages'); if (!top || el.querySelector('.dlive')) return;
+    const bank = LV_BANKS[S.live.bank] || LV_BANKS[0];
+    top.insertAdjacentHTML('beforebegin', `<div class="dlive" data-nopan>
+      <div class="lvbox"><b>🌬️ Ruido</b><div class="lvk"><button class="lknob big" id="lkF"><i></i></button><small>Filtro</small></div>
+        <div class="lvsm"><div class="lvk"><button class="lknob" id="lkL"><i></i></button><small>LFO</small></div><div class="lvk"><button class="lknob" id="lkR"><i></i></button><small>Velocidad</small></div></div>
+        <button class="lvon ${LV.nz ? 'on' : ''}" id="lvN">${LV.nz ? '■ Apagar' : '▶ Prender'}</button></div>
+      <div class="lvbox"><b>🌀 Sube y sube</b><div class="lvk"><button class="lknob big" id="lkV"><i></i></button><small>Volumen</small></div>
+        <div class="lvsm"><div class="lvk"><button class="lknob" id="lkS"><i></i></button><small>Rapidez</small></div></div>
+        <button class="lvon ${LV.sh ? 'on' : ''}" id="lvS">${LV.sh ? '■ Apagar' : '▶ Prender'}</button></div>
+      <div class="lvbox pads"><div class="lvbanks">${LV_BANKS.map((k, i) => `<button class="lvbk ${i === S.live.bank ? 'on' : ''}" data-bank="${i}" style="--c:${k.c}">${k.n}</button>`).join('')}</div>
+        <div class="lvpads">${bank.p.map(([n, id]) => `<button class="lvpad" data-pad="${id}" style="--c:${bank.c}">${n}</button>`).join('')}</div></div></div>`);
+    lvKnob($('#lkF', el), 'nf', lvNoiseSet); lvKnob($('#lkL', el), 'nl', lvNoiseSet); lvKnob($('#lkR', el), 'nr', lvNoiseSet);
+    lvKnob($('#lkV', el), 'sv', lvShepSet); lvKnob($('#lkS', el), 'ss', () => { });
+    $('#lvN', el).onclick = () => { lvNoise(!LV.nz); const x = $('#lvN', el); x.classList.toggle('on', !!LV.nz); x.textContent = LV.nz ? '■ Apagar' : '▶ Prender'; };
+    $('#lvS', el).onclick = () => { lvShep(!LV.sh); const x = $('#lvS', el); x.classList.toggle('on', !!LV.sh); x.textContent = LV.sh ? '■ Apagar' : '▶ Prender'; };
+    el.querySelectorAll('[data-bank]').forEach(x => x.onclick = () => { S.live.bank = +x.dataset.bank; save(); const d = el.querySelector('.dlive'); if (d) d.remove(); drumOpen(b, el); });
+    el.querySelectorAll('[data-pad]').forEach(x => x.onpointerdown = (e) => { e.preventDefault(); lvPad(x.dataset.pad); x.classList.remove('hit'); void x.offsetWidth; x.classList.add('hit'); });
+  }; }
+/* al cerrar la caja de ritmos se apagan el ruido y el sonido que sube */
+setInterval(() => { if ((LV.nz || LV.sh) && !(drumEl && drumEl.isConnected)) { lvNoise(false); lvShep(false); } }, 800);
+window.__live = { LV, lvPad, lvNoise, lvShep };
+
 /* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
 const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
 const PG_ACT = { wood: 'W', stone: 'S', food: 'C', lamp: 'G' };
@@ -10845,7 +10981,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '173'; let updChk = 0, updBusy = false;
+const BUILD_ID = '174'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
