@@ -429,9 +429,9 @@ body.babyalert #toolchip{top:calc(max(10px,env(safe-area-inset-top)) + 168px)}
 #joy{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:240px;height:130px;display:grid;place-items:center;touch-action:none}
 #joyb{position:relative;width:204px;height:76px;border-radius:38px;background:rgba(255,252,246,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(26,14,4,.3),inset 0 0 0 1px rgba(255,255,255,.6);display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
 #joyb svg{width:30px;height:30px}
-#joyk{position:absolute;left:calc(50% - 34px);top:4px;width:68px;height:68px;border-radius:50%;background:linear-gradient(180deg,#fff,#eadfcb);box-shadow:0 4px 10px rgba(26,14,4,.35),inset 0 -3px 0 rgba(0,0,0,.08);transition:background .15s}
-#joy.on #joyk{background:linear-gradient(180deg,#6aa5ff,#2f7cf6)}
-#joy.fast #joyk{background:linear-gradient(180deg,#ffb35c,#f2862e)}
+#joyk{position:absolute;left:calc(50% - 34px);top:4px;width:68px;height:68px;border-radius:50%;background:linear-gradient(180deg,#fff,#eadfcb);box-shadow:0 4px 10px rgba(26,14,4,.35),inset 0 -3px 0 rgba(0,0,0,.08);transition:background .12s linear,box-shadow .2s}
+#joy.on #joyk{}
+#joy.fast #joyk{box-shadow:0 0 14px rgba(229,72,58,.6),0 4px 10px rgba(26,14,4,.35)}
 /* entrar quedándose quieto */
 #dwell{z-index:5}#dwell[hidden]{display:none}
 #dwell i,#rring{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:conic-gradient(#34c759 var(--p,0deg),rgba(255,255,255,.75) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -556,7 +556,7 @@ body.room .mwrap{will-change:transform}
 #powerb small{font-size:15px;opacity:.85}#powerb b{font-family:"Archivo Black";font-size:30px;color:#ffd23f}#powerb span{font-size:17px}
 .erasefl{position:absolute;inset:0;z-index:12;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);animation:mg .7s forwards;pointer-events:none}
 .rmob,.rboss{z-index:2}
-.wd{z-index:1;pointer-events:none}.wd>svg{position:absolute;overflow:visible}
+.wd{z-index:2;pointer-events:none}.wd>svg{position:absolute;overflow:visible}
 .wd.fixing{animation:wdfix .4s forwards}@keyframes wdfix{to{opacity:0}}
 #ritb{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#5b2a6e;color:#fff;font-weight:900;font-size:17px;padding:8px 8px 8px 18px;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.35);z-index:4;max-width:94vw}
 #ritb[hidden]{display:none}#ritgo{background:#ffd23f;color:#3a2a1e;border-radius:18px;padding:0 16px;min-height:44px;font-weight:900}#ritno{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-weight:900}
@@ -675,11 +675,11 @@ body.painting #joyzone,body.painting #joy,body.painting #bj,body.painting #bact,
 #arena.open .atr{transform:translateX(105%) rotate(6deg)}
 #arena.closing .atl,#arena.closing .atr,#arena.tearing .atl,#arena.tearing .atr{transform:none}
 .acrack{position:absolute;inset:0;z-index:30;pointer-events:none;animation:crackA .65s}@keyframes crackA{from{opacity:0;transform:scale(1.1)}to{opacity:1}}
-.acard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;background:#fffcf6;border:4px solid #2b1d16;border-radius:26px;padding:18px 22px;display:flex;gap:16px;align-items:center;max-width:min(680px,94vw);box-shadow:0 10px 0 rgba(0,0,0,.25),0 20px 40px rgba(0,0,0,.4);animation:aPop2 .35s}
+.acard{min-width:min(430px,86vw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;background:#fffcf6;border:4px solid #2b1d16;border-radius:26px;padding:18px 22px;display:flex;gap:16px;align-items:center;max-width:min(680px,94vw);box-shadow:0 10px 0 rgba(0,0,0,.25),0 20px 40px rgba(0,0,0,.4);animation:aPop2 .35s}
 .acard[hidden]{display:none}@keyframes aPop2{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
 .acp{flex:none;background:#f4ead8;border-radius:18px;border:3px solid #2b1d16}
 .act2{display:flex;flex-direction:column;gap:6px}.act2 small{font-weight:900;color:#c0392b;text-transform:uppercase;letter-spacing:.05em}.act2 b{font-family:"Archivo Black";font-size:24px;color:#2b1d16}.act2 p{font-weight:800;color:#5a4a3a;font-size:17px;margin:0}
-.act2 .lesson{background:#e8f4fa;border-radius:12px;padding:8px 12px;color:#2b4a63}.act2 .coinsw{font-family:"Archivo Black";color:#b98a30;font-size:22px}.act2.win{align-items:center;text-align:center}
+.act2 .lesson{background:#e8f4fa;border-radius:12px;padding:8px 12px;color:#2b4a63}.act2 .coinsw{font-family:"Archivo Black";color:#b98a30;font-size:22px}.act2.awin{align-items:center;text-align:center;width:100%}
 .bstar{animation:bstarA 1s linear infinite;transform-origin:0 -260px}.bstar:nth-child(2){animation-delay:-.33s}.bstar:nth-child(3){animation-delay:-.66s}
 @keyframes bstarA{from{transform:rotate(0) translateX(40px)}to{transform:rotate(360deg) translateX(40px)}}
 .aweight{z-index:4}.amark{width:0;height:0;border-radius:50%;background:repeating-linear-gradient(45deg,#e5483a 0 6px,transparent 6px 12px);border:3px dashed #e5483a;opacity:.8}
@@ -801,7 +801,9 @@ body.painting #pwbar,body.mg #pwbar{display:none}
 .stone{filter:grayscale(1) brightness(.9)}.stone svg{animation:none!important}
 .stonef{background:#9aa3ad!important}
 /* tableros */
-.boardS{z-index:1}.boardS .bframe{position:absolute;left:-110px;top:0;width:220px;height:150px;background:#9c6a3c;border:5px solid #2b1d16;border-radius:10px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.boardS,.pcS{z-index:0}
+#player,#friend{z-index:3}
+.boardS .bframe{position:absolute;left:-110px;top:0;width:220px;height:150px;background:#9c6a3c;border:5px solid #2b1d16;border-radius:10px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
 .boardS img{display:block;width:100%;height:100%;object-fit:cover;background:#1f3b33;border-radius:4px}
 .boardS .bframe span{position:absolute;right:-10px;top:-16px;background:#fff;border:3px solid #2b1d16;border-radius:12px;padding:2px 8px;font-size:16px}
 .boardS .blegs{position:absolute;left:-90px;top:150px;width:180px;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
@@ -958,6 +960,8 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 #btdw{z-index:6}#btdw[hidden]{display:none}
 #btdw i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:conic-gradient(#f2c14e var(--p,0deg),rgba(255,255,255,.8) 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #btdw b{position:absolute;left:-14px;top:-16px;font-size:26px;line-height:1}
+.polaroid{transform:rotate(var(--tilt,0deg))}
+.polaroid .phn{position:absolute;right:14px;bottom:10px;font-weight:900;color:#9a8c7c;font-size:13px}
 
 </style>
 </head>
@@ -3233,7 +3237,19 @@ function bindControls() {
     el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
   };
   const joy = $('#joy'), knob = $('#joyk'), zone = $('#joyzone'); let jid = null, jx = 0;
-  const jset = (v) => { keys.ax = v; knob.style.transform = `translateX(${v * 62}px)`; joy.classList.toggle('fast', Math.abs(v) > 0.72); joy.classList.toggle('on', v !== 0); };
+  const jmix = (a, b, t) => a.map((q, i) => Math.round(q + (b[i] - q) * t));
+  const JC0 = [255, 252, 246], JC1 = [47, 124, 246], JC2 = [242, 134, 46], JC3 = [229, 72, 58];
+  const jset = (v) => {
+    keys.ax = v; knob.style.transform = `translateX(${v * 62}px)`;
+    const a = Math.min(1, Math.abs(v));
+    let c, c2;
+    if (a < .02) { c = JC0; c2 = [234, 223, 203]; }
+    else if (a < .55) { const t = a / .55; c = jmix(JC0, JC1, Math.min(1, t * 1.3)); c2 = jmix(c, [0, 0, 0], .18); }
+    else if (a < .85) { const t = (a - .55) / .3; c = jmix(JC1, JC2, t); c2 = jmix(c, [0, 0, 0], .18); }
+    else { const t = Math.min(1, (a - .85) / .15); c = jmix(JC2, JC3, t); c2 = jmix(c, [0, 0, 0], .18); }
+    knob.style.background = `linear-gradient(180deg,rgb(${jmix(c, [255, 255, 255], .25).join(',')}),rgb(${c.join(',')}))`;
+    joy.classList.toggle('on', v !== 0); joy.classList.toggle('fast', a > 0.85);
+  };
   const jmv = (e) => { if (e.pointerId !== jid) return; let v = clampN((e.clientX - jx) / 62, -1, 1); if (Math.abs(v) < 0.12) v = 0; jset(v); };
   const grab = (e, el, float) => {
     e.preventDefault(); ac(); jid = e.pointerId; try { el.setPointerCapture(jid); } catch (er) { }
@@ -3476,10 +3492,10 @@ if (!S.bt) S.bt = [];
 if (!S.btOff) S.btOff = [];
 const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
-  const g = [[528, -130], [1145, -160], [-2600, 0], [1880, -130], [1500, -2300], [2535, -140], [-500, -2300], [3293, -236], [3193, -126], [-3075, -240], [-3375, -130], [-2780, -140]];
+  const g = [[528, -130], [1145, -160], [1880, -130], [2535, -140], [3293, -236], [-500, -2300], [-3075, -240], [-2780, -140]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
-  [1, 5, 7, 9, 12, 13].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y - 180]); });
-  g.push([3300, -3100, 1], [4650, -3100, 1]);
+  [5, 12].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y - 180]); });
+  g.push([3300, -3100, 1]);
   return g.map(([x, y, up]) => ({ x, y, up: !!up }));
 })();
 const bulbSVG = (done, nock) => `<svg viewBox="0 0 70 96" width="62" height="85"><g>${done ? '' : [[-1, -1], [1, -1], [-1.3, .2], [1.3, .2]].map(([a, b]) => `<path d="M${35 + a * 28} ${36 + b * 22} l${a * 9} ${b * 7}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`).join('')}
@@ -3553,11 +3569,11 @@ function btStrike() {
   if (C.strikes >= (C.max || 3)) { C.solved = true; setTimeout(() => { if (BTC === C) { BTC = null; closeModal(); toast(C.max === 1 ? 'Solo había una oportunidad. ¡Piénsalo bien y vuelve a intentarlo!' : 'Se acabaron las 3 oportunidades. ¡Vuelve a intentarlo con calma!'); } }, 1000); }
 }
 function openBT(i) {
-  const m = openModal(`<div class="sheet btw"><div class="shead"><b>Acertijo ${i + 1} de ${BT_SPOTS.length}</b><button class="hintb" id="bh" aria-label="Pista">${bulbSVG(false).replace('width="62" height="85"', 'width="26" height="36"')}Pista</button><span class="tries bt" id="btt"></span><button class="xbtn" id="bx" aria-label="Cerrar">✕</button></div>
+  const m = openModal(`<div class="sheet btw"><div class="shead"><b>Acertijo ${(S.bt || []).length + 1} de ${BT_SPOTS.length}</b><button class="hintb" id="bh" aria-label="Pista">${bulbSVG(false).replace('width="62" height="85"', 'width="26" height="36"')}Pista</button><span class="tries bt" id="btt"></span><button class="xbtn" id="bx" aria-label="Cerrar">✕</button></div>
     <div class="btq" id="btq"></div><div class="btst"><svg id="bts" viewBox="0 0 800 460"></svg><div class="btmsg" id="btm" hidden></div></div>
     <div class="btbar"><span class="bthint" id="bth"></span><button class="btn ghost sm" id="brs">Reiniciar</button></div></div>`, 'center');
   const svg = $('#bts', m);
-  const P0 = BTP[i];
+  const P0 = BTP[btPick(i)];
   const C = BTC = {
     i, m, svg, items: [], solved: false,
     q(html) { $('#btq', m).innerHTML = html; },
@@ -3781,6 +3797,18 @@ function btAskOn(i) {
 }
 
 window.__bt = () => ({ BT_SPOTS, BTD, btIsOff });
+
+/* cada bombillo da un acertijo distinto, y van de fácil a difícil */
+function btPick(i) {
+  if (!S.btMap) S.btMap = {};
+  if (S.btMap[i] != null && BTP[S.btMap[i]]) return S.btMap[i];
+  const used = Object.values(S.btMap).map(Number);
+  const free = BTP.map((_, k) => k).filter(k => used.indexOf(k) < 0);
+  if (!free.length) { S.btMap[i] = Math.floor(Math.random() * BTP.length); save(); return S.btMap[i]; }
+  const band = free.slice(0, 3);                      // los 3 más fáciles que quedan
+  const k = band[Math.floor(Math.random() * band.length)];
+  S.btMap[i] = k; save(); return k;
+}
 
 /* ===== Minijuegos para entrar a cada actividad ===== */
 const MG_INFO = {
@@ -4458,6 +4486,7 @@ function toolImpact(s) {
   if (s.tool === 'minican') { if (s.hitWall) worldDamageW(x, y, 'hole', 26); puff(x, y); }
   if (s.tool === 'tnt') {
     snd('boom_big', .8); worldDamageW(x, y, 'blast', 60); puff(x, y); puff(x + 40, y - 30); puff(x - 40, y - 20);
+    for (let i = 0; i < 7; i++) { const a0 = Math.random() * 6.28, r0 = 40 + Math.random() * 130; worldDamageW(x + Math.cos(a0) * r0, y + Math.sin(a0) * r0, Math.random() < .5 ? 'crack' : 'hole', 16 + Math.random() * 20); }
     for (const e of EN) if (e.alive && Math.hypot(e.x - x, e.y - y) < 200) killEnemy(e);
     if (Math.hypot(P.x - x, P.y - 40 - y) < 120 && P.t > INV) { setMood(P, 'scared', 1.5); P.vy = -500 * P.grav; P.ground = null; }
     const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
@@ -5093,7 +5122,7 @@ function arenaEnd(won, quit) {
   try { bossBurst(); } catch (e) { }
   A.winT = setTimeout(() => { if (A.on) { try { const b = $('#aok'); if (b) b.click(); else close(); } catch (e) { arenaForceClose(); } } }, 12000);
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
-  c.innerHTML = `<div class="act2 win"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
+  c.innerHTML = `<div class="act2 awin"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
   $('#aok', c).onclick = () => { sfx.tap(); clearTimeout(A.winT); c.hidden = true; close(); };
 }
 
@@ -5726,7 +5755,7 @@ function gatesRefresh() {
     ? `<svg viewBox="0 -30 990 60" width="990" height="60" style="left:0;top:-30px;overflow:visible"><path d="M0 0 L120 0 L160 18 L190 -6 L230 0 Z M990 0 L860 0 L830 20 L800 -4 L770 0Z" fill="#bfe3f2" stroke="#2b1d16" stroke-width="3" opacity=".9"/></svg>`
     : `<svg viewBox="0 0 990 24" width="990" height="24" style="left:0;top:0"><rect x="0" y="0" width="990" height="24" rx="4" fill="#bfe3f2" opacity=".75" stroke="#2b1d16" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${20 + i * 80} 18 L${50 + i * 80} 4" stroke="#fff" stroke-width="5" opacity=".8"/>`).join('')}</svg>`;
   const fb = $('#fbossS'); if (fb) fb.hidden = S.glassBroken;
-  GATES.forEach(g => { const e = $('#gate-' + g.id); if (e && S.mb[g.id] && !e.classList.contains('won')) w3Mount(); });
+  GATES.forEach(g => { const e = $('#gate-' + g.id); if (e && S.mb[g.id] && !e.classList.contains('won')) { e.classList.add('won'); const n = e.querySelector('.gname'); if (n) n.innerHTML = '✓ ' + BINFO[g.id].name + '<small>Revancha</small>'; const a = e.querySelector('g[clip-path] g:last-child'); if (a) a.setAttribute('opacity', .35); } });
   const ls = $('#lampS'); if (ls && S.linterna) ls.remove();
 }
 const _bw3 = buildWorld;
@@ -6234,11 +6263,41 @@ function musNext() {
   toast('🎵 ' + SONGS[MUS.dj]);
 }
 /* foto con el ícono de Fotos */
+const PH_CAP = ['¡Sonrían!', '¡Qué foto!', 'Recuerdo del mundo de papel', '¡Cheese!', '¡Los mejores amigos!', '¡Modo estrella!', '¡Qué equipo!', 'Foto del día', '¡Puro papel y color!', '¡Sin parpadear!', '¡Otra más!', '¡Posando para la historia!'];
+const PH_MOOD = ['happy', 'laugh', 'laugh', 'o', 'scared'];
+const PH_BG = [
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="${c}"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${-20 + i * 40}" y="-40" width="20" height="230" fill="#fff" opacity=".35"/>`).join('')}`,
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="${c}"/>${Array.from({ length: 26 }, (_, i) => `<circle cx="${-10 + (i * 53) % 330}" cy="${-30 + (i * 37) % 200}" r="${5 + (i % 3) * 4}" fill="#fff" opacity=".45"/>`).join('')}`,
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="${c}"/><circle cx="250" cy="10" r="46" fill="#ffd23f" stroke="#2b1d16" stroke-width="4"/>${Array.from({ length: 8 }, (_, i) => { const a = i * .785; return `<path d="M${(250 + Math.cos(a) * 54).toFixed(0)} ${(10 + Math.sin(a) * 54).toFixed(0)} l${(Math.cos(a) * 16).toFixed(0)} ${(Math.sin(a) * 16).toFixed(0)}" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>`; }).join('')}<path d="M-20 150 Q70 120 160 150 T320 140 V190 H-20Z" fill="#8fd39a"/>`,
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="#2a2150"/>${Array.from({ length: 40 }, (_, i) => `<circle cx="${-10 + (i * 71) % 330}" cy="${-35 + (i * 43) % 150}" r="${1.5 + (i % 3)}" fill="#fff6d8"/>`).join('')}<circle cx="60" cy="10" r="26" fill="#fff6d8"/><circle cx="48" cy="2" r="22" fill="#2a2150"/>`,
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="${c}"/>${['#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2f7cf6', '#9b59b6'].map((q, i) => `<path d="M-20 ${190 - i * 16} Q150 ${90 - i * 16} 320 ${190 - i * 16}" stroke="${q}" stroke-width="14" fill="none" opacity=".8"/>`).join('')}`,
+  (c) => `<rect x="-20" y="-40" width="340" height="230" fill="${c}"/><path d="M-20 120 L60 40 L140 120Z" fill="#9fb7d4"/><path d="M90 130 L190 30 L290 130Z" fill="#7f9cc0"/><path d="M160 60 L190 30 L220 62 L205 56 L190 70Z" fill="#fff"/><rect x="-20" y="120" width="340" height="70" fill="#bfe3f2"/>`,
+];
+const PH_PROP = [
+  '', '',
+  `<g transform="translate(150 -14)"><path d="M0 0 l-26 -34 h52Z" fill="#e5483a" stroke="#2b1d16" stroke-width="4"/><circle cy="-36" r="7" fill="#f2c14e" stroke="#2b1d16" stroke-width="3"/></g>`,
+  `<g transform="translate(150 -6)"><ellipse rx="34" ry="24" fill="#ff7eb6" stroke="#2b1d16" stroke-width="4"/><path d="M0 24 q6 16 -6 26" stroke="#2b1d16" stroke-width="3" fill="none"/></g>`,
+  `<g transform="translate(152 10)">${[0, 1, 2, 3, 4].map(i => `<circle cx="${(i - 2) * 26}" cy="${Math.abs(i - 2) * 8}" r="9" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6', '#9b59b6'][i]}" stroke="#2b1d16" stroke-width="3"/>`).join('')}</g>`,
+];
+const PH_STICK = ['⭐', '❤️', '🎉', '🌈', '✨', '🎈', '🍀', '🐱'];
 function takePhoto() {
   const fl = document.createElement('div'); fl.className = 'flash'; $('#app').appendChild(fl); setTimeout(() => fl.remove(), 500);
   snd('click', .8, .6);
+  const R = (n) => Math.floor(Math.random() * n), pick = (a) => a[R(a.length)];
+  const col = pick(['#bfe3f2', '#fde8c8', '#d9f2dc', '#f3dcf2', '#ffe2cf', '#e4e0ff']);
+  const bg = PH_BG[R(PH_BG.length)](col);
+  const mp = typeof MP !== 'undefined' && MP.on && MP.rchar;
+  const o = mp ? MP.rchar : other();
+  const kid = (id, eq, x, flip) => {
+    const sc = (.78 + Math.random() * .16) * (flip ? -1 : 1), rot = (Math.random() * 14 - 7).toFixed(1), y = Math.round(Math.random() * 16 - 8);
+    return `<g data-ex="${pick(PH_MOOD)}" transform="translate(${x} ${y}) rotate(${rot}) scale(${sc.toFixed(2)} ${Math.abs(sc).toFixed(2)})">${puppetSVG(DEF(id), eq || {})}</g>`;
+  };
+  const three = !mp && Math.random() < .25;
+  const body = `${kid(S.char, S.eq[S.char], 20 + R(20), false)}${kid(o, mp ? MP.req : S.eq[o], 230 + R(20), true)}${three ? kid('c', S.eq.c, 130, Math.random() < .5) : ''}`;
+  const sticks = Array.from({ length: 1 + R(3) }, () => `<text x="${R(300) - 10}" y="${R(170) - 20}" font-size="${22 + R(16)}">${pick(PH_STICK)}</text>`).join('');
   const pol = document.createElement('div'); pol.className = 'polaroid';
-  pol.innerHTML = `<svg viewBox="-20 -40 340 230" width="280" height="190"><rect x="-20" y="-40" width="340" height="230" fill="${['#bfe3f2', '#fde8c8', '#d9f2dc', '#f3dcf2'][Math.floor(Math.random() * 4)]}"/><g transform="translate(20 0) scale(.85)">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</g><g transform="translate(300 0) scale(-.8 .8)">${puppetSVG(DEF(typeof MP !== 'undefined' && MP.on && MP.rchar ? MP.rchar : other()), (typeof MP !== 'undefined' && MP.on ? MP.req : S.eq[other()]) || {})}</g></svg><b>${['¡Sonrían!', '¡Qué foto!', 'Recuerdo del mundo de papel', '¡Cheese!'][Math.floor(Math.random() * 4)]}</b>`;
+  pol.style.setProperty('--tilt', (Math.random() * 8 - 4).toFixed(1) + 'deg');
+  pol.innerHTML = `<svg viewBox="-20 -40 340 230" width="280" height="190">${bg}${body}${pick(PH_PROP)}${sticks}</svg><b>${pick(PH_CAP)}</b><small class="phn">#${(S.photos || 0) + 1}</small>`;
   $('#app').appendChild(pol); setTimeout(() => pol.classList.add('go'), 2600); setTimeout(() => pol.remove(), 3400);
   setMood(P, 'laugh', 2); S.photos = (S.photos || 0) + 1; save();
 }
@@ -6404,7 +6463,7 @@ function boardsMount() {
 }
 const COMPUTERS = BOARDS.map(b => ({ x: b.id === 'inicio' ? b.x - 330 : b.x + 330, y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
-  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="128" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="146" width="16" height="66" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="146" width="16" height="66" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
+  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-80 0 160 214" width="160" height="214" style="left:-80px;top:0"><g><rect x="-74" y="112" width="148" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="42" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/></g><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></svg></div>`));
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') pcMount(); };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
