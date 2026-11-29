@@ -770,6 +770,17 @@ body.arena #daily,body.arena #bact,body.arena #crychip,body.arena #toolchip{disp
 .catsock{position:absolute;left:10px;top:-60px;font-size:26px}
 .plane,.bird,.cat,.peel{z-index:6}
 .fbub{min-width:170px;margin-left:-70px}
+.gate .gname{font-size:19px}
+.conf{width:12px;height:16px;z-index:7;animation:confA 1.2s ease-out forwards}@keyframes confA{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.conf{margin:0}
+.flash{position:absolute;inset:0;background:#fff;z-index:50;animation:flashA .5s forwards;pointer-events:none}@keyframes flashA{to{opacity:0}}
+.polaroid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);z-index:49;background:#fff;padding:12px 12px 16px;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:8px;animation:polA .4s;pointer-events:none}
+.polaroid b{font-family:"Archivo Black";color:#3a2a1e}.polaroid.go{transition:all .7s;transform:translate(40vw,-40vh) rotate(20deg) scale(.2);opacity:0}
+@keyframes polA{from{transform:translate(-50%,-50%) rotate(-30deg) scale(.3)}}
+body.night #sky{filter:brightness(.35) saturate(.7)}body.night #para{opacity:.5}
+body.night #game::after{content:"";position:absolute;inset:0;background:rgba(20,24,70,.33);pointer-events:none;z-index:3}
+#bshoot:not(.tool)::after{content:attr(data-ammo);position:absolute;right:-4px;top:-4px;min-width:26px;height:26px;border-radius:13px;background:#2b1d16;color:#fff;font:900 14px/26px Nunito,system-ui;text-align:center;padding:0 4px}
+#bshoot.noammo{opacity:.55}#bshoot.noammo::after{background:#e5483a}
 
 </style>
 </head>
@@ -2160,7 +2171,7 @@ function worldStaticSVG() {
   for (let i = 0; i < 9; i++) { const x = 2900 + i * 280; o.push(`<path d="M${x} -3100 L${x + 20} -3040 L${x + 40} -3100Z" fill="#7a6aa0"/>`); }
 
   // carteles
-  const signs = [[770, 0, 0], [1425, 0, 1], [2150, 0, 2], [2880, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true]];
+  const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3115, 0, 3], [3460, 0, 4], [4905, -860, 5], [4840, -1900, 6], [4905, -2350, 7], [4000, -3100, 8, true]];
   for (const [x, y, n, up] of signs) o.push(signSVG(x, y, n, GAMES[n].name, up));
   o.push(`<g filter="url(#stk)"><rect x="4255" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="4320" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
   for (const [x, y, up] of M.plates) o.push(plateSVG(x, y, up));
@@ -2314,7 +2325,7 @@ function frame(ts) {
   if (MAP === 'world' && !modalOpen()) { worldDamageFrame(); if ((P.t * 4 | 0) % 4 === 0) ritualCheck(); }
   if (R.on) roomFrame(dt);
   try { if (typeof ARENA !== 'undefined' && ARENA.on) arenaFrame(dt); } catch (e) { reportErr(e); }
-  try { if (typeof w3Frame === 'function') w3Frame(dt); if (typeof mpTick === 'function') mpTick(); if (typeof funFrame === 'function') funFrame(dt); } catch (e) { reportErr(e); }
+  try { if (typeof w3Frame === 'function') w3Frame(dt); if (typeof mpTick === 'function') mpTick(); if (typeof funFrame === 'function') funFrame(dt); if (typeof musFrame === 'function') musFrame(); } catch (e) { reportErr(e); }
   posKeep();
   triggers();
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
@@ -2687,23 +2698,23 @@ let shopTab = 'poderes';
 function openShop() {
   const o = owned(), eq = S.eq[S.char] || {};
   const cat = CATS.find(c => c.id === shopTab);
-  const items = ITEMS.filter(i => i.cat === shopTab), extra = shopTab === 'mejoras' || shopTab === 'album' || shopTab === 'poderes';
+  const items = ITEMS.filter(i => i.cat === shopTab), extra = shopTab === 'mejoras' || shopTab === 'album' || shopTab === 'poderes' || shopTab === 'municion';
   const allLeft = ITEMS.filter(i => !o.has(i.id)).reduce((s, i) => s + i.p, 0) + extraLeft();
   const m = openModal(`<div class="shop">
     <header class="bar"><button class="back" aria-label="Cerrar tienda">${backIcon}</button><h1>Tienda</h1><span class="pill">${coinSVG(22)} ${S.coins}</span></header>
     <p class="shopinfo">Para tenerlo todo te faltan <b>${allLeft}</b> monedas. ¡Gana niveles, completa el reto del día y llena el álbum!</p>
-    <div class="tabs"><button class="tab hot ${shopTab === 'poderes' ? 'on' : ''}" data-c="poderes">Poderes</button><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
-    ${shopTab === 'poderes' ? powersHTML() : shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
+    <div class="tabs"><button class="tab hot ${shopTab === 'municion' ? 'on' : ''}" data-c="municion">Munición</button><button class="tab hot ${shopTab === 'poderes' ? 'on' : ''}" data-c="poderes">Poderes</button><button class="tab hot ${shopTab === 'album' ? 'on' : ''}" data-c="album">Álbum</button><button class="tab hot ${shopTab === 'mejoras' ? 'on' : ''}" data-c="mejoras">Mejoras</button>${CATS.map(c => `<button class="tab ${c.id === shopTab ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('')}</div>
+    ${shopTab === 'municion' ? ammoHTML() : shopTab === 'poderes' ? powersHTML() : shopTab === 'album' ? albumHTML() : shopTab === 'mejoras' ? upgradesHTML() : ''}
     <div class="sgrid" ${extra ? 'hidden' : ''}>${items.map(i => {
       const has = o.has(i.id), can = !has && S.coins >= i.p, worn = cat.slot && eq[cat.slot] === i.id;
       return `<div class="sitem ${has ? 'has' : can ? 'can' : 'cant'} ${i.esp ? 'esp' : ''}"><svg viewBox="0 0 100 100" class="sicon">${itemIcon(i.id)}</svg>
         <b>${i.name}</b><span class="price">${coinSVG(18)} ${i.p}</span>
-        ${has ? (cat.slot ? `<button class="sbtn" data-eq="${i.id}">${worn ? 'Quitar' : 'Usar'}</button>` : `<span class="tag">En tu mochila</span>`)
+        ${has ? (cat.slot ? `<button class="sbtn" data-eq="${i.id}">${worn ? 'Quitar' : 'Usar'}</button>` : `<span class="tag">En tu mochila · ${usesFor(i.id)} usos</span>`)
           : can ? `<button class="sbtn buy" data-buy="${i.id}">Comprar</button>` : `<span class="tag">Te faltan ${i.p - S.coins}</span>`}</div>`; }).join('')}</div></div>`, 'full');
   $('.back', m).onclick = () => { closeModal(); updateHUD(); };
-  if (shopTab === 'poderes') bindPowers(m); if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
+  if (shopTab === 'municion') bindAmmo(m); if (shopTab === 'poderes') bindPowers(m); if (shopTab === 'album') bindAlbum(m); if (shopTab === 'mejoras') bindUpgrades(m);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.c; sfx.tap(); openShop(); });
-  m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const it = ITEM[b.dataset.buy]; if (S.coins < it.p) return; S.coins -= it.p; S.owned.push(it.id); save(); sfx.ok(); toast(`¡Compraste ${it.name}!`); if (cat.slot) { S.eq[S.char] = { ...(S.eq[S.char] || {}), [cat.slot]: it.id }; save(); dressAll(); } openShop(); updateHUD(); });
+  m.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const it = ITEM[b.dataset.buy]; if (S.coins < it.p) return; S.coins -= it.p; S.owned.push(it.id); if (CATS.find(c => c.id === it.cat).tool) S.uses[it.id] = USES[it.cat]; save(); sfx.ok(); toast(`¡Compraste ${it.name}!`); if (cat.slot) { S.eq[S.char] = { ...(S.eq[S.char] || {}), [cat.slot]: it.id }; save(); dressAll(); } openShop(); updateHUD(); });
   m.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const id = b.dataset.eq; const e = { ...(S.eq[S.char] || {}) }; e[cat.slot] = e[cat.slot] === id ? undefined : id; S.eq[S.char] = e; save(); dressAll(); sfx.tap(); openShop(); updateHUD(); });
 }
 
@@ -2712,7 +2723,7 @@ function openTools() {
   const o = owned();
   const tools = ITEMS.filter(i => CATS.find(c => c.id === i.cat).tool && o.has(i.id));
   const m = openModal(`<div class="wbox tools"><h2>Mochila</h2>
-    ${tools.length ? CATS.filter(c => c.tool).map(c => { const ts = tools.filter(t => t.cat === c.id); return ts.length ? `<div class="trow"><span class="tcat">${c.name}</span>${ts.map(t => `<button class="tbtn" data-t="${t.id}" aria-label="${t.name}"><svg viewBox="0 0 100 100">${itemIcon(t.id)}</svg><small>${t.name}</small></button>`).join('')}</div>` : ''; }).join('')
+    ${tools.length ? CATS.filter(c => c.tool).map(c => { const ts = tools.filter(t => t.cat === c.id); return ts.length ? `<div class="trow"><span class="tcat">${c.name}</span>${ts.map(t => `<button class="tbtn" data-t="${t.id}" aria-label="${t.name}"><svg viewBox="0 0 100 100">${itemIcon(t.id)}</svg><small>${t.name} · ${usesFor(t.id)}</small></button>`).join('')}</div>` : ''; }).join('')
       : `<p class="dmsg">Todavía no tienes herramientas.<br>Gana niveles y cómpralas en la tienda: tijeras, tomates, cinta, bazuca…</p>`}
     <div class="wbtns"><button class="btn ghost" id="tc">Cerrar</button></div></div>`, 'center');
   $('#tc', m).onclick = closeModal;
@@ -3190,15 +3201,16 @@ function roomFrame(dt) {
 
 /* ===== El nivel como pantalla de app: elementos de interfaz sobre los que se salta ===== */
 const UI = [
-  { t: 'toggle', x: 480, y: -130, w: 96, h: 48, label: 'Sonido' },
+  { t: 'toggle', x: 480, y: -130, w: 96, h: 48, label: 'Música' },
   { t: 'text', x: 1020, y: -160, w: 250, h: 54, label: 'Tu nombre', ph: 'Escribe aquí…' },
   { t: 'button', x: 1810, y: -130, w: 140, h: 50, label: 'Aceptar', c: '#2f7cf6' },
   { t: 'slider', x: 2420, y: -140, w: 230, h: 34, label: 'Volumen' },
   { t: 'icon', x: 3150, y: -126, w: 86, h: 86, app: 2, label: 'Música' },
   { t: 'icon', x: 3250, y: -236, w: 86, h: 86, app: 5, label: 'Fotos' },
-  { t: 'check', x: 3920, y: -130, w: 210, h: 52, label: 'Hacer la tarea' },
-  { t: 'check', x: 3990, y: -240, w: 210, h: 52, label: 'Cuidar al bebé' },
-  { t: 'search', x: 4440, y: -140, w: 200, h: 52, ph: 'Buscar' },
+  { t: 'check', x: -3480, y: -130, w: 210, h: 52, label: 'Hacer la tarea' },
+  { t: 'check', x: -3180, y: -240, w: 210, h: 52, label: 'Cuidar al bebé' },
+  { t: 'search', x: -2880, y: -140, w: 200, h: 52, ph: 'Buscar' },
+  { t: 'toggle', x: -2640, y: -130, w: 96, h: 48, label: 'Noche', night: true },
 ];
 const PLAT_LABELS = ['Siguiente', 'OK', 'Guardar', 'Enviar', 'Me gusta', 'Abrir', 'Listo', 'Subir', 'Compartir', 'Continuar', 'Sí', 'Más', 'Jugar', 'Arriba', 'Saltar', '¡Vamos!', 'Hola', 'Ver'];
 const PLAT_COL = ['#2f7cf6', '#34a853', '#f29e4c', '#c0392b', '#5b2a6e', '#2aa58c'];
@@ -3227,11 +3239,15 @@ function uiPlatSVG(s, k) {
 }
 function uiLand(s) {
   const u = s.ui;
+  if (u) return uiAct(u, P.x);
   if (!u) { if (s.plat) { const k = MAPS.world.solids.filter(q => q.plat).indexOf(s); uiPress('pl-' + k); tone(520 + (k % 5) * 80, .07, 'sine', .08); } return; }
-  if (u.t === 'toggle') { S.ui[u.i] = !S.ui[u.i]; snd('toggle', .6, S.ui[u.i] ? 1.15 : .9) || tone(S.ui[u.i] ? 880 : 520, .08, 'sine', .1); }
-  else if (u.t === 'button') { uiPress('ui-' + u.i); snd('click', .6) || (tone(660, .06, 'square', .05), tone(990, .08, 'sine', .08, .06)); toast('¡Aceptado!'); return; }
-  else if (u.t === 'slider') { S.ui[u.i] = clampN((P.x - u.x - 16) / (u.w - 32), 0, 1); tone(300 + S.ui[u.i] * 700, .1, 'sine', .08); }
-  else if (u.t === 'icon') { S.ui[u.i] = ((S.ui[u.i] || 0) % 9) + 1; tone([523, 659, 784, 880][S.ui[u.i] % 4], .12, 'triangle', .1); }
+  return;
+}
+function uiAct(u, px) {
+  if (u.t === 'toggle') { S.ui[u.i] = !S.ui[u.i]; snd('toggle', .6, S.ui[u.i] ? 1.15 : .9) || tone(S.ui[u.i] ? 880 : 520, .08, 'sine', .1); if (u.night) { document.body.classList.toggle('night', !!S.ui[u.i]); toast(S.ui[u.i] ? '🌙 ¡Se hizo de noche!' : '☀️ ¡Buenos días!'); } else toast(S.ui[u.i] ? '🎵 Música prendida' : '🔇 Música apagada'); }
+  else if (u.t === 'button') { uiPress('ui-' + u.i); snd('click', .6) || (tone(660, .06, 'square', .05), tone(990, .08, 'sine', .08, .06)); toast('¡Aceptado! 🎉'); confetti(u.x + u.w / 2, u.y); return; }
+  else if (u.t === 'slider') { S.ui[u.i] = clampN((px - u.x - 16) / (u.w - 32), 0, 1); tone(300 + S.ui[u.i] * 700, .1, 'sine', .08); toast('🔊 Volumen ' + Math.round(S.ui[u.i] * 100) + '%'); }
+  else if (u.t === 'icon') { S.ui[u.i] = ((S.ui[u.i] || 0) % 9) + 1; if (u.app === 2) musNext(); else if (u.app === 5) takePhoto(); else tone([523, 659, 784, 880][S.ui[u.i] % 4], .12, 'triangle', .1); }
   else if (u.t === 'check') { S.ui[u.i] = !S.ui[u.i]; if (S.ui[u.i]) { tone(780, .08, 'sine', .1); tone(1170, .1, 'sine', .08, .08); } else tone(400, .06, 'sine', .06); }
   else return;
   save(); uiRedraw(u); if (u.t === 'icon') uiPress('ui-' + u.i);
@@ -3256,7 +3272,7 @@ if (!S.bt) S.bt = [];
 if (!S.btOff) S.btOff = [];
 const btIsOff = (i) => S.bt.includes(i) || S.btOff.includes(i);
 const BT_SPOTS = (() => {
-  const g = [[528, -130], [1145, -160], [1720, 0], [1880, -130], [2050, 0], [2535, -140], [2770, 0], [3293, -236], [3193, -126], [4095, -240], [3888, 0], [4540, -140]];
+  const g = [[528, -130], [1145, -160], [-2600, 0], [1880, -130], [1500, -2300], [2535, -140], [-500, -2300], [3293, -236], [3193, -126], [-3075, -240], [-3375, -130], [-2780, -140]];
   const plats = MAPS.world.solids.filter(s => s.plat && !s.id);
   [1, 5, 7, 9, 12, 13].forEach(k => { const s = plats[Math.min(k, plats.length - 1)]; g.push([s.x + s.w / 2, s.y]); });
   g.push([3300, -3100, 1], [4650, -3100, 1]);
@@ -3831,16 +3847,15 @@ const GAME_BOSS = ['de las Secuencias', 'de las Clasificaciones', 'de las Analog
 /* ---------- mundo ---------- */
 const CPS = [[270, 0], [1300, 0], [2395, 0], [4195, 0], [4790, -140], [5025, -1150], [5285, -2780], [5100, -3100, 1], [3700, -3100, 1]].map(([x, y, up]) => ({ x, y, up: !!up }));
 const ENEMY_DEF = [
-  ['punto', 640, 850, 0], ['punto', 1010, 1240, 0],
-  ['cubo', 1790, 1960, 0], ['pincho', 2020, 2210, 0],
-  ['espejo', 2420, 2860, 0], ['bolita', 2600, 2860, 0],
-  ['borron', 3080, 3330, 0], ['tijereta', 3100, 3420, -230],
+  ['punto', 700, 870, 0],
   ['pez', 3600, 3600, 30], ['pez', 3760, 3760, 30],
-  ['camaleon', 3900, 4180, 0], ['pincho', 4430, 4640, 0],
   ['punto', 4905, 5050, -560], ['camaleon', 5190, 5360, -1000], ['tijereta', 4720, 5150, -650],
   ['pieza', 4700, 5250, -1500], ['bolita', 4705, 4860, -2500], ['chispa', 4750, 5250, -2300], ['cubo', 4960, 5140, -2050],
   ['borron', 4400, 4800, -3100, 1], ['tijereta', 4300, 4700, -2950, 1], ['espejo', 4950, 5250, -3100, 1],
-];
+  // la pasarela (zona oscura)
+  ['punto', 2250, 2450, -2300], ['cubo', 1700, 1900, -2300], ['pincho', 1100, 1300, -2300], ['espejo', 400, 700, -2300],
+  ['bolita', -300, -50, -2300], ['borron', -900, -600, -2300], ['camaleon', -1700, -1400, -2300], ['tijereta', -100, 300, -2450],
+]
 let EN = [], FINAL = null;
 function enemiesMount() {
   EN = ENEMY_DEF.map(([t, x0, x1, y, up], i) => ({ t, x0, x1, y, by: y, up: !!up, x: (x0 + x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null, hp: t === 'pieza' ? 2 : 1, vy: 0, tt: i * .37 }));
@@ -3917,7 +3932,7 @@ function die(msg) {
 function heartsUI() {
   const h = $('#hearts'); if (!h) return; const m = maxHP(); HP = Math.min(HP, m);
   h.innerHTML = Array.from({ length: m }, (_, i) => `<svg viewBox="0 0 24 22" width="20" height="18"><path d="M12 21 L2.5 11.5 A5.5 5.5 0 0 1 12 4 A5.5 5.5 0 0 1 21.5 11.5Z" fill="${i < HP ? '#e5483a' : '#e3d8c6'}" stroke="#8a1f28" stroke-width="1.5"/></svg>`).join('') + `<b class="lvl">Nv ${level()}</b>`;
-  const sb = $('#bshoot'), eb = $('#berase'); if (sb) { sb.hidden = false; sb.classList.toggle('ball', !has(4)); } if (eb) eb.hidden = !has(6);
+  const sb = $("#bshoot"), eb = $("#berase"); if (typeof ammoUI === "function") setTimeout(ammoUI, 0); if (sb) { sb.hidden = false; sb.classList.toggle('ball', !has(4)); } if (eb) eb.hidden = !has(6);
   const l = level(); if (l > S.lvlSeen) { for (let k = S.lvlSeen + 1; k <= l; k++) setTimeout(() => powerBanner(k), (k - S.lvlSeen) * 900); S.lvlSeen = l; save(); }
 }
 function powerBanner(k) { const bonus = 25 * k; S.coins += bonus; save(); updateHUD(); const d = $('#powerb'); d.innerHTML = `<small>¡Subiste al nivel ${k}!</small><b>+${bonus} monedas</b><span>Compra poderes en la Tienda</span>`; d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); snd('magic', .6); setTimeout(() => d.hidden = true, 3800); }
@@ -3925,7 +3940,7 @@ let shotCool = 0;
 function shoot() {
   if (typeof ARENA !== 'undefined' && ARENA.on) return arenaShoot();
   if (P.tool && !R.on && MAP === 'world') return toolUse();
-  if (P.t < shotCool) return; ac(); const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
+  if (P.t < shotCool) return; ac(); if (!ammoUse()) return; const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
   const dual = has(7), dirs = has(12) ? [-.12, 0, .12] : dual ? [-.08, .08] : [0];
   if (R.on) { dirs.forEach(a => R.shots.push({ x: R.x + R.face * 20, y: R.y - 30 * R.grav, vx: R.face * (pen ? 900 : 650), vy: a * 900, life: pen ? .9 : .6, ball: !pen })); snd('sling', .45, 1.4); return; }
   dirs.forEach(a => SHOTS.push({ x: P.x + P.face * 30, y: P.y - 60 * P.grav, vx: P.face * (pen ? 900 : 650), vy: a * 900 - (pen ? 0 : 120 * P.grav), life: pen ? .9 : .6, ball: !pen, el: null }));
@@ -4749,7 +4764,7 @@ function arenaFrame(dt) {
   $('#ahpi').style.width = Math.max(0, A.hp / A.max * 100) + '%';
 }
 function arenaShoot() {
-  const A = ARENA; if (!A.started || A.done || P.t < shotCool) return; ac();
+  const A = ARENA; if (!A.started || A.done || P.t < shotCool) return; ac(); if (!ammoUse()) return;
   const pen = has(4), p = A.p, k = A.k; shotCool = P.t + (pen ? .25 : .45);
   const dirs = has(12) ? [-.12, 0, .12] : has(7) ? [-.08, .08] : [0];
   dirs.forEach(a => { const s = { x: p.x + p.face * 30 * k, y: p.y - 70 * k * p.grav, vx: p.face * (pen ? 900 : 650), vy: a * 900 - (pen ? 0 : 120 * p.grav), life: pen ? .9 : .7, ball: !pen };
@@ -5037,10 +5052,10 @@ const BOSS_SPOT = { x: -3080, y: -520 };
 const DARK = { x0: -2560, x1: 2150, y0: -2950, y1: -1900 };
 const LAMP = { x: 1880, y: -2300 };
 const GATES = [
-  { id: 'seq', x: 1210, y: 0 }, { id: 'clas', x: 1870, y: 0 }, { id: 'ana', x: 2560, y: 0 }, { id: 'odd', x: 3170, y: 0 }, { id: 'maze', x: 3990, y: 0 },
+  { id: 'seq', x: 1447, y: 0 }, { id: 'clas', x: 2160, y: 0 }, { id: 'ana', x: 2855, y: 0 }, { id: 'odd', x: 3990, y: 0 }, { id: 'maze', x: 4468, y: 0 },
   { id: 'diff', x: 5275, y: -1000 }, { id: 'tan', x: 5295, y: -2200 }, { id: 'eq', x: 5035, y: -2650 }, { id: 'ded', x: 4450, y: -3100, up: true },
 ];
-const SWITCHES = [[-250, 0], [2430, 0], [4480, 0]];
+const SWITCHES = [[-250, 0], [-3500, 0], [3885, 0]];
 function glassSet(on) { const M = MAPS.world.solids, i = M.indexOf(GLASS); if (on && i < 0) M.push(GLASS); if (!on && i >= 0) M.splice(i, 1); }
 glassSet(!S.glassBroken);
 CPS.push({ x: 2600, y: -2300, up: false }, { x: -2900, y: 0, up: false });
@@ -5074,7 +5089,7 @@ function w3Mount() {
   // puertas de los jefes
   GATES.forEach(g => {
     const won = !!S.mb[g.id];
-    L.insertAdjacentHTML('beforeend', `<div class="spr gate ${won ? 'won' : ''}" id="gate-${g.id}" style="transform:translate(${g.x}px, ${g.y}px) scale(1, ${g.up ? -1 : 1})">
+    L.insertAdjacentHTML('beforeend', `<div class="spr gate ${won ? 'won' : ''}" id="gate-${g.id}" style="transform:translate(${g.x}px, ${g.y}px) scale(.78, ${g.up ? -.78 : .78})">
       <svg viewBox="-80 -230 160 230" width="160" height="230" style="left:-80px;top:-230px"><defs><clipPath id="gc-${g.id}"><path d="M-46 0 L-58 -60 L-44 -110 L-62 -160 L-30 -214 L0 -200 L26 -222 L56 -170 L46 -120 L62 -64 L44 0Z"/></clipPath></defs>
       <g clip-path="url(#gc-${g.id})"><g transform="translate(-60 -230) scale(.075 .256)">${BOSS_BG[g.id]()}</g><g transform="translate(0 -14) scale(.5)" opacity="${won ? .35 : 1}">${BOSS_ART[g.id](g.id === 'clas' ? { tgt: 1 } : {})}</g></g>
       <path d="M-46 0 L-58 -60 L-44 -110 L-62 -160 L-30 -214 L0 -200 L26 -222 L56 -170 L46 -120 L62 -64 L44 0" fill="none" stroke="#2b1d16" stroke-width="6" stroke-linejoin="round"/>
@@ -5447,6 +5462,102 @@ function funFrame(dt) {
 }
 window.__fun = FUN_EVENTS;
 
+/* ===== Música de verdad: una canción por sección (hecha con Python) ===== */
+const SONGS = { inicio: 'Cuna y lecturas', pueblo: 'El pueblo', puerto: 'El puerto', torre: 'La torre', techo: 'Mundo de cabeza', oscura: 'Zona oscura', garabato: 'El Gran Garabato', jefe: '¡Pelea!', arcade: 'Juegos especiales', escritorio: 'El escritorio' };
+const MUS = { cur: null, src: null, g: null, bufs: {}, loading: {}, dj: null, djT: 0 };
+if (S.ui[0] == null) { S.ui[0] = true; save(); }
+const musOn = () => !!S.ui[0];
+const musVol = () => (S.ui[3] == null ? .3 : S.ui[3]);
+function musSection() {
+  if (typeof ARCADE !== 'undefined' && ARCADE.on) return 'arcade';
+  if (typeof ARENA !== 'undefined' && ARENA.on) return ARENA.id === 'final' ? 'garabato' : 'jefe';
+  if (MAP === 'desk') return 'escritorio';
+  if (MUS.dj && P.t < MUS.djT) return MUS.dj;
+  if (typeof inDark === 'function' && inDark()) return 'oscura';
+  if (P.x < -2550 && P.y < -560) return 'garabato';
+  if (P.grav < 0) return 'techo';
+  if (P.y < -1800) return 'torre';
+  if (P.x > 4520 && P.y < -60) return 'torre';
+  if (P.x < 1500) return 'inicio';
+  if (P.x < 3000) return 'pueblo';
+  return 'puerto';
+}
+function musLoad(id, cb) {
+  if (MUS.bufs[id]) return cb(MUS.bufs[id]);
+  if (MUS.loading[id]) return; MUS.loading[id] = true;
+  fetch('music_' + id + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => { MUS.bufs[id] = buf; MUS.loading[id] = false; cb(buf); }).catch(() => { MUS.loading[id] = false; });
+}
+function musPlay(id) {
+  if (!AC || AC.state !== 'running') return;
+  MUS.cur = id;
+  const old = MUS.src, og = MUS.g;
+  if (old) { try { og.gain.setTargetAtTime(0, AC.currentTime, .35); old.stop(AC.currentTime + 1.5); } catch (e) { } }
+  MUS.src = null; MUS.g = null;
+  if (!id || !musOn()) return;
+  musLoad(id, (buf) => {
+    if (MUS.cur !== id || !musOn()) return;
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; s.loop = true;
+    g.gain.value = 0; g.gain.setTargetAtTime(musVol() * .7, AC.currentTime, .4);
+    s.connect(g); g.connect(AC.destination); s.start(); MUS.src = s; MUS.g = g;
+  });
+}
+function musFrame() {
+  if (!AC || AC.state !== 'running') return;
+  const want = musOn() ? musSection() : null;
+  if (want !== MUS.cur) musPlay(want);
+  if (MUS.g) MUS.g.gain.setTargetAtTime(musVol() * .7, AC.currentTime, .2);
+}
+/* botón de música (ícono): cambia de canción */
+function musNext() {
+  const ids = Object.keys(SONGS), i = ids.indexOf(MUS.dj || MUS.cur);
+  MUS.dj = ids[(i + 1) % ids.length]; MUS.djT = P.t + 90;
+  if (!musOn()) { S.ui[0] = true; save(); const t = UI.find(u => u.t === 'toggle'); t && uiRedraw(t); }
+  toast('🎵 ' + SONGS[MUS.dj]);
+}
+/* foto con el ícono de Fotos */
+function takePhoto() {
+  const fl = document.createElement('div'); fl.className = 'flash'; $('#app').appendChild(fl); setTimeout(() => fl.remove(), 500);
+  snd('click', .8, .6);
+  const pol = document.createElement('div'); pol.className = 'polaroid';
+  pol.innerHTML = `<svg viewBox="-20 -40 340 230" width="280" height="190"><rect x="-20" y="-40" width="340" height="230" fill="${['#bfe3f2', '#fde8c8', '#d9f2dc', '#f3dcf2'][Math.floor(Math.random() * 4)]}"/><g transform="translate(20 0) scale(.85)">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</g><g transform="translate(300 0) scale(-.8 .8)">${puppetSVG(DEF(typeof MP !== 'undefined' && MP.on && MP.rchar ? MP.rchar : other()), (typeof MP !== 'undefined' && MP.on ? MP.req : S.eq[other()]) || {})}</g></svg><b>${['¡Sonrían!', '¡Qué foto!', 'Recuerdo del mundo de papel', '¡Cheese!'][Math.floor(Math.random() * 4)]}</b>`;
+  $('#app').appendChild(pol); setTimeout(() => pol.classList.add('go'), 2600); setTimeout(() => pol.remove(), 3400);
+  setMood(P, 'laugh', 2); S.photos = (S.photos || 0) + 1; save();
+}
+function confetti(wx, wy) {
+  for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'spr conf'; d.style.transform = `translate(${wx}px, ${wy}px)`; d.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px'); d.style.setProperty('--dy', (-120 - Math.random() * 200) + 'px'); d.style.background = ["#e5483a","#2f7cf6","#f2c14e","#3f9a4a","#9b59b6","#ff7eb6"][i % 6]; elWorld.appendChild(d); setTimeout(() => d.remove(), 1300); }
+}
+/* tocar con el dedo los botones del mundo */
+document.addEventListener('pointerdown', (e) => {
+  if (MAP !== 'world' || modalOpen() || !elWorld || (typeof ARENA !== 'undefined' && ARENA.on)) return;
+  const t = e.target; if (t.closest && t.closest('#hud button,.appbar,#bj,#bshoot,#berase,#bact,#chatp,#kbd,#joy,input,#paintpad,.bub')) return;
+  const wx = camX + (e.clientX - VW / 2) / Z, wy = camY + (e.clientY - VH / 2) / Z;
+  const u = UI.find(u => u.t !== 'text' && u.t !== 'search' && wx > u.x - 8 && wx < u.x + u.w + 8 && wy > u.y - 8 && wy < u.y + u.h + 8);
+  if (u) { e.stopPropagation(); e.preventDefault(); ac(); uiAct(u, wx); }
+}, true);
+if (S.ui[UI.findIndex(u => u.night)]) document.body.classList.add('night');
+
+/* ===== Munición y herramientas que se gastan ===== */
+if (S.ammo == null) { S.ammo = 40; save(); }
+if (!S.uses) S.uses = {};
+const USES = { arma: 6, sucio: 10, limpio: 12, arreglo: 6 };
+function usesFor(id) { if (S.uses[id] == null) S.uses[id] = USES[ITEM[id].cat] || 8; return S.uses[id]; }
+function toolUsed(id) {
+  if (!id || !ITEM[id]) return;
+  const n = usesFor(id) - 1; S.uses[id] = n; save();
+  if (n <= 0) { S.owned = S.owned.filter(x => x !== id); delete S.uses[id]; save(); FX.setTool(null); toast(`Se acabó: ${ITEM[id].name}. Cómprala otra vez en la Tienda`); snd('wrong', .4, 1.2); }
+  else if (n <= 2) toast(`${ITEM[id].name}: quedan ${n}`);
+}
+function ammoUse() {
+  if (S.ammo <= 0) { if (!ammoUse.t || P.t - ammoUse.t > 2) { ammoUse.t = P.t; toast('¡Sin munición! Cómprala en la Tienda → Munición'); snd('click', .5, .5); } return false; }
+  S.ammo--; if (S.ammo % 5 === 0) save(); ammoUI(); if (S.ammo === 5) toast('¡Quedan 5 disparos!'); return true;
+}
+function ammoUI() { const b = $('#bshoot'); if (b && !P.tool) { b.dataset.ammo = S.ammo; b.classList.toggle('noammo', S.ammo <= 0); } }
+const AMMO_PACKS = [{ n: 20, p: 10 }, { n: 60, p: 25 }, { n: 150, p: 55 }];
+function ammoHTML() {
+  return `<div class="sgrid">${AMMO_PACKS.map((a, i) => `<div class="sitem ${S.coins >= a.p ? 'can' : 'cant'}"><svg viewBox="0 0 100 100" class="sicon"><g transform="rotate(-30 50 50)">${Array.from({ length: Math.min(5, 2 + i * 1.5 | 0) }, (_, k) => `<g transform="translate(${k * 12 - 20} ${k * 6})"><rect x="22" y="44" width="52" height="12" fill="#f2c14e" stroke="#3b2416" stroke-width="3"/><path d="M74 44 L88 50 L74 56Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="3"/><rect x="14" y="44" width="10" height="12" rx="3" fill="#f08f7a" stroke="#3b2416" stroke-width="3"/></g>`).join('')}</g></svg><b>${a.n} disparos</b><span class="price">${coinSVG(18)} ${a.p}</span>${S.coins >= a.p ? `<button class="sbtn buy" data-ammo="${i}">Comprar</button>` : `<span class="tag">Te faltan ${a.p - S.coins}</span>`}</div>`).join('')}</div><p class="shopinfo">Tienes <b>${S.ammo}</b> disparos. Las bolitas y los lápices se gastan: cuando se acaben, compra más aquí.</p>`;
+}
+function bindAmmo(m) { m.querySelectorAll('[data-ammo]').forEach(b => b.onclick = () => { const a = AMMO_PACKS[+b.dataset.ammo]; if (S.coins < a.p) return; S.coins -= a.p; S.ammo += a.n; save(); sfx.ok(); toast(`+${a.n} disparos`); ammoUI(); openShop(); updateHUD(); }); }
+
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
   let cv = {}, ctx = {}, W = 0, H = 0, dpr = 1;
@@ -5600,6 +5711,7 @@ const FX = (() => {
     else if (k === 'limpio') { clean(x, y, tool); worldFix(x, y, 'limpio', { panuelo: 26, esponja: 42, trapo: 58, escoba: 76, aspiradora: 100, manguera: 160 }[tool]); snd('scrub', .45, .9 + Math.random() * .2) || flap(); }
     else if (k === 'arreglo') { const n = worldFix(x, y, 'arreglo', tool === 'kit' ? 260 : 140); if (marks.some(m => !m.rep && dist(m, x, y) < (tool === 'kit' ? 260 : 140)) || !n) fixAt(x, y, tool); else snd('tape', .5); }
     else if (k === 'arma' && tool !== 'tijeras' && tool !== 'laser') weaponTap(x, y);
+    if (!(tool === 'tijeras' || tool === 'laser')) { const t0 = tool; setTimeout(() => toolUsed(t0), 0); }
   }
   function pm(e) {
     if (!down || !tool) return; const x = e.clientX, y = e.clientY, k = KIND(tool);
@@ -5612,6 +5724,7 @@ const FX = (() => {
     if (!down) return;
     if ((tool === 'tijeras' || tool === 'laser') && down.pts.length > 1) { addMark({ t: tool === 'laser' ? 'laser' : 'cut', pts: down.pts }); redraw(); }
     else if (tool === 'tijeras' || tool === 'laser') { addMark({ t: tool === 'laser' ? 'burn' : 'cut', x: down.x, y: down.y, r: 20, pts: tool === 'laser' ? undefined : [[down.x - 20, down.y - 10], [down.x + 20, down.y + 10]] }); }
+    if (tool === 'tijeras' || tool === 'laser') { const t0 = tool; setTimeout(() => toolUsed(t0), 0); }
     down = null;
   }
 
@@ -5752,7 +5865,7 @@ addEventListener('keydown', (e) => {
 new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (kbTextInput(n)) { n.readOnly = true; n.setAttribute('inputmode', 'none'); } else kbPrep(n); } }))).observe(document.documentElement, { childList: true, subtree: true });
 kbPrep(document);
 
-window.__dbg = { get MG() { return MG; }, get ARENA() { return ARENA; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
+window.__dbg = { get MG() { return MG; }, get MUS() { return MUS; }, get AC() { return AC; }, get ARENA() { return ARENA; }, BABY, FX, S, P, keys, MAPS, ITEMS, warp: (x, y, g = 1) => { P.x = x; P.y = y; P.grav = g; P.vy = 0; camX = x; camY = y - 100 * g; } };
 start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 }
