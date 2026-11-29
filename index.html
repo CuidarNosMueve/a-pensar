@@ -3348,7 +3348,8 @@ function rewardModal(gi, lv) {
   }
   const left = TOTAL_LEVELS - totalDone();
   const N = neededLeft();
-  const coinsAward = Math.round((N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left))) * (S.up && S.up.alcancia ? 1.25 : 1));
+  const base = Math.round((N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left))) * (S.up && S.up.alcancia ? 1.25 : 1));
+  const coinsAward = base <= 0 ? 0 : Math.max(1, Math.round(base / 3));
   const unowned = ITEMS.filter(i => !owned().has(i.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡EUREKA!')}</div><p class="dmsg">Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}
@@ -4112,7 +4113,7 @@ function btReward(i) {
   const done = () => { const b = $('#btb' + i); if (b) { b.classList.add('done'); b.querySelector('.btin').innerHTML = bulbSVG(true); } };
   if (S.bt.includes(i)) { const m = openModal(`${conf}<div class="sheet" style="align-items:center"><div class="shead"><b>¡Lo resolviste otra vez!</b></div><p class="pinfo">Los premios salen la primera vez que resuelves cada acertijo.</p><div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div></div>`, 'center'); $('#ok', m).onclick = closeModal; return; }
   const left = TOTAL_LEVELS - totalDone(), N = neededLeft();
-  const coinsAward = N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left));
+  const coinsAward = N <= 0 ? 0 : Math.max(1, Math.round((left <= 1 ? N : Math.max(1, Math.round(N / left))) / 3));
   const unowned = ITEMS.filter(x => !owned().has(x.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡GENIAL!')}</div><p class="dmsg">Pensaste distinto. Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}<button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
