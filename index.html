@@ -7744,7 +7744,7 @@ function drumOpen(b, el) {
         <div class="dsync">${DLY_DIV.map(([id, lb]) => `<button class="dsb ${(pat.dsync || '4d') === id ? 'on' : ''}" data-ds="${id}">${lb}</button>`).join('')}</div>
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
-    <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez · En las filas largas: arrastra una nota para alargarla, tócala sin arrastrar para quitarla</p>`;
+    <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez · En las filas largas: arrastra desde la flechita ▶ para alargar; arrastra por encima de las notas para quitarlas (o tócala sin arrastrar)</p>`;
   const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (LONG_ROWS.indexOf(k) >= 0 || (k === 'perc' ? !!pat[k][i] === !!v : pat[k][i] === v)) return; pat[k][i] = v; if (k === 'perc') percPaint(c.closest('.drow'), pat); else c.classList.toggle('on', !!v); if (v) { try { if (!DR.on) drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
@@ -7755,23 +7755,26 @@ function drumOpen(b, el) {
       const k = c.dataset.k, i = +c.dataset.i;
       if (LONG_ROWS.indexOf(k) >= 0) {
         const row = c.closest('.drow'), st = longStart(pat, k, i);
-        if (st >= 0) { LR = { k, st, row, x0: e.clientX, moved: false, del: true }; return; } // otra vez: arrastrar alarga, solo tocar borra
+        if (st >= 0) { const endC = st + Math.min(pat[k][st], 16 - (st % 16)) - 1;
+          if (i === endC) { LR = { k, st, row, x0: e.clientX, moved: false, del: true }; return; } // desde la flechita: arrastrar alarga, solo tocar borra
+          pat[k][st] = 0; longPaint(row, pat, k); LR = { k, row, erase: true }; return; } // desde el resto de la nota: arrastrar borra
         pat[k][i] = 1; longPaint(row, pat, k); save(); try { if (!DR.on) drumHit(k, i, b, ac().currentTime); } catch (er) { }
         LR = { k, st: i, row, x0: e.clientX, moved: false }; return;
       }
       drumDrag = pat[k][i] ? 0 : 1; setCell(c, drumDrag);
     });
     grid.addEventListener('pointermove', (e) => {
+      if (LR && LR.erase) { const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest && t.closest('.dcell'); if (c && c.dataset.k === LR.k) { const st2 = longStart(pat, LR.k, +c.dataset.i); if (st2 >= 0) { pat[LR.k][st2] = 0; longPaint(LR.row, pat, LR.k); } } return; }
       if (LR) { if (!LR.moved && Math.abs(e.clientX - LR.x0) < 8) return; LR.moved = true; { const rr = LR.row.getBoundingClientRect(); LR.px = (e.clientX - rr.left) * (LR.row.offsetWidth / (rr.width || 1)); }
         const cs0 = LR.row.querySelectorAll('.dcell'); let end = null; for (const q of cs0) { const r = q.getBoundingClientRect(); if (e.clientX >= r.left - 2 && e.clientX <= r.right + 2) end = +q.dataset.i; }
-        if (end == null) { const r0 = cs0[0].getBoundingClientRect(), r1 = cs0[15].getBoundingClientRect(); if (e.clientX > r1.right) end = +cs0[15].dataset.i; else if (e.clientX < r0.left) end = LR.st; }
+        if (end == null) { const r0 = cs0[0].getBoundingClientRect(), r1 = cs0[15].getBoundingClientRect(); if (e.clientX > r1.right) end = +cs0[15].dataset.i; else if (e.clientX < r0.left) end = LR.st; } { const sc = LR.row.querySelector(`.dcell[data-i="${LR.st}"]`); LR.kill = !!(sc && e.clientX < sc.getBoundingClientRect().left - 12); }
         if (end == null) return; const base = Math.floor(LR.st / 16) * 16; let mx = base + 16 - LR.st; for (let q = 1; q < mx; q++) if (pat[LR.k][LR.st + q]) { mx = q; break; }
         const L = Math.max(1, Math.min(mx, end - LR.st + 1)); if (pat[LR.k][LR.st] !== L) { pat[LR.k][LR.st] = L; tone(300 + L * 25, .03, 'triangle', .03); } longPaint(LR.row, pat, LR.k, LR); return; }
       if (drumDrag == null) return;
       const t = document.elementFromPoint(e.clientX, e.clientY);
       const c = t && t.closest && t.closest('.dcell'); if (c && grid.contains(c)) setCell(c, drumDrag);
     });
-    const up = () => { if (LR) { const l = LR; LR = null; if (l.del && !l.moved) { pat[l.k][l.st] = 0; sfx.tap(); } longPaint(l.row, pat, l.k); save(); } if (drumDrag != null) { drumDrag = null; save(); } };
+    const up = () => { if (LR) { const l = LR; LR = null; if (!l.erase && ((l.del && !l.moved) || l.kill)) { pat[l.k][l.st] = 0; sfx.tap(); } longPaint(l.row, pat, l.k); save(); } if (drumDrag != null) { drumDrag = null; save(); } };
     grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up);
   }
   for (const k of LONG_ROWS) { const c0 = el.querySelector(`.dcell[data-k="${k}"]`); if (c0) longPaint(c0.closest('.drow'), pat, k); }
@@ -10799,7 +10802,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '171'; let updChk = 0, updBusy = false;
+const BUILD_ID = '172'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
