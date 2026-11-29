@@ -1528,6 +1528,13 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dmixer.mbasic label:not([data-fx="vol"]):not([data-fx="rev"]):not([data-fx="dmv"]):not([data-fx="dlp"]){display:none}
 .dmixer.mbasic .dknob,.dmixer.mbasic .dsync{display:none}
 .dcell.on.r-pluck{background:#ffb347}
+/* canciones y secciones de la caja de ritmos */
+.dsongs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:4px 0}
+.dsl2{font-weight:900;color:#6b5646;font-size:14px;margin:0 4px 0 10px}.dsl2.small{font-size:12px;color:#9a6a3a}
+.dsg{min-width:44px;height:40px;border-radius:12px;border:3px solid #2b1d16;background:#fffcf6;font-weight:900;font-size:17px;color:#2b1d16}
+.dsg.on{background:#2b1d16;color:#fff6d8}.dsg.sec.on{background:#2aa58c;border-color:#1e7f74;color:#fff}
+.dsg.new{opacity:.55;border-style:dashed}
+.dsg.q{animation:dsq .6s ease-in-out infinite alternate;background:#f3d23c}@keyframes dsq{to{transform:scale(1.1)}}
 
 </style>
 </head>
@@ -7815,7 +7822,7 @@ function drumOpen(b, el) {
   { const kb = $('#dkey', el); if (kb) kb.onclick = () => { sfx.tap(); openSynth(b); }; }
   drumMixApply(b);
   el.querySelectorAll('[data-pg]').forEach(t => t.onclick = () => { drumPg = +t.dataset.pg; sfx.tap(); drumOpen(b, el); });
-  const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; drumFillPage(pat, drumPg); save(); sfx.ok(); drumOpen(b, el); };
+  const pa = $('#dpadd', el); if (pa) pa.onclick = () => { pat.pages = Math.min(DRUM_MAXP, pat.pages + 1); drumPg = pat.pages - 1; for (const [, k] of DRUM_ROWS) for (let q = 0; q < 16; q++) pat[k][drumPg * 16 + q] = pat[k][(drumPg - 1) * 16 + q] || 0; save(); sfx.ok(); drumOpen(b, el); };
   const pd = $('#dpdel', el); if (pd) pd.onclick = () => { pat.pages = Math.max(1, pat.pages - 1); drumPg = Math.min(drumPg, pat.pages - 1); save(); sfx.tap(); drumOpen(b, el); };
   $('#dplay', el).onclick = () => { if (DR.on) drumStop(); else drumStart(b); $('#dplay', el).textContent = DR.on ? '■ Parar' : '▶ Tocar'; };
   { const mx = el.querySelector('.dmixer'); if (mx) { mx.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'); if (i) l.dataset.fx = i.dataset.fx || i.id; }); mx.classList.toggle('mbasic', !S.mixAdv); }
@@ -8156,11 +8163,12 @@ function drumStart(b) {
   const dt = Math.max(.04, 60 / ((b.bpm || 100) * 4));
   if (MUS.g) MUS.g.gain.setTargetAtTime(0, A.currentTime, .2);
   const tick = () => {
-    if (!DR.on) return; const pat = drumPat(b.id);
-    const LEN = Math.max(16, 16 * (pat.pages || 1));
+    if (!DR.on) return; b = DR.b; let pat = drumPat(b.id);
+    let LEN = Math.max(16, 16 * (pat.pages || 1));
     if (DR.next < A.currentTime) DR.next = A.currentTime + .02;      // si el reloj se atrasó, no acumular
     let guard = 0;
     while (DR.next < A.currentTime + .12 && guard++ < 8) {
+      if (DR.step >= LEN) { DR.step = 0; if (DR.queue) { const q = DR.queue; DR.queue = null; DR.b = b = q; pat = drumPat(b.id); LEN = Math.max(16, 16 * (pat.pages || 1)); setTimeout(() => { try { drumSwitchUI(q); } catch (e) { } }, Math.max(0, (DR.next - A.currentTime) * 1000)); } }
       const i = DR.step % LEN;
       for (const [, k] of DRUM_ROWS) if (pat[k][i]) { try { drumHit(k, i, b, DR.next); } catch (er) { } }
       const ii = i, when = Math.max(0, (DR.next - A.currentTime) * 1000);
@@ -8192,6 +8200,41 @@ function drumChip() {
 }
 window.__party = () => ({ on: S.party, toggle: partyToggle, hit: partyHit });
 window.__dau = () => DAU;
+
+/* ===== 3 canciones por mesa, cada una con su sección A + 3 secciones extra (B, C, D).
+   Al cambiar mientras suena, espera a que termine la vuelta (todas las páginas) y sigue sin cortar. ===== */
+if (!S.dsel) S.dsel = {};
+const DSEC = ['A', 'B', 'C', 'D'];
+const dKey = (base, song, sec) => base + (song ? '~s' + song : '') + (sec ? '~c' + sec : '');
+function dBoard(base, song, sec) { const B = BOARDS.find(x => x.id === base) || { id: base, name: 'Mesa', bpm: 100, root: 60 }; return Object.assign({}, B, { id: dKey(base, song, sec), baseId: base, song, sec }); }
+function dEnsure(base, song, sec, fromKey) {
+  const k = dKey(base, song, sec); if (S.drum[k]) return;
+  if (sec > 0) { const src = S.drum[fromKey] || S.drum[dKey(base, song, 0)] || drumPat(dKey(base, song, 0)); S.drum[k] = JSON.parse(JSON.stringify(src)); }
+  save();
+}
+let drumEl = null;
+function drumSwitchUI(kb) { S.dsel[kb.baseId] = { song: kb.song, sec: kb.sec }; save(); if (drumEl && drumEl.isConnected) drumOpen(kb, drumEl); }
+{ const _dO = drumOpen; drumOpen = function (b, el) {
+    const base = b.baseId || b.id, sel = S.dsel[base] || { song: 0, sec: 0 }, kb = dBoard(base, sel.song, sel.sec); drumEl = el;
+    dEnsure(base, sel.song, sel.sec); const pp = drumPat(kb.id); if (drumPg >= (pp.pages || 1)) drumPg = 0;
+    _dO(kb, el);
+    { const pb = el.querySelector('#dplay'); if (pb && DR.on) pb.textContent = '■ Parar'; }
+    const pg = el.querySelector('.dpages'); if (!pg) return;
+    const q = DR.queue && DR.queue.baseId === base ? DR.queue : null, playing = DR.on && DR.b && DR.b.baseId === base;
+    pg.insertAdjacentHTML('beforebegin', `<div class="dsongs"><span class="dsl2">Canción</span>${[0, 1, 2].map(n => `<button class="dsg ${n === sel.song ? 'on' : ''} ${q && q.song === n && q.sec === 0 && n !== sel.song ? 'q' : ''}" data-song="${n}">${n + 1}</button>`).join('')}
+      <span class="dsl2">Sección</span>${DSEC.map((l, n) => `<button class="dsg sec ${n === sel.sec ? 'on' : ''} ${q && q.song === sel.song && q.sec === n && n !== sel.sec ? 'q' : ''} ${S.drum[dKey(base, sel.song, n)] ? '' : 'new'}" data-sec="${n}">${l}</button>`).join('')}
+      ${playing ? '<span class="dsl2 small">Cambia al terminar la vuelta</span>' : ''}</div>`);
+    const go = (song, sec) => {
+      if (song === sel.song && sec === sel.sec) { if (DR.queue && DR.queue.baseId === base) { DR.queue = null; drumOpen(kb, el); } return; }
+      if (song !== sel.song) sec = 0;
+      dEnsure(base, song, sec, kb.id); const nb = dBoard(base, song, sec);
+      if (DR.on && DR.b && DR.b.baseId === base) { DR.queue = nb; drumOpen(kb, el); toast(`⏳ Pasa a ${song !== sel.song ? 'la canción ' + (song + 1) : 'la sección ' + DSEC[sec]} al terminar esta vuelta`); }
+      else { drumPg = 0; drumSwitchUI(nb); }
+    };
+    el.querySelectorAll('[data-song]').forEach(t => t.onclick = () => go(+t.dataset.song, 0));
+    el.querySelectorAll('[data-sec]').forEach(t => t.onclick = () => go(sel.song, +t.dataset.sec));
+  }; }
+window.__dsong = { dKey, dBoard, go: (s, c) => { const e = document.querySelector(`[data-song="${s}"]`); }, DR };
 
 /* ===== Programar al muñeco: avanzar, girar, cortar, picar, recoger y prender la luz ===== */
 const PG_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // N E S O
@@ -10802,7 +10845,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '172'; let updChk = 0, updBusy = false;
+const BUILD_ID = '173'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
