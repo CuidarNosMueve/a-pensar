@@ -240,7 +240,7 @@ body.modal #catch{display:none}
 #toasts{position:absolute;left:50%;bottom:140px;transform:translateX(-50%);z-index:12;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:var(--papel);color:var(--ink);font-weight:900;padding:12px 20px;border-radius:12px;box-shadow:var(--sh);animation:rise .4s both;text-align:center;max-width:86vw}.toast.out{opacity:0;transition:opacity .5s}
 /* ventanas */
-#modal{position:absolute;inset:0;z-index:5;display:none}
+#modal{position:absolute;inset:0;z-index:45;display:none}
 #modal.on{display:block;background:rgba(20,12,10,.6)}
 .mwrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mwrap.full{background:radial-gradient(ellipse 90% 70% at 45% 22%,#5a3d2c 0%,#2c1f1b 52%,#140e10 100%)}
@@ -904,6 +904,37 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pccord{top:-58px;height:60px}.pctip{margin-bottom:14px}
 .adrop svg{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 6px #fff6b0);animation:dropG 1s ease-in-out infinite alternate}@keyframes dropG{to{filter:drop-shadow(0 0 14px #ffe36b)}}
 .adropfx{font-family:"Archivo Black";color:#f2c14e;font-size:26px;-webkit-text-stroke:2px #2b1d16;animation:dropUp .7s forwards;margin:-30px 0 0 -16px}@keyframes dropUp{to{opacity:0;margin-top:-80px}}
+#anoammo{position:absolute;inset:0;z-index:30;background:rgba(20,12,30,.55);display:flex;align-items:center;justify-content:center}#anoammo[hidden]{display:none}
+.anab{background:#fffcf6;border:4px solid #2b1d16;border-radius:24px;padding:18px 22px;max-width:min(560px,92vw);text-align:center;display:flex;flex-direction:column;gap:10px;animation:aPop2b .3s}@keyframes aPop2b{from{transform:scale(.7);opacity:0}}
+.anab b{font-family:"Archivo Black";font-size:24px;color:#e5483a}.anab p{margin:0;font-weight:700;color:#3a2a1e}.anal{color:#2f7cf6!important}
+.anap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.anap .off{opacity:.45}
+/* --- vida y peso de los jefes --- */
+.aboss::after{content:"";position:absolute;left:-70px;top:-16px;width:140px;height:30px;border-radius:50%;background:radial-gradient(rgba(20,10,30,.42),rgba(20,10,30,0) 70%);pointer-events:none}
+.aboss>svg{transform-origin:50% 100%;animation:bIdle 2.6s ease-in-out infinite}
+@keyframes bIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
+.aboss.st-walk>svg{animation:bWalk .62s ease-in-out infinite}
+@keyframes bWalk{0%,100%{transform:scale(1,1) rotate(-1.6deg) translateY(0)}50%{transform:scale(1.04,.96) rotate(1.6deg) translateY(4px)}}
+.aboss.st-atk>svg{animation:bWind .32s ease-in-out infinite alternate}
+@keyframes bWind{from{transform:scale(1,1)}to{transform:scale(.9,1.12) translateY(-10px)}}
+.aboss.st-atk::before{content:"";position:absolute;left:-95px;top:-240px;width:190px;height:240px;border-radius:50%;background:radial-gradient(rgba(229,72,58,.45),rgba(229,72,58,0) 68%);animation:bWarn .32s infinite alternate;pointer-events:none}
+@keyframes bWarn{from{opacity:.25}to{opacity:.9}}
+.aboss.st-dizzy>svg{animation:bDizzy .7s ease-in-out infinite}
+@keyframes bDizzy{0%,100%{transform:rotate(-7deg) translateY(2px)}50%{transform:rotate(7deg) translateY(-4px)}}
+.aboss.st-hurt>svg{animation:bHurtA .45s ease-out}
+@keyframes bHurtA{0%{transform:scale(1.28,.72) translateY(14px)}45%{transform:scale(.88,1.14)}100%{transform:scale(1,1)}}
+.aboss.bdrop>svg{animation:bDrop .65s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bDrop{0%{transform:translateY(-120vh) scale(.8,1.25)}62%{transform:translateY(0) scale(1.3,.7)}80%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
+.aboss.bdefeat>svg{animation:bDef .9s forwards}
+@keyframes bDef{0%{transform:scale(1,1)}25%{transform:rotate(-9deg) scale(1.08,.92)}50%{transform:rotate(9deg)}75%{transform:rotate(-6deg) scale(1.12,.86)}100%{transform:scale(.2) rotate(40deg);opacity:0}}
+.aboss.hitf>svg{filter:drop-shadow(0 0 0 #fff) brightness(3) saturate(0)}
+.aring{position:absolute;left:0;top:0;pointer-events:none;z-index:9}
+.aring::after{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:7px solid #fff6a8;animation:aRingA .42s ease-out forwards}
+@keyframes aRingA{to{left:-120px;top:-120px;width:240px;height:240px;border-width:2px;opacity:0}}
+.abit{position:absolute;left:0;top:0;pointer-events:none;z-index:9}
+.abit::after{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:14px;border:2px solid #2b1d16;border-radius:3px;background:inherit;animation:aBitA .9s ease-out forwards}
+.abit.big::after{width:22px;height:26px;animation-duration:1.5s}
+@keyframes aBitA{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(var(--dy) + 420px)) rotate(var(--rt));opacity:0}}
+.fbaura{animation:fbA 1.8s ease-in-out infinite alternate;transform-origin:0 -130px}@keyframes fbA{from{transform:scale(.94);opacity:.8}to{transform:scale(1.08);opacity:1}}
 
 </style>
 </head>
@@ -4700,7 +4731,7 @@ const BOSS_ART = {
     ${st === 'dizzy' ? stars(-300) : ''}`;
   },
   /* 10. El Gran Garabato */
-  final: (B) => `<g transform="translate(0 10) scale(.9)">${finalArt()}</g>${B.st === 'dizzy' ? stars(-280) : ''}`,
+  final: (B) => finalBossArt(B),
 };
 /* piezas de tangram del golem */
 const PIECE_COL = ['#2f7cf6', '#f2c14e', '#3f9a4a', '#9b59b6'];
@@ -4743,6 +4774,40 @@ const BOSS_BG = {
     <path d="M900 0 L860 180 L920 170 L870 360" stroke="#f2c14e" stroke-width="10" fill="none" opacity=".8"/>`,
 };
 
+/* ---------- El Gran Garabato (jefe final) ---------- */
+const PH_COL = ['#e5483a', '#2f7cf6', '#f2c14e', '#7fd6c8'];
+function finalBossArt(B) {
+  const t = B.t || 0, st = B.st, ph = (typeof ARENA !== 'undefined' && ARENA.ph >= 0) ? ARENA.ph : 0, ac = PH_COL[ph % 4];
+  const seed = Math.floor(t * 3);
+  // garabato interior que se mueve
+  let d = '';
+  for (let i = 0; i < 30; i++) { const a = i * 2.39 + seed * .35, r = 34 + ((i * 7 + seed) % 7) * 11; d += `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(0)} ${(-128 + Math.sin(a) * r * .92).toFixed(0)} `; }
+  const hand = (sx) => { const hy = -150 + Math.sin(t * 2.2 + sx) * 16, hx = sx * (118 + Math.sin(t * 1.7) * 10);
+    return `<g transform="translate(${hx.toFixed(0)} ${hy.toFixed(0)}) rotate(${(sx * (18 + Math.sin(t * 2) * 12)).toFixed(0)})">
+      <path d="M${-sx * 36} 6 Q${-sx * 14} -16 0 0" stroke="#14142a" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+      <circle r="23" fill="#3b1d4e" ${OK3}/><circle r="9" fill="${ac}" opacity=".9"/>
+      <path d="M-20 14 l-9 13 M0 24 v15 M20 14 l9 13" stroke="#14142a" stroke-width="6" stroke-linecap="round"/></g>`; };
+  const eyeY = -148, er = st === 'hurt' ? 14 : 24;
+  const eyes = st === 'hurt'
+    ? `${[-40, 40].map(x => `<path d="M${x - 16} ${eyeY - 12} L${x + 16} ${eyeY + 12} M${x + 16} ${eyeY - 12} L${x - 16} ${eyeY + 12}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`).join('')}`
+    : `${[-40, 40].map((x, i) => `<ellipse cx="${x}" cy="${eyeY}" rx="${er}" ry="${er * (st === 'dizzy' ? .6 : 1.08)}" fill="#fffbe8" ${OK3}/><circle cx="${(x + (B.look || 0) * 8).toFixed(0)}" cy="${eyeY + 3}" r="${er * .45}" fill="#1a1216"/><circle cx="${x - er * .3}" cy="${eyeY - er * .35}" r="${er * .2}" fill="#fff"/>`).join('')}
+       <path d="M-66 ${eyeY - 32} L-16 ${eyeY - 18} M66 ${eyeY - 32} L16 ${eyeY - 18}" stroke="#14142a" stroke-width="9" stroke-linecap="round"/>`;
+  const mouth = st === 'dizzy'
+    ? `<ellipse cx="0" cy="-74" rx="26" ry="20" fill="#14142a"/><ellipse cx="0" cy="-68" rx="14" ry="8" fill="#c0392b"/>`
+    : `<path d="M-46 -82 Q0 -52 46 -82 L34 -70 L24 -82 L12 -70 L0 -82 L-12 -70 L-24 -82 L-34 -70Z" fill="#fffbe8" ${OK3}/>`;
+  return `<g class="fbaura"><circle cy="-130" r="150" fill="${ac}" opacity=".18"/><circle cy="-130" r="124" fill="${ac}" opacity=".16"/></g>
+    ${[0, 1, 2, 3, 4, 5].map(i => { const a = t * .9 + i * 1.047, r = 150 + Math.sin(t * 2 + i) * 14; return `<path d="M${(Math.cos(a) * r).toFixed(0)} ${(-130 + Math.sin(a) * r * .8).toFixed(0)} l${(Math.cos(a) * 16).toFixed(0)} ${(Math.sin(a) * 16).toFixed(0)}" stroke="${ac}" stroke-width="7" stroke-linecap="round" opacity=".75"/>`; }).join('')}
+    <path d="M-96 -70 L-144 6 L-58 -14 L-30 8 L0 -16 L30 8 L58 -14 L144 6 L96 -70Z" fill="#2a1240" ${OK3} opacity=".95"/>
+    ${hand(-1)}${hand(1)}
+    <ellipse cx="0" cy="-128" rx="118" ry="106" fill="#3b1d4e" ${OK}/>
+    <path d="${d}" stroke="#14142a" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="${ac}" stroke-width="3" fill="none" opacity=".85"/>
+    <ellipse cx="-44" cy="-176" rx="34" ry="22" fill="#fff" opacity=".12"/>
+    ${eyes}${mouth}
+    <g class="fbcrown" transform="rotate(${(Math.sin(t * 1.6) * 5).toFixed(1)} 0 -210)"><path d="M-70 -222 L-58 -278 L-28 -244 L0 -294 L28 -244 L58 -278 L70 -222Z" fill="#e2b64e" ${OK}/>
+      <circle cx="0" cy="-252" r="9" fill="${ac}" ${OK3}/><circle cx="-40" cy="-238" r="6" fill="#e5483a" stroke="#2b1d16" stroke-width="2.5"/><circle cx="40" cy="-238" r="6" fill="#2f7cf6" stroke="#2b1d16" stroke-width="2.5"/></g>
+    ${st === 'dizzy' ? stars(-300) : ''}`;
+}
+
 /* ===== Peleas especiales: la pantalla se rompe y aparece un paisaje ===== */
 if (!S.mb) S.mb = {};
 if (S.fWins == null) S.fWins = 0;
@@ -4783,6 +4848,9 @@ function aBossEl(B) {
   B.el.style.transform = `translate(${B.x}px, ${B.y + (B.bob || 0)}px) scale(${B.face || 1}, ${B.ceil ? -1 : 1})`;
   B.el.style.opacity = B.op ?? 1;
   B.el.classList.toggle('vuln', !!B.vuln); B.el.classList.toggle('hitf', P.t < (B.inv || 0));
+  const st = B.vuln ? 'dizzy' : (B.st === 'atk' || B.st === 'tac' || B.st === 'warn' || B.st === 'aim' || B.st === 'beam') ? 'atk' : B.st === 'hurt' ? 'hurt' : (Math.abs(B.vx || 0) > 1 || B.st === 'walk') ? 'walk' : 'idle';
+  if (B.stc !== st) { B.stc = st; B.el.className = 'aent aboss st-' + st + (B.el.classList.contains('vuln') ? ' vuln' : ''); B.el.classList.toggle('hitf', P.t < (B.inv || 0)); }
+  if (!B.enter) { B.enter = 1; B.el.classList.add('bdrop'); setTimeout(() => B.el && B.el.classList.remove('bdrop'), 700); }
 }
 function bBox(B, w, h) { const k = ARENA.BK * (B.sc || 1); w *= k; h *= k; return B.ceil ? { x: B.x - w / 2, y: B.y, w, h } : { x: B.x - w / 2, y: B.y - h, w, h }; }
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -4809,6 +4877,8 @@ function aHurt(kx) {
 function aHit(B, n = 1) {
   if (P.t < (B.inv || 0)) return false;
   B.inv = P.t + .6; ARENA.hp -= n; snd('boom_small', .55, 1.2); shakeHUD(); setMood(P, 'laugh', 1.2);
+  const ring = aEnt('aring'); ring.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => ring.remove(), 450);
+  for (let i = 0; i < 7; i++) { const p = aEnt('abit'); p.style.cssText = `--dx:${(Math.random() - .5) * 260}px;--dy:${-120 - Math.random() * 180}px;--rt:${(Math.random() - .5) * 720}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6'][i % 4]}`; p.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => p.remove(), 900); }
   const fx = aEnt('apuff', '<i></i><i></i><i></i><i></i><i></i>'); fx.style.transform = `translate(${B.x}px, ${B.ceil ? B.y + 90 * ARENA.BK : B.y - 90 * ARENA.BK}px)`; setTimeout(() => fx.remove(), 600);
   if (ARENA.hp <= 0) setTimeout(() => { try { arenaEnd(true); } catch (e) { reportErr(e); ARENA.done = false; ARENA.on = true; arenaForceClose(); } }, 500);
   return true;
@@ -4881,6 +4951,7 @@ function arenaEnd(won, quit) {
   let flyWon = false; if (id === 'final') { S.fWins++; if (!S.pw.includes(19)) { S.pw.push(19); flyWon = true; } } else S.mb[id] = true;
   S.coins += coins; save(); updateHUD(); if (typeof mpTeam === 'function') mpTeam('venció a ' + info.name, 15);
   snd('win', .8); snd('magic', .6); setMood(P, 'laugh', 4);
+  try { bossBurst(); } catch (e) { }
   const c = $('#acard'); c.hidden = false; c.style.zIndex = 40;
   c.innerHTML = `<div class="act2 win"><small>¡Ganaste!</small><b>${id === 'final' ? '¡Venciste al Gran Garabato!' : '¡Venciste a ' + info.name + '!'}</b>${info.lesson ? `<p class="lesson">📘 Aprendiste: <b>${info.lesson}</b><br><small>Lo vas a necesitar contra el Gran Garabato.</small></p>` : '<p>El vidrio se rompe… pero él siempre vuelve más fuerte.</p>'}<p class="coinsw">+${coins} monedas</p>${flyWon ? '<p class="lesson">🪽 ¡Ganaste el poder de <b>VOLAR</b>! Mantén SALTAR para volar.</p>' : ''}${id !== 'final' ? `<p class="small">Jefes vencidos: ${BORDER.filter(b => S.mb[b]).length} de 9</p>` : ''}<div class="wbtns"><button class="btn" id="aok">Volver al mundo</button></div></div>`;
   $('#aok', c).onclick = () => { sfx.tap(); c.hidden = true; close(); };
@@ -4888,7 +4959,7 @@ function arenaEnd(won, quit) {
 
 /* ---------- bucle de la pelea ---------- */
 function arenaFrame(dt) {
-  const A = ARENA; if (!A.on) return; A.tick++;
+  const A = ARENA; if (!A.on || A.paused || $('#modal').firstElementChild) return; A.tick++;
   const p = A.p, k = A.k, W = A.W;
   if (A.started && !A.done && A.hp <= 0) { A.endT = (A.endT || 0) + dt; if (A.endT > 1.2) arenaEnd(true); }
   if (A.msgT && P.t > A.msgT) { $('#amsg').hidden = true; A.msgT = 0; }
@@ -4919,7 +4990,7 @@ function arenaFrame(dt) {
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
     BOSS_FRAME[A.id](A, dt);
-    try { aHints(A); aDrops(A, dt); } catch (e) { }
+    try { aHints(A); } catch (e) { }
     // proyectiles
     const pb = pBox();
     for (const h of A.hz) {
@@ -4942,7 +5013,7 @@ function arenaFrame(dt) {
   $('#ahpi').style.width = Math.max(0, A.hp / A.max * 100) + '%';
 }
 function arenaShoot() {
-  const A = ARENA; if (!A.started || A.done || P.t < shotCool) return; ac(); if (!ammoUse()) return;
+  const A = ARENA; if (!A.started || A.done || P.t < shotCool) return; ac(); if (S.ammo <= 0) { aNoAmmo(); return; } if (!ammoUse()) return;
   const pen = has(4), p = A.p, k = A.k; shotCool = P.t + (pen ? .25 : .45);
   const dirs = has(12) ? [-.12, 0, .12] : has(7) ? [-.08, .08] : [0];
   dirs.forEach(a => { const s = { x: p.x + p.face * 30 * k, y: p.y - 70 * k * p.grav, vx: p.face * (pen ? 900 : 650), vy: a * 900 - (pen ? 0 : 120 * p.grav), life: pen ? .9 : .7, ball: !pen };
@@ -5032,7 +5103,8 @@ BOSS_FRAME.ana = (A, dt) => {
 /* 4. Rey Intruso: el diferente */
 function kingsSetup(A, art) {
   const k = A.k, E = A.extra;
-  A.plats = [{ x: A.W * .3 - 90 * k, w: 180 * k, y: A.FY - 190 * k }, { x: A.W * .66 - 90 * k, w: 180 * k, y: A.FY - 190 * k }];
+  A.plats = [{ x: A.W * .3 - 90 * k, w: 180 * k, y: A.FY - 190 * k }, { x: A.W * .66 - 90 * k, w: 180 * k, y: A.FY - 190 * k },
+    { x: A.W * .46 - 70 * k, w: 140 * k, y: A.FY - 95 * k }, { x: A.W * .03, w: 120 * k, y: A.FY - 95 * k }, { x: A.W * .97 - 120 * k, w: 120 * k, y: A.FY - 95 * k }];
   E.spots = [[A.W * .16, A.FY], [A.W * .3, A.FY - 190 * k], [A.W * .66, A.FY - 190 * k], [A.W * .84, A.FY]];
   E.kings = E.spots.map(() => ({ art, sc: art === 'final' ? .62 : .8, t: Math.random() * 3 }));
   kingsShuffle(A, true); E.cd = 2.6;
@@ -5055,7 +5127,7 @@ function kingsFrame(A, dt) {
     if (hitK) {
       if (K.real) { aHit(K); if (A.hp > 0 && !(A.id === 'final' && A.phaseHits !== undefined && A.phaseDone && A.phaseDone())) kingsShuffle(A); }
       else { K.alive = false; K.respawn = 2; aSay('¡Era una copia! Busca el que es diferente', 1.8); for (let i = -1; i <= 1; i++) aHz({ kind: 'ink', x: K.x, y: K.y - 100 * k, vx: i * 240 * k / .72, vy: -500 * k / .72, g: 1, r: 18 }); snd('splat', .5); }
-    } else if (ov(pBox(), box) && !(A.p.vy * A.p.grav > 0)) aHurt(Math.sign(A.p.x - K.x) || 1);
+    }
     K.bob = Math.sin(K.t * 3) * 4;
     aBossEl(K);
   }
@@ -5306,6 +5378,53 @@ function aDrops(A, dt) {
     if (ov(pb, { x: d.x - 26 * k, y: yy - 26 * k, w: 52 * k, h: 52 * k })) { d.life = 0; S.ammo += 6; ammoUI(); save(); snd('coin', .5, 1.5); const f = aEnt('adropfx', '+6'); f.style.transform = `translate(${d.x}px, ${yy}px)`; setTimeout(() => f.remove(), 700); }
     if (d.life <= 0) d.el.remove();
   }
+}
+
+/* sin munición en la pelea: comprar o ir a ganar monedas a un juego y volver */
+function aNoAmmo() {
+  const A = ARENA; if (A.paused) return; A.paused = true; keys.j = false;
+  let w = $('#anoammo'); if (!w) { w = document.createElement('div'); w.id = 'anoammo'; $('#arena').appendChild(w); }
+  const draw = () => {
+    w.hidden = false;
+    w.innerHTML = `<div class="anab"><b>¡Sin munición!</b><p>Tienes 🪙 ${S.coins}. Compra disparos para seguir peleando.</p><div class="anap">${AMMO_PACKS.map((a, i) => `<button class="btn ${S.coins >= a.p ? '' : 'off'}" data-i="${i}">+${a.n} disparos · 🪙${a.p}</button>`).join('')}</div>
+      ${S.coins < AMMO_PACKS[0].p ? `<p class="anal">No te alcanza. Juega un nivel para ganar monedas y vuelves a la pelea donde ibas.</p>` : ''}<div class="wbtns"><button class="btn" style="background:#3f9a4a" id="anag">🎮 Ganar monedas jugando</button><button class="btn ghost" id="anac">Seguir sin disparar</button></div></div>`;
+    w.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const a = AMMO_PACKS[+b.dataset.i]; if (S.coins < a.p) { toast(`Te faltan ${a.p - S.coins} monedas`); sfx.bad(); return; } S.coins -= a.p; S.ammo += a.n; save(); updateHUD(); ammoUI(); sfx.ok(); toast(`+${a.n} disparos`); aResume(); });
+    $('#anac', w).onclick = () => aResume();
+    $('#anag', w).onclick = () => aEarn();
+  };
+  draw(); A.naDraw = draw;
+}
+function aResume() { const A = ARENA, w = $('#anoammo'); if (w) w.hidden = true; A.paused = false; P.lock = true; keys.j = false; }
+function aEarn() {
+  const A = ARENA; let pick = null;
+  GAMES.forEach((g, gi) => { const d = doneSet(g.id); let lv = 1; while (d.has(lv) && lv < 50) lv++; if (!pick || lv < pick.lv) pick = { gi, lv }; });
+  if (!pick) return;
+  $('#anoammo').hidden = true; $('#arena').hidden = true; document.body.classList.remove('arena');
+  const c0 = S.coins;
+  openActivity(pick.gi, false, () => {
+    setTimeout(() => {
+      if (!A.on) return; $('#arena').hidden = false; document.body.classList.add('arena'); P.lock = true;
+      const won = S.coins - c0; toast(won > 0 ? `¡Ganaste ${won} monedas! De vuelta a la pelea` : 'De vuelta a la pelea');
+      A.naDraw && A.naDraw();
+    }, 200);
+  });
+  setTimeout(() => { try { playLevel(pick.lv); } catch (e) { } toast(`🎮 ${GAMES[pick.gi].name} · nivel ${pick.lv}: gánalo para ganar monedas`); }, 400);
+}
+
+/* el jefe derrotado estalla en papelitos */
+function bossBurst() {
+  const A = ARENA, list = (A.extra && A.extra.kings ? A.extra.kings.filter(k => k.real) : []).concat(A.B && A.B.el ? [A.B] : []);
+  for (const B of list) {
+    if (!B.el) continue;
+    B.el.classList.add('bdefeat'); setTimeout(() => { if (B.el) B.el.style.opacity = 0; }, 900);
+    for (let i = 0; i < 26; i++) {
+      const p = aEnt('abit big'); const ang = Math.random() * 6.28, sp = 120 + Math.random() * 360;
+      p.style.cssText = `--dx:${Math.cos(ang) * sp}px;--dy:${Math.sin(ang) * sp - 160}px;--rt:${(Math.random() - .5) * 900}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6', '#9b59b6', '#3f9a4a'][i % 6]}`;
+      p.style.transform = `translate(${B.x}px, ${(B.ceil ? B.y + 110 : B.y - 110) * 1}px)`;
+      setTimeout(() => p.remove(), 1600);
+    }
+  }
+  shakeHUD();
 }
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
