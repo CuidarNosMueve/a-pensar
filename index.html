@@ -1392,6 +1392,35 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pracb.ponion.on{background:#9b59b6;color:#fff}
 .atouch.solo{width:58%}
 
+#actArrow{position:fixed;top:50%;z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;background:#fffcf6;border:4px solid #2b1d16;border-radius:18px;padding:8px 14px;font-weight:900;font-size:20px;color:#2b1d16;transform:translateY(-50%);animation:actAr .6s ease-in-out infinite alternate}
+#actArrow b{font-size:34px}#actArrow.l{left:12px}#actArrow.r{right:12px}#actArrow.here{left:50%;top:22%;transform:translateX(-50%)}
+#actArrow[hidden]{display:none}
+@keyframes actAr{to{margin-left:10px;margin-top:6px}}
+#actArrow.l{animation-name:actArL}@keyframes actArL{to{margin-left:-10px}}
+.toastgo{display:block;margin:8px auto 0;background:#3f9a4a;color:#fff;border:3px solid #2b1d16;border-radius:14px;padding:8px 14px;font-weight:900;font-size:17px;pointer-events:auto}
+#toasts .toast:has(.toastgo){padding-bottom:12px}
+
+.secw svg,.secf,.secp svg{overflow:visible}
+.secw.boom{animation:secBoom .6s forwards}@keyframes secBoom{to{opacity:0;transform:scale(1.15)}}
+.secsign{position:absolute;white-space:nowrap;background:#fffcf6;border:3px solid #2b1d16;border-radius:12px;padding:3px 10px;font-weight:900;font-size:15px;color:#2b1d16;top:0;left:0;transform:translateY(-6px)}
+.secbeam{position:absolute;left:4px;top:0;width:12px;border-radius:6px;background:repeating-linear-gradient(180deg,#ff3b57 0 14px,#ffb3c0 14px 22px);box-shadow:0 0 18px 6px rgba(255,59,87,.65);animation:secB .25s steps(2) infinite}
+.secbeam.eye{background:repeating-linear-gradient(180deg,#9b59b6 0 14px,#e2c3f0 14px 22px);box-shadow:0 0 18px 6px rgba(155,89,182,.7)}
+@keyframes secB{50%{opacity:.7}}
+.secpost{position:absolute;left:-8px;width:36px;height:18px;border-radius:6px;background:#2b1d16}
+.seceye{position:absolute;font-size:96px;line-height:1;animation:secE 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px #9b59b6)}@keyframes secE{50%{transform:scale(1.1)}}
+.secf.open .secbeam{opacity:.12;box-shadow:none;animation:none}.secf.open .seceye{filter:grayscale(1);opacity:.5;animation:none}
+.secsky{position:relative;border-radius:34px;background:linear-gradient(#1c1240,#3a1f6e);border:6px solid #2b1d16;opacity:.92;overflow:hidden}
+.secsky i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff6c8;animation:secT 2.2s ease-in-out infinite}@keyframes secT{50%{opacity:.15;transform:scale(.5)}}
+.secspark{font-size:44px;animation:secSp 1.3s ease-in-out infinite alternate}@keyframes secSp{to{transform:translateY(-14px) rotate(20deg);opacity:.6}}
+.secch .schl{transform-origin:38px 38px;transition:transform .4s}.secch.open .schl{transform:translateY(-14px) rotate(-18deg)}
+.secsh{width:12px;height:12px;background:#c58f57;border:2px solid #2b1d16;animation:secSh .8s ease-out forwards}@keyframes secSh{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
+.secfound{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(40,20,90,.55),rgba(10,5,30,.75));animation:sfIn .4s}
+.secfound i{position:absolute;top:-6%;font-size:34px;font-style:normal;animation:sfFall 2.6s linear infinite}@keyframes sfFall{to{transform:translateY(115vh) rotate(360deg)}}@keyframes sfIn{from{opacity:0}}
+.sfb{background:#fffcf6;border:5px solid #2b1d16;border-radius:26px;padding:20px 34px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 40px 10px rgba(255,224,102,.7);animation:sfPop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes sfPop{from{transform:scale(.4)}}
+.sfb small{font-weight:900;font-size:20px;color:#9b59b6}.sfb b{font-size:36px;color:#2b1d16}.sfb span{font-weight:900;font-size:24px;color:#b98a30}.sfb em{font-style:normal;font-weight:900;font-size:19px;color:#e5483a;max-width:360px}
+.sstar{font-size:24px;animation:sstR .8s ease-out forwards}@keyframes sstR{to{transform:translate(var(--sx,0),-70px);opacity:0}}
+#player.starsuit{animation:ssGlow 2.4s linear infinite}@keyframes ssGlow{0%{filter:drop-shadow(0 0 8px #ffe066) drop-shadow(0 0 16px #ff7eb6) hue-rotate(0)}100%{filter:drop-shadow(0 0 8px #ffe066) drop-shadow(0 0 16px #ff7eb6) hue-rotate(360deg)}}
+
 </style>
 </head>
 <body>
@@ -3003,7 +3032,7 @@ function physics(dt) {
   P.wall = 0;
   if (!P.ground && P.t > (P.wjT || 0) && P.vy * P.grav > -60) {
     const touch = (d) => { const pb = { x: P.x + d * (P.w / 2) - 2, y: b.y + 8, w: 8, h: Math.max(20, P.h - 24) };
-      return solids().some(q => !q.oneway && !q.prop && q.h >= 100 && hit(pb, q)); };
+      return solids().some(q => !q.oneway && !q.prop && !q.nowall && q.h >= 100 && hit(pb, q)); };
     const dd = axis();
     if (touch(1) && dd > .12) P.wall = 1; else if (touch(-1) && dd < -.12) P.wall = -1;
     if (P.wall) { if (P.vy * P.grav > 150) P.vy = 150 * P.grav; P.face = P.wall; if (Math.random() < .25) puff(P.x + P.wall * 26, P.y - 40 * P.grav); }
@@ -3351,7 +3380,9 @@ function openModal(html, cls = '') {
   keys.l = keys.r = false; return m.firstElementChild;
 }
 function closeModal() { const m = elModal(); m.innerHTML = ''; m.classList.remove('on'); document.body.classList.remove('modal'); }
+const TOASTH = { f: null };
 function toast(t) {
+  if (TOASTH.f && TOASTH.f(t)) return;
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('#toasts').appendChild(d);
   setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
 }
@@ -4804,7 +4835,7 @@ const POWERS = [
 const pts = () => totalDone() + Object.keys(S.boss).length * 5;
 const level = () => { let l = 1; LVL_PTS.forEach((p, i) => { if (pts() >= p) l = i + 1; }); return l; };
 if (!S.pw) { S.pw = []; const l0 = level(); for (let k = 2; k <= l0; k++) S.pw.push(k); save(); }
-const has = (n) => S.pw.includes(n);
+const has = (n) => S.pw.includes(n) || !!(window.__lend && window.__lend(n));
 const POW_PRICE = { 2: 100, 4: 120, 3: 180, 5: 250, 6: 400, 7: 600, 8: 200, 9: 220, 10: 150, 11: 450, 12: 700, 13: 500 };
 const POW_REQ = { 7: 4, 8: 2, 12: 7, 13: 6 };
 const POW_ICON = { 2: 'M30 80 L40 50 L50 80 M50 80 L60 50 L70 80 M20 40 L40 20 L60 40 M40 40 L60 20 L80 40', 3: 'M50 15 L80 28 V52 Q80 75 50 88 Q20 75 20 52 V28Z', 4: 'M20 78 L70 28 L80 38 L30 88 Z M70 28 L78 20 L88 30 L80 38', 5: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z', 6: 'M22 60 L52 30 L78 56 L48 86Z M22 60 L48 86', 8: 'M20 84 L30 60 L40 84 M40 84 L50 60 L60 84 M60 84 L70 60 L80 84 M26 40 L50 16 L74 40', 9: 'M14 50 Q50 6 86 50 Q74 42 62 50 Q50 42 38 50 Q26 42 14 50Z M50 50 V80 Q50 88 42 86', 10: 'M30 20 H54 V62 L80 66 Q86 70 82 82 H30Z M18 88 Q34 80 50 88 Q66 96 82 88', 11: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z M50 36 V64 M36 50 H64', 12: 'M14 30 L64 30 M14 50 L74 50 M14 70 L64 70 M64 24 L76 30 L64 36 M74 44 L86 50 L74 56 M64 64 L76 70 L64 76', 13: 'M22 60 L52 30 L78 56 L48 86Z M70 14 L62 30 L74 30 L64 46', 7: 'M50 12 C30 12 20 28 24 44 C27 54 36 58 36 68 L64 68 C64 58 73 54 76 44 C80 28 70 12 50 12Z M38 76 H62 M40 84 H60' };
@@ -5884,6 +5915,13 @@ function aHurt(kx) {
     arenaEnd(false);
   }
 }
+/* todos los malos intermedios hacen daño si los tocas de lado (solo se les puede caer encima) */
+function aSideTouch(A) {
+  const B = A.B, p = A.p; if (!B || A.hp <= 0 || B.st === 'hurt' || P.t < (B.inv || 0) + .25 || B.x == null) return;
+  const box = bBox(B, (B.bw || 150) * .82, (B.bh || 220) * .9), pb = pBox(); if (!ov(pb, box)) return;
+  const pen = p.grav > 0 ? p.y - box.y : (box.y + box.h) - p.y;
+  if (pen > 46 * A.k && !(p.vy * p.grav > 0 && pen < 80 * A.k)) aHurt(Math.sign(p.x - B.x) || 1);
+}
 function aHit(B, n = 1) {
   if (P.t < (B.inv || 0)) return false;
   B.inv = P.t + .6; ARENA.hp -= n; snd('boom_small', .55, 1.2); shakeHUD(); setMood(P, 'laugh', 1.2);
@@ -6005,6 +6043,7 @@ function arenaFrame(dt) {
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
     BOSS_FRAME[A.id](A, dt);
+    aSideTouch(A);
     try { aHints(A); } catch (e) { }
     // proyectiles
     const pb = pBox();
@@ -6041,6 +6080,7 @@ const sHit = (s, box) => ov({ x: s.x - 8, y: s.y - 6, w: 16, h: 12 }, box);
 const BOSS_SETUP = {}, BOSS_FRAME = {}, BOSS_SHOT = {};
 const toward = (B, A) => Math.sign(A.p.x - B.x) || 1;
 function stdStomp(A, B, w, h, notYet) {
+  B.bw = w; B.bh = h;
   const box = bBox(B, w, h);
   if (aStomp(box)) { if (B.vuln) { aHit(B); return 'hit'; } aSay(notYet, 1.6); snd('click', .5, .7); return 'no'; }
   if (!B.harmless && !B.vuln && ov(pBox(), box)) aHurt(Math.sign(A.p.x - B.x) || 1);
@@ -7393,7 +7433,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: 1210, puerto: 6400, pasarela: 2420 };
+const PC_X = { inicio: -80, pueblo: -2350, puerto: 6400, pasarela: 2420 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -7928,7 +7968,7 @@ function drumStart(b) {
   }; tick();
 }
 function drumStop() { DR.on = false; clearTimeout(DR.timer); document.querySelectorAll('.dcell.now').forEach(c => c.classList.remove('now')); }
-window.__obj = () => ({ BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MAPS.world.plates, PROPS: (typeof PROPS !== 'undefined' ? PROPS : []) });
+window.__obj = () => ({ MAPS, EN, CPS, SWITCHES, P, S, BOARDS, COMPUTERS, BT_SPOTS, GATES, UI, ACTS, plates: MAPS.world.plates, PROPS: (typeof PROPS !== 'undefined' ? PROPS : []) });
 window.__drum = (i) => openDrumBox(BOARDS[i || 0]);
 window.__plats = () => MAPS.world.solids.filter(s => s.plat).map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, id: s.id || '' }));
 window.__dpg = (pg) => drumPageTo(pg, BOARDS[0]);
@@ -8294,11 +8334,8 @@ window.__desk = (k) => DESK_APP_FN[k] && DESK_APP_FN[k]();
 if (!S.pasos) S.pasos = {};
 const PASOS = [
   { id: 'p1', x: 1540, ej: { gi: 0, n: 10 } },
-  { id: 'p2', x: 2060, mb: 'seq' },
-  { id: 'p3', x: 2690, ej: { gi: 1, n: 10 }, mb: 'clas' },
-  { id: 'p4', x: 3160, mb: 'ana' },
-  { id: 'p6', x: 4200, mb: 'odd', ej: { gi: 3, n: 10 } },
-  { id: 'p7', x: 4600, mb: 'maze' },
+  { id: 'p3', x: 2440, ej: { gi: 1, n: 10 } },
+  { id: 'p6', x: 4200, ej: { gi: 3, n: 10 } },
 ];
 const pasoDone = (p) => !!S.pasos[p.id];
 function pasoOk(p) {
@@ -8407,6 +8444,113 @@ const _w3TD = w3Triggers; w3Triggers = function (g) { _w3TD(g); try { danceFrame
 window.__dance = () => ({ party: S.party, on: DR.on, lo: S.lightsOff, map: MAP, g: P.ground, vx: P.vx, h: P.holding, fr: !!document.getElementById('friend') });
 window.__setS = (k, v) => { S[k] = v; };
 window.__getS = (k) => S[k];
+
+/* ===== Obstáculos con poderes prestados + lugares secretos ===== */
+if (!S.secrets) S.secrets = {}; if (!S.secB) S.secB = {};
+const LEND = [
+  { mb: 'seq', k: 15, x0: 1700, x1: 2300 }, { mb: 'clas', k: 14, x0: 2500, x1: 2950 }, { mb: 'ana', k: 16, x0: 2950, x1: 3350 },
+  { mb: 'odd', k: 17, x0: 4100, x1: 4500 }, { mb: 'maze', k: 20, x0: 4450, x1: 4900 },
+];
+window.__lend = (n) => { if (typeof MAP === 'undefined' || MAP !== 'world') return false; if (typeof ARENA !== 'undefined' && ARENA.on) return false; return LEND.some(z => z.k === n && S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1); };
+/* piezas del mundo: paredes que se rompen, ganchos, vallas */
+const SECW = [
+  { id: 'wHook', t: 'hook', x: 2040, w: 70, h: 480, say: '🪝 Pared alta: ¡cuélgate de arriba!' },
+  { id: 'wFire', t: 'fire', x: 2700, w: 64, h: 640, say: '🔥 Pared de papel: quémala' },
+  { id: 'fLas', t: 'laser', x: 3160, w: 20, h: 1600, say: '🚧 Valla láser: ¡hazte invisible!' },
+  { id: 'wDash', t: 'dash', x: 4300, w: 70, h: 380, say: '💥 Pared de cajas: ¡embiste!' },
+  { id: 'fEye', t: 'eye', x: 4600, w: 20, h: 1600, say: '👁️ Ojo guardián: ¡mírale con piedra!' },
+];
+/* lugares secretos: isla alta a la que solo se llega con el gancho; las otras tienen un guardián que pide otro poder */
+const SECR = [
+  { id: 's1', x: 5650, g: null, c: 40, name: 'Isla de las estrellas' },
+  { id: 's2', x: -2000, g: 'fire', c: 60, name: 'Cueva de papel' },
+  { id: 's3', x: -900, g: 'laser', c: 80, name: 'Jardín láser' },
+  { id: 's4', x: 3420, g: 'dash', c: 100, name: 'Bóveda de cajas' },
+];
+SECR.forEach(r => { r.sa = { x: r.x, y: -480, w: 170 }; r.pad = { x: r.x + 210, y: -960, w: 170 }; r.ch = { x: r.x + (r.g ? 500 : 430), y: -960, w: 250 }; if (r.g) r.gd = { id: r.id + 'g', t: r.g, x: r.x + 400, w: r.g === 'laser' ? 20 : 64, h: r.g === 'laser' ? 420 : 400, y: -960 - (r.g === 'laser' ? 420 : 400), sec: 1 }; });
+const SEC = { L: null, walls: [], fences: [], solids: [], chests: [], lendIn: null, tt: 0, stoneT: 0 };
+function secSolid(o) { MAPS.world.solids.push(o); SEC.solids.push(o); return o; }
+function secDel(o) { const M = MAPS.world.solids, i = M.indexOf(o); if (i >= 0) M.splice(i, 1); }
+function secBox(x, y, w, h, html, cls) { const d = document.createElement('div'); d.className = 'spr ' + (cls || ''); d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = html; SEC.L.appendChild(d); return d; }
+const wallArt = (t, w, h) => {
+  const st = 'stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"';
+  if (t === 'fire') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="6" fill="#e8d3a0" ${st}/>${Array.from({ length: Math.floor(h / 70) }, (_, i) => `<path d="M6 ${30 + i * 70} L${w / 2} ${14 + i * 70} L${w - 6} ${34 + i * 70}" stroke="#a98a56" stroke-width="3" fill="none"/>`).join('')}<text x="${w / 2}" y="${h - 14}" font-size="40" text-anchor="middle">🔥</text></svg>`;
+  if (t === 'dash') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${Array.from({ length: Math.ceil(h / 62) }, (_, i) => `<rect x="${i % 2 ? 6 : 2}" y="${h - 62 - i * 62}" width="${w - 8}" height="58" rx="5" fill="${['#c58f57', '#d9a56b'][i % 2]}" ${st}/><path d="M${w / 2 - 14} ${h - 33 - i * 62} h28" stroke="#2b1d16" stroke-width="4"/>`).join('')}<text x="${w / 2}" y="40" font-size="34" text-anchor="middle">💥</text></svg>`;
+  if (t === 'hook') return `<svg width="${w + 70}" height="${h + 40}" viewBox="-35 -40 ${w + 70} ${h + 40}"><rect x="0" y="0" width="${w}" height="${h}" fill="#8e8476" ${st}/>${Array.from({ length: Math.floor(h / 48) }, (_, i) => `<path d="M0 ${i * 48 + 24} H${w}" stroke="#6b6358" stroke-width="3"/>`).join('')}<path d="M-35 0 H${w + 35}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><circle cx="${w / 2}" cy="-22" r="12" fill="none" stroke="#f3d23c" stroke-width="6"/></svg>`;
+  return '';
+};
+function secMount() {
+  if (MAP !== 'world' || !elWorld) return;
+  SEC.solids.forEach(secDel); SEC.solids = []; SEC.walls = []; SEC.fences = []; SEC.chests = [];
+  let L = $('#secL'); if (L) L.remove(); L = document.createElement('div'); L.id = 'secL'; elWorld.appendChild(L); SEC.L = L;
+  const ground = (x, say) => secBox(x - 80, -118, 0, 0, `<div class="secsign">${say}</div>`, 'secs');
+  const mkWall = (o) => {
+    if (o.t === 'laser' || o.t === 'eye') {
+      const s = secSolid({ x: o.x, y: o.y != null ? o.y : -o.h, w: o.w, h: o.h, nowall: true, id: o.id }), y0 = s.y;
+      const beam = secBox(o.x, y0, 0, 0, o.t === 'laser' ? `<div class="secbeam" style="height:${o.h}px"></div><i class="secpost" style="top:0"></i><i class="secpost" style="top:${o.h - 18}px"></i>` : `<div class="seceye" style="top:${o.h - 190}px;left:-40px">👁️</div><div class="secbeam eye" style="height:${o.h}px"></div>`, 'secf');
+      SEC.fences.push({ o, s, el: beam, open: false });
+      if (!o.sec) ground(o.x, o.say); return;
+    }
+    if (S.secB[o.id]) return;
+    const art = wallArt(o.t, o.w, o.h), y = o.y != null ? o.y : -o.h;
+    const s = secSolid({ x: o.x, y, w: o.w, h: o.h, nowall: true, id: o.id });
+    const el = secBox(o.x - (o.t === 'hook' ? 35 : 0), y - (o.t === 'hook' ? 40 : 0), 0, 0, art, 'secw ' + o.t);
+    if (o.t === 'hook') secSolid({ x: o.x - 40, y: -o.h, w: o.w + 80, h: 20, oneway: true, id: o.id + 'l' });
+    SEC.walls.push({ o, s, el }); if (!o.sec) ground(o.x, o.say);
+  };
+  SECW.forEach(mkWall);
+  SECR.forEach(r => {
+    const slab = (q, col) => { secSolid({ x: q.x, y: q.y, w: q.w, h: 24, oneway: true, id: r.id + 'p' }); secBox(q.x, q.y - 2, 0, 0, `<svg width="${q.w}" height="40" viewBox="0 0 ${q.w} 40"><rect x="2" y="4" width="${q.w - 4}" height="30" rx="12" fill="${col}" stroke="#2b1d16" stroke-width="4"/><path d="M12 12 H${q.w - 12}" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></svg>`, 'secp'); };
+    const x0 = r.x - 40, x1 = r.ch.x + r.ch.w + 60;
+    secBox(x0, -1560, 0, 0, `<div class="secsky" style="width:${x1 - x0}px;height:760px">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 137) % (x1 - x0 - 10)}px;top:${(i * 89) % 720}px;animation-delay:${(i % 7) * .35}s"></i>`).join('')}</div>`, 'secsk');
+    slab(r.sa, '#9b6bdf'); slab(r.pad, '#6bd0df'); slab(r.ch, '#f2c14e');
+    secBox(r.sa.x + 10, -560, 0, 0, `<div class="secspark">✨</div>`, 'secsp');
+    if (r.gd) mkWall(r.gd);
+    const done = !!S.secrets[r.id], c = secBox(r.ch.x + r.ch.w - 90, r.ch.y - 72, 0, 0, `<svg width="76" height="72" viewBox="0 0 76 72"><rect x="4" y="30" width="68" height="38" rx="8" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/><path d="M4 38 Q38 -4 72 38Z" fill="#e0a85f" stroke="#2b1d16" stroke-width="4" class="schl"/><rect x="31" y="38" width="14" height="16" rx="3" fill="#f3d23c" stroke="#2b1d16" stroke-width="3"/>${done ? '<text x="38" y="20" font-size="22" text-anchor="middle">⭐</text>' : ''}</svg>`, 'secch' + (done ? ' open' : ''));
+    SEC.chests.push({ r, el: c });
+  });
+}
+function secBreak(w, how) {
+  S.secB[w.o.id] = 1; save(); secDel(w.s); const el = w.el; el.classList.add('boom'); setTimeout(() => el.remove(), 700);
+  const i = SEC.walls.indexOf(w); if (i >= 0) SEC.walls.splice(i, 1);
+  for (let k = 0; k < 14; k++) { const d = document.createElement('div'); d.className = 'spr secsh'; d.style.transform = `translate(${w.o.x + Math.random() * w.o.w}px, ${w.s.y + Math.random() * w.o.h}px)`; d.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px'); d.style.setProperty('--dy', (-80 - Math.random() * 200) + 'px'); SEC.L.appendChild(d); setTimeout(() => d.remove(), 900); }
+  snd('crack', .7, .8) || tone(140, .2, 'square', .1); toast(w.o.t === 'fire' ? '🔥 ¡La pared de papel se quemó!' : '💥 ¡Rompiste la pared!');
+}
+const sOv = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+function secFrame() {
+  if (MAP !== 'world' || !SEC.L || P.lock) return;
+  const pb = { x: P.x - P.w / 2, y: P.y - P.h, w: P.w, h: P.h };
+  for (const w of SEC.walls.slice()) {
+    const o = w.o; if (o.t === 'fire') { for (const s of SHOTS) if (s.tool === 'fire' && !s.dead && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, { x: o.x - 10, y: w.s.y, w: o.w + 20, h: o.h })) { s.dead = true; secBreak(w, 'fire'); break; } }
+    else if (o.t === 'dash' && (P.dashT > P.t || P.giantT > P.t) && sOv(pb, { x: o.x - 34, y: w.s.y, w: o.w + 68, h: o.h })) secBreak(w, 'dash');
+  }
+  for (const f of SEC.fences) {
+    const want = f.o.t === 'laser' ? P.invisT > P.t : SEC.stoneT > P.t, near = sOv(pb, { x: f.o.x - 50, y: f.s.y, w: f.o.w + 100, h: f.o.h });
+    const open = want || (f.open && near);
+    if (open !== f.open) { f.open = open; if (open) secDel(f.s); else MAPS.world.solids.push(f.s); f.el.classList.toggle('open', open); }
+  }
+  // chests
+  for (const c of SEC.chests) { if (S.secrets[c.r.id]) continue; if (Math.abs(P.x - (c.r.ch.x + c.r.ch.w - 52)) < 70 && Math.abs(P.y - c.r.ch.y) < 30) secFound(c); }
+  // poderes prestados: aviso al entrar
+  const z = LEND.find(z => S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1 && (typeof ARENA === 'undefined' || !ARENA.on));
+  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z) { toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: úsalo aquí`); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
+  // traje de estrellas
+  const all = SECR.every(r => S.secrets[r.id]); if (elPlayer) elPlayer.classList.toggle('starsuit', all);
+  if (all && P.t - SEC.tt > .07 && (Math.abs(P.vx) > 40 || !P.ground)) { SEC.tt = P.t; const d = document.createElement('div'); d.className = 'spr sstar'; d.textContent = ['⭐', '✨', '💫'][Math.random() * 3 | 0]; d.style.transform = `translate(${P.x + (Math.random() - .5) * 30}px, ${P.y - 20 - Math.random() * 90}px)`; elWorld.appendChild(d); setTimeout(() => d.remove(), 800); }
+}
+function secFound(c) {
+  const r = c.r; S.secrets[r.id] = 1; S.coins += r.c; save(); updateHUD(); c.el.classList.add('open');
+  const n = SECR.filter(q => S.secrets[q.id]).length, all = n === SECR.length;
+  snd('win', .7, 1.2) || tone(1046, .3, 'sine', .1);
+  const ov = document.createElement('div'); ov.className = 'secfound'; ov.innerHTML = `<div class="sfb"><small>✨ ¡Lugar secreto! ✨</small><b>${r.name}</b><span>+${r.c} 🪙 · ⭐ ${n}/${SECR.length}</span>${all ? '<em>¡Conseguiste el TRAJE DE ESTRELLAS! Brillas y dejas estrellas al caminar</em>' : ''}</div>${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * .12}s">${['⭐', '✨', '💫', '🌟'][i % 4]}</i>`).join('')}`;
+  $('#app').appendChild(ov); setTimeout(() => ov.remove(), all ? 5200 : 3400);
+}
+const _upS = usePower;
+usePower = function (k) { const t0 = PCD[k] || 0; _upS(k); if (k === 20 && (PCD[k] || 0) > t0) SEC.stoneT = P.t + 6; };
+const _bwS = buildWorld; buildWorld = function () { _bwS(); secMount(); };
+const _w3TS = w3Triggers; w3Triggers = function (g) { _w3TS(g); try { secFrame(); } catch (e) { reportErr(e); } };
+window.__sec = () => ({ SEC, SECR, SECW, LEND, secBreak });
+window.__up = (k) => usePower(k); window.__keys = keys;
 
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
@@ -9584,10 +9728,9 @@ const MO = {
     if (K.q) { M.cam += dt * 2; M.in.camT = 1; } if (K.e) { M.cam -= dt * 2; M.in.camT = 1; }
     let mag = Math.min(1, Math.hypot(ix, iy)); const slow = M.slow || K.shift;
     M.hideK += ((M.hide ? 1 : 0) - M.hideK) * Math.min(1, dt * 12);
-    if (M.hide) mag = 0;
     const fx = -Math.sin(M.cam), fz = -Math.cos(M.cam), rx = -fz, rz = fx;
     let wx = 0, wz2 = 0; if (mag > .12) { const n = Math.hypot(ix, iy); wx = (rx * ix + fx * -iy) / n; wz2 = (rz * ix + fz * -iy) / n; }
-    const sp = mag > .12 ? (slow ? 1.9 : 1.9 + (4.7 - 1.9) * Math.min(1, (mag - .12) / .7)) * (M.carry.length >= 3 ? .92 : 1) : 0;
+    const sp = mag > .12 ? (M.hide ? .95 : slow ? 1.9 : 1.9 + (4.7 - 1.9) * Math.min(1, (mag - .12) / .7)) * (M.carry.length >= 3 ? .92 : 1) : 0;
     M.vx += (wx * sp - M.vx) * Math.min(1, dt * 10); M.vz += (wz2 * sp - M.vz) * Math.min(1, dt * 10); M.spd = Math.hypot(M.vx, M.vz);
     const r = .42, nx = M.px + M.vx * dt, nz = M.pz + M.vz * dt;
     const blocked = (x, z) => M.wall(x - r, z - r) || M.wall(x + r, z - r) || M.wall(x - r, z + r) || M.wall(x + r, z + r);
@@ -10241,6 +10384,35 @@ function ropaPay(pay) {
 }
 setInterval(() => { if (performance.now() > ROPA.next && !GASTO.busy) { if (!ropaAsk()) ROPA.next = performance.now() + 20000; } }, 5000);
 window.__ropaAsk = () => { GASTO.busy = false; return ropaAsk(); };
+
+/* ===== sin monedas: flecha y botón para ir a hacer actividades ===== */
+function goActs() {
+  if (typeof ARCADE !== 'undefined' && ARCADE.on) { arcLevel(); return; }
+  if (typeof PC !== 'undefined' && PC.on) pcClose(true);
+  let pick = null;
+  for (let gi = 0; gi < GAMES.length && !pick; gi++) { const d = doneSet(GAMES[gi].id); for (let lv = 1; lv <= 50; lv++) if (!d.has(lv) && (lv === 1 || d.has(lv - 1))) { pick = { gi, lv }; break; } }
+  if (!pick) { toast('¡Ya hiciste todos los niveles!'); return; }
+  closeModal(); if (typeof P !== 'undefined') P.lock = false; openActivity(pick.gi, false, () => { });
+}
+let actArrowT = 0;
+function actArrowShow(sec) {
+  let a = $('#actArrow'); if (!a) { a = document.createElement('div'); a.id = 'actArrow'; document.body.appendChild(a); }
+  actArrowT = Date.now() + (sec || 14) * 1000; a.hidden = false;
+  if (!actArrowShow.iv) actArrowShow.iv = setInterval(() => {
+    const a = $('#actArrow'); if (!a) return; if (Date.now() > actArrowT || MAP !== 'world') { a.hidden = true; return; }
+    let best = null; for (const q of ACTS) if (!best || Math.abs(q.x - P.x) < Math.abs(best.x - P.x)) best = q; if (!best) return;
+    const d = best.x - P.x; if (Math.abs(d) < 150) { a.innerHTML = '<b>⬇</b><span>¡Aquí! Haz una actividad</span>'; a.className = 'here'; } else { a.className = d < 0 ? 'l' : 'r'; a.innerHTML = d < 0 ? '<b>⬅</b><span>Actividades</span>' : '<span>Actividades</span><b>➡</b>'; }
+  }, 250);
+}
+TOASTH.f = (t) => {
+  if (!/^Te faltan \d+ monedas/.test(t) || !$('#toasts')) return false;
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; d.style.pointerEvents = 'auto';
+  const b = document.createElement('button'); b.className = 'toastgo'; b.textContent = '📚 Ir a hacer actividades';
+  b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); d.remove(); goActs(); }; d.appendChild(b); $('#toasts').appendChild(d);
+  setTimeout(() => d.classList.add('out'), 6500); setTimeout(() => d.remove(), 7200);
+  if (typeof ARCADE === 'undefined' || !ARCADE.on) actArrowShow(14);
+  return true;
+};
 
 /* ===== Dibujo digital en el computador ===== */
 const DP = { on: false };
