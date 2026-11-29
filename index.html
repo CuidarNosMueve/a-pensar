@@ -1421,6 +1421,17 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .sstar{font-size:24px;animation:sstR .8s ease-out forwards}@keyframes sstR{to{transform:translate(var(--sx,0),-70px);opacity:0}}
 #player.starsuit{animation:ssGlow 2.4s linear infinite}@keyframes ssGlow{0%{filter:drop-shadow(0 0 8px #ffe066) drop-shadow(0 0 16px #ff7eb6) hue-rotate(0)}100%{filter:drop-shadow(0 0 8px #ffe066) drop-shadow(0 0 16px #ff7eb6) hue-rotate(360deg)}}
 
+.dplay{width:128px;display:flex;flex-direction:column;gap:5px;overflow:auto;align-content:start}
+.dplay>b{font:900 13px Nunito,system-ui;color:#fff6d8;background:#2b1d16;border-radius:10px;padding:4px 8px;text-align:center}
+.dpl{display:flex;gap:3px}.dpl button{background:#fffcf6;border:3px solid #c9bfae;border-radius:10px;padding:6px 4px;font-weight:900;font-size:13px;color:#2b1d16}.dpl button:first-child{flex:none;width:38px}.dpl button:last-child{flex:1}.dpl.on button:last-child{background:#2f7cf6;color:#fff;border-color:#2b1d16}.dpl button.off{opacity:.45}
+.dplb{background:#3f9a4a;color:#fff;border:3px solid #2b1d16;border-radius:10px;padding:6px;font-weight:900;font-size:13px}#dpld{background:#fff;color:#c0392b}
+.dpstc{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff3c4;border:3px solid #2b1d16;border-radius:12px;padding:6px}.dpstc b{grid-column:1/3;text-align:center;font-size:30px}.dpstc button{background:#fff;border:2px solid #2b1d16;border-radius:8px;padding:6px 0;font-size:18px}
+.dptl{padding:4px 10px 0;display:flex;flex-direction:column;gap:4px}
+.dptb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dptb button{background:#fffcf6;border:3px solid #2b1d16;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;color:#2b1d16}.dptb button.on{background:#9b59b6;color:#fff}.dptb label{color:#fff6d8;font-weight:900;font-size:13px}.dptb select{font-weight:900;border-radius:8px;padding:2px}
+.dpstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px}.dpfr{flex:none;position:relative;border:4px solid #c9bfae;border-radius:10px;background:#fff;line-height:0}.dpfr.on{border-color:#2f7cf6;box-shadow:0 0 0 3px #fff6d8}.dpfr small{position:absolute;left:3px;top:2px;font:900 12px Nunito;background:#2b1d16;color:#fff;border-radius:6px;padding:0 5px;line-height:16px}
+.dpname{align-items:center;text-align:center;gap:10px}.dpname input{font:900 20px Nunito,system-ui;border:4px solid #2b1d16;border-radius:14px;padding:10px 14px;width:min(380px,80vw);text-align:center}
+.dpgn{font:900 13px Nunito;color:#2b1d16;margin-top:3px}
+
 </style>
 </head>
 <body>
@@ -2795,10 +2806,10 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
 const MAPS = {
   world: {
-    bounds: [-3600, -3700, 8080, 500], spawn: [270, 0],
+    bounds: [-3600, -3700, 9680, 500], spawn: [270, 0],
     solids: [
-      { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 4140, h: 500 },
-      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 8000, y: -3400, w: 80, h: 3900 },
+      { x: -3600, y: 0, w: 5840, h: 500 }, { x: 2360, y: 0, w: 1140, h: 500 }, { x: 3860, y: 0, w: 5740, h: 500 },
+      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: 5450, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 9600, y: -3400, w: 80, h: 3900 },
       { x: 880, y: -130, w: 100, h: 130, id: 'tube' },
       { x: 1480, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2360, w: 60, h: 60, id: 'pasob' }, { x: 1610, y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
@@ -3379,7 +3390,7 @@ function openModal(html, cls = '') {
   const m = elModal(); m.innerHTML = `<div class="mwrap ${cls}">${html}</div>`; m.classList.add('on'); document.body.classList.add('modal');
   keys.l = keys.r = false; return m.firstElementChild;
 }
-function closeModal() { const m = elModal(); m.innerHTML = ''; m.classList.remove('on'); document.body.classList.remove('modal'); }
+function closeModal() { const m = elModal(); m.innerHTML = ''; m.classList.remove('on'); document.body.classList.remove('modal'); if (window.autoUpd) setTimeout(() => autoUpd('screen'), 900); }
 const TOASTH = { f: null };
 function toast(t) {
   if (TOASTH.f && TOASTH.f(t)) return;
@@ -3546,7 +3557,7 @@ function rewardModal(gi, lv) {
   const left = TOTAL_LEVELS - totalDone();
   const N = neededLeft();
   const base = Math.round((N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left))) * (S.up && S.up.alcancia ? 1.25 : 1));
-  const coinsAward = base <= 0 ? 0 : Math.max(1, Math.round(base / 3 * (.3 + .7 * clampN((lv - 1) / 49, 0, 1))));
+  const coinsAward = base <= 0 ? 0 : Math.max(1, Math.round(base / 3 * (.08 + .92 * Math.pow(clampN((lv - 1) / 49, 0, 1), 1.6))));
   const unowned = ITEMS.filter(i => !owned().has(i.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡EUREKA!')}</div><p class="dmsg">Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}
@@ -4310,7 +4321,7 @@ function btReward(i) {
   const done = () => { const b = $('#btb' + i); if (b) { b.classList.add('done'); b.querySelector('.btin').innerHTML = bulbSVG(true); } };
   if (S.bt.includes(i)) { const m = openModal(`${conf}<div class="sheet" style="align-items:center"><div class="shead"><b>¡Lo resolviste otra vez!</b></div><p class="pinfo">Los premios salen la primera vez que resuelves cada acertijo.</p><div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div></div>`, 'center'); $('#ok', m).onclick = closeModal; return; }
   const left = TOTAL_LEVELS - totalDone(), N = neededLeft();
-  const coinsAward = N <= 0 ? 0 : Math.max(1, Math.round((left <= 1 ? N : Math.max(1, Math.round(N / left))) / 3 * (.3 + .7 * clampN(i / Math.max(1, BT_SPOTS.length - 1), 0, 1))));
+  const coinsAward = N <= 0 ? 0 : Math.max(1, Math.round((left <= 1 ? N : Math.max(1, Math.round(N / left))) / 3 * (.08 + .92 * Math.pow(clampN(i / Math.max(1, BT_SPOTS.length - 1), 0, 1), 1.6))));
   const unowned = ITEMS.filter(x => !owned().has(x.id));
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡GENIAL!')}</div><p class="dmsg">Pensaste distinto. Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}<button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
@@ -4936,7 +4947,7 @@ function enemiesFrame(dt) {
   if (FINAL) finalFrame(dt);
   shotsFrame(dt, (s) => FINAL && !s.dead && Math.abs(s.x - FINAL.x) < 100 && Math.abs(s.y - (FINAL.y + 100)) < 120 && (s.dead = true, bossHit(FINAL, 1, 'final')));
   // puntos de control
-  CPS.forEach((c, i) => { if (i !== S.cp && c.up === (P.grav < 0) && Math.abs(P.x - c.x) < 45 && Math.abs(P.y - c.y) < 80) { S.cp = i; save(); document.querySelectorAll('.cp').forEach((el, k) => el.classList.toggle('on', k <= i || k === i)); $('#cp' + i).classList.add('on', 'wave'); snd('win', .4, 1.3); toast('¡Punto de control!'); HP = Math.max(HP, Math.min(maxHP(), HP + 1)); heartsUI(); } });
+  CPS.forEach((c, i) => { if (i !== S.cp && c.up === (P.grav < 0) && Math.abs(P.x - c.x) < 45 && Math.abs(P.y - c.y) < 80) { S.cp = i; save(); if (window.autoUpd) setTimeout(() => autoUpd('cp'), 700); document.querySelectorAll('.cp').forEach((el, k) => el.classList.toggle('on', k <= i || k === i)); $('#cp' + i).classList.add('on', 'wave'); snd('win', .4, 1.3); toast('¡Punto de control!'); HP = Math.max(HP, Math.min(maxHP(), HP + 1)); heartsUI(); } });
   // escudo y efectos
   if (has(3) && SHIELD > 0 && t > SHIELD) { SHIELD = 0; }
   elPlayer.classList.toggle('shield', has(3) && SHIELD === 0);
@@ -7433,7 +7444,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: -80, pueblo: -2350, puerto: 6400, pasarela: 2420 };
+const PC_X = { inicio: 8350, pueblo: -2350, puerto: 6400, pasarela: 2420 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -8617,7 +8628,7 @@ function arcLoop(now) {
   requestAnimationFrame(arcLoop);
 }
 function arcBuy() { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[ARCADE.g] += ARC_MS; save(); updateHUD(); ARCADE.pause = false; $('#amsg2').hidden = true; sfx.ok(); }
-function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); try { if (ARCADE.g) pcPage(ARCADE.g); } catch (e) { } }
+function arcEnd() { if (window.autoUpd) setTimeout(() => autoUpd('screen'), 1200); ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); try { if (ARCADE.g) pcPage(ARCADE.g); } catch (e) { } }
 function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); ARCADE.boom = { t: 0, bits: Array.from({ length: 14 }, () => ({ a: Math.random() * 6.28, v: 120 + Math.random() * 260, c: ['#e5483a', '#f2c14e', '#fff', '#ff7eb6'][Math.floor(Math.random() * 4)] })) }; shakeHUD();
   const fast = ARCADE.g === 'dash';
   if (!fast) arcMsg('¡Uy! Otra vez', 1);
@@ -10168,8 +10179,8 @@ ARC_GAME.fruit = FRUTA;
 
 /* ================= ZIGZAG ================= */
 const ZIGZ = {
-  init(lv) { const Z = this; Z.lv = lv; Z.t = 0; Z.goal = 60 + lv * 30; Z.path = [[0, 0]]; Z.set = new Set(['0,0']); Z.gems = new Set(); Z.i = 0; Z.j = 0; Z.d = 0; Z.v = 3.4 + lv * .55; Z.n = 0; Z.fall = 0; Z.go = false; Z.got = 0; Z.rnd = rng(77 + lv * 13 + Math.floor(Math.random() * 999)); Z.maxRun = Math.max(2, 6 - lv); Z.fx = [];
-    let d = 0; for (let k = 0; k < 4; k++) Z.add(0); while (Z.path.length < Z.goal + 30) { d = 1 - d; const run = 1 + Z.rnd.int(Z.maxRun + 1); for (let k = 0; k < run; k++) Z.add(d); }
+  init(lv) { const Z = this; Z.lv = lv; Z.t = 0; Z.goal = 60 + lv * 30; Z.path = [[0, 0]]; Z.set = new Set(['0,0']); Z.gems = new Set(); Z.i = 0; Z.j = 0; Z.d = 0; Z.v = 2.3 + lv * .5; Z.n = 0; Z.fall = 0; Z.go = false; Z.got = 0; Z.rnd = rng(77 + lv * 13 + Math.floor(Math.random() * 999)); Z.maxRun = Math.max(2, 6 - lv); Z.minRun = lv <= 2 ? 3 : lv <= 4 ? 2 : 1; Z.fx = [];
+    let d = 0; for (let k = 0; k < 4; k++) Z.add(0); while (Z.path.length < Z.goal + 30) { d = 1 - d; const run = (Z.minRun || 1) + Z.rnd.int(Z.maxRun + 1); for (let k = 0; k < run; k++) Z.add(d); }
     g2Zone({ hint: 'Toca para cambiar de dirección', down: () => Z.tap() }); },
   add(d) { const Z = this, l = Z.path[Z.path.length - 1], p = [l[0] + (d ? 0 : 1), l[1] + (d ? 1 : 0)]; Z.path.push(p); Z.set.add(p[0] + ',' + p[1]); if (Z.path.length > 6 && Z.rnd() < .22) Z.gems.add(p[0] + ',' + p[1]); },
   key(k, d) { if (d) this.tap(); },
@@ -10414,12 +10425,24 @@ TOASTH.f = (t) => {
   return true;
 };
 
+/* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
+const BUILD_ID = '142'; let updChk = 0, updBusy = false;
+window.autoUpd = async function (why) {
+  if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
+  try {
+    const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/a-pensar-mundo-v(\d+)/); if (!m || m[1] === BUILD_ID) return;
+    const busy = (typeof DP !== 'undefined' && DP.on) || (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof MG !== 'undefined' && MG) || (typeof ARENA !== 'undefined' && ARENA.on) || (typeof modalOpen === 'function' && modalOpen());
+    if (busy) { updChk = 0; return; }
+    updBusy = true; toast('✨ Hay una versión nueva: actualizando…'); setTimeout(updateApp, 1200);
+  } catch (e) { }
+};
+
 /* ===== Dibujo digital en el computador ===== */
 const DP = { on: false };
 const DP_TOOLS = [
   ['lapiz', '✏️', 'Lápiz'], ['pincel', '🖌️', 'Pincel suave'], ['afinado', '〰️', 'Trazo fino-grueso-fino'], ['caligrafia', '🖋️', 'Plumilla'],
   ['marcador', '🖍️', 'Marcador'], ['aero', '💨', 'Aerógrafo'], ['arcoiris', '🌈', 'Arcoíris'], ['linea', '📏', 'Línea recta'],
-  ['rect', '⬜', 'Rectángulo'], ['circ', '⚪', 'Círculo'], ['relleno', '🪣', 'Relleno'], ['sello', '⭐', 'Sellos'], ['borrador', '🧽', 'Borrador'],
+  ['rect', '⬜', 'Rectángulo'], ['circ', '⚪', 'Círculo'], ['relleno', '🪣', 'Relleno'], ['sello', '⭐', 'Sellos'], ['borrador', '🧽', 'Borrador'], ['mover', '✋', 'Mover stickers'],
 ];
 const DP_COLS = ['#2b1d16', '#ffffff', '#e5483a', '#f2862e', '#f2c14e', '#3f9a4a', '#2aa58c', '#2f7cf6', '#5b2a6e', '#9b59b6', '#ff7eb6', '#8a5a3a'];
 const STAMPS = ['⭐', '❤️', '🌸', '😊', '🦄', '🐶', '🐱', '🦖', '🚀', '🌈', '🍕', '🍦', '🎈', '⚽', '🏆', '👑', '🐸', '🐼', '🦋', '🐙', '🌻', '🍓', '🎸', '🚗', '🏰', '🌙', '☀️', '💎', '🎁', '🐬'], ST_PRICE = 8;
@@ -10431,17 +10454,17 @@ function openDigiPaint() {
     $('#dbx', m).onclick = back; $('#dbn', m).onclick = back; $('#dbb', m).onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc.digi += ARC_MS; save(); updateHUD(); sfx.ok(); openDigiPaint(); }; return; }
   closeModal(); if (typeof PC !== 'undefined' && PC.on) pcClose(true); DP.on = true; P.lock = true; document.body.classList.add('arcade');
   let a = $('#digi'); if (!a) { a = document.createElement('div'); a.id = 'digi'; $('#app').appendChild(a); }
-  a.hidden = false; Object.assign(DP, { tool: 'lapiz', col: '#2b1d16', w: 8, undo: [], stamp: 0, hue: 0 });
-  a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button><button class="btn ghost sm" id="dpcy">🌈 Ciclo</button><span class="dptime" id="dpti"></span></div>
+  a.hidden = false; Object.assign(DP, { tool: 'lapiz', col: '#2b1d16', w: 8, undo: [], redo: [], stamp: 0, hue: 0, play: null, sel: null, copyPick: false, dirty: false, W: 1200, H: 760 });
+  a.innerHTML = `<div class="dptop"><button class="btn ghost sm" id="dpx">Salir</button><b>🎨 Dibujo digital</b><button class="btn ghost sm" id="dpu">↶ Deshacer</button><button class="btn ghost sm" id="dpr">↷ Rehacer</button><button class="btn ghost sm" id="dpn">Nuevo</button><button class="btn sm" id="dps">💾 Guardar</button><button class="btn ghost sm" id="dpg">🖼️ Galería</button><button class="btn ghost sm" id="dpcy">🌈 Ciclo</button><span class="dptime" id="dpti"></span></div>
     <div class="dpmain"><div class="dptools">${DP_TOOLS.map(([k, ic, n]) => `<button class="dpt ${k === 'lapiz' ? 'on' : ''}" data-t="${k}" title="${n}"><span>${ic}</span><small>${n}</small></button>`).join('')}</div>
-    <div class="dpcv"><canvas id="dpc" width="1200" height="760"></canvas><canvas id="dpo" width="1200" height="760"></canvas></div></div>
+    <div class="dpcv"><canvas id="dpc" width="1200" height="760"></canvas><canvas id="dpo" width="1200" height="760"></canvas></div><div class="dplay" id="dply"></div></div><div class="dptl" id="dptl"></div>
     <div class="dpbot">${DP_COLS.map((c, i) => `<button class="dpcol ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" id="dpcc" value="#2b1d16"><span class="dpsl">Grosor <input type="range" id="dpw" min="1" max="60" value="8"></span><span class="dpsl">Opacidad <input type="range" id="dpa" min="10" max="100" value="100"></span><span class="dpstamps" id="dpst" hidden>${STAMPS.map((s, i) => `<button data-s="${i}" class="${i === 0 ? 'on' : ''} ${stOwned(i) ? '' : 'lock'}">${s}${stOwned(i) ? '' : `<em>🔒 ${ST_PRICE}</em>`}</button>`).join('')}</span></div>`;
-  const c = $('#dpc'), o = $('#dpo'), x = c.getContext('2d'), ox = o.getContext('2d');
-  DP.c = c; DP.x = x; DP.ox = ox; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  const c = $('#dpc'), o = $('#dpo'), x = null, ox = o.getContext('2d');
+  DP.disp = c; DP.dx = c.getContext('2d'); DP.ox = ox; DP.frames = [dpNewFrame(1)]; DP.fi = 0; DP.li = 0; dpActivate(); dpUI(); dpRender();
   $('#dpx').onclick = () => { DP.on = false; a.hidden = true; a.innerHTML = ''; document.body.classList.remove('arcade'); P.lock = false; openArcade(); };
-  $('#dpu').onclick = () => { const u = DP.undo.pop(); if (u) x.putImageData(u, 0, 0); };
-  $('#dpn').onclick = () => { dpPush(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); };
-  $('#dps').onclick = () => { try { const g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); g.unshift(c.toDataURL('image/jpeg', .75)); localStorage.setItem('apensar_gal', JSON.stringify(g.slice(0, 12))); toast('💾 ¡Dibujo guardado en la galería!'); snd('magic', .5); } catch (e) { toast('No hay espacio: borra dibujos viejos de la galería'); } };
+  $('#dpu').onclick = () => dpUndo(false); $('#dpr').onclick = () => dpUndo(true);
+  $('#dpn').onclick = () => { dpStop(); DP.frames = [dpNewFrame(1)]; DP.fi = 0; DP.li = 0; DP.undo = []; DP.redo = []; DP.sel = null; DP.dirty = false; dpActivate(); dpUI(); dpRender(); };
+  $('#dps').onclick = () => dpSaveAsk();
   $('#dpg').onclick = dpGallery;
   $('#dpcy').onclick = () => { const cv = a.querySelector('.dpcv'); const on = cv.classList.toggle('cyc'); $('#dpcy').classList.toggle('on', on); sfx.tap(); toast(on ? '🌈 ¡Los colores dan la vuelta a la rueda!' : 'Colores normales'); };
   clearInterval(DP.tick); const tl = () => { const e = $('#dpti'); if (e) e.textContent = '⏱ ' + fmtT(Math.max(0, S.arc.digi)); }; tl();
@@ -10450,7 +10473,7 @@ function openDigiPaint() {
       $('#dpoS').onclick = () => { $('#dps').click(); $('#dpx').click(); };
       $('#dpoB').onclick = () => { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc.digi += ARC_MS; save(); updateHUD(); sfx.ok(); ov.remove(); DP.pauseT = false; tl(); }; } }, 1000);
   DP.pauseT = false;
-  a.querySelectorAll('.dpt').forEach(b => b.onclick = () => { DP.tool = b.dataset.t; a.querySelectorAll('.dpt').forEach(z => z.classList.toggle('on', z === b)); $('#dpst').hidden = DP.tool !== 'sello'; });
+  a.querySelectorAll('.dpt').forEach(b => b.onclick = () => { dpStop(); DP.tool = b.dataset.t; DP.sel = null; dpRender(); dpStUI(); a.querySelectorAll('.dpt').forEach(z => z.classList.toggle('on', z === b)); $('#dpst').hidden = DP.tool !== 'sello'; });
   a.querySelectorAll('.dpcol').forEach(b => b.onclick = () => { DP.col = b.dataset.c; $('#dpcc').value = DP.col; a.querySelectorAll('.dpcol').forEach(z => z.classList.toggle('on', z === b)); });
   $('#dpcc').oninput = (e) => { DP.col = e.target.value; a.querySelectorAll('.dpcol').forEach(z => z.classList.remove('on')); };
   $('#dpw').oninput = (e) => DP.w = +e.target.value; $('#dpa').oninput = (e) => DP.al = +e.target.value / 100; DP.al = 1;
@@ -10460,11 +10483,13 @@ function openDigiPaint() {
       S.coins -= ST_PRICE; S.dpSt.push(i); save(); updateHUD(); sfx.ok(); b.classList.remove('lock', 'ask'); const em = b.querySelector('em'); if (em) em.remove(); toast(`¡Nuevo sticker ${STAMPS[i]}!`); }
     DP.stamp = i; a.querySelectorAll('[data-s]').forEach(z => z.classList.toggle('on', z === b)); });
   const pos = (e) => { const r = o.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * o.width, (e.clientY - r.top) / r.height * o.height, e.pressure || .5]; };
-  o.onpointerdown = (e) => { e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch (er) { } const p = pos(e); dpPush(); DP.pts = [p]; DP.start = p; DP.len = 0; dpDown(p); };
-  o.onpointermove = (e) => { if (!DP.pts) return; const p = pos(e), l = DP.pts[DP.pts.length - 1]; const d = Math.hypot(p[0] - l[0], p[1] - l[1]); if (d < 1.5) return; DP.len += d; DP.pts.push(p); dpMove(l, p); };
-  const up = () => { if (!DP.pts) return; dpUp(); DP.pts = null; ox.clearRect(0, 0, o.width, o.height); }; o.onpointerup = up; o.onpointercancel = up;
+  o.onpointerdown = (e) => { e.preventDefault(); if (DP.play) { dpStop(); return; } try { o.setPointerCapture(e.pointerId); } catch (er) { } const p = pos(e);
+    if (DP.tool === 'mover') { dpMoverDown(p); return; }
+    if (DP.tool === 'sello') { dpAddSticker(p); return; }
+    dpPush(); DP.dirty = true; DP.pts = [p]; DP.start = p; DP.len = 0; dpDown(p); dpRender(); };
+  o.onpointermove = (e) => { if (DP.drag) { dpMoverMove(pos(e)); return; } if (!DP.pts) return; const p = pos(e), l = DP.pts[DP.pts.length - 1]; const d = Math.hypot(p[0] - l[0], p[1] - l[1]); if (d < 1.5) return; DP.len += d; DP.pts.push(p); dpMove(l, p); if (DP.tool !== 'linea' && DP.tool !== 'rect' && DP.tool !== 'circ') dpRender(); };
+  const up = () => { if (DP.drag) { DP.drag = null; dpThumb(); return; } if (!DP.pts) return; dpUp(); DP.pts = null; ox.clearRect(0, 0, o.width, o.height); dpRender(); dpThumb(); }; o.onpointerup = up; o.onpointercancel = up;
 }
-function dpPush() { DP.undo.push(DP.x.getImageData(0, 0, DP.c.width, DP.c.height)); if (DP.undo.length > 15) DP.undo.shift(); }
 function dpStyle(x, w) { x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = DP.col; x.fillStyle = DP.col; x.lineWidth = w; x.globalAlpha = DP.al; x.globalCompositeOperation = 'source-over'; }
 function dpDown(p) {
   const x = DP.x, t = DP.tool;
@@ -10472,11 +10497,11 @@ function dpDown(p) {
   if (t === 'sello') { dpStampAt(p[0], p[1]); return; }
   if (t === 'aero') dpSpray(p);
   if (t === 'pincel') dpDab(p);
-  if (t === 'lapiz' || t === 'borrador' || t === 'arcoiris') { dpStyle(x, DP.w); if (t === 'borrador') { x.strokeStyle = '#fff'; x.globalAlpha = 1; } x.beginPath(); x.arc(p[0], p[1], DP.w / 2, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); }
+  if (t === 'lapiz' || t === 'borrador' || t === 'arcoiris') { dpStyle(x, DP.w); if (t === 'borrador') { x.globalCompositeOperation = 'destination-out'; x.strokeStyle = '#000'; x.globalAlpha = 1; } x.beginPath(); x.arc(p[0], p[1], DP.w / 2, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); }
 }
 function dpMove(a, b) {
   const x = DP.x, ox = DP.ox, t = DP.tool;
-  if (t === 'lapiz' || t === 'borrador' || t === 'afinado') { dpStyle(x, t === 'afinado' ? Math.max(1, DP.w * .5) : DP.w); if (t === 'borrador') { x.strokeStyle = '#fff'; x.globalAlpha = 1; x.lineWidth = DP.w * 2; } if (t === 'afinado') { x.globalAlpha = .0; } x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); if (t === 'afinado') { ox.clearRect(0, 0, 2000, 2000); dpTaper(ox, DP.pts, true); } }
+  if (t === 'lapiz' || t === 'borrador' || t === 'afinado') { dpStyle(x, t === 'afinado' ? Math.max(1, DP.w * .5) : DP.w); if (t === 'borrador') { x.globalCompositeOperation = 'destination-out'; x.strokeStyle = '#000'; x.globalAlpha = 1; x.lineWidth = DP.w * 2; } if (t === 'afinado') { x.globalAlpha = .0; } x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); if (t === 'afinado') { ox.clearRect(0, 0, 2000, 2000); dpTaper(ox, DP.pts, true); } }
   if (t === 'arcoiris') { DP.hue = (DP.hue + 4) % 360; dpStyle(x, DP.w); x.strokeStyle = `hsl(${DP.hue},85%,55%)`; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
   if (t === 'marcador') { dpStyle(x, DP.w * 2.2); x.lineCap = 'butt'; x.globalAlpha = DP.al * .35; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
   if (t === 'pincel') { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, d / (DP.w * .25)); for (let i = 1; i <= n; i++) dpDab([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); }
@@ -10488,7 +10513,7 @@ function dpUp() {
   const t = DP.tool, x = DP.x, l = DP.pts[DP.pts.length - 1];
   if (t === 'afinado') dpTaper(x, DP.pts, false);
   if (t === 'linea' || t === 'rect' || t === 'circ') dpShape(x, DP.start, l);
-  x.globalAlpha = 1;
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 }
 /* trazo que empieza delgado, engorda en el medio y termina delgado */
 function dpTaper(x, pts, prev) {
@@ -10499,32 +10524,129 @@ function dpTaper(x, pts, prev) {
 function dpDab(p) { const x = DP.x, r = DP.w * 1.2, g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); const c = DP.col; g.addColorStop(0, c + 'aa'); g.addColorStop(1, c + '00'); x.globalAlpha = DP.al * .35; x.fillStyle = g; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); x.globalAlpha = 1; }
 function dpSpray(p) { const x = DP.x; dpStyle(x, 1); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * DP.w * 2; x.fillRect(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, 1.6, 1.6); } }
 function dpShape(x, a, b) { dpStyle(x, Math.max(2, DP.w * .6)); x.beginPath(); if (DP.tool === 'linea') { x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); } else if (DP.tool === 'rect') x.rect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); else x.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, 0, 0, 7); x.stroke(); }
-function dpStampAt(cx, cy) {
-  const x = DP.x, r = Math.max(16, DP.w * 2.4); if (!stOwned(DP.stamp)) DP.stamp = 0;
-  x.save(); x.globalAlpha = DP.al; x.globalCompositeOperation = 'source-over'; x.font = `${Math.round(r * 2.2)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.translate(cx, cy); x.rotate((Math.random() - .5) * .3); x.fillText(STAMPS[DP.stamp] || '⭐', 0, r * .08); x.restore();
-  snd('pop', .3, 1.5);
+
+/* ===== capas, cuadros, stickers movibles ===== */
+const DP_MAXL = 5, DP_MAXF = 12, DP_MAXC = 40;
+function dpMkCanvas() { const c = document.createElement('canvas'); c.width = 1200; c.height = 760; return c; }
+function dpNewFrame(n) { return { layers: Array.from({ length: n || 1 }, () => ({ cv: dpMkCanvas(), vis: true })), st: [] }; }
+function dpCountC() { return DP.frames.reduce((a, f) => a + f.layers.length, 0); }
+function dpCopyFrame(f) { return { layers: f.layers.map(l => { const c = dpMkCanvas(); c.getContext('2d').drawImage(l.cv, 0, 0); return { cv: c, vis: l.vis }; }), st: f.st.map(q => ({ ...q })) }; }
+function dpActivate() { const f = DP.frames[DP.fi]; DP.li = Math.min(DP.li, f.layers.length - 1); const l = f.layers[DP.li]; DP.c = l.cv; DP.x = l.cv.getContext('2d'); }
+function dpDrawSt(d, f, sel) {
+  f.st.forEach((q, i) => { d.save(); d.globalAlpha = 1; d.translate(q.x, q.y); d.rotate(q.r || 0); d.font = `${Math.round(q.sz)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif`; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillText(STAMPS[q.i] || '⭐', 0, q.sz * .06);
+    if (sel && i === DP.sel) { d.strokeStyle = '#2f7cf6'; d.lineWidth = 5; d.setLineDash([14, 10]); d.strokeRect(-q.sz * .62, -q.sz * .62, q.sz * 1.24, q.sz * 1.24); } d.restore(); });
 }
+function dpComposite(d, f, sel) { d.save(); d.setTransform(1, 0, 0, 1, 0, 0); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over'; d.fillStyle = '#fff'; d.fillRect(0, 0, 1200, 760); f.layers.forEach(l => { if (l.vis) d.drawImage(l.cv, 0, 0); }); dpDrawSt(d, f, sel); d.restore(); }
+function dpRender() { if (!DP.frames) return; dpComposite(DP.dx, DP.frames[DP.fi], DP.tool === 'mover'); }
+function dpThumb(i) {
+  const th = document.querySelectorAll('#dptl canvas.dpth'); const idx = i == null ? DP.fi : i, t = th[idx]; if (!t) return;
+  const g = t.getContext('2d'); const tmp = DP._tmp || (DP._tmp = dpMkCanvas()); dpComposite(tmp.getContext('2d'), DP.frames[idx], false); g.drawImage(tmp, 0, 0, t.width, t.height);
+}
+/* deshacer / rehacer */
+function dpPush() { const l = DP.frames[DP.fi].layers[DP.li]; DP.undo.push({ k: 'px', f: DP.frames[DP.fi], l, img: l.cv.getContext('2d').getImageData(0, 0, 1200, 760) }); if (DP.undo.length > 20) DP.undo.shift(); DP.redo = []; }
+function dpPushSt() { const f = DP.frames[DP.fi]; DP.undo.push({ k: 'st', f, list: f.st.map(q => ({ ...q })) }); if (DP.undo.length > 40) DP.undo.shift(); DP.redo = []; DP.dirty = true; }
+function dpUndo(redo) {
+  dpStop(); const from = redo ? DP.redo : DP.undo, to = redo ? DP.undo : DP.redo; let e = from.pop();
+  while (e && (DP.frames.indexOf(e.f) < 0 || (e.k === 'px' && e.f.layers.indexOf(e.l) < 0))) e = from.pop();
+  if (!e) { toast(redo ? 'Nada que rehacer' : 'Nada que deshacer'); return; }
+  if (e.k === 'px') { const g = e.l.cv.getContext('2d'); to.push({ k: 'px', f: e.f, l: e.l, img: g.getImageData(0, 0, 1200, 760) }); g.putImageData(e.img, 0, 0); }
+  else { to.push({ k: 'st', f: e.f, list: e.f.st.map(q => ({ ...q })) }); e.f.st = e.list; DP.sel = null; }
+  const fi = DP.frames.indexOf(e.f); if (fi !== DP.fi) { DP.fi = fi; DP.li = Math.min(DP.li, e.f.layers.length - 1); }
+  if (e.k === 'px') DP.li = e.f.layers.indexOf(e.l);
+  dpActivate(); dpUI(); dpRender(); sfx.tap();
+}
+/* stickers */
+function dpAddSticker(p) {
+  if (!stOwned(DP.stamp)) DP.stamp = 0; dpPushSt(); const f = DP.frames[DP.fi]; f.st.push({ i: DP.stamp, x: p[0], y: p[1], r: 0, sz: Math.max(60, DP.w * 5.3) });
+  DP.sel = f.st.length - 1; DP.tool = 'mover'; document.querySelectorAll('#digi .dpt').forEach(z => z.classList.toggle('on', z.dataset.t === 'mover')); const st = $('#dpst'); if (st) st.hidden = true;
+  snd('pop', .3, 1.5); dpStUI(); dpRender(); dpThumb();
+}
+function dpMoverDown(p) {
+  const f = DP.frames[DP.fi]; let hit = -1;
+  for (let i = f.st.length - 1; i >= 0; i--) { const q = f.st[i]; if (Math.abs(p[0] - q.x) < q.sz * .6 && Math.abs(p[1] - q.y) < q.sz * .6) { hit = i; break; } }
+  DP.sel = hit >= 0 ? hit : null; if (hit >= 0) { dpPushSt(); const q = f.st[hit]; DP.drag = { dx: p[0] - q.x, dy: p[1] - q.y }; }
+  dpStUI(); dpRender();
+}
+function dpMoverMove(p) { const q = DP.frames[DP.fi].st[DP.sel]; if (!q) return; q.x = clampN(p[0] - DP.drag.dx, 0, 1200); q.y = clampN(p[1] - DP.drag.dy, 0, 760); dpRender(); }
+function dpStUI() {
+  const el = $('#dpstc'); if (el) el.remove(); const f = DP.frames[DP.fi]; if (DP.sel == null || !f.st[DP.sel] || DP.tool !== 'mover') return;
+  const d = document.createElement('div'); d.id = 'dpstc'; d.className = 'dpstc'; d.innerHTML = `<b>${STAMPS[f.st[DP.sel].i]}</b><button data-a="m">➖</button><button data-a="p">➕</button><button data-a="l">↺</button><button data-a="r">↻</button><button data-a="u">⬆️</button><button data-a="d">⬇️</button><button data-a="x">🗑️</button>`;
+  $('#dply').appendChild(d);
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { const q = f.st[DP.sel]; if (!q) return; dpPushSt(); const a = b.dataset.a;
+    if (a === 'm') q.sz = Math.max(30, q.sz * .85); if (a === 'p') q.sz = Math.min(700, q.sz * 1.18); if (a === 'l') q.r = (q.r || 0) - .3; if (a === 'r') q.r = (q.r || 0) + .3;
+    if (a === 'u' && DP.sel < f.st.length - 1) { [f.st[DP.sel], f.st[DP.sel + 1]] = [f.st[DP.sel + 1], f.st[DP.sel]]; DP.sel++; } if (a === 'd' && DP.sel > 0) { [f.st[DP.sel], f.st[DP.sel - 1]] = [f.st[DP.sel - 1], f.st[DP.sel]]; DP.sel--; }
+    if (a === 'x') { f.st.splice(DP.sel, 1); DP.sel = null; } sfx.tap(); dpStUI(); dpRender(); dpThumb(); });
+}
+/* paneles: capas y línea de tiempo */
+function dpUI() {
+  const f = DP.frames[DP.fi], pl = $('#dply'); if (!pl) return;
+  pl.innerHTML = `<b>Capas ${f.layers.length}/${DP_MAXL}</b>` + f.layers.map((l, i) => `<div class="dpl${i === DP.li ? ' on' : ''}"><button data-lv="${i}" class="${l.vis ? '' : 'off'}">${l.vis ? '👁️' : '🚫'}</button><button data-ls="${i}">Capa ${i + 1}</button></div>`).reverse().join('')
+    + `<button class="dplb" id="dpla">＋ Capa</button>${f.layers.length > 1 ? '<button class="dplb" id="dpld">🗑️ Capa</button>' : ''}`;
+  pl.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { DP.li = +b.dataset.ls; dpActivate(); dpUI(); sfx.tap(); });
+  pl.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const l = f.layers[+b.dataset.lv]; l.vis = !l.vis; dpUI(); dpRender(); dpThumb(); });
+  $('#dpla').onclick = () => { if (f.layers.length >= DP_MAXL) { toast('Máximo 5 capas'); return; } if (dpCountC() >= DP_MAXC) { toast('Demasiadas capas en total: borra alguna'); return; } f.layers.push({ cv: dpMkCanvas(), vis: true }); DP.li = f.layers.length - 1; dpActivate(); dpUI(); sfx.ok(); };
+  const dl = $('#dpld'); if (dl) dl.onclick = () => { if (f.layers.length < 2) return; f.layers.splice(DP.li, 1); DP.li = Math.max(0, DP.li - 1); dpActivate(); dpUI(); dpRender(); dpThumb(); sfx.tap(); };
+  dpStUI();
+  const tl = $('#dptl'); tl.innerHTML = `<div class="dptb"><button id="dpf1">➕ Limpio</button><button id="dpf2">⧉ Copia del anterior</button><button id="dpf3" class="${DP.copyPick ? 'on' : ''}">📋 Copiar otro cuadro</button><button id="dpf4">🗑️ Borrar cuadro</button><button id="dpf5">${DP.play ? '⏹ Parar' : '▶ Reproducir'}</button><label>⏩ <select id="dpfps"><option value="4">4</option><option value="8" selected>8</option><option value="12">12</option></select> /s</label></div>
+    <div class="dpstrip">${DP.frames.map((q, i) => `<div class="dpfr${i === DP.fi ? ' on' : ''}" data-fi="${i}"><canvas class="dpth" width="108" height="68"></canvas><small>${i + 1}</small></div>`).join('')}</div>`;
+  DP.frames.forEach((q, i) => dpThumb(i));
+  const ins = (nf) => { if (DP.frames.length >= DP_MAXF) { toast('Máximo 12 cuadros'); return; } if (dpCountC() + nf.layers.length > DP_MAXC) { toast('Demasiadas capas en total'); return; } dpStop(); DP.frames.splice(DP.fi + 1, 0, nf); DP.fi++; DP.sel = null; dpActivate(); dpUI(); dpRender(); sfx.ok(); };
+  $('#dpf1').onclick = () => ins(dpNewFrame(1));
+  $('#dpf2').onclick = () => ins(dpCopyFrame(DP.frames[DP.fi]));
+  $('#dpf3').onclick = () => { DP.copyPick = !DP.copyPick; dpUI(); if (DP.copyPick) toast('📋 Toca el cuadro que quieres copiar'); };
+  $('#dpf4').onclick = () => { if (DP.frames.length < 2) { toast('Debe quedar al menos un cuadro'); return; } dpStop(); DP.frames.splice(DP.fi, 1); DP.fi = Math.max(0, DP.fi - 1); DP.sel = null; dpActivate(); dpUI(); dpRender(); sfx.tap(); };
+  $('#dpf5').onclick = () => { if (DP.play) { dpStop(); return; } if (DP.frames.length < 2) { toast('Haz más de un cuadro para ver la animación'); return; } DP.play = { i: DP.fi, base: DP.fi }; const fps = +$('#dpfps').value; DP.play.iv = setInterval(() => { DP.play.i = (DP.play.i + 1) % DP.frames.length; dpComposite(DP.dx, DP.frames[DP.play.i], false); document.querySelectorAll('.dpfr').forEach((e, k) => e.classList.toggle('on', k === DP.play.i)); }, 1000 / fps); $('#dpf5').textContent = '⏹ Parar'; };
+  tl.querySelectorAll('.dpfr').forEach(e => e.onclick = () => { const i = +e.dataset.fi; dpStop();
+    if (DP.copyPick) { DP.copyPick = false; if (DP.frames.length >= DP_MAXF) { toast('Máximo 12 cuadros'); dpUI(); return; } const nf = dpCopyFrame(DP.frames[i]); if (dpCountC() + nf.layers.length > DP_MAXC) { toast('Demasiadas capas en total'); dpUI(); return; } DP.frames.splice(DP.fi + 1, 0, nf); DP.fi++; DP.sel = null; dpActivate(); dpUI(); dpRender(); sfx.ok(); return; }
+    DP.fi = i; DP.sel = null; dpActivate(); dpUI(); dpRender(); sfx.tap(); });
+}
+function dpStop() { if (!DP.play) return; clearInterval(DP.play.iv); DP.fi = DP.play.base; DP.play = null; dpUI(); dpRender(); }
+/* relleno: mira todas las capas visibles y pinta en la capa activa */
 function dpFill(sx, sy) {
-  const c = DP.c, x = DP.x, W = c.width, H = c.height, im = x.getImageData(0, 0, W, H), d = im.data, i0 = (sy * W + sx) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+  const W = 1200, H = 760, f = DP.frames[DP.fi], tmp = dpMkCanvas(), tx = tmp.getContext('2d'); tx.fillStyle = '#fff'; tx.fillRect(0, 0, W, H); f.layers.forEach(l => { if (l.vis) tx.drawImage(l.cv, 0, 0); });
+  const im = tx.getImageData(0, 0, W, H), d = im.data, i0 = (sy * W + sx) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
   const t = document.createElement('canvas').getContext('2d'); t.fillStyle = DP.col; t.fillRect(0, 0, 1, 1); const [fr, fg, fb] = t.getImageData(0, 0, 1, 1).data;
   if (fr === tr && fg === tg && fb === tb) return;
-  const same = (i) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) < 60;
-  const st = [[sx, sy]];
-  while (st.length) { let [px, py] = st.pop(); let i = (py * W + px) * 4; while (px >= 0 && same(i)) { px--; i -= 4; } px++; i += 4; let up = false, dn = false;
-    while (px < W && same(i)) { d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
-      if (py > 0) { const j = i - W * 4; if (same(j)) { if (!up) { st.push([px, py - 1]); up = true; } } else up = false; }
-      if (py < H - 1) { const j = i + W * 4; if (same(j)) { if (!dn) { st.push([px, py + 1]); dn = true; } } else dn = false; }
+  const same = (i) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) < 60, mask = new Uint8Array(W * H), st = [[sx, sy]];
+  while (st.length) { let [px, py] = st.pop(); let i = (py * W + px) * 4; while (px >= 0 && same(i) && !mask[py * W + px]) { px--; i -= 4; } px++; i += 4; let up = false, dn = false;
+    while (px < W && same(i) && !mask[py * W + px]) { mask[py * W + px] = 1;
+      if (py > 0) { const j = i - W * 4; if (same(j) && !mask[(py - 1) * W + px]) { if (!up) { st.push([px, py - 1]); up = true; } } else up = false; }
+      if (py < H - 1) { const j = i + W * 4; if (same(j) && !mask[(py + 1) * W + px]) { if (!dn) { st.push([px, py + 1]); dn = true; } } else dn = false; }
       px++; i += 4; } }
-  x.putImageData(im, 0, 0); snd('splat', .3, 1.4);
+  const lx = DP.x, li = lx.getImageData(0, 0, W, H), ld = li.data, m2 = new Uint8Array(mask);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (mask[k]) { m2[k - 1] = m2[k + 1] = m2[k - W] = m2[k + W] = 1; } }
+  for (let k = 0; k < W * H; k++) if (m2[k]) { const o = k * 4; ld[o] = fr; ld[o + 1] = fg; ld[o + 2] = fb; ld[o + 3] = 255; }
+  lx.putImageData(li, 0, 0); snd('splat', .3, 1.4);
+}
+/* guardar con nombre y galería */
+function dpSaveAsk() {
+  dpStop(); const a = $('#digi'); const w = document.createElement('div'); w.className = 'dpgal';
+  w.innerHTML = `<div class="dpgw dpname"><b>💾 ¿Cómo se llama tu dibujo?</b><input id="dpnm" maxlength="30" placeholder="Escribe un nombre" value="${DP.name || ''}"><p>${DP.frames.length} cuadro${DP.frames.length > 1 ? 's' : ''}</p><div class="wbtns"><button class="btn ghost" id="dpnc">Cancelar</button><button class="btn" id="dpno">Guardar</button></div></div>`;
+  a.appendChild(w); const inp = $('#dpnm', w); setTimeout(() => inp.focus(), 50);
+  $('#dpnc', w).onclick = () => w.remove();
+  $('#dpno', w).onclick = () => { const nm = inp.value.trim(); if (!nm) { toast('Ponle un nombre a tu dibujo'); inp.focus(); return; } DP.name = nm; if (dpSave(nm)) { w.remove(); DP.dirty = false; } };
+  inp.onkeydown = (e) => { if (e.key === 'Enter') $('#dpno', w).click(); };
+}
+function dpSave(nm) {
+  const out = dpMkCanvas(); out.width = 720; out.height = 456; const frames = DP.frames.map((f, i) => { const t = DP._tmp || (DP._tmp = dpMkCanvas()); dpComposite(t.getContext('2d'), f, false); out.getContext('2d').drawImage(t, 0, 0, 720, 456); return out.toDataURL('image/jpeg', .7); });
+  let g = []; try { g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); } catch (e) { }
+  g = g.map(q => typeof q === 'string' ? { n: 'Dibujo', f: [q] } : q); g.unshift({ n: nm, f: frames, fps: +(($('#dpfps') || {}).value || 8), t: Date.now() }); g = g.slice(0, 12);
+  for (let tries = 0; tries < 12; tries++) { try { localStorage.setItem('apensar_gal', JSON.stringify(g)); toast(`💾 «${nm}» guardado en la galería`); snd('magic', .5); return true; } catch (e) { if (g.length < 2) break; g.pop(); } }
+  toast('No hay espacio: borra dibujos viejos de la galería'); return false;
 }
 function dpGallery() {
-  let g = []; try { g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); } catch (e) { }
-  const w = document.createElement('div'); w.className = 'dpgal'; w.innerHTML = `<div class="dpgw"><b>🖼️ Galería</b><div class="dpgg">${g.map((s, i) => `<div class="dpgi"><img src="${s}"><div><button data-o="${i}">Abrir</button><button data-d="${i}">🗑️</button></div></div>`).join('') || '<p>Todavía no has guardado dibujos.</p>'}</div><button class="btn" id="dpgc">Cerrar</button></div>`;
+  dpStop(); let g = []; try { g = JSON.parse(localStorage.getItem('apensar_gal') || '[]'); } catch (e) { } g = g.map(q => typeof q === 'string' ? { n: 'Dibujo', f: [q] } : q);
+  const w = document.createElement('div'); w.className = 'dpgal'; w.innerHTML = `<div class="dpgw"><b>🖼️ Galería</b><div class="dpgg">${g.map((q, i) => `<div class="dpgi"><img src="${q.f[0]}"><div class="dpgn">${(q.n || 'Dibujo').replace(/</g, '&lt;')}${q.f.length > 1 ? ` · ${q.f.length} cuadros` : ''}</div><div><button data-o="${i}">Abrir</button><button data-d="${i}">🗑️</button></div></div>`).join('') || '<p>Todavía no has guardado dibujos.</p>'}</div><button class="btn" id="dpgc">Cerrar</button></div>`;
   $('#digi').appendChild(w); $('#dpgc', w).onclick = () => w.remove();
-  w.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const im = new Image(); im.onload = () => { dpPush(); DP.x.drawImage(im, 0, 0, DP.c.width, DP.c.height); w.remove(); }; im.src = g[+b.dataset.o]; });
+  w.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    if (DP.dirty && !b.classList.contains('ask')) { b.classList.add('ask'); b.textContent = '¿Seguro?'; toast('Se reemplaza lo que estás dibujando'); return; }
+    const q = g[+b.dataset.o]; Promise.all(q.f.map(src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = src; }))).then(ims => {
+      DP.frames = ims.map(im => { const fr = dpNewFrame(1); const cx = fr.layers[0].cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1200, 760); cx.drawImage(im, 0, 0, 1200, 760); return fr; });
+      DP.fi = 0; DP.li = 0; DP.undo = []; DP.redo = []; DP.sel = null; DP.name = q.n; DP.dirty = false; dpActivate(); dpUI(); dpRender(); w.remove(); toast('🖼️ Abierto: ' + q.n); });
+  });
   w.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { g.splice(+b.dataset.d, 1); localStorage.setItem('apensar_gal', JSON.stringify(g)); w.remove(); dpGallery(); });
 }
+window.__dp = () => DP;
 
 /* ===== Mi computador: pantalla + mouse para navegar ===== */
 const PC = { on: false };
