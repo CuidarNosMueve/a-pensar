@@ -1260,6 +1260,11 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 @keyframes wcb{0%,100%{margin-top:0}50%{margin-top:-9px}}
 @keyframes wcf{0%,100%{margin-top:0}50%{margin-top:-16px}}
 @keyframes wcg{to{transform:scale(1.9);opacity:0;margin-top:-50px}}
+.dsync{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:150px;margin:6px auto 2px}
+.dsb{min-width:34px;padding:5px 6px;border-radius:9px;border:2px solid #2b1d16;background:#efe6d2;font-weight:900;font-size:13px;color:#2b1d16;line-height:1}
+.dsb.on{background:#f3d23c;box-shadow:0 0 0 2px #2b4a63 inset}
+.vsl:disabled{opacity:.35}
+.syncw{max-width:210px}
 
 </style>
 </head>
@@ -7320,6 +7325,13 @@ const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14
 const DRUM_PRICE = 15, DRUM_MIN = 5;
 const DR = { on: false, step: 0, timer: null, b: null };
 const DRUM_MAXP = 4;
+const DLY_DIV = [['2', '𝅗𝅥'], ['4d', '♩.'], ['4', '♩'], ['4t', '♩³'], ['8d', '♪.'], ['8', '♪'], ['8t', '♪³'], ['16', '♬'], ['free', 'Libre']];
+const DLY_MULT = { '2': 2, '4d': 1.5, '4': 1, '4t': 2 / 3, '8d': .75, '8': .5, '8t': 1 / 3, '16': .25 };
+function dlyTime(p, b) {
+  const m = p.dsync == null ? '4d' : p.dsync;
+  if (m === 'free') return Math.max(.04, Math.min(2.6, p.dt == null ? .3 : p.dt));
+  return Math.max(.04, Math.min(2.6, (60 / ((b && b.bpm) || 100)) * (DLY_MULT[m] || 1.5)));
+}
 const DRUM_BASE = {
   kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
   snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
@@ -7359,11 +7371,13 @@ function drumOpen(b, el) {
       <div class="dch mst"><b>Todo</b>
         <div class="dsl"><label>Graves<input class="vsl" type="range" id="dhp" min="0" max="1" step="0.01" value="${pat.hp == null ? 0 : pat.hp}"></label>
         <label>Agudos<input class="vsl" type="range" id="dlp" min="0" max="1" step="0.01" value="${pat.lp == null ? 1 : pat.lp}"></label>
-        <label>Eco vel.<input class="vsl" type="range" id="ddt" min="0.06" max="0.8" step="0.01" value="${pat.dt == null ? .3 : pat.dt}"></label></div>
+        <label>Resonancia<input class="vsl" type="range" id="dq" min="0" max="1" step="0.01" value="${pat.q == null ? 0 : pat.q}"></label>
+        <label>Eco vel.<input class="vsl" type="range" id="ddt" min="0.06" max="1.6" step="0.01" value="${pat.dt == null ? .3 : pat.dt}" ${(pat.dsync || '4d') !== 'free' ? 'disabled' : ''}></label></div>
+        <div class="dsync">${DLY_DIV.map(([id, lb]) => `<button class="dsb ${(pat.dsync || '4d') === id ? 'on' : ''}" data-ds="${id}">${lb}</button>`).join('')}</div>
         <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
     </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez</p>`;
-  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) drumHit(k, i, b, ac().currentTime); };
+  const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) { try { drumHit(k, i, b, ac().currentTime); } catch (er) { } } };
   const grid = $('#dgrid', el);
   if (grid) {
     grid.addEventListener('pointerdown', (e) => {
@@ -7391,6 +7405,13 @@ function drumOpen(b, el) {
   el.querySelectorAll('[data-rev]').forEach(t => t.onclick = () => { const k = t.dataset.rev; pat.rev[k] = ((pat.rev[k] || 0) >= .66) ? 0 : ((pat.rev[k] || 0) + .34); save(); sfx.tap(); drumMixApply(b); drumOpen(b, el); });
   el.querySelectorAll('.vsl[data-fx]').forEach(sl => sl.oninput = () => { const fx = sl.dataset.fx, k = sl.dataset.k; pat[fx] = pat[fx] || {}; pat[fx][k] = +sl.value; save(); drumMixApply(b); });
   { const dt = $('#ddt', el); if (dt) dt.oninput = () => { pat.dt = +dt.value; save(); drumMixApply(b); }; }
+  { const q = $('#dq', el); if (q) q.oninput = () => { pat.q = +q.value; save(); drumMixApply(b); }; }
+  el.querySelectorAll('[data-ds]').forEach(t => t.onclick = () => {
+    pat.dsync = t.dataset.ds; save(); sfx.tap(); drumMixApply(b);
+    el.querySelectorAll('[data-ds]').forEach(o => o.classList.toggle('on', o.dataset.ds === pat.dsync));
+    const dt = $('#ddt', el); if (dt) dt.disabled = pat.dsync !== 'free';
+    toast(pat.dsync === 'free' ? 'Eco: velocidad libre' : 'Eco: al ritmo de la música');
+  });
   { const a = $('#dall', el); if (a) a.onclick = () => { pat.solo = {}; pat.mute = {}; save(); sfx.ok(); drumMixApply(b); drumOpen(b, el); }; }
   { const h = $('#dhp', el), l = $('#dlp', el);
     if (h) h.oninput = () => { pat.hp = +h.value; save(); drumMixApply(b); };
@@ -7457,7 +7478,7 @@ function synthChain(A) {
   const out = A.createGain(); out.gain.value = .9;
   const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 20;
   const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 12000;
-  const dly = A.createDelay(1.5); dly.delayTime.value = .28;
+  const dly = A.createDelay(3); dly.delayTime.value = .28;
   const fb = A.createGain(); fb.gain.value = .35;
   const wet = A.createGain(); wet.gain.value = .22;
   const dry = A.createGain(); dry.gain.value = .9;
@@ -7497,9 +7518,11 @@ function openSynth(b) {
       <div class="synctl">
         <label>Graves<input class="vsl" type="range" id="syhp" min="0" max="1" step="0.01" value="${Y.hp}"></label>
         <label>Agudos<input class="vsl" type="range" id="sylp" min="0" max="1" step="0.01" value="${Y.lp}"></label>
-        <label>Eco vel.<input class="vsl" type="range" id="sydt" min="0.05" max="0.9" step="0.01" value="${Y.dt}"></label>
+        <label>Resonancia<input class="vsl" type="range" id="syq" min="0" max="1" step="0.01" value="${Y.q == null ? 0 : Y.q}"></label>
+        <label>Eco vel.<input class="vsl" type="range" id="sydt" min="0.05" max="1.6" step="0.01" value="${Y.dt}" ${(Y.ds || '4d') !== 'free' ? 'disabled' : ''}></label>
         <label>Eco<input class="vsl" type="range" id="sydw" min="0" max="0.8" step="0.01" value="${Y.dw}"></label>
         <label>Reverb<input class="vsl" type="range" id="syrv" min="0" max="0.6" step="0.01" value="${Y.rv}"></label>
+        <div class="dsync syncw">${DLY_DIV.map(([id, lb]) => `<button class="dsb ${(Y.ds || '4d') === id ? 'on' : ''}" data-sds="${id}">${lb}</button>`).join('')}</div>
         <label class="selw">Sonido<select id="syw"><option value="triangle">Suave</option><option value="square">Cuadrado</option><option value="sawtooth">Fuerte</option><option value="sine">Flauta</option></select></label>
       </div>
     </div></div>`, 'center');
@@ -7509,14 +7532,22 @@ function openSynth(b) {
     const A2 = ac(); if (!A2) return; const C = synthChain(A2), t = A2.currentTime;
     C.lp.frequency.setTargetAtTime(200 * Math.pow(70, Y.lp), t, .03);
     C.hp.frequency.setTargetAtTime(20 * Math.pow(60, Y.hp), t, .03);
-    C.dly.delayTime.setTargetAtTime(Y.dt, t, .05);
+    const dm = Y.ds == null ? '4d' : Y.ds;
+    const dsec = dm === 'free' ? Math.max(.04, Math.min(2.6, Y.dt)) : Math.max(.04, Math.min(2.6, (60 / ((b && b.bpm) || 100)) * (DLY_MULT[dm] || 1.5)));
+    C.dly.delayTime.setTargetAtTime(dsec, t, .08);
+    { const q = .7 + (Y.q == null ? 0 : Y.q) * 11; C.lp.Q.setTargetAtTime(q, t, .05); C.hp.Q.setTargetAtTime(q, t, .05); }
     C.wet.gain.setTargetAtTime(Y.dw, t, .05);
     C.rev.gain.setTargetAtTime(Y.rv, t, .05);
     SY.w = Y.w;
   };
   apply();
   const bind = (id, key) => { const e = $('#' + id, m); if (e) e.oninput = () => { Y[key] = +e.value; save(); apply(); }; };
-  bind('syhp', 'hp'); bind('sylp', 'lp'); bind('sydt', 'dt'); bind('sydw', 'dw'); bind('syrv', 'rv');
+  bind('syhp', 'hp'); bind('sylp', 'lp'); bind('sydt', 'dt'); bind('sydw', 'dw'); bind('syrv', 'rv'); bind('syq', 'q');
+  m.querySelectorAll('[data-sds]').forEach(t2 => t2.onclick = () => {
+    Y.ds = t2.dataset.sds; save(); sfx.tap(); apply();
+    m.querySelectorAll('[data-sds]').forEach(o => o.classList.toggle('on', o.dataset.sds === Y.ds));
+    const dt = $('#sydt', m); if (dt) dt.disabled = Y.ds !== 'free';
+  });
   { const w = $('#syw', m); if (w) { w.value = Y.w; w.onchange = () => { Y.w = w.value; save(); apply(); }; } }
   const kb = $('#kbd2', m);
   const hit = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); const k = t && t.closest && t.closest('[data-n]'); if (!k) return; if (k.dataset.on) return; k.dataset.on = 1; k.classList.add('down'); synthNote(+k.dataset.n); setTimeout(() => { k.dataset.on = ''; k.classList.remove('down'); }, 180); };
@@ -7542,7 +7573,7 @@ function drumBus(A) {
   const conv = A.createConvolver(); conv.buffer = makeIR(A, 1.2);
   const rout = A.createGain(); rout.gain.value = .9; conv.connect(rout); rout.connect(master);
   DAU.master = master; DAU.hp = hp; DAU.lp = lp; DAU.conv = conv;
-  const dly = A.createDelay(1.2); dly.delayTime.value = .3;
+  const dly = A.createDelay(3); dly.delayTime.value = .3;
   const fb = A.createGain(); fb.gain.value = .32; dly.connect(fb); fb.connect(dly);
   const dout = A.createGain(); dout.gain.value = .9; dly.connect(dout); dout.connect(master);
   DAU.dly = dly; DAU.fb = fb; DAU.flt = {}; DAU.dsend = {};
@@ -7571,7 +7602,8 @@ function drumMixApply(b) {
     D.flt[k].frequency.setTargetAtTime(220 * Math.pow(80, fv), A.currentTime, .05);
     D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * .6, A.currentTime, .05);
   }
-  if (D.dly) D.dly.delayTime.setTargetAtTime(p.dt == null ? .3 : p.dt, A.currentTime, .05);
+  if (D.dly) D.dly.delayTime.setTargetAtTime(dlyTime(p, b), A.currentTime, .08);
+  { const q = .7 + (p.q == null ? 0 : p.q) * 11; D.lp.Q.setTargetAtTime(q, A.currentTime, .05); D.hp.Q.setTargetAtTime(q, A.currentTime, .05); for (const [, k2] of DRUM_ROWS) if (D.flt[k2]) D.flt[k2].Q.setTargetAtTime(.7 + (p.q == null ? 0 : p.q) * 8, A.currentTime, .05); }
   const lp = p.lp == null ? 1 : p.lp, hp = p.hp == null ? 0 : p.hp;
   D.lp.frequency.setTargetAtTime(200 * Math.pow(90, lp), A.currentTime, .05);
   D.hp.frequency.setTargetAtTime(20 * Math.pow(60, hp), A.currentTime, .05);
@@ -7582,7 +7614,7 @@ function drumHit(k, i, b, t) {
   const f = (n) => 440 * Math.pow(2, (n - 69) / 12);
   if (k === 'kick') { const o = A.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); o.start(t); o.stop(t + .32); }
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
-  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; o.frequency.value = f(b.root + (k === 'bass' ? BASS_STEPS[i] - 12 : SYN_STEPS[i])); fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
+  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; const st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0; const nn = b.root + pgt + (k === 'bass' ? BASS_STEPS[st] - 12 : SYN_STEPS[st]); o.frequency.value = isFinite(f(nn)) ? f(nn) : 220; fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
 }
 function drumNow(i, b) {
   const pg = Math.floor(i / 16);
@@ -7620,7 +7652,7 @@ function drumStart(b) {
     let guard = 0;
     while (DR.next < A.currentTime + .12 && guard++ < 8) {
       const i = DR.step % LEN;
-      for (const [, k] of DRUM_ROWS) if (pat[k][i]) drumHit(k, i, b, DR.next);
+      for (const [, k] of DRUM_ROWS) if (pat[k][i]) { try { drumHit(k, i, b, DR.next); } catch (er) { } }
       const ii = i, when = Math.max(0, (DR.next - A.currentTime) * 1000);
       setTimeout(() => { drumNow(ii, b); }, when);
       DR.next += dt; DR.step++;
