@@ -790,8 +790,8 @@ body.arena #pwbar{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px)}
 body.painting #pwbar,body.mg #pwbar{display:none}
 #player.invis{opacity:.3!important}
 #player.flying .pupsvg{filter:none}
-#player.flying::before{content:"";position:absolute;left:-75px;top:-175px;width:150px;height:70px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'><path d='M50 30 C30 6 10 10 6 20 C18 22 20 28 12 34 C26 34 30 42 22 48 C40 46 48 38 50 30Z' fill='%23fbf8f1' stroke='%232b1d16' stroke-width='3'/><path d='M50 30 C70 6 90 10 94 20 C82 22 80 28 88 34 C74 34 70 42 78 48 C60 46 52 38 50 30Z' fill='%23fbf8f1' stroke='%232b1d16' stroke-width='3'/></svg>") center/contain no-repeat;animation:flapW .3s ease-in-out infinite alternate}
-@keyframes flapW{to{transform:scaleY(.7)}}
+#player.flying::before{content:"";position:absolute;left:-52px;top:-158px;width:70px;height:150px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 136'><g stroke='%232b1d16' stroke-width='4' stroke-linejoin='round'><rect x='6' y='6' width='20' height='60' rx='10' fill='%238a90a0'/><rect x='34' y='6' width='20' height='60' rx='10' fill='%238a90a0'/><rect x='10' y='18' width='12' height='9' fill='%23e5483a' stroke='none'/><rect x='38' y='18' width='12' height='9' fill='%23e5483a' stroke='none'/><rect x='22' y='24' width='16' height='26' rx='5' fill='%236b6f80'/><path d='M10 66 h12 l-2 10 h-8Z' fill='%234a4f5e'/><path d='M38 66 h12 l-2 10 h-8Z' fill='%234a4f5e'/></g><g><path d='M16 76 q10 22 0 44 q-10 -22 0 -44Z' fill='%23f2862e'/><path d='M44 76 q10 22 0 44 q-10 -22 0 -44Z' fill='%23f2862e'/><path d='M16 80 q6 16 0 32 q-6 -16 0 -32Z' fill='%23f2c14e'/><path d='M44 80 q6 16 0 32 q-6 -16 0 -32Z' fill='%23f2c14e'/></g></svg>") center/contain no-repeat;animation:jetF .1s steps(2) infinite alternate;transform-origin:50% 30%;z-index:-1}
+@keyframes jetF{to{transform:scaleY(1.1) translateY(2px)}}
 .hic .pupsvg{animation:hicA .3s}@keyframes hicA{40%{transform:translateY(-14px)}}
 .slip .pupsvg{animation:slipA .7s}@keyframes slipA{30%{transform:rotate(-25deg)}60%{transform:rotate(18deg)}}
 .fireb{animation:fireA .12s infinite alternate}@keyframes fireA{to{transform:scale(1.15,.9)}}
@@ -944,6 +944,17 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 #aphp i{width:17px;height:17px;border-radius:50%;border:3px solid #fff3c4;background:transparent;transition:background .2s,transform .2s}
 #aphp i.on{background:#f2c14e;transform:scale(1.2)}
 .aksign{z-index:11;pointer-events:none}.aksign svg{position:absolute;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.abelt{z-index:9;pointer-events:none}.abelt svg{position:absolute;filter:drop-shadow(0 4px 0 rgba(0,0,0,.28))}
+.shard{width:30px;height:20px;background:#bfe3f2;border:2px solid #2b1d16;clip-path:polygon(0 0,100% 20%,60% 100%);animation:shardA 1.7s cubic-bezier(.2,.5,.5,1) var(--d,0s) forwards;opacity:.95}
+@keyframes shardA{0%{transform:translate(0,0) rotate(0) scale(var(--sc,1))}to{transform:translate(var(--dx),760px) rotate(var(--r)) scale(var(--sc,1));opacity:0}}
+.gflash{width:0;height:0}
+.gflash::after{content:"";position:absolute;left:-220px;top:-220px;width:440px;height:440px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.95),rgba(190,230,250,.5) 40%,rgba(190,230,250,0) 70%);animation:gFl .5s ease-out forwards}
+@keyframes gFl{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
+.gcrack{width:0;height:0;animation:gCr .9s ease-out forwards}
+@keyframes gCr{0%{transform-origin:center;opacity:0}15%{opacity:1}100%{opacity:0}}
+.gcrack svg{position:absolute}
+.gdust{width:9px;height:9px;border-radius:50%;background:#dff2fb;border:2px solid #9fd4ea;animation:gDu 1.4s ease-out forwards}
+@keyframes gDu{to{transform:translate(var(--dx),420px) scale(.2);opacity:0}}
 
 </style>
 </head>
@@ -4849,7 +4860,7 @@ const BINFO = {
   seq: { name: 'Tic-Tac, el Reloj Ordenado', hint: 'Ataca con ritmo: tic, tic, ¡TAC! Salta los engranajes. Cuando se marea, ¡salta encima!', lesson: 'Los malos tienen un ritmo: espera a que se cansen y ataca.', hp: 3 },
   clas: { name: 'La Cajonera Gruñona', hint: 'Mira el color de su bombillo y dispárale al cajón de ese color. Para los cajones altos, salta y dispara.', lesson: 'Apunta al punto débil del color correcto.', hp: 3 },
   ana: { name: 'Espejón', hint: 'Te copia al revés. Pisa el botón y lleva a Espejón debajo del pisapapeles. ¡Piensa al revés!', lesson: 'Si te copia al revés, piensa al revés.', hp: 3 },
-  odd: { name: 'El Rey Intruso', hint: 'Cada rey levanta un cartel con una figura. Tres figuras se parecen y una no va: salta o dispárale a ESE rey.', lesson: 'Busca el que no va con los demás.', hp: 3 },
+  odd: { name: 'El Rey Intruso', hint: 'Por su banda pasan figuras. Casi todas se parecen, pero a veces pasa una que NO va: rómpela saltando encima o disparándole. Si rompes una que sí va, el Rey se ríe.', lesson: 'Busca el que no va con los demás.', hp: 3 },
   maze: { name: 'Topo Laberíntico', hint: 'Sale por los huecos. Mira dónde tiembla la tierra y salta encima cuando asome.', lesson: 'Espera el momento justo.', hp: 4 },
   diff: { name: 'Camaleón Gigante', hint: 'Es casi invisible. Dispárale para pintarlo y, cuando se vea, salta encima. ¡Cuidado con la lengua!', lesson: 'Primero descúbrelo, luego atácalo.', hp: 3 },
   tan: { name: 'Golem de Piezas', hint: 'Lo cubren cuatro piezas. Dispárale a cada pieza y, cuando quede solo el corazón, salta encima.', lesson: 'Quita el escudo pieza por pieza.', hp: 2 },
@@ -5190,8 +5201,8 @@ function kingsFrame(A, dt) {
     K.sgn.style.opacity = K.op;
   }
 }
-BOSS_SETUP.odd = (A) => { A.B = { x: -999, y: 0 }; kingsSetup(A, 'odd'); };
-BOSS_FRAME.odd = (A, dt) => kingsFrame(A, dt);
+BOSS_SETUP.odd = (A) => beltSetup(A, 'odd');
+BOSS_FRAME.odd = (A, dt) => beltFrame(A, dt);
 
 /* 5. Topo: el momento justo */
 BOSS_SETUP.maze = (A) => {
@@ -5315,15 +5326,15 @@ BOSS_SETUP.ded = (A) => { A.B = {}; gravSetup(A, A.B); };
 BOSS_FRAME.ded = (A, dt) => gravFrame(A, A.B, dt);
 
 /* 10. El Gran Garabato: usa todo lo aprendido */
-const FINAL_PH = [['ritmo', 'Tic-Tac: espera su ritmo'], ['colores', 'la Cajonera: dispara al color de la luz'], ['copias', 'Rey Intruso: ¿cuál figura no va?'], ['gravedad', 'el Detective: cambia la gravedad']];
+const FINAL_PH = [['ritmo', 'Tic-Tac: espera su ritmo'], ['colores', 'la Cajonera: dispara al color de la luz'], ['copias', 'Rey Intruso: rompe la figura que no va'], ['gravedad', 'el Detective: cambia la gravedad']];
 function finalPhase(A, n) {
   if (n > 3) n = 3;
   const k = A.k, E = A.extra; A.ph = n; A.phHits = 0; A.phNeed = 3;
   $('#arena .aents').querySelectorAll('.aent:not(.aplat)').forEach(e => { if (!e.classList.contains('aboss') || true) e.remove(); });
-  A.plats = []; A.pads = []; A.ceil = false; A.B = { art: 'final', sc: 1, x: A.W * .7, y: A.FY, t: 0 }; E.kings = null;
+  A.plats = []; A.pads = []; A.ceil = false; A.B = { art: 'final', sc: 1, x: A.W * .7, y: A.FY, t: 0 }; E.kings = null; E.belt = null;
   if (n === 0) ritmoSetup(A, A.B);
   if (n === 1) Object.assign(A.B, { tgt: Math.floor(Math.random() * 3), cd: 2.5, dir: -1, spotsOn: true });
-  if (n === 2) { A.B.x = -999; kingsSetup(A, 'final'); }
+  if (n === 2) beltSetup(A, 'final');
   if (n === 3) gravSetup(A, A.B);
   A.B.spd = (A.B.spd || 1) + .2 * A.lvl;
   A.hintUntil = P.t + 10; layoutArena(); phPips(); aSay(`Fase ${n + 1} de 4 · ${FINAL_PH[n][1]}`, 3);
@@ -5341,7 +5352,7 @@ BOSS_FRAME.final = (A, dt) => {
     const K = A.BK; if (!B.spEl) B.spEl = [0, 1, 2].map(i => aEnt('aspot', '')); B.spEl.forEach((e, i) => { const y = B.y + (-70 - i * 55) * K * 1.4, x = B.x + (i - 1) * 50 * K * 1.4; e.style.cssText = `left:${x - 22 * A.k}px;top:${y - 22 * A.k}px;width:${44 * A.k}px;height:${44 * A.k}px;background:${COLS3[i]}`; e.classList.toggle('tgt', i === B.tgt); B['sp' + i] = { x: x - 26 * A.k, y: y - 26 * A.k, w: 52 * A.k, h: 52 * A.k }; });
     if (!B.bulb) B.bulb = aEnt('abulb'); B.bulb.style.cssText = `left:${B.x - 24 * A.k}px;top:${B.y - 320 * K}px;width:${48 * A.k}px;height:${48 * A.k}px;background:${COLS3[B.tgt]}`;
   }
-  if (A.ph === 2) kingsFrame(A, dt);
+  if (A.ph === 2) beltFrame(A, dt);
   if (A.ph === 3) gravFrame(A, B, dt);
 };
 BOSS_SHOT.final = (A, s) => { const B = A.B, e = 22 * A.k; if (A.ph === 1) return colorShot(A, B, s, [0, 1, 2].map(i => { const b = B['sp' + i] || { x: -999, y: -999, w: 0, h: 0 }; return { i, box: { x: b.x - e, y: b.y - e, w: b.w + 2 * e, h: b.h + 2 * e } }; }), true); return false; };
@@ -5389,7 +5400,7 @@ function aHints(A) {
     if (wt.st === 'hang') L.push([bp.x + bp.w / 2, bp.y - 50 * k, 'step', 'Pisa el botón']);
     if (wt.st === 'arm' || wt.st === 'hang') { L.push([wt.x, A.FY - 40 * k, 'spot', 'Espejón debe estar aquí']); if (wt.st === 'arm') L.push([A.W - wt.x, A.FY - 40 * k, 'spot', '¡Corre aquí! (al revés)']); }
   }
-  if (kind === 'copias' && E.kings) { const K = E.kings.find(q => q.real && q.alive); if (K && P.t - (E.shufT || 0) > 6) { const [x, y] = top(K, 150, 190); L.push([x, y, 'look', '¡Esta figura no va!']); } else L.push([A.W / 2, Math.max(120, A.FY - 430 * k), 'look', '¿Cuál figura no va con las otras?']); }
+  if (kind === 'copias' && E.belt) { const bad = E.belt.list.filter(q => q.bad && !q.gone); if (bad.length) { const q = bad[0]; L.push([q.x, A.FY - 150 * k, 'jump', '¡Rompe esta: no va!']); } else L.push([A.W / 2, Math.max(120, A.FY - 400 * k), 'look', 'Rompe solo la figura distinta']); }
   if (kind === 'maze') { if (B.st === 'warn') L.push([B.x, A.FY - 40 * k, 'spot', '¡Va a salir aquí!']); else if (B.st === 'up') { const [x, y] = top(B, 150, 150); L.push([x, y, 'jump', '¡Salta encima ya!']); } else L.push([A.W / 2, A.FY - 260 * k, 'look', 'Mira dónde tiembla la tierra']); }
   if (kind === 'diff') { if (B.vis) { const [x, y] = top(B, 200, 150); L.push([x, y, 'jump', '¡Salta encima!']); } else L.push([B.x, B.y - 75 * BK, 'shoot', 'Dispárale para pintarlo']); }
   if (kind === 'tan') { const al = E.pieces.filter(q => q.alive); if (al.length) { const q = al.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a); L.push([q.x, q.y, 'shoot', 'Dispara a las piezas']); } else { const [x, y] = top(B, 130, 150); L.push([x, y, 'jump', '¡Salta encima!']); } }
@@ -5412,13 +5423,13 @@ const HOWTO = {
   seq: [['wait', 'Espera su ritmo'], ['jump', 'Salta los engranajes'], ['jump', 'Mareado: ¡salta encima!']],
   clas: [['look', 'Mira el color de la luz'], ['shoot', 'Dispara al cajón de ese color'], ['up', 'Salta para los altos']],
   ana: [['step', 'Pisa el botón'], ['spot', 'Él va al lado contrario'], ['spot', 'Llévalo bajo el pisapapeles']],
-  odd: [['look', 'Mira las 4 figuras'], ['think', 'Una no va con las otras'], ['jump', 'Salta o dispara a ESE rey']],
+  odd: [['look', 'Pasan figuras parecidas'], ['think', 'Una NO va con las otras'], ['jump', 'Rómpela: salta o dispara']],
   maze: [['look', 'Mira dónde tiembla'], ['spot', 'Ve a ese hueco'], ['jump', 'Salta cuando asome']],
   diff: [['shoot', 'Dispárale para pintarlo'], ['look', 'Ahora se ve'], ['jump', '¡Salta encima!']],
   tan: [['shoot', 'Dispara a cada pieza'], ['shoot', 'Quita las 4'], ['jump', 'Salta al corazón']],
   eq: [['think', 'Lee la pregunta'], ['step', 'Párate en la respuesta'], ['jump', 'Se confunde: ¡salta!']],
   ded: [['wait', 'Espera que pase por encima'], ['step', 'Pisa la flecha'], ['up', '¡Cáele encima!']],
-  final: [['wait', '1 · Ritmo'], ['shoot', '2 · Color de la luz'], ['look', '3 · La figura que no va'], ['up', '4 · Gravedad']],
+  final: [['wait', '1 · Ritmo'], ['shoot', '2 · Color de la luz'], ['think', '3 · Rompe la que no va'], ['up', '4 · Gravedad']],
 };
 function howToHTML(id) { return `<div class="ahow">${(HOWTO[id] || []).map((s, i) => `<div><svg viewBox="0 0 60 60" width="46" height="46">${HICON[s[0]]}</svg><small>${s[1]}</small></div>`).join('<i>→</i>')}</div>`; }
 
@@ -5507,6 +5518,67 @@ function phPips() {
 
 window.__ahit = (B, n) => aHit(B, n);
 
+/* ---------- 4. El Rey Intruso: la banda de figuras ---------- */
+function itemSignHTML(spec, k) {
+  return `<svg viewBox="-14 -14 128 128" width="${104 * k}" height="${104 * k}" style="left:${-52 * k}px;top:${-52 * k}px">
+    <rect x="-12" y="-12" width="124" height="124" rx="22" fill="#fffcf6" stroke="#2b1d16" stroke-width="7"/>
+    ${spec ? drawItem(spec) : ''}</svg>`;
+}
+function beltFamily(A, quiet) {
+  const E = A.extra; let g = null;
+  try { g = genOdd(1 + Math.floor(Math.random() * 8), rng(Math.floor(Math.random() * 999983))); } catch (e) { g = null; }
+  if (g && g.items && g.items.length > 1) E.fam = { good: g.items.filter((_, i) => i !== g.odd), bad: g.items[g.odd] };
+  else E.fam = { good: [{ k: 'star', c: '#f2c14e', s: .8 }], bad: { k: 'circle', c: '#2f7cf6', s: .8 } };
+  if (!quiet) aSay('¡Figuras nuevas! Rompe solo la que no va', 2);
+}
+function beltSetup(A, art) {
+  const k = A.k, E = A.extra;
+  A.plats = [{ x: A.W * .5 - 110 * k, w: 220 * k, y: A.FY - 300 * k }];
+  A.B = { art, sc: art === 'final' ? .8 : 1, x: A.W * .5, y: A.FY - 300 * k, harmless: true, vuln: false, cd: 2.6, t: 0, st: 'idle', face: 1 };
+  E.belt = { list: [], cd: .7, sinceBad: 0 };
+  beltFamily(A, true);
+  aSay('Mira las figuras que pasan: ¡rompe solo la que NO va!', 2.6);
+}
+function beltFrame(A, dt) {
+  const E = A.extra, k = A.k, B = A.B, be = E.belt; if (!be) return;
+  B.t += dt; B.cd -= dt;
+  if (B.st === 'hurt' && B.t > (B.hurtT || 0)) B.st = 'idle';
+  if (B.cd <= 0) { B.cd = 3 / (1 + .15 * (A.lvl || 0)); const d = Math.sign(A.p.x - B.x) || 1; B.look = d; aHz({ kind: 'ink', x: B.x + d * 50 * A.BK, y: B.y - 120 * A.BK, vx: d * 300 * k / .72, vy: -260 * k / .72, g: 1, r: 18 }); snd('sling', .35, 1.2); }
+  be.cd -= dt;
+  if (be.cd <= 0) {
+    be.cd = Math.max(.8, 1.6 - (A.lvl || 0) * .12);
+    const bad = be.sinceBad >= 3 ? true : Math.random() < .38;
+    be.sinceBad = bad ? 0 : be.sinceBad + 1;
+    const dir = Math.random() < .5 ? 1 : -1;
+    const spec = bad ? E.fam.bad : E.fam.good[Math.floor(Math.random() * E.fam.good.length)];
+    const it = { bad, x: dir > 0 ? -70 * k : A.W + 70 * k, vx: dir * (165 + (A.lvl || 0) * 18) * k / .72, spec };
+    it.el = aEnt('abelt'); it.el.innerHTML = itemSignHTML(spec, k);
+    be.list.push(it);
+  }
+  const y = A.FY - 58 * k;
+  for (const it of be.list) {
+    if (it.gone) continue;
+    it.x += it.vx * dt;
+    it.el.style.transform = `translate(${Math.round(it.x)}px, ${Math.round(y + Math.sin(it.x / 70) * 5)}px)`;
+    const box = { x: it.x - 46 * k, y: y - 50 * k, w: 92 * k, h: 100 * k };
+    let hit = aStomp(box);
+    if (!hit) for (const s of A.sh) if (!s.dead && sHit(s, box)) { s.dead = true; hit = true; }
+    if (hit) {
+      it.gone = true; it.el.remove();
+      for (let i = 0; i < 5; i++) { const p = aEnt('abit'); p.style.cssText = `--dx:${(Math.random() - .5) * 220}px;--dy:${-100 - Math.random() * 150}px;--rt:${(Math.random() - .5) * 700}deg;background:${['#e5483a', '#f2c14e', '#fbf8f1', '#2f7cf6'][i % 4]}`; p.style.transform = `translate(${it.x}px, ${y}px)`; setTimeout(() => p.remove(), 900); }
+      if (it.bad) {
+        B.st = 'hurt'; B.hurtT = B.t + .7; B.dirty = true; aSay('¡Esa no iba! ¡Muy bien!', 1.2); snd('pop', .6, 1.4);
+        B.inv = 0; aHit(B); if (A.hp > 0) beltFamily(A);
+      } else { aSay('Esa sí va con las otras… busca la distinta', 1.8); snd('wrong', .45, 1.2); aHz({ kind: 'ink', x: it.x, y: y, vx: (Math.random() - .5) * 200, vy: -420 * k / .72, g: 1, r: 16 }); }
+    } else if (it.x < -160 * k || it.x > A.W + 160 * k) {
+      it.gone = true; it.el.remove();
+      if (it.bad) { aSay('¡Se escapó la figura distinta!', 1.4); snd('click', .4, .6); }
+    }
+  }
+  be.list = be.list.filter(x => !x.gone);
+  B.dirty = true; aBossEl(B);
+}
+
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
 const GLASS = { x: -3540, y: -520, w: 990, h: 24, id: 'glass' };
@@ -5579,7 +5651,7 @@ function finalBroken() {
   S.glassBroken = true; S.final = true; S.tauntDue = true; save(); glassSet(false); gatesRefresh();
   P.x = BOSS_SPOT.x + 160; P.y = GLASS.y - 2; P.vy = 0; P.grav = 1; P.ground = null;
   snd('crack', .9); snd('boom_big', .6, 1.4); shakeHUD();
-  for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.className = 'spr shard'; d.style.transform = `translate(${GLASS.x + Math.random() * GLASS.w}px, ${GLASS.y}px)`; d.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px'); d.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); elWorld.appendChild(d); setTimeout(() => d.remove(), 1600); }
+  glassBurst();
   toast('¡El vidrio se rompió! El Gran Garabato huyó…');
 }
 function glassRepair() {
@@ -5648,6 +5720,40 @@ function openMap() {
     <p class="pinfo">Te faltan <b>${missG}</b> jefes, <b>${missB}</b> bombillos y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}${canTravel ? '<b>Toca una bandera para viajar a ese punto.</b>' : 'Vence al Gran Garabato y podrás viajar a cualquier bandera desde aquí.'}</p></div>`, 'center');
   $('#mx', m).onclick = closeModal;
   if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
+}
+
+/* ---------- el vidrio estalla ---------- */
+function glassBurst() {
+  if (!elWorld) return;
+  const cx = GLASS.x + GLASS.w / 2, cy = GLASS.y + GLASS.h / 2;
+  // destello
+  const fl = document.createElement('div'); fl.className = 'spr gflash';
+  fl.style.transform = `translate(${cx}px, ${cy}px)`; elWorld.appendChild(fl); setTimeout(() => fl.remove(), 600);
+  // telaraña de grietas que se abre
+  const cr = document.createElement('div'); cr.className = 'spr gcrack';
+  cr.innerHTML = `<svg viewBox="-200 -200 400 400" width="${GLASS.w * 1.6}" height="${GLASS.h * 1.6}" style="left:${-GLASS.w * .8}px;top:${-GLASS.h * .8}px">
+    ${Array.from({ length: 14 }, (_, i) => { const a = i * 0.449 + Math.random() * .2, r = 90 + Math.random() * 110; const mx = Math.cos(a) * r * .5, my = Math.sin(a) * r * .5; return `<path d="M0 0 L${(mx + (Math.random() - .5) * 20).toFixed(0)} ${(my + (Math.random() - .5) * 20).toFixed(0)} L${(Math.cos(a) * r).toFixed(0)} ${(Math.sin(a) * r).toFixed(0)}" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".95"/>`; }).join('')}
+    ${[55, 95, 140].map(r => `<path d="${Array.from({ length: 14 }, (_, i) => { const a = i * 0.449; const rr = r * (.8 + Math.random() * .4); return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(0)} ${(Math.sin(a) * rr).toFixed(0)}`; }).join(' ')}Z" stroke="#bfe3f2" stroke-width="3.5" fill="none" opacity=".8"/>`).join('')}</svg>`;
+  cr.style.transform = `translate(${cx}px, ${cy}px)`; elWorld.appendChild(cr); setTimeout(() => cr.remove(), 900);
+  // trozos de vidrio de varios tamaños
+  for (let i = 0; i < 34; i++) {
+    const d = document.createElement('div'); d.className = 'spr shard';
+    const px = GLASS.x + Math.random() * GLASS.w, py = GLASS.y + Math.random() * GLASS.h;
+    const sc = .5 + Math.random() * 1.5;
+    d.style.transform = `translate(${px}px, ${py}px)`;
+    d.style.setProperty('--dx', (px - cx) * (1 + Math.random()) + (Math.random() * 120 - 60) + 'px');
+    d.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+    d.style.setProperty('--sc', sc);
+    d.style.setProperty('--d', (Math.random() * .18).toFixed(2) + 's');
+    elWorld.appendChild(d); setTimeout(() => d.remove(), 2000);
+  }
+  // polvo de vidrio
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('div'); d.className = 'spr gdust';
+    d.style.transform = `translate(${GLASS.x + Math.random() * GLASS.w}px, ${GLASS.y + Math.random() * GLASS.h}px)`;
+    d.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px');
+    elWorld.appendChild(d); setTimeout(() => d.remove(), 1400);
+  }
 }
 
 /* ===== Jugar juntos: cada niño en su iPad, conectados con un código ===== */
