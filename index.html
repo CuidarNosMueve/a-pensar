@@ -3759,10 +3759,9 @@ function openReading() {
   const pool = askColor ? R_COL.map(c => subj === 'la tortuga' ? c.replace(/o$/, 'a') : c) : R_PLACE;
   const opts = R.shuffle([right, ...R.sample(pool.filter(x => x !== right), 2)]);
   const fs = Math.max(0.35, 24 * Math.pow(0.8, n - 1));
-  const m = openModal(`<div class="reading"><header class="bar"><h1>Lectura ${n}</h1><button class="back" aria-label="Cerrar">${backIcon}</button></header>
+  const m = openModal(`<div class="reading"><header class="bar"><h1>Lectura ${n}</h1></header>
     <div class="paper"><p style="font-size:${fs}px">${sentences.join(' ')}</p></div>
     <div class="q"><b>${q}</b><div class="qopts">${opts.map(o => `<button class="btn ghost qo" data-o="${esc(o)}">${esc(cap(o))}</button>`).join('')}</div></div></div>`, 'full');
-  $('.back', m).onclick = closeModal;
   m.querySelectorAll('.qo').forEach(b => b.onclick = () => {
     const ok = b.dataset.o === right; ok ? sfx.ok() : sfx.bad();
     toast(ok ? '¡Muy bien leído!' : `Era: ${right}. ¡Sigue jugando!`); closeModal();
@@ -7424,7 +7423,7 @@ function powersFrame() {
 
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
-  { id: 'inicio', name: 'Tablero de la cuna', x: -450, y: -210, root: 60, bpm: 96 },
+  { id: 'inicio', name: 'Tablero de la cuna', x: -60, y: -210, root: 60, bpm: 96 },
   { id: 'pueblo', name: 'Tablero del pueblo', x: 720, y: -210, root: 62, bpm: 112 },
   { id: 'puerto', name: 'Tablero del puerto', x: 3400, y: -210, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: 2100, y: -2510, root: 55, bpm: 120 },
@@ -7447,7 +7446,7 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: 8350, pueblo: -2350, puerto: 6400, pasarela: 2420 };
+const PC_X = { inicio: 8350, pueblo: 9100, puerto: 6400, pasarela: 3150 };
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
@@ -10451,7 +10450,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '143'; let updChk = 0, updBusy = false;
+const BUILD_ID = '145'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
