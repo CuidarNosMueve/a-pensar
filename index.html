@@ -1232,7 +1232,7 @@ function genSeq(L, R) {
   const items = Array.from({ length: n }, (_, i) => f(i));
   const miss = mid ? 2 + R.int(n - 3) : n - 1;
   const answer = items[miss];
-  const { opts, correct } = uniqueOpts(R, answer, [...alt(answer), ...alt(answer)], L <= 10 ? 3 : 4);
+  const { opts, correct } = uniqueOpts(R, answer, [...alt(answer), ...alt(answer), ...alt(answer)], 4);
   return { items, miss, opts, correct };
 }
 
@@ -1320,7 +1320,7 @@ function genAna(L, R) {
   if (D.n) cands.push({ ...D, n: D.n + 1 }, { ...D, n: Math.max(1, D.n - 1) });
   cands.push({ ...D, c: R.pick(PAL) }, { ...D, s: D.s === 0.5 ? 0.95 : 0.5 }, { ...Cc, s: 0.5 }, { ...D, r: (D.r || 0) + 90 });
   const ok = cands.filter(x => x.k !== 'dots' || (x.n >= 1 && x.n <= 9));
-  const { opts, correct } = uniqueOpts(R, D, ok, L <= 10 ? 3 : 4);
+  const { opts, correct } = uniqueOpts(R, D, ok, 4);
   return { A, B, C: Cc, opts, correct };
 }
 
@@ -2865,14 +2865,15 @@ function openActivity(gi, upside, onClose) {
   roomStart((ACTS.find(a => a.g === gi) || {}).kind, upside);
   showLevelGrid();
 }
-function triesUI() { const t = $('#tries'); if (!t) return; const n = 3 - ((actCtx && actCtx.strikes) || 0); t.innerHTML = '<small>Oportunidades</small>' + [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
+const TRIES = 2;
+function triesUI() { const t = $('#tries'); if (!t) return; const n = TRIES - ((actCtx && actCtx.strikes) || 0); t.innerHTML = '<small>Oportunidades</small>' + Array.from({ length: TRIES }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
 function strike() {
   if (BTC) return btStrike();
   if (!actCtx || !actCtx.playing || !$('#stage')) return;
   actCtx.strikes++; triesUI();
   const t = $('#tries'); if (t) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
-  if (actCtx.strikes < 3 && GAMES[actCtx.gi].id !== 'diff' && GAMES[actCtx.gi].id !== 'maze') { actCtx.playing = false; const { lv, variant } = actCtx; setTimeout(() => { if (actCtx && $('#stage')) playLevel(lv, variant + 1); }, 900); }
-  if (actCtx.strikes >= 3) { actCtx.playing = false; toast('Se acabaron las 3 oportunidades. ¡Piensa con calma y vuelve a intentarlo!'); setTimeout(() => closeActivity(), 1100); }
+  if (actCtx.strikes < TRIES && GAMES[actCtx.gi].id !== 'diff' && GAMES[actCtx.gi].id !== 'maze') { actCtx.playing = false; const { lv, variant } = actCtx; setTimeout(() => { if (actCtx && $('#stage')) playLevel(lv, variant + 1); }, 900); }
+  if (actCtx.strikes >= TRIES) { actCtx.playing = false; toast('Se acabaron las ' + TRIES + ' oportunidades. ¡Piensa con calma y vuelve a intentarlo!'); setTimeout(() => closeActivity(), 1100); }
 }
 function closeActivity() { roomStop(); closeModal(); const c = actCtx; actCtx = null; c && c.onClose && c.onClose(); }
 function showLevelGrid() {
