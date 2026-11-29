@@ -1551,6 +1551,12 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .lvpads{display:grid;grid-template-columns:repeat(4,64px);grid-template-rows:repeat(2,52px);gap:6px}
 .lvpad{border:none;border-radius:12px;background:var(--c);color:#fff;font-weight:900;font-size:12px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);touch-action:none;padding:2px}
 .lvpad.hit{animation:lvhit .25s ease-out}@keyframes lvhit{0%{filter:brightness(1.8);transform:scale(.92)}100%{filter:none;transform:none}}
+/* apps de afuera */
+#extapp{position:fixed;inset:0;z-index:70;background:#140e10;display:flex;flex-direction:column}#extapp[hidden]{display:none}
+.extbar{display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:#2b1d16;color:#fff6d8;font-weight:900}
+.extbar b{font-size:18px}.extinfo{flex:1;font-size:14px;color:#f3d23c}
+#extapp iframe{flex:1;width:100%;border:0;background:#fff}
+.luzrec{animation:edge 1.2s ease-in-out infinite}
 
 </style>
 </head>
@@ -2926,7 +2932,7 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 /* ---------- mapas ---------- */
 /* ===== ESPACIADO: puntos donde se insertó espacio horizontal (x, píxeles). SX(x) = posición nueva.
    REGLA: toda coordenada x nueva del mundo principal pasa por SX() y luego se corre tools_check/layout.js (build2.py lo hace solo). ===== */
-const SPREAD = [[460, 930], [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 133], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 151], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 41], [2903, 27], [3391, 222], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 17], [4378, 108], [4470, 220]];
+const SPREAD = [[460, 1150], [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 133], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 151], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 41], [2903, 27], [3391, 222], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 17], [4378, 108], [4470, 220]];
 function SX(x) { let d = 0; for (const [p, v] of SPREAD) if (x >= p) d += v; return x + d; }
 const SXD = (x) => SX(x) - x, PONDX = SXD(3680);
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
@@ -3493,13 +3499,14 @@ function goMap(m, pos) {
 /* ---------- recordar dónde está el jugador (al actualizar o reabrir) ---------- */
 const POSKEY = 'apensar_pos'; let posT = 0, posSafe = null;
 function posKeep(force) {
-  if (MAP === 'world' && P.ground && P.ground.id !== 'boat' && !P.lock && !P.hidden && !R.on && !MG && !modalOpen()) posSafe = { x: Math.round(P.x), y: Math.round(P.y), g: P.grav, cx: P.x, fx: F.x, fy: F.y, lay: 2 };
+  if (MAP === 'world' && P.ground && P.ground.id !== 'boat' && !P.lock && !P.hidden && !R.on && !MG && !modalOpen()) posSafe = { x: Math.round(P.x), y: Math.round(P.y), g: P.grav, cx: P.x, fx: F.x, fy: F.y, lay: 3 };
   if ((force || P.t - posT > 1) && posSafe) { posT = P.t; try { localStorage.setItem(POSKEY, JSON.stringify(posSafe)); } catch (e) { } }
 }
 function posRestore() {
   try {
     const q = JSON.parse(localStorage.getItem(POSKEY) || 'null'); if (!q) return false;
-    if (q.lay !== 2) { q.x = SX(q.x); q.fx = SX(q.fx || q.x); q.lay = 2; } // mapa ampliado: llevar la posición guardada a su nuevo lugar
+    if (q.lay !== 2 && q.lay !== 3) { q.x = SX(q.x); q.fx = SX(q.fx || q.x); q.lay = 3; } // mapa ampliado: llevar la posición guardada a su nuevo lugar
+    else if (q.lay === 2) { if (q.x > 1390) q.x += 220; if ((q.fx || 0) > 1390) q.fx += 220; q.lay = 3; } // mesa más larga (cámara de Luz Sonora)
     const b = MAPS.world.bounds; if (!(q.x > b[0] && q.x < b[2] && q.y > b[1] && q.y < b[3])) return false;
     P.x = q.x; P.y = q.y - 2; P.grav = q.g < 0 ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y - 200;
     F.x = Math.abs((q.fx || 0) - q.x) < 600 ? q.fx : q.x - 90; F.y = Math.abs((q.fy || 0) - q.y) < 600 ? q.fy : q.y - 10; F.grav = P.grav;
@@ -7622,7 +7629,10 @@ function pcMount() {
   const keyb = `<g transform="translate(190 0)"><rect x="-64" y="56" width="128" height="58" rx="10" fill="#5b2a6e" stroke="#2b1d16" stroke-width="5"/><rect x="-58" y="60" width="116" height="12" rx="4" fill="#c79be0"/>${WK}${BK}<circle cx="-52" cy="66" r="4" fill="#ffd23f"/></g>`;
   const comp = `<g transform="translate(-130 0)"><rect x="-62" y="4" width="124" height="86" rx="10" fill="#2b4a63" stroke="#2b1d16" stroke-width="5"/><rect x="-52" y="14" width="104" height="66" rx="6" fill="#5fb3dc"/>${[0, 1, 2].map(i => `<rect x="${-44 + i * 32}" y="26" width="24" height="24" rx="6" fill="${['#ff7eb6', '#2f7cf6', '#3f9a4a'][i]}"/>`).join('')}<text x="0" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">JUEGOS</text><rect x="-10" y="90" width="20" height="20" fill="#6b5a4a"/><rect x="-40" y="108" width="80" height="12" rx="6" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/></g>`;
   const table = `<g><rect x="-270" y="112" width="540" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-252" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="236" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="-246" y="150" width="488" height="10" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="4"/></g>`;
-  COMPUTERS.forEach(c => elWorld.insertAdjacentHTML('beforeend', `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`));
+  /* mesa del inicio: más larga, con la cámara de Luz Sonora a la derecha del teclado */
+  const tableL = `<g><rect x="-270" y="112" width="700" height="18" rx="6" fill="#b47a45" stroke="#2b1d16" stroke-width="5"/><rect x="-252" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="396" y="130" width="16" height="82" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="5"/><rect x="-246" y="150" width="648" height="10" rx="5" fill="#9c6a3c" stroke="#2b1d16" stroke-width="4"/></g>`;
+  const cam = `<g transform="translate(345 0)" class="luzcam"><rect x="-6" y="80" width="12" height="32" fill="#4a3a30" stroke="#2b1d16" stroke-width="3"/><rect x="-26" y="104" width="52" height="10" rx="4" fill="#4a3a30" stroke="#2b1d16" stroke-width="3"/><rect x="-46" y="30" width="92" height="56" rx="14" fill="#2b2540" stroke="#2b1d16" stroke-width="5"/><circle cx="0" cy="58" r="22" fill="#5fb3dc" stroke="#2b1d16" stroke-width="5"/><circle cx="0" cy="58" r="11" fill="#1b2a3a"/><circle cx="-5" cy="53" r="4" fill="#fff"/><circle cx="32" cy="40" r="5" fill="#e5483a" class="luzrec"/><text x="0" y="24" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#2b1d16">LUZ SONORA</text></g>`;
+  COMPUTERS.forEach(c => { const big = c.b.id === 'pueblo'; elWorld.insertAdjacentHTML('beforeend', big ? `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 740 214" width="740" height="214" style="left:-290px;top:0">${tableL}${comp}${drum}${keyb}${cam}</svg></div>` : `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`); });
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') { pcMount(); partyMount(); partyLayer(); } };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => !b.nosign && Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
@@ -7877,7 +7887,7 @@ function partyMount() {
   COMPUTERS.forEach((c, i) => {
     const d = document.createElement('div');
     d.className = 'spr tap pswitch'; d.id = 'psw' + i;
-    d.style.transform = `translate(${c.x + 370}px, ${c.y + 120}px)`;
+    d.style.transform = `translate(${c.x + (c.b.id === 'pueblo' ? 590 : 370)}px, ${c.y + 120}px)`;
     d.innerHTML = partySwitchSVG(!!S.party);
     d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); partyToggle(); };
     elWorld.appendChild(d);
@@ -8948,7 +8958,8 @@ window.__up = (k) => usePower(k); window.__keys = keys;
 /* ===== Zonas para construir: espacios vacíos donde los niños ponen cosas ===== */
 if (!S.build) S.build = [];
 const BZONES = [{ id: 'z1', x0: SX(9800), x1: SX(11500), name: 'Terreno 1' }, { id: 'z2', x0: SX(12000), x1: SX(13800), name: 'Terreno 2' }];
-if (!S.buildLay) { S.build.forEach(b => { b.x = SX(b.x); }); S.buildLay = 2; } // lo construido se mueve con su terreno
+if (!S.buildLay) { S.build.forEach(b => { b.x = SX(b.x); }); S.buildLay = 3; } // lo construido se mueve con su terreno
+else if (S.buildLay === 2) { S.build.forEach(b => { if (b.x > 1390) b.x += 220; }); S.buildLay = 3; }
 const BST = 'stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"';
 const BITEMS = {
   bloque: { n: 'Bloque', w: 80, h: 80, solid: 1, art: (w, h) => `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="8" fill="#e5483a" ${BST}/><rect x="12" y="12" width="${w - 24}" height="10" rx="5" fill="#fff" opacity=".45"/>` },
@@ -10983,7 +10994,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '175'; let updChk = 0, updBusy = false;
+const BUILD_ID = '176'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12226,6 +12237,55 @@ window.__leo = { pin: leoPin };
     if (this.state !== 'sleep') { this.state = 'sleep'; this.t = 0; this.melt = 0; this.need = null; try { const bm = $('#beams'); if (bm) bm.innerHTML = ''; applyMelt(0, false); renderBaby(); } catch (e) { } }
     this.t = 0; guideBaby();
   }; }
+
+/* ===== Apps de afuera dentro del juego: Luz Sonora (cámara de la mesa) y Sonificador (computador) ===== */
+const EXT_ORIGIN = 'https://cuidarnosmueve.github.io';
+const EXT_APPS = {
+  luz: { name: 'Luz Sonora', url: EXT_ORIGIN + '/plan-rodaje/luz-sonora-juego.html', allow: 'camera; microphone; autoplay', app: 'luz-sonora' },
+  son: { name: 'Sonificador', url: EXT_ORIGIN + '/plan-rodaje/sonificador/juego.html', allow: 'microphone; autoplay', app: 'sonificador' },
+};
+const EXT = { on: null, fr: null };
+function extOpen(id) {
+  const A = EXT_APPS[id]; if (!A || EXT.on) return;
+  EXT.on = id; P.lock = true; P.vx = 0;
+  try { if (typeof musPlay === 'function') musPlay(null); } catch (e) { }
+  let o = $('#extapp'); if (!o) { o = document.createElement('div'); o.id = 'extapp'; document.body.appendChild(o); }
+  const q = 'juego=1&nombre=' + encodeURIComponent(S.names[S.char] || '');
+  o.innerHTML = `<div class="extbar"><b>${A.name}</b><span class="extinfo" id="extinfo"></span><button class="btn sm" id="extx">✕ Salir</button></div><iframe id="extfr" src="${A.url}?${q}" allow="${A.allow}" allowfullscreen></iframe>`;
+  o.hidden = false; EXT.fr = $('#extfr');
+  $('#extx').onclick = () => extClose();
+}
+function extClose() {
+  const o = $('#extapp'); if (o) { try { EXT.fr && EXT.fr.contentWindow.postMessage({ type: 'pause' }, EXT_ORIGIN); } catch (e) { } o.hidden = true; o.innerHTML = ''; }
+  const was = EXT.on; EXT.on = null; EXT.fr = null;
+  if (!(typeof PC !== 'undefined' && PC.on)) P.lock = false;
+  if (was === 'son' && typeof PC !== 'undefined' && PC.on) { try { pcPage('home'); } catch (e) { } }
+}
+addEventListener('message', (ev) => {
+  if (!EXT.on || !EXT.fr || ev.origin !== EXT_ORIGIN || ev.source !== EXT.fr.contentWindow) return;
+  const m = ev.data || {}; const t = m.type || m.t;
+  if (t === 'ready') { try { EXT.fr.contentWindow.postMessage({ type: 'theme', nombre: S.names[S.char] || '', monedas: S.coins }, EXT_ORIGIN); } catch (e) { } }
+  else if (t === 'exit' || t === 'salir') extClose();
+  else if (t === 'logro') {
+    const k = 'ext_' + EXT.on, d = new Date().toDateString(); S.extL = S.extL || {}; if (!S.extL[k] || S.extL[k].d !== d) S.extL[k] = { d, n: 0 };
+    const txt = m.texto || m.titulo || m.nombre || m.id || '¡Lo lograste!';
+    if (S.extL[k].n < 5) { S.extL[k].n++; S.coins += 3; save(); updateHUD(); toast(`⭐ ${txt} · +3 monedas`); } else toast(`⭐ ${txt}`);
+    const i = $('#extinfo'); if (i) i.textContent = '⭐ ' + txt;
+  }
+});
+/* cámara de la mesa del inicio */
+{ const _w3L = w3Triggers; w3Triggers = function (g) { _w3L(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground || EXT.on) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 280 && dx < 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Luz Sonora 📷', () => extOpen('luz')); } catch (e) { } }; }
+/* Sonificador en el computador: un solo ícono entre los juegos */
+{ const _ppE = pcPage; pcPage = function (pg) {
+    _ppE(pg);
+    if (pg === 'home') { const d = document.querySelector('#pcpage .pcdesk'); if (d && !d.querySelector('[data-act="open:son"]')) d.children[1] && d.children[1].insertAdjacentHTML('afterend', `<div class="pcico" data-act="open:son" style="--c:#7a4fd6"><div class="pcicoi"><svg viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="22" fill="#2b2540" stroke="#2b1d16" stroke-width="4"/><path d="M14 52 Q22 30 30 52 T46 52 T62 52 T78 52 T90 52" fill="none" stroke="#5fd0ff" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="78" r="8" fill="#ff7eb6"/><rect x="46" y="58" width="8" height="16" rx="4" fill="#ff7eb6"/></svg></div><b>Sonificador</b></div>`); }
+  }; }
+{ const _pcE = pcClick; pcClick = function () {
+    const t = PC.hov, act = t && t.dataset.act;
+    if (act === 'open:son') { PC.hov = null; if (S.pcT <= 0 && S.char !== 'c') { pcPage('lock'); sfx.bad(); return; } extOpen('son'); return; }
+    _pcE();
+  }; }
+window.__ext = { EXT, extOpen, extClose };
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
