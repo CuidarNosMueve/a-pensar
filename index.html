@@ -1346,6 +1346,11 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dsolo.dice{background:#fffcf6;font-size:14px}
 #party .pl-perc{}
 .dstrip{flex:none;width:128px}
+#pcpage .pcdesk{height:100%;overflow-y:auto;align-content:start;padding:8px 4px 24px;box-sizing:border-box;scrollbar-width:none}
+#pcpage .pcdesk::-webkit-scrollbar{display:none}
+.pcedge{position:absolute;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(43,29,22,.55);color:#fff6d8;font-size:16px;line-height:1;padding:4px 18px;border-radius:12px;animation:pcedg 1s ease-in-out infinite alternate}
+.pcedge.up{top:6px}.pcedge.dn{bottom:6px}.pcedge[hidden]{display:none}
+@keyframes pcedg{to{opacity:.45}}
 
 </style>
 </head>
@@ -10140,6 +10145,30 @@ function pcPage(pg) {
 }
 
 window.__pc = () => PC;
+/* la mano en el borde de arriba o de abajo hace subir o bajar la pantalla */
+function pcScrollTarget() {
+  const scr = $('#pcscr'); if (!scr) return null; const sr = scr.getBoundingClientRect();
+  let el = document.elementFromPoint(sr.left + scr.clientLeft + PC.cx, sr.top + scr.clientTop + clampN(PC.cy, 40, scr.clientHeight - 40));
+  while (el && el !== scr) { const cs = getComputedStyle(el); if (el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(cs.overflowY)) return el; el = el.parentElement; }
+  const d = $('#pcpage .pcdesk'); if (d && d.scrollHeight > d.clientHeight + 2) return d;
+  const pg = $('#pcpage'); return pg && pg.scrollHeight > pg.clientHeight + 2 ? pg : null;
+}
+function pcEdgeTick() {
+  if (!PC.on) { PC.edgeT = 0; return; }
+  const scr = $('#pcscr'); if (!scr) { PC.edgeT = 0; return; }
+  const H = scr.clientHeight, Z = 46; let v = 0;
+  if (PC.cy < Z) v = -(Z - PC.cy) / Z; else if (PC.cy > H - Z) v = (PC.cy - (H - Z)) / Z;
+  const t = v ? pcScrollTarget() : null;
+  if (t) { t.scrollTop += v * 14; pcEdgeHints(); pcCursor(); }
+  PC.edgeT = v ? requestAnimationFrame(pcEdgeTick) : 0;
+}
+function pcEdgeHints() {
+  const scr = $('#pcscr'); if (!scr) return; const t = pcScrollTarget() || $('#pcpage .pcdesk');
+  let u = $('#pcup'), d = $('#pcdn'); if (!u) { scr.insertAdjacentHTML('beforeend', '<div class="pcedge up" id="pcup">▲</div><div class="pcedge dn" id="pcdn">▼</div>'); u = $('#pcup'); d = $('#pcdn'); }
+  const can = t && t.scrollHeight > t.clientHeight + 2; u.hidden = !(can && t.scrollTop > 2); d.hidden = !(can && t.scrollTop + t.clientHeight < t.scrollHeight - 2);
+}
+{ const _pc = pcCursor; pcCursor = function () { _pc(); const scr = $('#pcscr'); if (!scr || !PC.on) return; const H = scr.clientHeight; if ((PC.cy < 46 || PC.cy > H - 46) && !PC.edgeT) PC.edgeT = requestAnimationFrame(pcEdgeTick); }; }
+{ const _pp = pcPage; pcPage = function (pg) { _pp(pg); setTimeout(() => { try { pcEdgeHints(); } catch (e) { } }, 30); }; }
 
 /* ===== Romper, ensuciar, limpiar y arreglar la pantalla ===== */
 const FX = (() => {
