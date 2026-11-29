@@ -955,6 +955,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .gcrack svg{position:absolute}
 .gdust{width:9px;height:9px;border-radius:50%;background:#dff2fb;border:2px solid #9fd4ea;animation:gDu 1.4s ease-out forwards}
 @keyframes gDu{to{transform:translate(var(--dx),420px) scale(.2);opacity:0}}
+#btdw{z-index:6}#btdw[hidden]{display:none}
+#btdw i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:conic-gradient(#f2c14e var(--p,0deg),rgba(255,255,255,.8) 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#btdw b{position:absolute;left:-14px;top:-16px;font-size:26px;line-height:1}
 
 </style>
 </head>
@@ -2511,6 +2514,7 @@ function frame(ts) {
   try { if (typeof w3Frame === 'function') w3Frame(dt); if (typeof mpTick === 'function') mpTick(); if (typeof funFrame === 'function') funFrame(dt); if (typeof musFrame === 'function') musFrame(); if (typeof powersFrame === 'function') powersFrame(); } catch (e) { reportErr(e); }
   posKeep();
   triggers();
+  if (typeof btDwellFrame === 'function') { try { btDwellFrame(dt); } catch (e) { } }
   anims.forEach(a => { a.t += dt; const p = Math.min(1, a.t / a.d); a.u(p); if (p >= 1) { a.done && a.done(); a.dead = true; } });
   for (let i = anims.length - 1; i >= 0; i--) if (anims[i].dead) anims.splice(i, 1);
   hist.push({ x: P.x, y: P.y, g: P.grav, f: P.face, m: Math.abs(P.vx) > 20 }); if (hist.length > 90) hist.shift();
@@ -3714,6 +3718,55 @@ function btAsk(i) {
   $('#no', m).onclick = () => { sfx.tap(); closeModal(); if (!S.btOff.includes(i)) S.btOff.push(i); save(); const b = $('#btb' + i); if (b) { b.classList.add('done'); b.querySelector('.btin').innerHTML = bulbSVG(true, true); } tone(300, .15, 'sine', .08); };
   $('#si', m).onclick = () => { sfx.tap(); closeModal(); setTimeout(() => openBT(i), 120); };
 }
+
+/* ---------- quedarse 3 s debajo de un bombillo apagado para prenderlo ---------- */
+const BTD = { i: -1, t: 0, cool: 0 };
+const BT_WAIT = 3;
+function btUnderIdx() {
+  for (let i = 0; i < BT_SPOTS.length; i++) {
+    const p = BT_SPOTS[i];
+    if (p.up !== (P.grav < 0)) continue;
+    const dy = (P.y - p.y) * P.grav;
+    if (Math.abs(P.x - p.x) < 80 && dy > 30 && dy < 330) return i;
+  }
+  return -1;
+}
+function btDwEl() {
+  let d = $('#btdw');
+  if (!d && elWorld) { d = document.createElement('div'); d.id = 'btdw'; d.className = 'spr'; d.innerHTML = '<i></i><b>💡</b>'; elWorld.appendChild(d); }
+  return d;
+}
+function btDwEnd() { BTD.i = -1; BTD.t = 0; const d = $('#btdw'); if (d) d.hidden = true; }
+function btDwellFrame(dt) {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || P.lock || modalOpen() || !P.ground || Math.abs(P.vx) > 50 || P.t < BTD.cool) return btDwEnd();
+  const i = btUnderIdx();
+  if (i < 0 || !btIsOff(i)) return btDwEnd();
+  if (BTD.i !== i) { BTD.i = i; BTD.t = 0; }
+  BTD.t += dt;
+  const d = btDwEl(); if (!d) return;
+  const p = BT_SPOTS[i];
+  d.hidden = false;
+  d.style.transform = `translate(${p.x}px, ${p.y + (p.up ? 84 : -84)}px)`;
+  d.querySelector('i').style.setProperty('--p', Math.min(1, BTD.t / BT_WAIT) * 360 + 'deg');
+  if (BTD.t >= BT_WAIT) { BTD.cool = P.t + 5; btDwEnd(); btAskOn(i); }
+}
+function btAskOn(i) {
+  if (modalOpen()) return;
+  const solved = S.bt.includes(i);
+  const m = openModal(`<div class="sheet" style="align-items:center;max-width:470px"><div class="shead"><b>Bombillo apagado</b></div>
+    <div style="display:flex;justify-content:center">${bulbSVG(true, true)}</div>
+    <p class="pinfo" style="text-align:center">¿Quieres prender este bombillo y jugar el acertijo ${i + 1}?${solved ? '<br><small>Ya lo resolviste: los premios salen solo la primera vez.</small>' : ''}</p>
+    <div class="wbtns"><button class="btn ghost" id="bno">Ahora no</button><button class="btn" id="bsi">¡Prenderlo!</button></div></div>`, 'center');
+  $('#bno', m).onclick = () => { sfx.tap(); closeModal(); BTD.cool = P.t + 8; };
+  $('#bsi', m).onclick = () => {
+    sfx.tap(); closeModal();
+    const k = S.btOff.indexOf(i); if (k >= 0) S.btOff.splice(k, 1); save();
+    const b = $('#btb' + i); if (b) { b.classList.remove('done'); b.querySelector('.btin').innerHTML = bulbSVG(false); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+    snd('magic', .5, 1.5); setTimeout(() => openBT(i), 200);
+  };
+}
+
+window.__bt = () => ({ BT_SPOTS, BTD, btIsOff });
 
 /* ===== Minijuegos para entrar a cada actividad ===== */
 const MG_INFO = {
