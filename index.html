@@ -1449,6 +1449,22 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pasomsg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:12px;background:#fffcf6;border:5px solid #2b1d16;border-radius:20px;padding:14px 18px;font-weight:900;font-size:21px;color:#2b1d16;box-shadow:0 0 0 6px #f2862e;max-width:90vw;transition:opacity .6s}.pasomsg.out{opacity:0}.pasomsg button{background:#2b1d16;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:900}
 .pasomsg .pgo{width:auto;height:auto;border-radius:14px;background:#3f9a4a;border:3px solid #2b1d16;padding:8px 14px;font-size:17px;white-space:nowrap}
 .retryb{position:fixed;inset:0;z-index:80;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center}.retryb>div{background:#fffcf6;border:5px solid #2b1d16;border-radius:24px;padding:20px 28px;text-align:center;max-width:440px;animation:sfPop .4s cubic-bezier(.3,1.6,.5,1)}.retryb b{font:900 24px "Archivo Black",Nunito;color:#2b1d16}.retryb p{font-weight:800;color:#5a4a3a}
+.reading .paper p{text-align:justify;hyphens:auto}
+#objDL{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.cled{animation:cled 1.1s steps(2) infinite}.cled.b{animation-duration:.7s}@keyframes cled{50%{opacity:.15}}
+.ohit{animation:ohit .35s}@keyframes ohit{25%{translate:4px 0;rotate:2deg}75%{translate:-4px 0;rotate:-2deg}}
+.drip i{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:0 50% 50% 50%;rotate:45deg;background:#c0392b;animation:drip 3s ease-in forwards}@keyframes drip{to{transform:translate(0,70px);opacity:0}}
+.seed{width:6px;height:9px;border-radius:50%;background:#fff3c4;border:1px solid #c0392b;animation:fadeL 6s forwards}@keyframes fadeL{80%{opacity:1}to{opacity:0}}
+.pdot{width:12px;height:12px;border-radius:50%;margin:-6px 0 0 -6px}
+.flames i{position:absolute;left:-12px;top:-40px;width:24px;height:40px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6a8,#f2862e 45%,rgba(229,72,58,0) 70%);animation:flk .35s ease-in-out infinite alternate,fadeL 4.2s forwards}.flames i:nth-child(2){left:-28px;top:-28px;transform:scale(.7);animation-delay:.12s}.flames i:nth-child(3){left:4px;top:-30px;transform:scale(.8);animation-delay:.22s}
+@keyframes flk{to{transform:scaleY(1.25) translateY(-6px)}}
+.spark{width:6px;height:6px;border-radius:50%;background:#fff6a8;box-shadow:0 0 8px 3px #f3d23c;animation:fly .6s ease-out forwards}
+.chunk{width:16px;height:14px;background:#e8d3a0;border:3px solid #2b1d16;animation:fly 1.1s cubic-bezier(.2,.6,.4,1) forwards}
+.paperbit{width:14px;height:10px;background:#fbf8f1;border:2px solid #b7bfe3;animation:fly 1.3s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r,360deg));opacity:0}}
+.stomp{width:0}.stomp::before{content:"";position:absolute;left:-90px;top:-14px;width:180px;height:28px;border-radius:50%;border:5px solid #fffcf6;animation:stmp .7s ease-out forwards}@keyframes stmp{from{transform:scale(.3)}to{transform:scale(1.4);opacity:0}}
+.owind{animation:owind .9s ease-in-out}@keyframes owind{20%{skew:-12deg 0}50%{skew:8deg 0}80%{skew:-4deg 0}}
+.stoned{filter:grayscale(1) brightness(.9) contrast(1.2)!important;transition:filter .4s}
 
 </style>
 </head>
@@ -3766,16 +3782,16 @@ function openReading() {
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const color = subj === 'la tortuga' ? R_COL[ci].replace(/o$/, 'a') : R_COL[ci];
   const sentences = [`${cap(subj)} ${color} ${verb} ${R_PLACE[pi]}.`];
-  const count = 1 + (n - 1) * 3 + Math.floor((n - 1) ** 1.6);
+  const cyc = (n - 1) % 10, fs0 = 24 * Math.pow(0.8, cyc), count = Math.min(1600, Math.max(1 + cyc * 3 + Math.floor(cyc ** 1.6), fs0 < 14 ? Math.round(11000 / (fs0 * fs0)) : 0));
   for (let i = 0; i < count; i++) sentences.push(R_FILL[R.int(R_FILL.length)]);
   const askColor = R() < 0.5;
   const q = askColor ? `¿De qué color era ${subj}?` : `¿Dónde ${verb} ${subj}?`;
   const right = askColor ? color : R_PLACE[pi];
   const pool = askColor ? R_COL.map(c => subj === 'la tortuga' ? c.replace(/o$/, 'a') : c) : R_PLACE;
   const opts = R.shuffle([right, ...R.sample(pool.filter(x => x !== right), 2)]);
-  const fs = Math.max(0.35, 24 * Math.pow(0.8, n - 1));
+  const fs = fs0;
   const m = openModal(`<div class="reading"><header class="bar"><h1>Lectura ${n}</h1></header>
-    <div class="paper"><p style="font-size:${fs}px">${sentences.join(' ')}</p></div>
+    <div class="paper">${(() => { const ps = [], k = Math.max(3, Math.round(sentences.length / Math.max(1, Math.round(sentences.length / 6)))); for (let i = 0; i < sentences.length; i += k) ps.push(sentences.slice(i, i + k).join(' ')); return ps.map(t => `<p style="font-size:${fs}px;margin-bottom:${(fs * .8).toFixed(1)}px">${t}</p>`).join(''); })()}</div>
     <div class="q"><b>${q}</b><div class="qopts">${opts.map(o => `<button class="btn ghost qo" data-o="${esc(o)}">${esc(cap(o))}</button>`).join('')}</div></div></div>`, 'full');
   m.querySelectorAll('.qo').forEach(b => b.onclick = () => {
     const ok = b.dataset.o === right; ok ? sfx.ok() : sfx.bad();
@@ -4065,7 +4081,7 @@ function roomBuild() {
 }
 function roomStart(kind, upside) {
   roomEnsure();
-  Object.assign(R, { shots: [], on: true, kind, grav: upside ? -1 : 1, vx: 0, vy: 0, ground: null, face: 1, armed: false, dwell: 0, plats: [], tick: 0, cam: 0, built: false });
+  Object.assign(R, { shots: [], on: true, kind, grav: upside ? -1 : 1, vx: 0, vy: 0, ground: null, face: 1, armed: false, dwell: 0, plats: [], tick: 0, cam: 0, built: false, pan: null });
   const mk = (el, id) => { el.innerHTML = `<svg viewBox="-30 -30 160 210" width="160" height="210" style="left:-80px;top:-197px">${puppetSVG(DEF(id), S.eq[id] || {})}</svg>`; };
   mk($('#rpl'), S.char); mk($('#rfr'), other());
   $('#rex').innerHTML = exitSVG(kind);
@@ -4115,7 +4131,9 @@ function roomFrame(dt) {
   if (fd) RF.face = fd;
   roomBody(RF, fd, fj, dt, SPEED * 0.9, plats, floor);
   // cámara
-  R.cam += (clampN(R.x - W * 0.5, 0, R.WW - W) - R.cam) * 0.35;
+  if (R.pan != null && (Math.abs(dir) > .05 || jp)) R.pan = null;
+  if (R.pan != null) R.cam += (clampN(R.pan, 0, R.WW - W) - R.cam) * 0.5;
+  else R.cam += (clampN(R.x - W * 0.5, 0, R.WW - W) - R.cam) * 0.35;
   if (wrap) wrap.style.transform = `translateX(${-R.cam}px)`;
   $('#rcam').style.transform = `translateX(${-R.cam}px)`;
   // salida: quedarse quieto encima (tubo) o junto a ella
@@ -4136,6 +4154,16 @@ function roomFrame(dt) {
   setExpr(pl, exprFor(R, true)); setExpr(fr, exprFor(RF, false));
   $('#rex').style.transform = `translate(${EXX}px, ${floor}px) scale(1, ${g})`;
 }
+
+/* arrastrar con el dedo para mirar toda la pantalla de ejercicios */
+(() => {
+  let st = null, moved = false;
+  const md = () => document.getElementById('modal');
+  document.addEventListener('pointerdown', (e) => { if (!R.on || !e.target.closest || !e.target.closest('#modal') || e.target.closest('input,textarea,select,.kbd2')) return; st = { x: e.clientX, y: e.clientY, cam: R.cam, id: e.pointerId }; moved = false; }, true);
+  document.addEventListener('pointermove', (e) => { if (!st || e.pointerId !== st.id || !R.on) return; const dx = e.clientX - st.x; if (!moved && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(e.clientY - st.y)) moved = true; if (moved) { R.pan = clampN(st.cam - dx, 0, Math.max(0, R.WW - R.W)); e.preventDefault(); } }, { capture: true, passive: false });
+  const end = (e) => { if (!st || e.pointerId !== st.id) return; st = null; if (moved) { const kill = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', kill, true), 350); } };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+})();
 
 /* ===== El nivel como pantalla de app: elementos de interfaz sobre los que se salta ===== */
 const UI = [
@@ -5024,7 +5052,7 @@ function shotsFrame(dt, extra) {
     if (s.bounce) { s.vy += 1800 * dt; const sy = s.y; const fl = solids().find(q => s.x > q.x && s.x < q.x + q.w && sy + s.vy * dt >= q.y && sy <= q.y + 4 && s.vy > 0); if (fl) { s.y = fl.y - 2; s.vy = -560; } }
     if (!s.el) { s.el = document.createElement('div'); s.el.className = 'spr shot'; s.el.innerHTML = '<svg viewBox="0 0 60 14" width="60" height="14" style="left:-30px;top:-7px"><rect x="8" y="2" width="40" height="10" fill="#f2c14e" stroke="#3b2416" stroke-width="2"/><path d="M48 2 L58 7 L48 12Z" fill="#f4d7b0" stroke="#3b2416" stroke-width="2"/><rect x="2" y="2" width="8" height="10" rx="2" fill="#f08f7a" stroke="#3b2416" stroke-width="2"/></svg>'; L.appendChild(s.el); }
     s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; extra && extra(s);
-    if (s.life <= 0) s.dead = true; else if (solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) { if (s.bounce && s.vy >= 0) { s.y -= 6; s.vy = -560; } else { s.dead = true; s.hitWall = true; if (typeof worldDamageW === 'function' && MAP === 'world' && Math.random() < .85) worldDamageW(s.x, s.y, Math.random() < .5 ? 'crack' : 'hole', 14 + Math.random() * 12); } }
+    if (s.life <= 0) s.dead = true; else if (solids().some(q => !q.oneway && hit({ x: s.x - 4, y: s.y - 4, w: 8, h: 8 }, q))) { if (s.bounce && s.vy >= 0) { s.y -= 6; s.vy = -560; } else { s.dead = true; s.hitWall = true; if (typeof worldDamageW === 'function' && MAP === 'world' && Math.random() < .85) worldDamageW(s.x, s.y, s.tool ? (Math.random() < .5 ? 'crack' : 'hole') : (s.ball ? 'dent' : 'scrib'), 14 + Math.random() * 12); } }
     if (s.tool && s.ball && s.y > -4 && s.vy > 0 && P.grav > 0) { s.dead = true; s.y = -4; }
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) scaleX(${Math.sign(s.vx)})`;
   }
@@ -5129,8 +5157,10 @@ function worldDamageW(wx, wy, kind, rr, col) {
   d.style.transform = `translate(${wx}px, ${wy}px)`;
   const s = 2 * rr, jag = (n, R0, k) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, q = R0 * (k + (1 - k) * ((i * 7919) % 13) / 13); return `${(Math.cos(a) * q).toFixed(1)},${(Math.sin(a) * q).toFixed(1)}`; }).join(' ');
   let art = '';
-  if (kind === 'hole' || kind === 'blast') art = `<polygon points="${jag(14, rr, .6)}" fill="#1b1416"/><polygon points="${jag(10, rr * .55, .7)}" fill="#3a2a2a"/>`;
+  if (kind === 'hole' || kind === 'blast') art = circuitArt(rr, jag(14, rr, .6));
   else if (kind === 'crack') art = Array.from({ length: 6 }, (_, i) => { const a = i * 1.05 + .3; return `<path d="M0 0 L${(Math.cos(a) * rr * .5).toFixed(0)} ${(Math.sin(a) * rr * .45).toFixed(0)} L${(Math.cos(a + .2) * rr).toFixed(0)} ${(Math.sin(a + .2) * rr).toFixed(0)}" stroke="#2b2025" stroke-width="3" fill="none"/>`; }).join('');
+  else if (kind === 'scrib') art = `<path d="M${-rr} ${-rr * .3} q${rr * .3} ${-rr * .6} ${rr * .6} 0 t${rr * .6} 0 t${rr * .6} 0 M${-rr * .8} ${rr * .3} q${rr * .3} ${-rr * .5} ${rr * .5} 0 t${rr * .5} 0 t${rr * .5} 0" stroke="#2f3a8f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 0 L${rr * .5} ${rr * .4} L${rr * .2} ${rr}" stroke="#2b1d16" stroke-width="2" fill="none"/>`;
+  else if (kind === 'dent') art = `<circle r="${rr}" fill="#000" opacity=".12"/><path d="M${-rr * .7} ${-rr * .3} A${rr} ${rr} 0 0 1 ${rr * .7} ${-rr * .3}" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/><path d="M${-rr * .6} ${rr * .5} A${rr} ${rr} 0 0 0 ${rr * .6} ${rr * .5}" stroke="#2b1d16" stroke-width="2.5" fill="none" opacity=".45"/>`;
   else if (kind === 'burn') art = `<circle r="${rr}" fill="url(#wdburn)"/><circle r="${rr * .5}" fill="#2b1c14" opacity=".8"/>`;
   else art = `<polygon points="${jag(16, rr, .55)}" fill="${col || WD_COL[kind] || '#5b2a6e'}" opacity=".92"/>${[0, 1, 2].map(i => `<circle cx="${(Math.cos(i * 2.1) * rr * 1.25).toFixed(0)}" cy="${(Math.sin(i * 2.1) * rr * 1.25).toFixed(0)}" r="${(rr * .18).toFixed(0)}" fill="${col || WD_COL[kind] || '#5b2a6e'}"/>`).join('')}`;
   d.innerHTML = `<svg viewBox="${-s} ${-s} ${2 * s} ${2 * s}" width="${2 * s}" height="${2 * s}" style="left:${-s}px;top:${-s}px"><defs><radialGradient id="wdburn"><stop offset="0" stop-color="#2b1c14"/><stop offset="1" stop-color="#2b1c14" stop-opacity="0"/></radialGradient></defs>${art}</svg>`;
@@ -5241,6 +5271,16 @@ function breakPlats(x, y, r) {
 }
 function plateBroken(px, py) { return WD.some(w => !w.fixed && w.plate && Math.abs(w.x - px) < 30 && Math.abs(w.y - (py - 8)) < 40); }
 window.__wfx = () => ({ breakPlats, breakPlates, WD });
+
+/* lo que hay dentro del celular: placa verde con pistas, chips y lucecitas */
+let CIRC_N = 0;
+function circuitArt(rr, pts) {
+  const id = 'cz' + (++CIRC_N), R = (k) => ((CIRC_N * 9301 + k * 49297) % 233280) / 233280;
+  const tr = Array.from({ length: 7 }, (_, i) => { const y = -rr + (i + .5) * rr * 2 / 7, x0 = -rr + R(i) * rr * .6, x1 = x0 + rr * (.6 + R(i + 9) * .9); return `<path d="M${x0.toFixed(0)} ${y.toFixed(0)} H${(x0 + x1) / 2 | 0} l8 8 H${x1.toFixed(0)}" stroke="#e8c15a" stroke-width="2.4" fill="none"/><circle cx="${x1.toFixed(0)}" cy="${(y + 8).toFixed(0)}" r="3" fill="#f3d23c"/>`; }).join('');
+  const chip = rr > 18 ? `<rect x="${(-rr * .35).toFixed(0)}" y="${(-rr * .25).toFixed(0)}" width="${(rr * .7).toFixed(0)}" height="${(rr * .5).toFixed(0)}" rx="2" fill="#1f1f26" stroke="#9aa3ad" stroke-width="1.5"/>${Array.from({ length: 4 }, (_, i) => `<path d="M${(-rr * .28 + i * rr * .17).toFixed(0)} ${(-rr * .25).toFixed(0)} v-5 M${(-rr * .28 + i * rr * .17).toFixed(0)} ${(rr * .25).toFixed(0)} v5" stroke="#c9ced6" stroke-width="2"/>`).join('')}` : '';
+  const led = `<circle class="cled" cx="${(rr * .45).toFixed(0)}" cy="${(rr * .4).toFixed(0)}" r="3.5" fill="#ff3b57"/><circle class="cled b" cx="${(-rr * .5).toFixed(0)}" cy="${(rr * .45).toFixed(0)}" r="3" fill="#5fd0ff"/>`;
+  return `<defs><clipPath id="${id}"><polygon points="${pts}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="${-rr}" y="${-rr}" width="${2 * rr}" height="${2 * rr}" fill="#1d5c3a"/>${tr}${chip}${led}</g><polygon points="${pts}" fill="none" stroke="#2b1d16" stroke-width="3" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#fbf8f1" stroke-width="2" stroke-dasharray="4 5" transform="scale(1.08)" opacity=".8"/>`;
+}
 
 /* ===== Objetos que se pueden coger y usar: pintura, tomates, TNT, cañoncito, ventilador ===== */
 const TOOLS = {
@@ -8694,6 +8734,70 @@ const _bwBld = buildWorld; buildWorld = function () { _bwBld(); bldMount(); };
 const _w3TBld = w3Triggers; w3Triggers = function (g) { _w3TBld(g); try { bldFrame(); } catch (e) { reportErr(e); } };
 window.__bld = () => ({ BLD, BZONES, bldTap });
 
+/* ===== Cada arma hace algo distinto, y los objetos se rompen por partes ===== */
+let OBJB = [];
+function objBoxes() {
+  const L = [], add = (x, y, w, h, el) => L.push({ x: x - w / 2, y: y - h, w, h, hits: 0, el });
+  try { ACTS.forEach(a => { if (a.kind === 'door') add(1640, 0, 240, 260); else add(a.x, a.y || 0, 150, 170); }); } catch (e) { }
+  try { GATES.forEach(g => add(g.x, g.y, 110, 170, $('#gate-' + g.id))); } catch (e) { }
+  try { BOARDS.forEach(b => add(b.x, b.y + 160, 220, 160)); COMPUTERS.forEach(c => add(c.x, c.y + 214, 520, 200)); } catch (e) { }
+  try { MAPS.world.plates.forEach(p => add(p[0], p[1] || 0, 80, 34)); } catch (e) { }
+  try { CPS.forEach(c => { if (!c.up) add(c.x, c.y, 60, 140); }); } catch (e) { }
+  try { BT_SPOTS.forEach((b, i) => add(b.x, b.y + 50, 80, 100, $('#btb' + i))); } catch (e) { }
+  try { (typeof PROPS !== 'undefined' ? PROPS : []).forEach(p => add(p.x, p.y || 0, 80, 80)); } catch (e) { }
+  OBJB = L;
+}
+function objAt(x, y) { return OBJB.find(o => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h); }
+function objLayer() { let L = $('#objDL'); if (!L && elWorld) { L = document.createElement('div'); L.id = 'objDL'; elWorld.appendChild(L); } return L; }
+function fxEl(x, y, html, cls, life) { const L = objLayer(); if (!L) return null; const d = document.createElement('div'); d.className = 'spr ' + cls; d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = html; L.appendChild(d); if (life) setTimeout(() => d.remove(), life); return d; }
+/* el arma decide qué le pasa a lo que golpea */
+function weaponHit(s, x, y, o) {
+  const k = s.tool || (s.ball ? 'ball' : 'pen');
+  if (o) { o.hits++; if (o.el) { o.el.classList.remove('ohit'); void o.el.offsetWidth; o.el.classList.add('ohit'); } }
+  if (k === 'pen') { worldDamageW(x, y, 'scrib', 16); snd('click', .3, 1.6); }
+  else if (k === 'ball') { worldDamageW(x, y, 'dent', 15); snd('pop', .3, .8); }
+  else if (k === 'tomato') { worldDamageW(x, y, 'tomate', 28); for (let i = 0; i < 4; i++) fxEl(x - 18 + i * 12, y + 6, `<i style="animation-delay:${i * .25}s"></i>`, 'drip', 3200); for (let i = 0; i < 5; i++) fxEl(x + (Math.random() - .5) * 40, y + (Math.random() - .5) * 30, '', 'seed', 6000); }
+  else if (k === 'paint') { worldDamageW(x, y, 'pintura', 30, s.col); for (let i = 0; i < 6; i++) { const a = i * 1.05; fxEl(x + Math.cos(a) * 46, y + Math.sin(a) * 38, '', 'pdot', 0).style.background = s.col; } }
+  else if (k === 'fire') { worldDamageW(x, y, 'burn', 26); fxEl(x, y, '<i></i><i></i><i></i>', 'flames', 4200); snd('fire', .4, 1) || 0; }
+  else if (k === 'minican') { worldDamageW(x, y, 'hole', 24 + Math.min(3, o ? o.hits : 0) * 6); for (let i = 0; i < 8; i++) { const d = fxEl(x, y, '', 'spark', 600); if (d) { d.style.setProperty('--dx', (Math.random() - .5) * 160 + 'px'); d.style.setProperty('--dy', (-Math.random() * 120) + 'px'); } } }
+  else if (k === 'tnt') { for (let i = 0; i < 10; i++) { const d = fxEl(x, y, '', 'chunk', 1100); if (d) { d.style.setProperty('--dx', (Math.random() - .5) * 420 + 'px'); d.style.setProperty('--dy', (-80 - Math.random() * 260) + 'px'); d.style.setProperty('--r', (Math.random() * 900) + 'deg'); } } }
+  if (o && o.hits >= 3 && !o.cracked && k !== 'paint' && k !== 'tomato') { o.cracked = 1; worldDamageW(o.x + o.w * .5, o.y + o.h * .35, 'hole', Math.min(60, o.w * .22)); worldDamageW(o.x + o.w * .3, o.y + o.h * .6, 'crack', Math.min(50, o.w * .2)); toast('💥 ¡Se rompió un pedazo y se ve el circuito del celular!'); }
+}
+/* balas que chocan con objetos (casas, botones, banderas, tableros…) */
+const _sfA = shotsFrame;
+shotsFrame = function (dt, extra) {
+  return _sfA(dt, (s) => { if (extra) extra(s); if (s.dead || MAP !== 'world' || s.objDone || s.enemy) return; const o = objAt(s.x, s.y); if (!o) return;
+    if (s.tool === 'tnt' || (s.tool === 'paint' && Math.random() < .5)) return; s.objDone = 1; s.dead = true; weaponHit(s, s.x, s.y, o); });
+};
+/* paredes: también depende del arma */
+const _tiA = toolImpact;
+toolImpact = function (s) {
+  if (s.hitWall && !s.objDone && (s.tool === 'fire' || s.tool === 'tomato')) { weaponHit(s, s.x, s.y, null); if (s.tool === 'fire') { puff(s.x, s.y); return; } }
+  _tiA(s);
+  if (s.tool === 'tnt') { weaponHit(s, s.x, s.y, null); for (const o of OBJB) if (Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) < 230) { o.hits += 3; worldDamageW(clampN(s.x, o.x + 20, o.x + o.w - 20), clampN(s.y, o.y + 20, o.y + o.h - 20), 'hole', Math.min(48, o.w * .25)); if (o.el) { o.el.classList.remove('ohit'); void o.el.offsetWidth; o.el.classList.add('ohit'); } } }
+  if (s.tool === 'minican' && s.hitWall) { for (let i = 0; i < 6; i++) { const d = fxEl(s.x, s.y, '', 'spark', 600); if (d) { d.style.setProperty('--dx', (Math.random() - .5) * 160 + 'px'); d.style.setProperty('--dy', (-Math.random() * 120) + 'px'); } } }
+};
+/* ventilador: el viento hace ondear banderas y vuela papelitos */
+const _utA = typeof useTool === 'function' ? useTool : null;
+/* poderes: embestida agrieta, gigante deja huellas, mirada vuelve piedra */
+let dashHitT = 0;
+function armasFrame() {
+  if (MAP !== 'world') return;
+  if (P.dashT > P.t && Math.abs(P.vx) < 60 && P.t - dashHitT > .4) { dashHitT = P.t; const x = P.x + P.face * 28, y = P.y - 50 * P.grav; worldDamageW(x, y, 'crack', 34); worldDamageW(x, y - 30, 'crack', 22); const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); snd('crack', .5, 1.1); }
+  if (P.giantT > P.t) for (const o of OBJB) if (!o.stomp && P.x > o.x && P.x < o.x + o.w && Math.abs(P.y - (o.y + o.h)) < 30 && o.h < 60) { o.stomp = 1; worldDamageW(P.x, P.y - 10, 'crack', 40); }
+  // viento del ventilador
+  if (P.tool === 'fan' && typeof shotCool !== 'undefined' && shotCool > P.t && shotCool - P.t > .45 && P.t - (armasFrame.fanT || 0) > .4) { armasFrame.fanT = P.t;
+    document.querySelectorAll('#world .cp, #world .spr.gate, #world .btb, #world .bitem').forEach(el => { const m = /translate\(([-\d.]+)px/.exec(el.style.transform); if (m && (+m[1] - P.x) * P.face > -20 && Math.abs(+m[1] - P.x) < 420) { el.classList.remove('owind'); void el.offsetWidth; el.classList.add('owind'); } });
+    for (let i = 0; i < 7; i++) { const d = fxEl(P.x + P.face * 40, P.y - 60 - Math.random() * 60, '', 'paperbit', 1300); if (d) { d.style.setProperty('--dx', P.face * (220 + Math.random() * 260) + 'px'); d.style.setProperty('--dy', (-60 - Math.random() * 120) + 'px'); d.style.setProperty('--r', (Math.random() * 720) + 'deg'); } } }
+}
+const _lndA = landed;
+landed = function () { _lndA(); if (MAP === 'world' && P.giantT > P.t && P.vyLand > 600) { for (const d of [-26, 26]) worldDamageW(P.x + d, P.y + 2, 'crack', 30); fxEl(P.x, P.y, '', 'stomp', 700); } };
+const _upA = usePower;
+usePower = function (k) { const t0 = PCD[k] || 0; _upA(k); if (k === 20 && (PCD[k] || 0) > t0 && MAP === 'world') { document.querySelectorAll('#world .spr.gate, #world .btb, #world .cp, #world .boardS, #world .pcS, #world .bitem, #world .paso').forEach(el => { el.classList.add('stoned'); setTimeout(() => el.classList.remove('stoned'), 8000); }); } };
+const _bwA = buildWorld; buildWorld = function () { _bwA(); objBoxes(); };
+const _w3TA = w3Triggers; w3Triggers = function (g) { _w3TA(g); try { armasFrame(); } catch (e) { reportErr(e); } };
+window.__armas = () => ({ OBJB, weaponHit, SHOTS });
+
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
 if (!S.arcLv) S.arcLv = { dash: 1, run: 1, maze: 1 };
@@ -10557,7 +10661,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '150'; let updChk = 0, updBusy = false;
+const BUILD_ID = '152'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
