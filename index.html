@@ -1207,6 +1207,24 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .pgb span{line-height:1}
 .pgb[data-c="L"] span,.pgb[data-c="R"] span{font-size:26px;color:#2b4a63;font-weight:900}
 .rb{background:#fffdf7;border:4px solid #2b1d16;border-radius:18px;padding:12px;max-width:min(680px,94vw);margin:0 auto}
+/* caja de ritmos a pantalla completa con sliders verticales */
+.drumfull{width:100vw;max-width:100vw;height:100dvh;border-radius:0;display:flex;flex-direction:column}
+.drumfull .bpane{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 10px}
+.drumfull .dgrid{flex:0 0 auto}
+.dmixer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.dch{background:#fffdf7;border:3px solid #e3d9c8;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dch>b{font-size:13px;color:#3a2a1e}
+.dch.mst{background:#f4ead8;border-color:#c9bfae}
+.dsl{display:flex;gap:10px}
+.dsl label{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:900;color:#6b5a4a;gap:4px}
+.vsl{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:34px;height:clamp(90px,16dvh,150px);accent-color:#2aa58c;touch-action:none}
+.synfull{width:100vw;max-width:100vw;height:100dvh;border-radius:0;display:flex;flex-direction:column}
+.synfull .dbody{flex:1;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.synfull .kbd2{height:clamp(190px,40dvh,340px)}
+.synfull .synctl{gap:14px;margin-top:4px}
+.synctl label{font-size:11px;gap:4px}
+.synctl .selw{justify-content:flex-end}
+.synctl select{margin-top:6px}
 
 </style>
 </head>
@@ -7250,7 +7268,7 @@ function drawSeg(s) {
 }
 
 function openDrumBox(b) {
-  const m = openModal(`<div class="sheet boardw"><div class="shead"><b>🥁 Caja de ritmos · ${b.name.replace('Tablero', 'Mesa')}</b><button class="xbtn" id="dx">✕</button></div><div class="bpane" id="bp-drum"></div></div>`, 'center');
+  const m = openModal(`<div class="sheet boardw drumfull"><div class="shead"><b>🥁 Caja de ritmos · ${b.name.replace('Tablero', 'Mesa')}</b><button class="xbtn" id="dx">✕</button></div><div class="bpane" id="bp-drum"></div></div>`, 'full');
   $('#dx', m).onclick = () => { drumStop(); closeModal(); };
   drumOpen(b, $('#bp-drum', m));
 }
@@ -7293,10 +7311,17 @@ function drumOpen(b, el) {
     <div class="dgrid" id="dgrid">${DRUM_ROWS.map(([n, k]) => `<div class="drow"><span class="dlab">${n}</span>
       <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button></span>
       ${Array.from({ length: 16 }, (_, j) => { const i = drumPg * 16 + j; return `<button class="dcell ${pat[k][i] ? 'on' : ''} ${j % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`; }).join('')}</div>`).join('')}</div>
-    <div class="dmix"><button class="btn ghost sm" id="dall">🔊 Todos</button>
-      <label>Graves<input type="range" id="dhp" min="0" max="1" step="0.01" value="${pat.hp == null ? 0 : pat.hp}"></label>
-      <label>Agudos<input type="range" id="dlp" min="0" max="1" step="0.01" value="${pat.lp == null ? 1 : pat.lp}"></label>
-      <button class="btn sm" id="dkey">🎹 Teclado</button></div>
+    <div class="dmixer">
+      ${DRUM_ROWS.map(([n, k]) => `<div class="dch"><b>${n}</b>
+        <div class="dsl"><label>Filtro<input class="vsl" type="range" data-fx="flt" data-k="${k}" min="0" max="1" step="0.01" value="${pat.flt && pat.flt[k] != null ? pat.flt[k] : 1}"></label>
+        <label>Eco<input class="vsl" type="range" data-fx="dly" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.dly && pat.dly[k]) || 0}"></label>
+        <label>Reverb<input class="vsl" type="range" data-fx="rev" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.rev && pat.rev[k]) || 0}"></label></div></div>`).join('')}
+      <div class="dch mst"><b>Todo</b>
+        <div class="dsl"><label>Graves<input class="vsl" type="range" id="dhp" min="0" max="1" step="0.01" value="${pat.hp == null ? 0 : pat.hp}"></label>
+        <label>Agudos<input class="vsl" type="range" id="dlp" min="0" max="1" step="0.01" value="${pat.lp == null ? 1 : pat.lp}"></label>
+        <label>Eco vel.<input class="vsl" type="range" id="ddt" min="0.06" max="0.8" step="0.01" value="${pat.dt == null ? .3 : pat.dt}"></label></div>
+        <button class="btn ghost sm" id="dall">🔊 Todos</button><button class="btn sm" id="dkey">🎹 Teclado</button></div>
+    </div>
     <p class="dmsg small">Arrastra el dedo por los cuadritos para prender o apagar varios de una vez</p>`;
   const setCell = (c, v) => { const k = c.dataset.k, i = +c.dataset.i; if (pat[k][i] === v) return; pat[k][i] = v; c.classList.toggle('on', !!v); if (v) drumHit(k, i, b, ac().currentTime); };
   const grid = $('#dgrid', el);
@@ -7323,7 +7348,9 @@ function drumOpen(b, el) {
     t.onpointerdown = (e) => { e.preventDefault(); start(); };
     t.onpointerup = end; t.onpointercancel = () => clearTimeout(hold);
   });
-  el.querySelectorAll('[data-rev]').forEach(t => t.onclick = () => { const k = t.dataset.rev; pat.rev[k] = ((pat.rev[k] || 0) + 1) % 4; save(); sfx.tap(); drumMixApply(b); drumOpen(b, el); });
+  el.querySelectorAll('[data-rev]').forEach(t => t.onclick = () => { const k = t.dataset.rev; pat.rev[k] = ((pat.rev[k] || 0) >= .66) ? 0 : ((pat.rev[k] || 0) + .34); save(); sfx.tap(); drumMixApply(b); drumOpen(b, el); });
+  el.querySelectorAll('.vsl[data-fx]').forEach(sl => sl.oninput = () => { const fx = sl.dataset.fx, k = sl.dataset.k; pat[fx] = pat[fx] || {}; pat[fx][k] = +sl.value; save(); drumMixApply(b); });
+  { const dt = $('#ddt', el); if (dt) dt.oninput = () => { pat.dt = +dt.value; save(); drumMixApply(b); }; }
   { const a = $('#dall', el); if (a) a.onclick = () => { pat.solo = {}; pat.mute = {}; save(); sfx.ok(); drumMixApply(b); drumOpen(b, el); }; }
   { const h = $('#dhp', el), l = $('#dlp', el);
     if (h) h.oninput = () => { pat.hp = +h.value; save(); drumMixApply(b); };
@@ -7375,7 +7402,7 @@ function openSynth(b) {
   for (let i = 0; i < 24; i++) { const n = root + i, rel = ((n - root) % 12 + 12) % 12; keys.push({ n, rel, black: [1, 3, 6, 8, 10].indexOf(rel) >= 0, inScale: scale.indexOf(rel) >= 0, inChord: chord.indexOf(rel) >= 0 }); }
   const white = keys.filter(k => !k.black), black = keys.filter(k => k.black);
   const wW = 100 / white.length;
-  const m = openModal(`<div class="sheet dsk synw"><div class="shead"><b>🎹 Sintetizador</b><button class="xbtn" id="syx">✕</button></div>
+  const m = openModal(`<div class="sheet dsk synw synfull"><div class="shead"><b>🎹 Sintetizador</b><button class="xbtn" id="syx">✕</button></div>
     <div class="dbody">
       <p class="dmsg small">Las teclas <b>verdes</b> son las de la tonalidad y las <b>doradas</b> son las del acorde: suenan bien juntas.</p>
       <div class="kbd2" id="kbd2">
@@ -7383,12 +7410,12 @@ function openSynth(b) {
         ${black.map(k => { const before = white.filter(w => w.n < k.n).length; return `<button class="bk ${k.inChord ? 'ch' : k.inScale ? 'sc' : ''}" data-n="${k.n}" style="left:calc(${(before * wW).toFixed(3)}% - ${wW * .3}%);width:${(wW * .6).toFixed(3)}%"></button>`; }).join('')}
       </div>
       <div class="synctl">
-        <label>Graves<input type="range" id="syhp" min="0" max="1" step="0.01" value="${Y.hp}"></label>
-        <label>Agudos<input type="range" id="sylp" min="0" max="1" step="0.01" value="${Y.lp}"></label>
-        <label>Eco (tiempo)<input type="range" id="sydt" min="0.05" max="0.9" step="0.01" value="${Y.dt}"></label>
-        <label>Eco (cuánto)<input type="range" id="sydw" min="0" max="0.8" step="0.01" value="${Y.dw}"></label>
-        <label>Reverb<input type="range" id="syrv" min="0" max="0.6" step="0.01" value="${Y.rv}"></label>
-        <label>Sonido<select id="syw"><option value="triangle">Suave</option><option value="square">Cuadrado</option><option value="sawtooth">Fuerte</option><option value="sine">Flauta</option></select></label>
+        <label>Graves<input class="vsl" type="range" id="syhp" min="0" max="1" step="0.01" value="${Y.hp}"></label>
+        <label>Agudos<input class="vsl" type="range" id="sylp" min="0" max="1" step="0.01" value="${Y.lp}"></label>
+        <label>Eco vel.<input class="vsl" type="range" id="sydt" min="0.05" max="0.9" step="0.01" value="${Y.dt}"></label>
+        <label>Eco<input class="vsl" type="range" id="sydw" min="0" max="0.8" step="0.01" value="${Y.dw}"></label>
+        <label>Reverb<input class="vsl" type="range" id="syrv" min="0" max="0.6" step="0.01" value="${Y.rv}"></label>
+        <label class="selw">Sonido<select id="syw"><option value="triangle">Suave</option><option value="square">Cuadrado</option><option value="sawtooth">Fuerte</option><option value="sine">Flauta</option></select></label>
       </div>
     </div></div>`, 'center');
   $('#syx', m).onclick = closeModal;
@@ -7430,10 +7457,17 @@ function drumBus(A) {
   const conv = A.createConvolver(); conv.buffer = makeIR(A, 2.2);
   const rout = A.createGain(); rout.gain.value = .9; conv.connect(rout); rout.connect(master);
   DAU.master = master; DAU.hp = hp; DAU.lp = lp; DAU.conv = conv;
+  const dly = A.createDelay(1.2); dly.delayTime.value = .3;
+  const fb = A.createGain(); fb.gain.value = .32; dly.connect(fb); fb.connect(dly);
+  const dout = A.createGain(); dout.gain.value = .9; dly.connect(dout); dout.connect(master);
+  DAU.dly = dly; DAU.fb = fb; DAU.flt = {}; DAU.dsend = {};
   for (const [, k] of DRUM_ROWS) {
-    const g = A.createGain(); g.gain.value = 1; g.connect(master);
-    const r = A.createGain(); r.gain.value = 0; g.connect(r); r.connect(conv);
-    DAU.ch[k] = g; DAU.rev[k] = r;
+    const g = A.createGain(); g.gain.value = 1;
+    const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000;
+    g.connect(f); f.connect(master);
+    const r = A.createGain(); r.gain.value = 0; f.connect(r); r.connect(conv);
+    const d = A.createGain(); d.gain.value = 0; f.connect(d); d.connect(dly);
+    DAU.ch[k] = g; DAU.rev[k] = r; DAU.flt[k] = f; DAU.dsend[k] = d;
   }
   return DAU;
 }
@@ -7444,8 +7478,15 @@ function drumMixApply(b) {
   for (const [, k] of DRUM_ROWS) {
     const on = (solos.length ? solos.indexOf(k) >= 0 : true) && !p.mute[k];
     D.ch[k].gain.setTargetAtTime(on ? 1 : 0, A.currentTime, .02);
-    D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * .35, A.currentTime, .05);
+    D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * .7, A.currentTime, .05);
   }
+  p.flt = p.flt || {}; p.dly = p.dly || {};
+  for (const [, k] of DRUM_ROWS) {
+    const fv = p.flt[k] == null ? 1 : p.flt[k];
+    D.flt[k].frequency.setTargetAtTime(220 * Math.pow(80, fv), A.currentTime, .05);
+    D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * .6, A.currentTime, .05);
+  }
+  if (D.dly) D.dly.delayTime.setTargetAtTime(p.dt == null ? .3 : p.dt, A.currentTime, .05);
   const lp = p.lp == null ? 1 : p.lp, hp = p.hp == null ? 0 : p.hp;
   D.lp.frequency.setTargetAtTime(200 * Math.pow(90, lp), A.currentTime, .05);
   D.hp.frequency.setTargetAtTime(20 * Math.pow(60, hp), A.currentTime, .05);
