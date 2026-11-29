@@ -8563,7 +8563,7 @@ const LEND = [
 window.__lend = (n) => { if (typeof MAP === 'undefined' || MAP !== 'world') return false; if (typeof ARENA !== 'undefined' && ARENA.on) return false; return LEND.some(z => z.k === n && S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1); };
 /* piezas del mundo: paredes que se rompen, ganchos, vallas */
 const SECW = [
-  { id: 'wHook', t: 'hook', x: 2040, w: 70, h: 480, say: '🪝 Pared alta: ¡cuélgate de arriba!' },
+  { id: 'wHook', t: 'hook', x: 2030, w: 70, h: 480, say: '🪝 Pared alta: ¡cuélgate de arriba!' },
   { id: 'wFire', t: 'fire', x: 2700, w: 64, h: 640, say: '🔥 Pared de papel: quémala' },
   { id: 'fLas', t: 'laser', x: 3160, w: 20, h: 1600, say: '🚧 Valla láser: ¡hazte invisible!' },
   { id: 'wDash', t: 'dash', x: 4300, w: 70, h: 380, say: '💥 Pared de cajas: ¡embiste!' },
@@ -8585,7 +8585,7 @@ const wallArt = (t, w, h) => {
   const st = 'stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"';
   if (t === 'fire') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="6" fill="#e8d3a0" ${st}/>${Array.from({ length: Math.floor(h / 70) }, (_, i) => `<path d="M6 ${30 + i * 70} L${w / 2} ${14 + i * 70} L${w - 6} ${34 + i * 70}" stroke="#a98a56" stroke-width="3" fill="none"/>`).join('')}<text x="${w / 2}" y="${h - 14}" font-size="40" text-anchor="middle">🔥</text></svg>`;
   if (t === 'dash') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${Array.from({ length: Math.ceil(h / 62) }, (_, i) => `<rect x="${i % 2 ? 6 : 2}" y="${h - 62 - i * 62}" width="${w - 8}" height="58" rx="5" fill="${['#c58f57', '#d9a56b'][i % 2]}" ${st}/><path d="M${w / 2 - 14} ${h - 33 - i * 62} h28" stroke="#2b1d16" stroke-width="4"/>`).join('')}<text x="${w / 2}" y="40" font-size="34" text-anchor="middle">💥</text></svg>`;
-  if (t === 'hook') return `<svg width="${w + 70}" height="${h + 40}" viewBox="-35 -40 ${w + 70} ${h + 40}"><rect x="0" y="0" width="${w}" height="${h}" fill="#8e8476" ${st}/>${Array.from({ length: Math.floor(h / 48) }, (_, i) => `<path d="M0 ${i * 48 + 24} H${w}" stroke="#6b6358" stroke-width="3"/>`).join('')}<path d="M-35 0 H${w + 35}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><circle cx="${w / 2}" cy="-22" r="12" fill="none" stroke="#f3d23c" stroke-width="6"/></svg>`;
+  if (t === 'hook') return `<svg width="${w + 70}" height="${h + 40}" viewBox="-35 -40 ${w + 70} ${h + 40}"><rect x="0" y="0" width="${w}" height="${h}" fill="#8e8476" ${st}/>${Array.from({ length: Math.floor(h / 48) }, (_, i) => `<path d="M0 ${i * 48 + 24} H${w}" stroke="#6b6358" stroke-width="3"/>`).join('')}<path d="M-35 0 H${w + 35}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><circle cx="-14" cy="-22" r="12" fill="none" stroke="#f3d23c" stroke-width="6"/></svg>`;
   return '';
 };
 function secMount() {
@@ -8797,6 +8797,23 @@ usePower = function (k) { const t0 = PCD[k] || 0; _upA(k); if (k === 20 && (PCD[
 const _bwA = buildWorld; buildWorld = function () { _bwA(); objBoxes(); };
 const _w3TA = w3Triggers; w3Triggers = function (g) { _w3TA(g); try { armasFrame(); } catch (e) { reportErr(e); } };
 window.__armas = () => ({ OBJB, weaponHit, SHOTS });
+/* ===== los letreros nunca se montan sobre otros letreros u objetos ===== */
+function labelsFix() {
+  if (MAP !== 'world' || !elWorld) return;
+  const ox = VW / 2 - camX * Z, oy = VH / 2 - camY * Z, W = (r) => ({ x: (r.left - ox) / Z, y: (r.top - oy) / Z, w: r.width / Z, h: r.height / Z });
+  const labs = [...elWorld.querySelectorAll('.gate .gname, .paso:not(.open) .ptag, .secsign, .bzpost, .uiin .lbl, .bubtag')];
+  labs.forEach(e => e.style.translate = '');
+  const obst = [...elWorld.querySelectorAll('svg text, .btb, .boardS .bframe, .pcS svg, .cp, .secw svg, .bitem')].map(e => { const r = W(e.getBoundingClientRect()); return { x: r.x - 8, y: r.y - 14, w: r.w + 16, h: r.h + 14 }; }).filter(r => r.w > 2 && r.w < 900 && r.h < 700);
+  const placed = []; const ov = (a, b) => a.x < b.x + b.w - 2 && a.x + a.w > b.x + 2 && a.y < b.y + b.h - 2 && a.y + a.h > b.y + 2;
+  labs.map(e => ({ e, r: W(e.getBoundingClientRect()) })).filter(q => q.r.w > 0).sort((a, b) => a.r.x - b.r.x).forEach(q => {
+    let dy = 0, r = { ...q.r }; for (let k = 0; k < 30; k++) { const hit = [...placed, ...obst].find(o => ov(r, o)); if (!hit) break; const step = r.y + r.h - hit.y + 6; dy += step; r.y -= step; }
+    if (dy) q.e.style.translate = `0 ${-dy}px`; placed.push(r);
+  });
+}
+const _bwL = buildWorld; buildWorld = function () { _bwL(); setTimeout(labelsFix, 400); setTimeout(labelsFix, 1500); };
+addEventListener('resize', () => setTimeout(labelsFix, 300));
+setInterval(() => { if (MAP === 'world' && !modalOpen()) labelsFix(); }, 8000);
+window.__labels = labelsFix;
 
 /* ===== Juegos especiales (se paga por tiempo de juego) ===== */
 if (!S.arc) S.arc = { dash: 60000, run: 60000, maze: 60000 };
@@ -10661,7 +10678,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '152'; let updChk = 0, updBusy = false;
+const BUILD_ID = '153'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
