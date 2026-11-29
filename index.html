@@ -968,6 +968,8 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 @keyframes heldRe{0%{opacity:0;transform:scale(.2) translateY(18px)}45%{opacity:0;transform:scale(.2) translateY(18px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 .pctip.nudge{animation:pcNudge .6s}
 @keyframes pcNudge{0%,100%{transform:scale(1);color:#3a2a1e}30%{transform:scale(1.18);color:#e5483a}60%{transform:scale(1.05)}}
+.pracb{position:absolute;right:16px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px);background:#fffcf6;border:3px solid #2b1d16;border-radius:14px;padding:8px 14px;font-weight:900;color:#3a2a1e;z-index:4}
+.pracb.on{background:#3f9a4a;color:#fff}
 
 </style>
 </head>
@@ -1304,8 +1306,8 @@ function genAna(L, R) {
 
 /* ============ 4. ¿CUÁL NO VA? ============ */
 function genOdd(L, R) {
-  const n = L <= 10 ? 4 : L <= 25 ? 5 : 6;
-  const ODD_UNLOCK = [[1, 'shape'], [3, 'color'], [5, 'dir'], [8, 'face'], [11, 'shape2'], [13, 'pieodd'], [15, 'color2'], [17, 'parity'], [19, 'clockodd'], [21, 'size2'], [23, 'polyodd'], [26, 'mirrorL'], [29, 'quadodd'], [32, 'sides'], [35, 'gridodd'], [38, 'parity2'], [41, 'mirrorFish'], [44, 'pie2odd'], [47, 'quad2odd']];
+  const n = L <= 3 ? 4 : L <= 9 ? 5 : 6;
+  const ODD_UNLOCK = [[1, 'shape'], [2, 'color'], [3, 'dir'], [4, 'face'], [5, 'shape2'], [6, 'pieodd'], [7, 'color2'], [8, 'parity'], [9, 'clockodd'], [11, 'size2'], [12, 'polyodd'], [14, 'mirrorL'], [16, 'quadodd'], [18, 'sides'], [20, 'gridodd'], [22, 'parity2'], [25, 'mirrorFish'], [28, 'pie2odd'], [31, 'quad2odd']];
   const unO = ODD_UNLOCK.filter(([l]) => l <= L).map(([, t]) => t), freshO = ODD_UNLOCK.find(([l]) => l === L);
   const fam = freshO ? freshO[1] : unO.slice(-6)[(L * 7 + R.int(4)) % Math.min(6, unO.length)];
   const odd = R.int(n);
@@ -6599,13 +6601,16 @@ function arcLoop(now) {
     if (S.arc[ARCADE.g] <= 0) { S.arc[ARCADE.g] = 0; save(); ARCADE.pause = true; arcMsg('⏱ Se acabó tu tiempo', 0, `<p>¿Quieres ganar más monedas? Haz el siguiente nivel de esta sección y vuelve a jugar.</p><div class="wbtns"><button class="btn ghost" onclick="arcEnd()">Salir</button><button class="btn" onclick="arcBuy()">+2 min · ${ARC_PRICE}</button><button class="btn" style="background:#3f9a4a" onclick="arcLevel()">📚 Hacer un nivel</button></div>`); }
     try { ARC_GAME[ARCADE.g].step(dt); } catch (e) { reportErr(e); }
   }
-  try { ARC_GAME[ARCADE.g].draw(); } catch (e) { reportErr(e); }
+  try { ARC_GAME[ARCADE.g].draw(); if (ARCADE.boom) arcBoom(dt); } catch (e) { reportErr(e); }
   const tt = $('#atime'); if (tt) tt.textContent = '⏱ ' + fmtT(Math.max(0, S.arc[ARCADE.g]));
   requestAnimationFrame(arcLoop);
 }
 function arcBuy() { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); return; } S.coins -= ARC_PRICE; S.arc[ARCADE.g] += ARC_MS; save(); updateHUD(); ARCADE.pause = false; $('#amsg2').hidden = true; sfx.ok(); }
 function arcEnd() { ARCADE.on = false; save(); const a = $('#arcade'); if (a) { a.hidden = true; a.innerHTML = ''; } document.body.classList.remove('arcade'); P.lock = false; openArcade(); try { if (ARCADE.g) pcPage(ARCADE.g); } catch (e) { } }
-function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); arcMsg('¡Uy! Otra vez', 1); setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, 1000); }
+function arcDie() { if (ARCADE.dead) return; ARCADE.dead = true; snd('wrong', .6, .8); ARCADE.boom = { t: 0, bits: Array.from({ length: 14 }, () => ({ a: Math.random() * 6.28, v: 120 + Math.random() * 260, c: ['#e5483a', '#f2c14e', '#fff', '#ff7eb6'][Math.floor(Math.random() * 4)] })) }; shakeHUD();
+  const fast = ARCADE.g === 'dash';
+  if (!fast) arcMsg('¡Uy! Otra vez', 1);
+  setTimeout(() => { if (!ARCADE.on) return; ARCADE.dead = false; ARCADE.boom = null; ARC_GAME[ARCADE.g].init(ARCADE.lv); }, fast ? 420 : 1000); }
 function arcWin() {
   if (ARCADE.won) return; ARCADE.won = true; snd('win', .7); const g = ARCADE.g, lv = ARCADE.lv; let bonus = '';
   if (S.arcLv[g] === lv && lv <= 5) { S.arcLv[g] = Math.min(6, lv + 1); S.coins += 10; bonus = '<p>+10 monedas</p>'; updateHUD(); } save();
@@ -6622,9 +6627,14 @@ const DASH_LV = [
   '...^^^...#^..=.^...__..#.#..^^^.._.=...^#^...__..##..^^^^..=..._.._...##=..^^...#.^.^^^.._...F',
   '..^^...#^^..=^..__..#=..^^^^...__.#^#..=..^^^..__..##=^...^^^^.._._..#=#..^^^...__..=^^..#.^^^^..F',
 ];
+const DASH_PAD = '............';
+DASH_LV.forEach((m, i) => { DASH_LV[i] = DASH_PAD + m; });
 ARC_GAME.dash = {
-  init(lv) { const D = this; D.map = DASH_LV[lv - 1]; D.t = 40; D.x = 0; D.y = 0; D.vy = 0; D.g = true; D.rot = 0; D.spd = 6.5 + lv * .5; D.tw = 0; D.trail = []; D.hue = [330, 200, 40, 140, 270][lv - 1];
-    $('#actl').innerHTML = '<div class="tapzone" id="tapz">Toca para saltar</div>'; const z = $('#tapz'); z.onpointerdown = (e) => { e.preventDefault(); D.jump = true; D.hold = true; }; z.onpointerup = () => D.hold = false; },
+  init(lv) { const D = this; D.map = DASH_LV[lv - 1]; D.t = 40; D.x = D.prac && D.cp ? D.cp : 0; D.y = 0; D.vy = 0; D.g = true; D.rot = 0; D.spd = 6.5 + lv * .5; D.tw = 0; D.trail = []; D.hue = [330, 200, 40, 140, 270][lv - 1];
+    D.try = (D.lv === lv ? (D.try || 0) : 0) + 1; D.lv = lv; D.best = D.lv === lv ? (D.best || 0) : 0;
+    $('#actl').innerHTML = `<div class="tapzone" id="tapz">Toca para saltar</div><button class="pracb${D.prac ? ' on' : ''}" id="pracb">🚩 Práctica</button>`;
+    const z = $('#tapz'); z.onpointerdown = (e) => { e.preventDefault(); D.jump = true; D.hold = true; }; z.onpointerup = () => D.hold = false;
+    $('#pracb').onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); D.prac = !D.prac; D.cp = 0; $('#pracb').classList.toggle('on', D.prac); arcMsg(D.prac ? '🚩 Práctica: vuelves a tu bandera' : 'Modo normal', 1.4); ARC_GAME.dash.init(lv); }; },
   step(dt) {
     const D = this; D.x += D.spd * dt; const tile = (i) => D.map[Math.floor(i)] || '.';
     if (D.jump && D.g) { D.vy = 15.5; D.g = false; snd('jump', .3, 1.3); } D.jump = false;
@@ -6638,6 +6648,8 @@ ARC_GAME.dash = {
     if (tile(cx) === '^' && D.y < .55 && Math.abs(cx - Math.floor(cx) - .5) < .38) arcDie();
     if (D.y < -2) arcDie();
     if (tile(cx) === 'F') arcWin();
+    if (D.prac && D.g && D.x > (D.cp || 0) + 3) D.cp = Math.floor(D.x);
+    D.best = Math.max(D.best || 0, D.x / D.map.length);
     D.trail.push([D.x, D.y]); if (D.trail.length > 14) D.trail.shift();
   },
   draw() {
@@ -6663,7 +6675,14 @@ ARC_GAME.dash = {
     x.save(); x.translate(px + T / 2, gy - D.y * T - T / 2); x.rotate(D.rot * Math.PI / 180 * 0 + (D.g ? 0 : Math.sin(D.x * 3) * .3));
     x.drawImage(plumiImg(), -T * .65, -T * .65, T * 1.3, T * 1.3); x.restore();
     // progreso
-    x.fillStyle = 'rgba(43,29,22,.25)'; x.fillRect(W * .2, H - 30, W * .6, 10); x.fillStyle = '#f2c14e'; x.fillRect(W * .2, H - 30, W * .6 * Math.min(1, D.x / D.map.length), 10);
+    const pct = Math.min(1, D.x / D.map.length);
+    x.fillStyle = 'rgba(43,29,22,.25)'; x.fillRect(W * .2, H - 30, W * .6, 12);
+    if (D.best) { x.fillStyle = 'rgba(255,255,255,.65)'; x.fillRect(W * .2 + W * .6 * Math.min(1, D.best) - 2, H - 34, 4, 20); }
+    x.fillStyle = '#f2c14e'; x.fillRect(W * .2, H - 30, W * .6 * pct, 12);
+    x.fillStyle = '#2b1d16'; x.font = '900 18px Nunito,system-ui'; x.textAlign = 'center';
+    x.fillText(Math.round(pct * 100) + '%', W * .5, H - 40);
+    x.textAlign = 'left'; x.fillStyle = 'rgba(43,29,22,.75)'; x.fillText('Intento ' + (D.try || 1), 20, H - 60);
+    if (D.prac && D.cp) { const sx2 = px + (D.cp - D.x) * T; if (sx2 > -20 && sx2 < W) { x.fillStyle = '#3f9a4a'; x.fillRect(sx2, gy - T * 1.6, 5, T * 1.6); x.beginPath(); x.moveTo(sx2 + 5, gy - T * 1.6); x.lineTo(sx2 + T * .8, gy - T * 1.35); x.lineTo(sx2 + 5, gy - T * 1.1); x.fill(); } }
   },
 };
 let _plumi; function plumiImg() { if (_plumi) return _plumi; _plumi = new Image(); _plumi.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 80 80" width="160" height="160">${plumiSVG(0, 4, 28)}</svg>`); return _plumi; }
@@ -6671,7 +6690,7 @@ let _plumi; function plumiImg() { if (_plumi) return _plumi; _plumi = new Image(
 /* ---------- 2. Carrera de Papel 3D ---------- */
 ARC_GAME.run = {
   init(lv) {
-    const R = this; R.lane = 0; R.lx = 0; R.y = 0; R.vy = 0; R.dist = 0; R.goal = 260 + lv * 120; R.spd = 18 + lv * 3; R.objs = []; R.spawn = 0; R.coins = 0; R.lv = lv; R.t = 0;
+    const R = this; R.lane = 0; R.lx = 0; R.y = 0; R.vy = 0; R.dist = 0; R.goal = 260 + lv * 120; R.spd = 18 + lv * 3; R.objs = []; R.spawn = 0; R.coins = 0; R.lv = lv; R.t = 0; R.mag = 0; R.x2 = 0; R.jet = 0; R.shield = 0; R.pu = 0;
     $('#actl').innerHTML = '<button class="rbtn" id="rl">◀</button><button class="rbtn up" id="ru">⤒</button><button class="rbtn" id="rr">▶</button>';
     $('#rl').onpointerdown = (e) => { e.preventDefault(); R.lane = Math.max(-1, R.lane - 1); }; $('#rr').onpointerdown = (e) => { e.preventDefault(); R.lane = Math.min(1, R.lane + 1); };
     $('#ru').onpointerdown = (e) => { e.preventDefault(); if (R.y <= 0) { R.vy = 13; snd('jump', .3, 1.1); } };
@@ -6679,12 +6698,26 @@ ARC_GAME.run = {
     cv.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; }; cv.onpointerup = (e) => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) R.lane = clampN(R.lane + Math.sign(dx), -1, 1); else if (dy < -30 && R.y <= 0) { R.vy = 13; snd('jump', .3, 1.1); } sx = null; };
   },
   step(dt) {
-    const R = this; R.t += dt; R.dist += R.spd * dt; R.lx += (R.lane - R.lx) * Math.min(1, dt * 12);
-    R.vy -= 38 * dt; R.y = Math.max(0, R.y + R.vy * dt); if (R.y === 0) R.vy = Math.max(R.vy, 0);
+    const R = this; R.t += dt; R.spd += dt * .55; R.dist += R.spd * dt; R.lx += (R.lane - R.lx) * Math.min(1, dt * 12);
+    R.mag = Math.max(0, R.mag - dt); R.x2 = Math.max(0, R.x2 - dt); R.jet = Math.max(0, R.jet - dt);
+    if (R.jet > 0) { R.y = 2.2; R.vy = 0; }
+    if (R.jet <= 0) { R.vy -= 38 * dt; R.y = Math.max(0, R.y + R.vy * dt); if (R.y === 0) R.vy = Math.max(R.vy, 0); }
     R.spawn -= dt; if (R.spawn <= 0 && R.dist < R.goal - 40) { R.spawn = Math.max(.45, 1.2 - R.lv * .12); const l = Math.floor(Math.random() * 3) - 1, r = Math.random();
-      if (r < .4) for (let k = 0; k < 5; k++) R.objs.push({ t: 'c', l, z: 60 + k * 3 }); else if (r < .72) R.objs.push({ t: 'v', l, z: 60 }); else { R.objs.push({ t: 'w', l, z: 60 }); if (R.lv >= 3 && Math.random() < .5) R.objs.push({ t: 'w', l: l === 1 ? 0 : l + 1, z: 60 }); } }
-    for (const o of R.objs) { o.z -= R.spd * dt; if (o.z < 1.2 && o.z > -.5 && !o.hit && Math.abs(o.l - R.lx) < .5) { if (o.t === 'c') { o.hit = 1; R.coins++; snd('coin', .25, 1.6) || tone(1320, .05, 'square', .04); if (R.coins % 10 === 0) { S.coins++; updateHUD(); } } else if (o.t === 'v' && R.y > .8) { } else { o.hit = 1; arcDie(); } } }
-    R.objs = R.objs.filter(o => o.z > -2 && !(o.t === 'c' && o.hit));
+      if (r < .4) for (let k = 0; k < 5; k++) R.objs.push({ t: 'c', l, z: 60 + k * 3 }); else if (r < .72) R.objs.push({ t: 'v', l, z: 60 }); else { R.objs.push({ t: 'w', l, z: 60 }); if (R.lv >= 3 && Math.random() < .5) R.objs.push({ t: 'w', l: l === 1 ? 0 : l + 1, z: 60 }); }
+      R.pu -= 1; if (R.pu <= 0) { R.pu = 4 + Math.floor(Math.random() * 3); R.objs.push({ t: 'p', k: ['mag', 'x2', 'jet', 'sh'][Math.floor(Math.random() * 4)], l: Math.floor(Math.random() * 3) - 1, z: 66 }); } }
+    for (const o of R.objs) {
+      o.z -= R.spd * dt;
+      if (R.mag > 0 && o.t === 'c' && !o.hit && o.z < 14) o.l += (R.lx - o.l) * Math.min(1, dt * 4);
+      const near = o.z < 1.2 && o.z > -.5 && !o.hit && Math.abs(o.l - R.lx) < (R.mag > 0 && o.t === 'c' ? 1.6 : .5);
+      if (!near) continue;
+      if (o.t === 'c') { o.hit = 1; R.coins += R.x2 > 0 ? 2 : 1; snd('coin', .25, 1.6) || tone(1320, .05, 'square', .04); if (R.coins % 10 < (R.x2 > 0 ? 2 : 1)) { S.coins++; updateHUD(); } }
+      else if (o.t === 'p') { o.hit = 1; snd('magic', .5, 1.4); if (o.k === 'mag') { R.mag = 7; arcMsg('🧲 ¡Imán de monedas!', 1.2); } if (o.k === 'x2') { R.x2 = 8; arcMsg('✖️2 ¡Monedas dobles!', 1.2); } if (o.k === 'jet') { R.jet = 4; arcMsg('🚀 ¡Cohete!', 1.2); } if (o.k === 'sh') { R.shield = 1; arcMsg('🛹 ¡Patineta: aguanta un golpe!', 1.4); } }
+      else if (R.jet > 0) { }
+      else if (o.t === 'v' && R.y > .8) { }
+      else if (R.shield) { o.hit = 1; R.shield = 0; snd('crack', .5); arcMsg('🛹 ¡La patineta te salvó!', 1.2); }
+      else { o.hit = 1; arcDie(); }
+    }
+    R.objs = R.objs.filter(o => o.z > -2 && !((o.t === 'c' || o.t === 'p') && o.hit));
     if (R.dist >= R.goal) arcWin();
   },
   draw() {
@@ -6703,12 +6736,15 @@ ARC_GAME.run = {
     for (const o of obs) { if (o.z < -.5) continue; const [sx, sy, p] = P3(o.l, o.z), u = W * .16 * p;
       if (o.t === 'c') { x.fillStyle = '#f2c14e'; x.strokeStyle = '#b98a30'; x.lineWidth = 3 * p + 1; x.beginPath(); x.ellipse(sx, sy - u * .9, u * .28 * Math.abs(Math.cos(R.t * 5 + o.z)), u * .28, 0, 0, 7); x.fill(); x.stroke(); }
       if (o.t === 'v') { x.fillStyle = '#e5483a'; x.fillRect(sx - u * .55, sy - u * .45, u * 1.1, u * .18); x.fillStyle = '#fbf8f1'; x.fillRect(sx - u * .55, sy - u * .27, u * 1.1, u * .12); x.fillStyle = '#2b1d16'; x.fillRect(sx - u * .5, sy - u * .3, u * .08, u * .3); x.fillRect(sx + u * .42, sy - u * .3, u * .08, u * .3); }
+      if (o.t === 'p') { const ic = { mag: '🧲', x2: '✖️2', jet: '🚀', sh: '🛹' }[o.k]; x.save(); x.translate(sx, sy - u * .95 + Math.sin(R.t * 4 + o.z) * u * .08); x.fillStyle = '#fffcf6'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3 * p + 1; x.beginPath(); x.arc(0, 0, u * .42, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#2b1d16'; x.font = `900 ${Math.max(9, u * .42)}px Nunito,system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ic, 0, 2); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.restore(); }
       if (o.t === 'w') { x.fillStyle = '#5b2a6e'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3 * p + 1; x.fillRect(sx - u * .55, sy - u * 1.6, u * 1.1, u * 1.6); x.strokeRect(sx - u * .55, sy - u * 1.6, u * 1.1, u * 1.6); x.fillStyle = '#f2c14e'; x.fillRect(sx - u * .35, sy - u * 1.35, u * .7, u * .3); } }
     // corredor
     const [px, py, pp] = P3(R.lx, .6), u = W * .16 * pp, bob = Math.abs(Math.sin(R.t * 12)) * 6;
     x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.ellipse(px, py, u * .4, u * .1, 0, 0, 7); x.fill();
     x.drawImage(kidImg(), px - u * .55, py - u * 1.5 - R.y * u * .45 - bob, u * 1.1, u * 1.45);
-    x.fillStyle = '#2b1d16'; x.font = '900 22px Nunito,system-ui'; x.fillText(`🪙 ${R.coins}`, 20, H - 30); x.fillText(`${Math.floor(R.dist)} / ${R.goal} m`, W - 190, H - 30);
+    x.fillStyle = '#2b1d16'; x.font = '900 22px Nunito,system-ui'; x.fillText(`🪙 ${R.coins}${R.x2 > 0 ? ' ×2' : ''}`, 20, H - 30); x.fillText(`${Math.floor(R.dist)} / ${R.goal} m`, W - 190, H - 30);
+    const act = [R.mag > 0 && ['🧲', R.mag], R.x2 > 0 && ['✖️2', R.x2], R.jet > 0 && ['🚀', R.jet], R.shield && ['🛹', 0]].filter(Boolean);
+    act.forEach((a, i) => { const bx = 20 + i * 76, by = 72; x.fillStyle = 'rgba(255,252,246,.92)'; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(bx, by, 66, 40, 12) : x.rect(bx, by, 66, 40); x.fill(); x.stroke(); x.fillStyle = '#2b1d16'; x.font = '900 18px Nunito,system-ui'; x.fillText(a[0] + (a[1] ? ' ' + Math.ceil(a[1]) : ''), bx + 8, by + 27); });
   },
 };
 let _kid; function kidImg() { if (_kid && _kid.ch === S.char) return _kid; _kid = new Image(); _kid.ch = S.char; _kid.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 160 210" width="160" height="210">${puppetSVG(DEF(S.char), S.eq[S.char] || {})}</svg>`); return _kid; }
@@ -6727,8 +6763,11 @@ ARC_GAME.maze = {
     M.p = { x: 1, y: 1, fx: 1, fy: 1, d: [0, 0], nd: [0, 0] }; M.door = { x: M.cols - 2, y: M.rows - 2 };
     const free = []; for (let y = 1; y < M.rows - 1; y++) for (let x = 1; x < M.cols - 1; x++) if (!M.g[y][x] && (x + y) > 6) free.push([x, y]);
     const R = rng(lv * 991); M.items = R.shuffle(free).slice(0, 3 + lv).map(([x, y]) => ({ x, y }));
-    M.mons = R.shuffle(free.filter(([x, y]) => x + y > M.cols / 2 + 4)).slice(0, Math.min(4, lv)).map(([x, y], i) => ({ x, y, fx: x, fy: y, t: 0, c: ['#9b59b6', '#e5483a', '#2f7cf6', '#f2862e'][i] }));
-    M.mspd = 2.6 + lv * .35; M.pspd = 4.6; M.t = 0;
+    M.mons = R.shuffle(free.filter(([x, y]) => x + y > M.cols / 2 + 4)).slice(0, Math.min(4, lv)).map(([x, y], i) => ({ x, y, fx: x, fy: y, hx: x, hy: y, t: 0, kind: ['chase', 'ahead', 'wander', 'shy'][i % 4], c: ['#e5483a', '#ff7eb6', '#2f7cf6', '#f2862e'][i % 4] }));
+    M.mspd = 2.6 + lv * .35; M.pspd = 4.6; M.t = 0; M.fright = 0; M.mode = 'scatter'; M.modeT = 4;
+    const far = R.shuffle(free.filter(([x, y]) => x + y > M.cols / 2)).slice(0, 2);
+    M.power = far.map(([x, y]) => ({ x, y }));
+    M.corners = [[1, 1], [M.cols - 2, 1], [1, M.rows - 2], [M.cols - 2, M.rows - 2]];
     $('#actl').innerHTML = '<div class="dpad"><button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><button data-d="1,0">▶</button><button data-d="0,1">▼</button></div>';
     $('#actl').querySelectorAll('[data-d]').forEach(b => b.onpointerdown = (e) => { e.preventDefault(); M.p.nd = b.dataset.d.split(',').map(Number); });
     const cv = ARCADE.cv; let sx = null, sy = null;
@@ -6741,11 +6780,31 @@ ARC_GAME.maze = {
     const moveTo = (o, spd, choose) => { const dx = o.x - o.fx, dy = o.y - o.fy, d = Math.hypot(dx, dy); if (d < .02) { o.fx = o.x; o.fy = o.y; choose(); } else { const st = Math.min(d, spd * dt); o.fx += dx / d * st; o.fy += dy / d * st; } };
     moveTo(p, M.pspd, () => { if (M.open(p.x + p.nd[0], p.y + p.nd[1])) p.d = p.nd; if (M.open(p.x + p.d[0], p.y + p.d[1])) { p.x += p.d[0]; p.y += p.d[1]; } });
     for (const it of M.items) if (!it.got && Math.hypot(it.x - p.fx, it.y - p.fy) < .5) { it.got = 1; snd('coin', .4, 1.4) || tone(1200, .08, 'sine', .08); }
+    for (const pw of M.power) if (!pw.got && Math.hypot(pw.x - p.fx, pw.y - p.fy) < .6) { pw.got = 1; M.fright = 7; snd('magic', .6, 1.3); arcMsg('⭐ ¡Los monstruos te tienen miedo!', 1.6); }
+    M.fright = Math.max(0, M.fright - dt);
+    M.modeT -= dt; if (M.modeT <= 0) { M.mode = M.mode === 'scatter' ? 'chase' : 'scatter'; M.modeT = M.mode === 'scatter' ? 4 : 9; }
     const left = M.items.filter(i => !i.got).length;
     if (!left && Math.hypot(M.door.x - p.fx, M.door.y - p.fy) < .5) arcWin();
     // monstruos: buscan el camino más corto
-    for (const m of M.mons) moveTo(m, M.mspd, () => { const nxt = M.bfs(m.x, m.y, p.x, p.y); if (nxt) { m.x = nxt[0]; m.y = nxt[1]; } });
-    for (const m of M.mons) if (Math.hypot(m.fx - p.fx, m.fy - p.fy) < .6) arcDie();
+    M.mons.forEach((m, i) => {
+      const sp = m.eaten ? M.mspd * 2.2 : M.fright > 0 ? M.mspd * .55 : M.mspd * (m.kind === 'wander' ? .9 : 1);
+      moveTo(m, sp, () => {
+        let tx = p.x, ty = p.y;
+        if (m.eaten) { tx = m.hx; ty = m.hy; if (m.x === m.hx && m.y === m.hy) { m.eaten = 0; return; } }
+        else if (M.fright > 0) { const c = M.corners[(i + 2) % 4]; tx = c[0]; ty = c[1]; }
+        else if (M.mode === 'scatter') { const c = M.corners[i % 4]; tx = c[0]; ty = c[1]; }
+        else if (m.kind === 'ahead') { tx = clampN(p.x + p.d[0] * 4, 1, M.cols - 2); ty = clampN(p.y + p.d[1] * 4, 1, M.rows - 2); }
+        else if (m.kind === 'wander') { if (!m.wt || M.t > m.wt) { m.wt = M.t + 2.5; const f = []; for (let y = 1; y < M.rows - 1; y++) for (let c2 = 1; c2 < M.cols - 1; c2++) if (!M.g[y][c2]) f.push([c2, y]); const r2 = f[Math.floor(Math.random() * f.length)]; m.wx = r2[0]; m.wy = r2[1]; } tx = m.wx; ty = m.wy; }
+        else if (m.kind === 'shy' && Math.hypot(m.x - p.x, m.y - p.y) < 5) { const c = M.corners[3]; tx = c[0]; ty = c[1]; }
+        const nxt = M.bfs(m.x, m.y, Math.round(tx), Math.round(ty));
+        if (nxt) { m.x = nxt[0]; m.y = nxt[1]; }
+      });
+    });
+    for (const m of M.mons) {
+      if (m.eaten || Math.hypot(m.fx - p.fx, m.fy - p.fy) >= .6) continue;
+      if (M.fright > 0) { m.eaten = 1; snd('pop', .6, 1.5); S.coins += 2; updateHUD(); arcMsg('😋 ¡Te comiste un monstruo! +2 🪙', 1.2); }
+      else arcDie();
+    }
   },
   bfs(sx, sy, tx, ty) {
     const M = this, key = (x, y) => y * M.cols + x, prev = new Map([[key(sx, sy), null]]), q = [[sx, sy]];
@@ -6761,8 +6820,11 @@ ARC_GAME.maze = {
     const dX = ox + M.door.x * T, dY = oy + M.door.y * T; x.fillStyle = left ? '#9aa3ad' : '#c58f57'; x.fillRect(dX + T * .15, dY + T * .05, T * .7, T * .9); x.fillStyle = left ? '#6b6f80' : '#f2c14e'; x.beginPath(); x.arc(dX + T * .7, dY + T * .5, T * .07, 0, 7); x.fill(); if (left) { x.font = `${T * .45}px sans-serif`; x.fillText('🔒', dX + T * .25, dY + T * .65); }
     // estrellas
     for (const it of M.items) if (!it.got) { const X = ox + it.x * T + T / 2, Y = oy + it.y * T + T / 2 + Math.sin(M.t * 4 + it.x) * 3; x.fillStyle = '#f2c14e'; x.strokeStyle = '#b98a30'; x.lineWidth = 2; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? T * .16 : T * .36, a = k * Math.PI / 5 - Math.PI / 2; x.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); }
+    // estrellas de poder
+    for (const pw of M.power) if (!pw.got) { const X = ox + pw.x * T + T / 2, Y = oy + pw.y * T + T / 2, r = T * (.3 + Math.sin(M.t * 6) * .05); x.fillStyle = '#fff3c4'; x.strokeStyle = '#f2862e'; x.lineWidth = 4; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#f2862e'; x.font = `900 ${T * .4}px Nunito,system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('⭐', X, Y + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
     // monstruos
-    for (const m of M.mons) { const X = ox + m.fx * T + T / 2, Y = oy + m.fy * T + T / 2, r = T * .42; x.fillStyle = m.c; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.arc(X, Y - r * .1, r, Math.PI, 0); x.lineTo(X + r, Y + r * .8); for (let k = 0; k < 4; k++) x.lineTo(X + r - (k + .5) * r * .5, Y + r * (k % 2 ? .8 : .5)); x.lineTo(X - r, Y + r * .8); x.closePath(); x.fill(); x.stroke(); for (const e of [-1, 1]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X + e * r * .35, Y - r * .2, r * .25, 0, 7); x.fill(); x.fillStyle = '#2b1d16'; x.beginPath(); x.arc(X + e * r * .35 + Math.sign(M.p.fx - m.fx) * r * .08, Y - r * .2 + Math.sign(M.p.fy - m.fy) * r * .08, r * .11, 0, 7); x.fill(); } }
+    for (const m of M.mons) { const X = ox + m.fx * T + T / 2, Y = oy + m.fy * T + T / 2, r = T * .42; x.globalAlpha = m.eaten ? .45 : 1; x.fillStyle = m.eaten ? '#cfd6dd' : M.fright > 0 ? (M.fright < 2 && Math.floor(M.t * 8) % 2 ? '#fff' : '#2f4acc') : m.c; x.strokeStyle = '#2b1d16'; x.lineWidth = 3; x.beginPath(); x.arc(X, Y - r * .1, r, Math.PI, 0); x.lineTo(X + r, Y + r * .8); for (let k = 0; k < 4; k++) x.lineTo(X + r - (k + .5) * r * .5, Y + r * (k % 2 ? .8 : .5)); x.lineTo(X - r, Y + r * .8); x.closePath(); x.fill(); x.stroke(); for (const e of [-1, 1]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X + e * r * .35, Y - r * .2, r * .25, 0, 7); x.fill(); x.fillStyle = '#2b1d16'; x.beginPath(); x.arc(X + e * r * .35 + Math.sign(M.p.fx - m.fx) * r * .08, Y - r * .2 + Math.sign(M.p.fy - m.fy) * r * .08, r * .11, 0, 7); x.fill(); } }
+    x.globalAlpha = 1;
     // jugador
     x.drawImage(kidImg(), ox + M.p.fx * T + T * .1, oy + M.p.fy * T - T * .25, T * .8, T * 1.1);
     x.fillStyle = '#2b1d16'; x.font = '900 20px Nunito,system-ui'; x.fillText(left ? `⭐ Faltan ${left} estrellas` : '🚪 ¡La puerta está abierta!', ox, oy + M.rows * T + 32);
@@ -6779,6 +6841,21 @@ function arcLevel() {
   openActivity(pick.gi, false, () => { });
   setTimeout(() => { try { playLevel(pick.lv); } catch (e) { } toast(`📚 ${GAMES[pick.gi].name} · nivel ${pick.lv}: gánalo y compra más tiempo`); }, 400);
 }
+
+/* estallido al perder */
+function arcBoom(dt) {
+  const B = ARCADE.boom, x = ARCADE.x, W = ARCADE.W, H = ARCADE.H; B.t += dt;
+  const cx = W * .28, cy = H * .6;
+  x.setTransform(ARCADE.sc, 0, 0, ARCADE.sc, 0, 0);
+  for (const b of B.bits) {
+    const d = b.v * B.t, bx = cx + Math.cos(b.a) * d, by = cy + Math.sin(b.a) * d + 420 * B.t * B.t;
+    x.globalAlpha = Math.max(0, 1 - B.t * 1.6); x.fillStyle = b.c;
+    x.save(); x.translate(bx, by); x.rotate(B.t * 6 + b.a); x.fillRect(-7, -9, 14, 18); x.restore();
+  }
+  x.globalAlpha = 1;
+}
+
+window.__arc = () => ({ ARC_GAME, ARCADE });
 
 /* ===== Dibujo digital en el computador ===== */
 const DP = { on: false };
