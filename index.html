@@ -902,6 +902,8 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 @keyframes pcGh{0%{transform:translate(-80%,0)}40%{transform:translate(20%,-40px)}60%{transform:translate(20%,-40px) scale(.85)}100%{transform:translate(-80%,0)}}
 .pcexit{margin-top:4px}
 .pccord{top:-58px;height:60px}.pctip{margin-bottom:14px}
+.adrop svg{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 6px #fff6b0);animation:dropG 1s ease-in-out infinite alternate}@keyframes dropG{to{filter:drop-shadow(0 0 14px #ffe36b)}}
+.adropfx{font-family:"Archivo Black";color:#f2c14e;font-size:26px;-webkit-text-stroke:2px #2b1d16;animation:dropUp .7s forwards;margin:-30px 0 0 -16px}@keyframes dropUp{to{opacity:0;margin-top:-80px}}
 
 </style>
 </head>
@@ -4917,7 +4919,7 @@ function arenaFrame(dt) {
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
     BOSS_FRAME[A.id](A, dt);
-    try { aHints(A); } catch (e) { }
+    try { aHints(A); aDrops(A, dt); } catch (e) { }
     // proyectiles
     const pb = pBox();
     for (const h of A.hz) {
@@ -4980,7 +4982,7 @@ BOSS_SETUP.seq = (A) => { A.B = {}; ritmoSetup(A, A.B); };
 BOSS_FRAME.seq = (A, dt) => { ritmoFrame(A, A.B, dt); aBossEl(A.B); };
 
 /* 2. Cajonera: color correcto */
-function colorShot(A, B, s, spots) {
+function colorShot(A, B, s, spots, noBody) {
   // spots: [{i, box}] devuelve true si el disparo chocó con el jefe
   const cd = (b) => Math.hypot(s.x - (b.x + b.w / 2), s.y - (b.y + b.h / 2));
   spots = spots.slice().sort((a, b) => cd(a.box) - cd(b.box));
@@ -4990,7 +4992,7 @@ function colorShot(A, B, s, spots) {
     else { aSay('¡Ese no! Mira el color de la luz', 1.6); snd('wrong', .4, 1.2); for (let i = -1; i <= 1; i++) aHz({ kind: A.id === 'final' ? 'ink' : 'sock', x: B.x, y: B.y - 200 * A.BK, vx: toward(B, A) * (260 + i * 90) * A.k / .72, vy: -520 * A.k / .72, g: 1, r: 18 }); }
     return true;
   }
-  return sHit(s, bBox(B, 190, 240));
+  return noBody ? false : sHit(s, bBox(B, 190, 240));
 }
 BOSS_SETUP.clas = (A) => { A.B = { x: A.W * .72, y: A.FY, tgt: Math.floor(Math.random() * 3), open: -1, dir: -1, cd: 3, t: 0 }; };
 BOSS_FRAME.clas = (A, dt) => {
@@ -5211,7 +5213,7 @@ BOSS_FRAME.final = (A, dt) => {
   if (A.ph === 2) kingsFrame(A, dt);
   if (A.ph === 3) gravFrame(A, B, dt);
 };
-BOSS_SHOT.final = (A, s) => { const B = A.B, e = 22 * A.k; if (A.ph === 1) return colorShot(A, B, s, [0, 1, 2].map(i => { const b = B['sp' + i] || { x: -999, y: -999, w: 0, h: 0 }; return { i, box: { x: b.x - e, y: b.y - e, w: b.w + 2 * e, h: b.h + 2 * e } }; })); return false; };
+BOSS_SHOT.final = (A, s) => { const B = A.B, e = 22 * A.k; if (A.ph === 1) return colorShot(A, B, s, [0, 1, 2].map(i => { const b = B['sp' + i] || { x: -999, y: -999, w: 0, h: 0 }; return { i, box: { x: b.x - e, y: b.y - e, w: b.w + 2 * e, h: b.h + 2 * e } }; }), true); return false; };
 /* en el final, cada fase necesita sus golpes */
 aHit = function (B, n = 1) {
   const A = ARENA;
@@ -5285,6 +5287,26 @@ const HOWTO = {
   final: [['wait', '1 · Ritmo'], ['shoot', '2 · Color de la luz'], ['look', '3 · El diferente'], ['up', '4 · Gravedad']],
 };
 function howToHTML(id) { return `<div class="ahow">${(HOWTO[id] || []).map((s, i) => `<div><svg viewBox="0 0 60 60" width="46" height="46">${HICON[s[0]]}</svg><small>${s[1]}</small></div>`).join('<i>→</i>')}</div>`; }
+
+/* puntitos de munición que flotan en el aire durante las peleas */
+function aDrops(A, dt) {
+  const k = A.k; A.drops = (A.drops || []).filter(d => d.el.isConnected);
+  A.dropT = (A.dropT || 0) - dt;
+  if (A.dropT <= 0 && A.drops.length < 3) {
+    A.dropT = S.ammo < 6 ? 2 : 5;
+    const d = { x: A.W * (.12 + Math.random() * .76), y: (A.ceil ? A.CY + 120 * k : 0) + (A.FY - (A.ceil ? A.CY + 120 * k : 0)) * (.35 + Math.random() * .4), t: Math.random() * 6, life: 9 };
+    if (!A.ceil) d.y = A.FY - (150 + Math.random() * 230) * k;
+    d.el = aEnt('adrop', `<svg viewBox="-20 -20 40 40" width="${40 * k / .72}" height="${40 * k / .72}"><circle r="15" fill="#f2c14e" stroke="#2b1d16" stroke-width="3"/><circle r="7" fill="#fff3c4"/><path d="M-4 0 H4 M0 -4 V4" stroke="#b8841c" stroke-width="3" stroke-linecap="round"/></svg>`);
+    A.drops.push(d);
+  }
+  const pb = pBox();
+  for (const d of A.drops) {
+    d.t += dt; d.life -= dt; const yy = d.y + Math.sin(d.t * 3) * 10 * k;
+    d.el.style.transform = `translate(${d.x}px, ${yy}px) scale(${d.life < 1.5 ? Math.max(.1, d.life / 1.5) : 1})`;
+    if (ov(pb, { x: d.x - 26 * k, y: yy - 26 * k, w: 52 * k, h: 52 * k })) { d.life = 0; S.ammo += 6; ammoUI(); save(); snd('coin', .5, 1.5); const f = aEnt('adropfx', '+6'); f.style.transform = `translate(${d.x}px, ${yy}px)`; setTimeout(() => f.remove(), 700); }
+    if (d.life <= 0) d.el.remove();
+  }
+}
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
