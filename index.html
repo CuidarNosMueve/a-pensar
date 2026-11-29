@@ -1317,6 +1317,9 @@ svg[viewBox="-30 -30 160 210"]{overflow:visible}.ccards{flex-wrap:nowrap}.ccard{
 .dknob span{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font:900 13px Nunito,system-ui;color:#2b1d16;background:#f3d23c;border:2px solid #2b1d16;border-radius:8px;padding:1px 6px}
 .dch .dknob{margin-bottom:26px}
 .vlab{color:#2f7cf6}.vlab .vsl{accent-color:#2f7cf6}
+.dcell.on.r-syn2{background:#c79be0}.dcell.on.r-bass2{background:#2aa58c}
+#party .pl-syn2{left:30vw;top:-24vw}
+#party .pl-bass2{left:20vw;bottom:-26vw}
 
 </style>
 </head>
@@ -7372,7 +7375,10 @@ function openDrumBox(b) {
 
 /* ---------- caja de ritmos: 16 pasos, notas ya definidas ---------- */
 if (!S.drum) S.drum = {};
-const DRUM_ROWS = [['Sinte', 'syn'], ['Bajo', 'bass'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
+const DRUM_ROWS = [['Sinte', 'syn'], ['Sinte 2', 'syn2'], ['Bajo', 'bass'], ['Bajo largo', 'bass2'], ['Platillo', 'hat'], ['Caja', 'snare'], ['Bombo', 'kick']];
+const FX_PARENT = { syn2: 'syn', bass2: 'bass' };
+const VOL_DEF = { bass: 1.15, kick: 1 };
+const PROG = [0, 0, 0, 0, 9, 9, 9, 9, 5, 5, 5, 5, 7, 7, 7, 7], CHORD = { 0: [0, 4, 7], 9: [-3, 0, 4], 5: [-7, -3, 0], 7: [-5, -1, 2] };
 const SYN_STEPS = [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 19, 21, 19, 16, 14], BASS_STEPS = [0, 0, 7, 0, 5, 5, 7, 5, 0, 0, 7, 0, 3, 3, 5, 7];
 const DRUM_PRICE = 15, DRUM_MIN = 5;
 const DR = { on: false, step: 0, timer: null, b: null };
@@ -7390,14 +7396,17 @@ const DRUM_BASE = {
   snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
   hat: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1],
   bass: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  syn: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  syn: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  syn2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  bass2: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
 };
 function drumFillPage(p, pg) { for (const [, k] of DRUM_ROWS) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; }
 function drumPat(id) {
-  if (!S.drum[id]) S.drum[id] = { kick: DRUM_BASE.kick.slice(), snare: DRUM_BASE.snare.slice(), hat: DRUM_BASE.hat.slice(), bass: DRUM_BASE.bass.slice(), syn: DRUM_BASE.syn.slice() };
+  if (!S.drum[id]) { S.drum[id] = {}; for (const [, k] of DRUM_ROWS) S.drum[id][k] = DRUM_BASE[k].slice(); }
   const p = S.drum[id];
   if (!p.pages) p.pages = 1;
-  for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) p[k] = []; while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
+  for (const [, k] of DRUM_ROWS) { if (!Array.isArray(p[k])) { p[k] = []; if (DRUM_BASE[k]) for (let pg = 0; pg < p.pages; pg++) for (let i = 0; i < 16; i++) p[k][pg * 16 + i] = DRUM_BASE[k][i]; } while (p[k].length < 16 * DRUM_MAXP) p[k].push(0); }
+  if (!p.v3) { p.v3 = 1; p.vol = p.vol || {}; for (const k in VOL_DEF) if (p.vol[k] == null || p.vol[k] < VOL_DEF[k]) p.vol[k] = VOL_DEF[k]; }
   return p;
 }
 let drumPg = 0, drumDrag = null;
@@ -7417,8 +7426,8 @@ function drumOpen(b, el) {
       <span class="dstrip"><button class="dmute ${pat.mute && pat.mute[k] ? 'off' : ''}" data-mute="${k}" title="Prender/apagar">${pat.mute && pat.mute[k] ? '🔇' : '🔊'}</button><button class="dsolo ${pat.solo && pat.solo[k] ? 'on' : ''}" data-solo="${k}" title="Solo">S</button><button class="drev lv${(pat.rev && pat.rev[k]) || 0}" data-rev="${k}" title="Reverb">~</button></span>
       ${Array.from({ length: 16 }, (_, j) => { const i = drumPg * 16 + j; return `<button class="dcell ${pat[k][i] ? 'on' : ''} ${j % 4 === 0 ? 'beat' : ''} r-${k}" data-k="${k}" data-i="${i}"></button>`; }).join('')}</div>`).join('')}</div>
     <div class="dmixer">
-      ${DRUM_ROWS.map(([n, k]) => `<div class="dch"><b>${n}</b>
-        <div class="dsl"><label class="vlab">Volumen<input class="vsl" type="range" data-fx="vol" data-k="${k}" min="0" max="1.2" step="0.01" value="${pat.vol && pat.vol[k] != null ? pat.vol[k] : .85}"></label>
+      ${DRUM_ROWS.filter(([, k]) => !FX_PARENT[k]).map(([n, k]) => `<div class="dch"><b>${k === 'syn' ? 'Sintes 1 y 2' : k === 'bass' ? 'Bajos' : n}</b>
+        <div class="dsl"><label class="vlab">Volumen<input class="vsl" type="range" data-fx="vol" data-k="${k}" min="0" max="1.2" step="0.01" value="${pat.vol && pat.vol[k] != null ? pat.vol[k] : (VOL_DEF[k] || .85)}"></label>
         ${FLT_ROWS.indexOf(k) >= 0 ? `<label class="">Filtro<input class="vsl" type="range" data-fx="flt" data-k="${k}" min="0" max="1" step="0.01" value="${pat.flt && pat.flt[k] != null ? pat.flt[k] : 1}"></label>` : ''}
         ${RES_ROWS.indexOf(k) >= 0 ? `<label class="">Reson.<input class="vsl" type="range" data-fx="res" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.res && pat.res[k]) || 0}"></label>` : ''}
         <label class="">Eco<input class="vsl" type="range" data-fx="dly" data-k="${k}" min="0" max="1" step="0.01" value="${(pat.dly && pat.dly[k]) || 0}"></label>
@@ -7499,7 +7508,7 @@ function drumOpen(b, el) {
 
 /* ===== Interruptor de luces de fiesta ===== */
 if (S.party == null) S.party = false;
-const PARTY_COL = { kick: '#e5483a', snare: '#f2c14e', hat: '#5fb3dc', bass: '#9b59b6', syn: '#3f9a4a' };
+const PARTY_COL = { kick: '#e5483a', snare: '#f2c14e', hat: '#5fb3dc', bass: '#9b59b6', syn: '#3f9a4a', syn2: '#ff7eb6', bass2: '#2aa58c' };
 function partySwitchSVG(on) {
   return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
     <rect x="-26" y="-46" width="52" height="56" rx="10" fill="#fffdf7" stroke="#2b1d16" stroke-width="4"/>
@@ -7675,8 +7684,10 @@ function drumBus(A) {
   DAU.master = master; DAU.hp = hp; DAU.lp = lp; DAU.conv = conv; DAU.mvol = A.createGain(); master.disconnect(); master.connect(DAU.mvol); DAU.mvol.connect(hp);
   const duck = A.createGain(); duck.gain.value = 1; duck.connect(master); DAU.duck = duck; rout.disconnect(); rout.connect(duck);
   DAU.flt = {}; DAU.dsend = {}; DAU.ws = {}; DAU.post = {}; DAU.pre = {}; DAU.vol = {}; DAU.echo = {};
+  DAU.inp = {};
   for (const [, k] of DRUM_ROWS) {
-    const g = A.createGain(); g.gain.value = 1; let node = g;
+    if (FX_PARENT[k]) continue;
+    const g = A.createGain(); g.gain.value = 1; const inp = A.createGain(); g.connect(inp); DAU.inp[k] = inp; let node = inp;
     if (DIST_ROWS.indexOf(k) >= 0) { const ws = A.createWaveShaper(); ws.oversample = '4x'; const po = A.createGain(); node.connect(ws); ws.connect(po); node = po; DAU.ws[k] = ws; DAU.post[k] = po; }
     if (FLT_ROWS.indexOf(k) >= 0) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000; node.connect(f); node = f; DAU.flt[k] = f; }
     const v = A.createGain(); v.gain.value = .85; node.connect(v); v.connect(k === 'kick' ? master : duck);
@@ -7684,6 +7695,7 @@ function drumBus(A) {
     const e = mkEcho(A, duck), d = A.createGain(); d.gain.value = 0; v.connect(d); d.connect(e.in);
     DAU.ch[k] = g; DAU.rev[k] = r; DAU.dsend[k] = d; DAU.vol[k] = v; DAU.echo[k] = e;
   }
+  for (const k in FX_PARENT) { const g = A.createGain(); g.gain.value = 1; g.connect(DAU.inp[FX_PARENT[k]]); DAU.ch[k] = g; }
   return DAU;
 }
 const DLY_KNOB = ['=', '2', '4d', '4', '4t', '8d', '8', '8t', '16'];
@@ -7694,8 +7706,8 @@ function drumMixApply(b) {
   const solos = Object.keys(p.solo).filter(k => p.solo[k]);
   for (const [, k] of DRUM_ROWS) {
     const on = (solos.length ? solos.indexOf(k) >= 0 : true) && !p.mute[k];
-    D.ch[k].gain.setTargetAtTime(on ? 1 : 0, t0, .02);
-    D.vol[k].gain.setTargetAtTime(Math.pow(p.vol[k] == null ? .85 : p.vol[k], 1.6) * 1.15, t0, .03);
+    D.ch[k].gain.setTargetAtTime(on ? 1 : 0, t0, .02); if (FX_PARENT[k]) continue;
+    D.vol[k].gain.setTargetAtTime(Math.pow(p.vol[k] == null ? (VOL_DEF[k] || .85) : p.vol[k], 1.6) * 1.15, t0, .03);
     D.rev[k].gain.setTargetAtTime((p.rev[k] || 0) * 1.4, t0, .05);
     D.dsend[k].gain.setTargetAtTime((p.dly[k] || 0) * 1.5, t0, .05);
     D.echo[k].set(chDlyTime(p, b, k), p.fb[k] == null ? .45 : p.fb[k], t0);
@@ -7716,7 +7728,15 @@ function drumHit(k, i, b, t) {
     o2.type = 'triangle'; o2.frequency.setValueAtTime(900, t); o2.frequency.exponentialRampToValueAtTime(120, t + .02); g2.gain.setValueAtTime(.5, t); g2.gain.exponentialRampToValueAtTime(.001, t + .03); o2.connect(g2); g2.connect(D.ch.kick); o2.start(t); o2.stop(t + .04);
     const pp = drumPat(b.id), sc = pp.sc == null ? .6 : pp.sc; if (D.duck && sc > 0 && !(pp.mute && pp.mute.kick)) { const dg = D.duck.gain; dg.cancelScheduledValues(t); dg.setValueAtTime(dg.value, t); dg.linearRampToValueAtTime(1 - sc * .85, t + .008); dg.setTargetAtTime(1, t + .05, .09); } }
   else if (k === 'snare' || k === 'hat') { const len = k === 'hat' ? .05 : .18, buf = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = buf.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const fl = A.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = k === 'hat' ? 7000 : 1500; s.connect(fl); fl.connect(g); g.gain.setValueAtTime(k === 'hat' ? .25 : .45, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t); }
-  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; const st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0; const nn = b.root + pgt + (k === 'bass' ? BASS_STEPS[st] - 12 : SYN_STEPS[st]); o.frequency.value = isFinite(f(nn)) ? f(nn) : 220; fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .32 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
+  else if (k === 'bass2' || k === 'syn2') {
+    const pp = drumPat(b.id), LEN = (pp.pages || 1) * 16, stp = 60 / ((b.bpm || 100) * 4); let gap = 1; while (gap < 16 && !pp[k][(i + gap) % LEN]) gap++;
+    const dur = Math.max(stp * .9, gap * stp - .02), st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0, rt = PROG[st], fl = A.createBiquadFilter(); fl.connect(g);
+    if (k === 'bass2') { const nn = b.root - 24 + pgt + rt + (rt > 6 ? -12 : 0); for (const [ty, dt2, vv] of [['sawtooth', 0, .2], ['sine', 0, .55], ['sawtooth', 7, .12]]) { const o = A.createOscillator(), og = A.createGain(); o.type = ty; o.frequency.value = f(nn); o.detune.value = dt2; og.gain.value = vv; o.connect(og); og.connect(fl); o.start(t); o.stop(t + dur + .3); }
+      fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(320, t + Math.min(.6, dur)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.62, t + .012); g.gain.setValueAtTime(.55, t + Math.max(.02, dur - .06)); g.gain.exponentialRampToValueAtTime(.001, t + dur + .25); }
+    else { const ch = CHORD[rt] || [0, 4, 7]; for (const iv of ch) for (const dtn of [-9, 9]) { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f(b.root + pgt + iv); o.detune.value = dtn; o.connect(fl); o.start(t); o.stop(t + dur + .5); }
+      fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(500, t); fl.frequency.linearRampToValueAtTime(2600, t + Math.min(.5, dur * .6)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .08); g.gain.setValueAtTime(.07, t + Math.max(.09, dur - .05)); g.gain.exponentialRampToValueAtTime(.001, t + dur + .45); }
+  }
+  else { const o = A.createOscillator(), fl = A.createBiquadFilter(); o.type = k === 'bass' ? 'sawtooth' : 'square'; const st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0; const nn = b.root + pgt + (k === 'bass' ? BASS_STEPS[st] - 12 : SYN_STEPS[st]); o.frequency.value = isFinite(f(nn)) ? f(nn) : 220; fl.type = 'lowpass'; fl.frequency.value = k === 'bass' ? 700 : 2400; o.connect(fl); fl.connect(g); const v = k === 'bass' ? .5 : .14; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (k === 'bass' ? .22 : .18)); o.start(t); o.stop(t + .25); }
 }
 function drumNow(i, b) {
   const pg = Math.floor(i / 16);
