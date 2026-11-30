@@ -1794,6 +1794,11 @@ body.pulso #hud,body.pulso #action{visibility:hidden}
 /* v203: insignia de versión sobre el botón Actualizar */
 #hUpd{position:relative}
 #hUpd .hver{position:absolute;top:2px;right:6px;font:800 10px/1 Nunito,system-ui,sans-serif;font-style:normal;background:#2b1d16;color:#fff;border-radius:8px;padding:3px 5px;pointer-events:none;letter-spacing:.2px}
+/* v204: barra de Pulso en el teclado */
+.pukbar{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:12px;background:#efe6ff;border:2px solid #7a4fd6}
+.pukbar b{font:800 13px Nunito,system-ui,sans-serif;color:#3a2a6a;white-space:nowrap}
+.pukbar select{flex:1;min-width:0;height:36px;font:700 14px Nunito,system-ui,sans-serif;border-radius:10px;border:2px solid #7a4fd6;background:#fff;color:#2b1d16}
+.pukbar .pua{width:40px;height:36px;border-radius:10px;border:2px solid #7a4fd6;background:#fff;font-size:16px;color:#3a2a6a}
 
 </style>
 </head>
@@ -11251,7 +11256,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '203'; let updChk = 0, updBusy = false;
+const BUILD_ID = '204'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13874,6 +13879,25 @@ function puRowsBar() {
   };
   setTimeout(() => { try { if (S.verShow) { const v = S.verShow; delete S.verShow; save(); toast(v === BUILD_ID ? '✅ Listo: versión ' + BUILD_ID : '⚠️ Quedó la versión ' + BUILD_ID + ' (la nueva es la ' + v + '); toca Actualizar otra vez'); } } catch (e) { } }, 2500);
 }
+
+/* v204: el teclado del sinte también suena con Pulso por defecto (Electric Piano) y se elige con ◀ lista ▶ */
+function puDef3() { if (!PU.bank || S.puDef3) return; S.puDef3 = 1; S.pulso = S.pulso || {}; const i = PU.bank.findIndex(p => p.n === 'Frankie Knuckles Electric Piano'); if (i >= 0) { S.pulso.kbd = { i, m: [0, 0, 0, 0], o: {} }; save(); } }
+puLoad(puDef3);
+function puKbdSet(i) {
+  if (!S.pulso) S.pulso = {};
+  if (i < 0) delete S.pulso.kbd; else { const old = S.pulso.kbd; S.pulso.kbd = { i, m: old && old.i === i ? old.m : [0, 0, 0, 0], o: old && old.i === i ? old.o : {} }; }
+  save(); const s = PU.inst.row_kbd; if (s && S.pulso.kbd) { s.allOff(); s.setPreset(i); s.mac = S.pulso.kbd.m.slice(); s._cfg = S.pulso.kbd; s.refresh(); }
+  try { synthNote(60, .5); setTimeout(() => synthNote(64, .5), 120); setTimeout(() => synthNote(67, .6), 240); } catch (e) { }
+}
+function puKbdBar() {
+  const w = document.querySelector('.synw'); if (!w || !PU.bank) return; const kb = w.querySelector('#kbd2'); if (!kb) return; let bar = w.querySelector('.pukbar'); if (bar) bar.remove();
+  bar = document.createElement('div'); bar.className = 'pukbar'; const cur = S.pulso && S.pulso.kbd ? S.pulso.kbd.i : -1, cats = [...new Set(PU.bank.map(x => x.c))];
+  bar.innerHTML = `<b>🎛 Sonido del teclado</b><button class="pua" data-d="-1" aria-label="Preset anterior">◀</button><select aria-label="Preset del teclado"><option value="-1" ${cur < 0 ? 'selected' : ''}>Sonido original</option>${cats.map(c => `<optgroup label="${c}">${PU.bank.map((x, i) => x.c !== c ? '' : `<option value="${i}" ${i === cur ? 'selected' : ''}>${x.n.replace(x.c + ' ', '')}</option>`).join('')}</optgroup>`).join('')}</select><button class="pua" data-d="1" aria-label="Preset siguiente">▶</button>`;
+  kb.parentNode.insertBefore(bar, kb);
+  const sel = bar.querySelector('select'); sel.onchange = () => puKbdSet(+sel.value);
+  bar.querySelectorAll('.pua').forEach(b => b.onclick = () => { const n = PU.bank.length; let i = +sel.value; i = i < 0 ? (+b.dataset.d > 0 ? 0 : n - 1) : (i + +b.dataset.d + n) % n; sel.value = i; puKbdSet(i); });
+}
+{ const _oS2 = openSynth; openSynth = function () { const r = _oS2.apply(this, arguments); puLoad(() => { puDef3(); puKbdBar(); }); return r; }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
