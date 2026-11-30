@@ -11267,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '209'; let updChk = 0, updBusy = false;
+const BUILD_ID = '210'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13870,6 +13870,10 @@ function puDef2() { if (!PU.bank || S.puDef2) return; S.puDef2 = 1; S.pulso = S.
 puLoad(puDef2);
 { const _dOp2 = drumOpen; drumOpen = function () { puLoad(puDefaults); return _dOp2.apply(this, arguments); }; }
 
+/* v210: los bajos solo eligen entre bajos; sintes, acordes y teclado entre todo lo demás */
+const puIsBass = (i) => /\b(Bass|Sub|Reese|Wob)\b/.test(PU.bank[i].n);
+const puOk = (k, i) => (k === 'bass' || k === 'bass2') ? puIsBass(i) : !puIsBass(i);
+function puStep(k, cur, dir) { const n = PU.bank.length; let i = cur; for (let t = 0; t < n; t++) { i = i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n; if (puOk(k, i)) return i; } return cur; }
 /* v200: en la caja de ritmos, elegir el preset de Pulso de cada fila con flechas o con una lista */
 const PU_ROWS = [['syn', 'Sinte'], ['syn2', 'Sinte largo'], ['pluck', 'Acordes'], ['bass', 'Bajo'], ['bass2', 'Bajo largo']];
 function puRowSet(k, i) {
@@ -13882,13 +13886,13 @@ function puRowsBar() {
   const host = document.querySelector('.drumfull .dmixer'); if (!host || !PU.bank) return; let bar = document.querySelector('.drumfull .purows'); if (bar) bar.remove();
   bar = document.createElement('div'); bar.className = 'purows';
   const cats = [...new Set(PU.bank.map(x => x.c))];
-  const opts = (cur) => `<option value="-1" ${cur < 0 ? 'selected' : ''}>Sonido original</option>` + cats.map(c => `<optgroup label="${c}">${PU.bank.map((x, i) => x.c !== c ? '' : `<option value="${i}" ${i === cur ? 'selected' : ''}>${x.n.replace(x.c + ' ', '').replace(/^(DJ Rolando|Pulso VIBRA) /, '')}</option>`).join('')}</optgroup>`).join('');
+  const opts = (cur, k) => `<option value="-1" ${cur < 0 ? 'selected' : ''}>Sonido original</option>` + cats.map(c => `<optgroup label="${c}">${PU.bank.map((x, i) => x.c !== c || (!puOk(k, i) && i !== cur) ? '' : `<option value="${i}" ${i === cur ? 'selected' : ''}>${x.n.replace(x.c + ' ', '').replace(/^(DJ Rolando|Pulso VIBRA) /, '')}</option>`).join('')}</optgroup>`).join('');
   bar.innerHTML = `<b class="purt">🎛 Sonidos de Pulso</b>` + PU_ROWS.map(([k, n]) => { const c = S.pulso && S.pulso[k] ? S.pulso[k].i : -1;
-    return `<div class="purow" data-k="${k}"><small>${n}</small><div class="purc"><button class="pua" data-d="-1" aria-label="Preset anterior de ${n}">◀</button><select aria-label="Preset de ${n}">${opts(c)}</select><button class="pua" data-d="1" aria-label="Preset siguiente de ${n}">▶</button></div></div>`; }).join('');
+    return `<div class="purow" data-k="${k}"><small>${n}</small><div class="purc"><button class="pua" data-d="-1" aria-label="Preset anterior de ${n}">◀</button><select aria-label="Preset de ${n}">${opts(c, k)}</select><button class="pua" data-d="1" aria-label="Preset siguiente de ${n}">▶</button></div></div>`; }).join('');
   host.parentNode.insertBefore(bar, host);
   bar.querySelectorAll('.purow').forEach(r => { const k = r.dataset.k, sel = r.querySelector('select');
     sel.onchange = () => puRowSet(k, +sel.value);
-    r.querySelectorAll('.pua').forEach(b => b.onclick = () => { const n = PU.bank.length; let i = +sel.value; i = i < 0 ? (+b.dataset.d > 0 ? 0 : n - 1) : (i + +b.dataset.d + n) % n; sel.value = i; puRowSet(k, i); }); });
+    r.querySelectorAll('.pua').forEach(b => b.onclick = () => { const i = puStep(k, +sel.value, +b.dataset.d); sel.value = i; puRowSet(k, i); }); });
 }
 { const _dOp3 = drumOpen; drumOpen = function () { const r = _dOp3.apply(this, arguments); puLoad(() => { puDefaults(); puDef2(); puRowsBar(); }); return r; }; }
 { const _pd = puDraw; puDraw = function () { _pd(); try { puRowsBar(); } catch (e) { } }; }
@@ -13927,10 +13931,10 @@ function puKbdSet(i) {
 function puKbdBar() {
   const w = document.querySelector('.synw'); if (!w || !PU.bank) return; const kb = w.querySelector('#kbd2'); if (!kb) return; let bar = w.querySelector('.pukbar'); if (bar) bar.remove();
   bar = document.createElement('div'); bar.className = 'pukbar'; const cur = S.pulso && S.pulso.kbd ? S.pulso.kbd.i : -1, cats = [...new Set(PU.bank.map(x => x.c))];
-  bar.innerHTML = `<b>🎛 Sonido del teclado</b><button class="pua" data-d="-1" aria-label="Preset anterior">◀</button><select aria-label="Preset del teclado"><option value="-1" ${cur < 0 ? 'selected' : ''}>Sonido original</option>${cats.map(c => `<optgroup label="${c}">${PU.bank.map((x, i) => x.c !== c ? '' : `<option value="${i}" ${i === cur ? 'selected' : ''}>${x.n.replace(x.c + ' ', '')}</option>`).join('')}</optgroup>`).join('')}</select><button class="pua" data-d="1" aria-label="Preset siguiente">▶</button>`;
+  bar.innerHTML = `<b>🎛 Sonido del teclado</b><button class="pua" data-d="-1" aria-label="Preset anterior">◀</button><select aria-label="Preset del teclado"><option value="-1" ${cur < 0 ? 'selected' : ''}>Sonido original</option>${cats.map(c => `<optgroup label="${c}">${PU.bank.map((x, i) => x.c !== c || (puIsBass(i) && i !== cur) ? '' : `<option value="${i}" ${i === cur ? 'selected' : ''}>${x.n.replace(x.c + ' ', '')}</option>`).join('')}</optgroup>`).join('')}</select><button class="pua" data-d="1" aria-label="Preset siguiente">▶</button>`;
   kb.parentNode.insertBefore(bar, kb);
   const sel = bar.querySelector('select'); sel.onchange = () => puKbdSet(+sel.value);
-  bar.querySelectorAll('.pua').forEach(b => b.onclick = () => { const n = PU.bank.length; let i = +sel.value; i = i < 0 ? (+b.dataset.d > 0 ? 0 : n - 1) : (i + +b.dataset.d + n) % n; sel.value = i; puKbdSet(i); });
+  bar.querySelectorAll('.pua').forEach(b => b.onclick = () => { const i = puStep('kbd', +sel.value, +b.dataset.d); sel.value = i; puKbdSet(i); });
 }
 { const _oS2 = openSynth; openSynth = function () { const r = _oS2.apply(this, arguments); puLoad(() => { puDef3(); puKbdBar(); }); return r; }; }
 
@@ -13959,6 +13963,9 @@ setInterval(() => { try {
   if (other && !FOC.other) focStop();
   FOC.other = other;
 } catch (e) { } }, 300);
+{ const clean = () => document.querySelectorAll('.purows optgroup,.pukbar optgroup').forEach(g => { if (!g.children.length) g.remove(); });
+  const _rb = puRowsBar; puRowsBar = function () { const r = _rb.apply(this, arguments); clean(); return r; };
+  const _kb = puKbdBar; puKbdBar = function () { const r = _kb.apply(this, arguments); clean(); return r; }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
