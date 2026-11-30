@@ -1799,6 +1799,8 @@ body.pulso #hud,body.pulso #action{visibility:hidden}
 .pukbar b{font:800 13px Nunito,system-ui,sans-serif;color:#3a2a6a;white-space:nowrap}
 .pukbar select{flex:1;min-width:0;height:36px;font:700 14px Nunito,system-ui,sans-serif;border-radius:10px;border:2px solid #7a4fd6;background:#fff;color:#2b1d16}
 .pukbar .pua{width:40px;height:36px;border-radius:10px;border:2px solid #7a4fd6;background:#fff;font-size:16px;color:#3a2a6a}
+/* v207: mezclador abierto → lo de atrás se queda quieto (ahorra CPU del iPad) */
+body.mxopen #world *, body.mxopen #world, body.mxopen #party, body.mxopen #party * { animation-play-state: paused !important; }
 
 </style>
 </head>
@@ -2776,7 +2778,7 @@ const FIGS = window.TANGRAM_FIGS;
 
 /* ---------- sonido ---------- */
 let AC = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function ac() { if (!AC) { try { try { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); } catch (e0) { AC = new (window.AudioContext || window.webkitAudioContext)(); } } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 function tone(f, d = 0.12, type = 'triangle', v = 0.15, t0 = 0) {
   const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); const t = a.currentTime + t0;
   o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
@@ -11259,7 +11261,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '206'; let updChk = 0, updBusy = false;
+const BUILD_ID = '207'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13011,7 +13013,7 @@ function mxTick() {
         if (a) {
           if (d.scr) { } else if (!d.src || d.dirty || d.sStep !== d.step || d.sBuf !== a.buf) { try { mxDeckStart(d, a, d.step, d.next); } catch (e) { } d.dirty = false; d.sBuf = a.buf; }
           d.sStep = d.step + 1;
-          if (S.party && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
+          if (S.party && !(typeof PLV !== 'undefined' && PLV.box) && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
         } else { if (d.src) mxSrcStop(d, d.next);
           try { mxPlayStep(tr, d.step, d.next + mxSw(tr, d.step, sd), sd, d.f, d.dls, true); } catch (e) { } }
         d.next += sd; d.step = (d.step + 1) % len; if (d.loop && (d.step >= d.loop.a + d.loop.n || d.step < d.loop.a)) d.step = d.loop.a % len; } }
@@ -13901,6 +13903,10 @@ function puKbdBar() {
   bar.querySelectorAll('.pua').forEach(b => b.onclick = () => { const n = PU.bank.length; let i = +sel.value; i = i < 0 ? (+b.dataset.d > 0 ? 0 : n - 1) : (i + +b.dataset.d + n) % n; sel.value = i; puKbdSet(i); });
 }
 { const _oS2 = openSynth; openSynth = function () { const r = _oS2.apply(this, arguments); puLoad(() => { puDef3(); puKbdBar(); }); return r; }; }
+
+/* v207: con el mezclador abierto se apaga todo lo que no se usa (luces de fiesta y animaciones del mundo) para que el audio no se trabe */
+setInterval(() => { try { const on = !!document.querySelector('.mxw'); if (on !== document.body.classList.contains('mxopen')) document.body.classList.toggle('mxopen', on);
+  if (on && typeof PLV !== 'undefined') { PLV.box = true; const L = document.getElementById('party'); if (L && !L.hidden) { L.hidden = true; L.classList.remove('live'); } } } catch (e) { } }, 300);
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
