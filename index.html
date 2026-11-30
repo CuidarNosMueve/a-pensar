@@ -8446,7 +8446,9 @@ function drumStart(b) {
     if (DR.next < A.currentTime) DR.next = A.currentTime + .02;      // si el reloj se atrasó, no acumular
     let guard = 0;
     while (DR.next < A.currentTime + .12 && guard++ < 8) {
-      if (DR.step >= LEN) { DR.step = 0; if (DR.queue) { const q = DR.queue; DR.queue = null; DR.b = b = q; pat = drumPat(b.id); LEN = Math.max(16, 16 * (pat.pages || 1)); setTimeout(() => { try { drumSwitchUI(q); } catch (e) { } }, Math.max(0, (DR.next - A.currentTime) * 1000)); } }
+      if (DR.step >= LEN) DR.step = 0;
+      { const sw = S.dsw || 'beat';   // v206: cuándo entra la sección/canción pedida: por negra (4 cuadritos), por compás (16) o al terminar la vuelta
+        if (DR.queue && (sw === 'loop' ? DR.step === 0 : DR.step % (sw === 'bar' ? 16 : 4) === 0)) { const q = DR.queue; DR.queue = null; DR.b = b = q; pat = drumPat(b.id); LEN = Math.max(16, 16 * (pat.pages || 1)); DR.step = DR.step % LEN; setTimeout(() => { try { drumSwitchUI(q); } catch (e) { } }, Math.max(0, (DR.next - A.currentTime) * 1000)); } }
       const i = DR.step % LEN;
       for (const [, k] of DRUM_ROWS) if (pat[k][i]) { try { drumHit(k, i, b, DR.next); } catch (er) { } }
       const ii = i, when = Math.max(0, (DR.next - A.currentTime) * 1000);
@@ -8501,15 +8503,16 @@ function drumSwitchUI(kb) { S.dsel[kb.baseId] = { song: kb.song, sec: kb.sec }; 
     const q = DR.queue && DR.queue.baseId === base ? DR.queue : null, playing = DR.on && DR.b && DR.b.baseId === base;
     pg.insertAdjacentHTML('beforebegin', `<div class="dsongs"><span class="dsl2">Canción</span>${[0, 1, 2].map(n => `<button class="dsg ${n === sel.song ? 'on' : ''} ${q && q.song === n && q.sec === 0 && n !== sel.song ? 'q' : ''}" data-song="${n}">${n + 1}</button>`).join('')}
       <span class="dsl2">Sección</span>${DSEC.map((l, n) => `<button class="dsg sec ${n === sel.sec ? 'on' : ''} ${q && q.song === sel.song && q.sec === n && n !== sel.sec ? 'q' : ''} ${S.drum[dKey(base, sel.song, n)] ? '' : 'new'}" data-sec="${n}">${l}</button>`).join('')}
-      ${playing ? '<span class="dsl2 small">Cambia al terminar la vuelta</span>' : ''}</div>`);
+      <span class="dsl2">Cambia</span>${[['beat', 'Cada negra'], ['bar', 'Cada compás'], ['loop', 'Al final']].map(([m, l]) => `<button class="dsg dsw ${(S.dsw || 'beat') === m ? 'on' : ''}" data-dsw="${m}">${l}</button>`).join('')}</div>`);
     { const sgs = el.querySelector('.dsongs'); if (sgs) sgs.appendChild(pg); }
     const go = (song, sec) => {
       if (song === sel.song && sec === sel.sec) { if (DR.queue && DR.queue.baseId === base) { DR.queue = null; drumOpen(kb, el); } return; }
       if (song !== sel.song) sec = 0;
       dEnsure(base, song, sec, kb.id); const nb = dBoard(base, song, sec);
-      if (DR.on && DR.b && DR.b.baseId === base) { DR.queue = nb; drumOpen(kb, el); toast(`⏳ Pasa a ${song !== sel.song ? 'la canción ' + (song + 1) : 'la sección ' + DSEC[sec]} al terminar esta vuelta`); }
+      if (DR.on && DR.b && DR.b.baseId === base) { DR.queue = nb; drumOpen(kb, el); toast(`⏳ Pasa a ${song !== sel.song ? 'la canción ' + (song + 1) : 'la sección ' + DSEC[sec]} ${{ beat: 'en la siguiente negra', bar: 'al terminar el compás', loop: 'al terminar esta vuelta' }[S.dsw || 'beat']}`); }
       else { drumPg = 0; drumSwitchUI(nb); }
     };
+    el.querySelectorAll('[data-dsw]').forEach(t => t.onclick = () => { S.dsw = t.dataset.dsw; save(); el.querySelectorAll('[data-dsw]').forEach(o => o.classList.toggle('on', o === t)); toast({ beat: 'Los cambios entran en la siguiente negra', bar: 'Los cambios entran al terminar el compás', loop: 'Los cambios entran al terminar la vuelta' }[S.dsw]); });
     el.querySelectorAll('[data-song]').forEach(t => t.onclick = () => go(+t.dataset.song, 0));
     el.querySelectorAll('[data-sec]').forEach(t => t.onclick = () => go(sel.song, +t.dataset.sec));
   }; }
@@ -11256,7 +11259,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '205'; let updChk = 0, updBusy = false;
+const BUILD_ID = '206'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
