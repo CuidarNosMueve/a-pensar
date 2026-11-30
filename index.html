@@ -8205,7 +8205,7 @@ function synthChain(A) {
   const out = A.createGain(); out.gain.value = .9;
   const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 20;
   const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 12000;
-  const ws = A.createWaveShaper(); ws.oversample = '4x';
+  const ws = A.createWaveShaper(); ws.oversample = '2x';
   const po = A.createGain(); po.gain.value = 1;
   const vol = A.createGain(); vol.gain.value = 2.5;
   const echo = mkEcho(A, D.duck), wet = A.createGain(); wet.gain.value = .5;
@@ -8341,7 +8341,7 @@ function drumBus(A) {
   for (const [, k] of DRUM_ROWS) {
     if (FX_PARENT[k]) continue;
     const g = A.createGain(); g.gain.value = 1; const inp = A.createGain(); g.connect(inp); DAU.inp[k] = inp; let node = inp;
-    if (DIST_ROWS.indexOf(k) >= 0) { const ws = A.createWaveShaper(); ws.oversample = '4x'; const po = A.createGain(); node.connect(ws); ws.connect(po); node = po; DAU.ws[k] = ws; DAU.post[k] = po; }
+    if (DIST_ROWS.indexOf(k) >= 0) { const ws = A.createWaveShaper(); ws.oversample = '2x'; const po = A.createGain(); node.connect(ws); ws.connect(po); node = po; DAU.ws[k] = ws; DAU.post[k] = po; }
     if (FLT_ROWS.indexOf(k) >= 0) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 18000; node.connect(f); node = f; DAU.flt[k] = f; const fh = A.createBiquadFilter(); fh.type = 'highpass'; fh.frequency.value = 20; node.connect(fh); node = fh; DAU.flth = DAU.flth || {}; DAU.flth[k] = fh; }
     const v = A.createGain(); v.gain.value = .85; node.connect(v); v.connect(k === 'kick' || k === 'snare' || k === 'hat' ? master : duck);
     const r = A.createGain(); r.gain.value = 0; v.connect(r); r.connect(conv);
@@ -11267,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '208'; let updChk = 0, updBusy = false;
+const BUILD_ID = '209'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12601,16 +12601,16 @@ window.__ext = { EXT, extOpen, extClose };
 /* ===== iPad: que los botones de volumen suban el volumen (no el timbre) y que el sonido no se apague ===== */
 (function () {
   // 1) categoría "reproducción": ignora el switch de silencio y usa el volumen multimedia
-  const setPlayback = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } };
+  const setPlayback = () => { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { } };   // v209: solo si hace falta (cambiarlo a cada toque reconfigura el audio del iPad y suena a trabado)
   setPlayback();
   // 2) iOS viejo: un <audio> silencioso en bucle obliga a usar el canal multimedia
   let el = null;
-  const WAV = (() => { const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return 'data:audio/wav;base64,' + btoa(s); })();
+  const WAV = (() => { const n = 48000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 96000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return 'data:audio/wav;base64,' + btoa(s); })();
   const keep = () => {
     setPlayback();
     try {
-      if (!el) { el = document.createElement('audio'); el.src = WAV; el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; el.style.display = 'none'; document.body.appendChild(el); }
-      if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { }); }
+      if (navigator.audioSession) { } else if (!el) { el = document.createElement('audio'); el.src = WAV; el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; el.style.display = 'none'; document.body.appendChild(el); }
+      if (el && el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { }); }
     } catch (e) { }
     // 3) el contexto de audio se "interrumpe" al cambiar de app o tras un rato: despertarlo
     try { if (typeof AC !== 'undefined' && AC && AC.state !== 'running' && AC.state !== 'closed') AC.resume(); } catch (e) { }
@@ -13521,7 +13521,12 @@ function puIR(A, secs, size) {
 }
 /* ---------- instancia (un sinte con su preset, sus macros y sus efectos) ---------- */
 class PuSynth {
-  constructor(A, dest, idx) { this.A = A; this.dest = dest; this.voices = []; this.ov = {}; this.mac = [0, 0, 0, 0]; this.build(); this.setPreset(idx || 0); }
+  constructor(A, dest, idx) { this.A = A; this.dest = dest; this.voices = []; this.ov = {}; this.mac = [0, 0, 0, 0]; this.build(); this.gateInit(); this.setPreset(idx || 0); }
+  /* v209: los efectos que están apagados se desconectan del todo (antes seguían calculando y el iPad se ahogaba) */
+  gateInit() { this.links = { dist: [[this.in, this.dPre]], cho: this.cDs.map(d => [this.dOut, d]).concat(this.cMg.map((m, i) => [this.cL, m])), pha: [[this.cOut, this.pIn]].concat(this.pAp.map(ap => [this.pLg, ap.detune])), eco: [[this.pOut, this.eD]] };
+    for (const k in this.links) { this['_g_' + k] = true; this.gate(k, false); } }
+  gate(k, on) { on = !!on; if (this['_g_' + k] === on) return; this['_g_' + k] = on; const L = k === 'rev' ? (this.rv ? [[this.eOut, this.rv]] : []) : (this.links[k] || []);
+    for (const [x, y] of L) { try { if (on) x.connect(y); else x.disconnect(y); } catch (e) { } } }
   build() {
     const A = this.A, g = (v) => { const x = A.createGain(); x.gain.value = v; return x; };
     this.in = g(1); this.out = g(.9); this.lim = A.createDynamicsCompressor(); this.lim.threshold.value = -4; this.lim.knee.value = 4; this.lim.ratio.value = 12; this.lim.attack.value = .002; this.lim.release.value = .12; this.out.connect(this.lim); this.lim.connect(this.dest);
@@ -13531,11 +13536,11 @@ class PuSynth {
     // coro
     this.cDry = g(1); this.cWet = g(0); this.cOut = g(1); this.dOut.connect(this.cDry); this.cDry.connect(this.cOut); this.cWet.connect(this.cOut);
     this.cL = A.createOscillator(); this.cL.frequency.value = .55; this.cL.start();
-    [.008, .013].forEach((dt, i) => { const d = A.createDelay(.05), mg = g(.0022 * (i ? -1 : 1)); d.delayTime.value = dt; this.cL.connect(mg); mg.connect(d.delayTime); this.dOut.connect(d); d.connect(this.cWet); });
+    this.cDs = []; this.cMg = []; [.008, .013].forEach((dt, i) => { const d = A.createDelay(.05), mg = g(.0022 * (i ? -1 : 1)); d.delayTime.value = dt; this.cL.connect(mg); mg.connect(d.delayTime); this.dOut.connect(d); d.connect(this.cWet); this.cDs.push(d); this.cMg.push(mg); });
     // phaser
     this.pDry = g(1); this.pWet = g(0); this.pOut = g(1); this.cOut.connect(this.pDry); this.pDry.connect(this.pOut);
     this.pL = A.createOscillator(); this.pL.frequency.value = .25; this.pL.start(); this.pLg = g(2400); this.pL.connect(this.pLg);
-    let prev = this.cOut; this.pAp = []; const fbIn = g(1); this.cOut.connect(fbIn); prev = fbIn;
+    let prev = this.cOut; this.pAp = []; const fbIn = this.pIn = g(1); this.cOut.connect(fbIn); prev = fbIn;
     for (let i = 0; i < 4; i++) { const ap = A.createBiquadFilter(); ap.type = 'allpass'; ap.frequency.value = 600 + i * 350; ap.Q.value = .7; this.pLg.connect(ap.detune); prev.connect(ap); prev = ap; this.pAp.push(ap); }
     this.pFb = g(.3); const fd = A.createDelay(.01); fd.delayTime.value = .0005; prev.connect(fd); fd.connect(this.pFb); this.pFb.connect(fbIn); prev.connect(this.pWet); this.pWet.connect(this.pOut);
     // eco
@@ -13560,9 +13565,10 @@ class PuSynth {
     const em = this.on('delay_on') ? V('delay_dry_wet') : 0, beat = 60 / puBpm(); set(this.eWet.gain, em); set(this.eDry.gain, 1 - em * .3); set(this.eFb.gain, puClamp(Math.abs(V('delay_feedback')), 0, .9));
     const dt = puClamp(beat * 4 * Math.pow(2, 5 - this.base('delay_tempo')), .05, 1.9); set(this.eD.delayTime, dt);
     const rm = this.on('reverb_on') ? V('reverb_dry_wet') : 0; set(this.rWet.gain, rm * 1.4); set(this.rDry.gain, 1 - rm * .5);
-    if (rm > .005) { const secs = Math.round(Math.pow(2, V('reverb_decay_time')) * 1.2 * 10) / 10, sz = Math.round(V('reverb_size') * 5) / 5;
-      if (!this.rv) { this.rv = A.createConvolver(); this.eOut.connect(this.rv); this.rv.connect(this.rWet); }
+    if (rm > .005) { const secs = Math.min(3, Math.round(Math.pow(2, V('reverb_decay_time')) * 1.2 * 10) / 10), sz = Math.round(V('reverb_size') * 5) / 5;
+      if (!this.rv) { this.rv = A.createConvolver(); this.eOut.connect(this.rv); this.rv.connect(this.rWet); this._g_rev = true; }
       if (this.rvK !== secs + '|' + sz) { this.rvK = secs + '|' + sz; clearTimeout(this.rvT); this.rvT = setTimeout(() => { try { this.rv.buffer = puIR(A, secs, sz); } catch (e) { } }, this.rv.buffer ? 150 : 0); } }
+    try { this.gate('dist', dm > .001); this.gate('cho', cm > .001); this.gate('pha', pm > .001); this.gate('eco', em > .001); if (this.rv) this.gate('rev', rm > .005); } catch (e) { }
     set(this.out.gain, .9 * V('voice_amplitude') * (this.p.g || 1));
     this.voices.forEach(v => this.voiceLive(v));
   }
