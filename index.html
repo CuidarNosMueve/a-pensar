@@ -11267,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '211'; let updChk = 0, updBusy = false;
+const BUILD_ID = '212'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13311,9 +13311,11 @@ function mxExStart(i) { S.mxTut = 1; MX.ex = i; MX.tut = 0; mxReset(); try { MX_
 function mxExList() {
   const w = document.querySelector('.mxw'); if (!w) return; const old = $('.mxov', w); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'mxov';
-  o.innerHTML = `<div class="mxcard wide"><div class="mxlh"><b class="mxct">🎓 Ejercicios de DJ</b><button class="btn sm ghost" id="mxlx">Cerrar</button></div><p class="mxcs">Empieza por donde quieras. Cada uno te dice qué tocar y por qué funciona.</p>
+  o.innerHTML = `<div class="mxcard wide"><div class="mxlh"><b class="mxct">🎓 Ejercicios de DJ</b><button class="btn sm ghost" id="mxlr">↺ Reiniciar tutorial</button><button class="btn sm ghost" id="mxlx">Cerrar</button></div><p class="mxcs">Empieza por donde quieras. Cada uno te dice qué tocar y por qué funciona.</p>
     <div class="mxlvs">${MX_LV.map((n, l) => `<div class="mxlv"><b>Nivel ${l + 1} · ${n}</b><div>${MX_EX.map((e, i) => e.lv !== l ? '' : `<button data-ex="${i}" class="${S.mxDone[e.t] ? 'ok' : ''}"><i>${S.mxDone[e.t] ? '✓' : i + 1}</i>${e.t}</button>`).join('')}</div></div>`).join('')}</div></div>`;
   w.appendChild(o); $('#mxlx', o).onclick = () => o.remove();
+  $('#mxlr', o).onclick = () => { if (!o._sure) { o._sure = 1; $('#mxlr', o).textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (o.isConnected) { o._sure = 0; $('#mxlr', o).textContent = '↺ Reiniciar tutorial'; } }, 3000); return; }
+    S.mxDone = {}; S.mxStars = 0; S.mxTut = 0; save(); o.remove(); toast('🎓 Tutorial de DJ reiniciado: empieza desde el ejercicio 1'); mxExStart(0); };
   o.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => mxExStart(+b.dataset.ex));
 }
 /* ---------- ventana ---------- */
