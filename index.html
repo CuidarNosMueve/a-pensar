@@ -1807,6 +1807,13 @@ body.mxopen #world *, body.mxopen #world, body.mxopen #party, body.mxopen #party
 .mxlpr button[data-lb]{font-size:15px!important}
 /* v208: cuando algo ocupa toda la pantalla, el mundo de atrás ni se dibuja */
 body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
+/* v214: tono de cada plato y aviso de si combinan */
+.mxky{font-style:normal;font-weight:900;color:#ffd23f}
+.mxmatch small{display:block;font:800 12px/1.2 Nunito,system-ui,sans-serif;margin-top:2px;color:#ff9a8a}
+.mxmatch small.k1,.mxmatch small.k2{color:#8dffa0}
+#mxkl.on{background:#ffd23f;color:#2b1d16}
+/* v214: mezclador con el iPad en vertical: todo en una columna que baja, sin encimarse */
+@media (max-width:900px){.mxbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;overflow:hidden auto;align-content:start}.mxc{grid-column:1/3;grid-row:1;flex-direction:row;flex-wrap:wrap;min-width:0}.mxc>*{flex:1 1 100%;min-width:0}.mxc .mxstrips{min-height:260px}.mxmid{flex:none;min-height:auto}.mxd{justify-content:flex-start}}
 
 </style>
 </head>
@@ -11267,7 +11274,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '213'; let updChk = 0, updBusy = false;
+const BUILD_ID = '214'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12868,6 +12875,21 @@ const MX_TR = [
 const MX_AU = [["mix_01.mp3", 110.0, 0.156, 768, [0, 64, 128, 576]], ["mix_02.mp3", 110.0, 0.1277, 832, [0, 64, 256, 448]], ["mix_03.mp3", 110.0, 0.1176, 768, [0, 64, 128, 448]], ["mix_04.mp3", 110.0, 0.0762, 1024, [0, 64, 128, 576]], ["mix_05.mp3", 110.0, 1.7263, 896, [0, 64, 128, 704]], ["mix_06.mp3", 110.0, 0.1872, 768, [0, 64, 640, 512]], ["mix_07.mp3", 110.0, 0.0747, 768, [0, 64, 128, 384]], ["mix_08.mp3", 110.0, 0.0123, 768, [0, 64, 256, 384]], ["mix_09.mp3", 110.0, 0.0929, 960, [0, 64, 128, 512]], ["mix_10.mp3", 110.0, 0.09, 384, [0, 64, 128, 320]]];
 const MX_NAMES = ["Aventura Mañanera", "Marcha de Resortes", "Tarde en el Parque", "Salto de Nenúfar", "En sus Marcas, ¡Remix!", "Patitas en el Bolsillo", "Sol en la Alfombra", "Salto de Palanca", "Héroe del Joystick", "Carrera de Botones"];
 MX_TR.forEach((t, i) => { const a = MX_AU[i]; t.n = MX_NAMES[i]; t.au = { f: a[0], bpm: a[1], t0: a[2], len: a[3], cues: a[4], buf: null, st: 0, used: 0 }; t.bpm = Math.round(a[1]); });
+/* v214: tono de cada canción [nota 0=Do..11=Si, 'M' mayor / 'm' menor], medido del audio. */
+const MX_KEYS = [[2, 'M'], [9, 'm'], [6, 'M'], [2, 'M'], [3, 'm'], [7, 'M'], [2, 'M'], [10, 'M'], [9, 'm'], [7, 'm']];
+MX_TR.forEach((t, i) => { if (t.au) t.au.key = MX_KEYS[i] || null; });
+const MX_KN = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+/* dos velocidades "cuadran" si son iguales, o una es el doble de la otra (medio tiempo) */
+const mxSame = (x, y) => [1, 2, .5].some(m => Math.abs(x / y - m) < .004 * m);
+/* de las velocidades que cuadran con "ref" (igual, doble o mitad), la más cercana a la original de la canción */
+const mxFit = (ref, orig) => [1, 2, .5].map(m => ref * m).sort((x, y) => Math.abs(Math.log(x / orig)) - Math.abs(Math.log(y / orig)))[0];
+/* tono con el que suena el plato ahora: en modo tocadiscos sube o baja con la velocidad (6 % = un semitono) */
+function mxKeyNow(d) {
+  const a = MX_TR[d.tr].au; if (!a || !a.key) return null; const sh = S.mxKl ? 0 : 12 * Math.log2(d.bpm / a.bpm), n = Math.round(sh), off = sh - n;
+  return { rel: a.key[0] + (a.key[1] === 'M' ? 9 : 0) + sh, sh, txt: MX_KN[(((a.key[0] + n) % 12) + 12) % 12] + (a.key[1] === 'M' ? '' : ' m') + (off > .2 ? ' ↑' : off < -.2 ? ' ↓' : '') };
+}
+/* 2 = mismo tono, 1 = tonos vecinos (combinan), 0 = chocan */
+function mxKeyFit(ka, kb) { if (!ka || !kb) return -1; const df = (((ka.rel - kb.rel) % 12) + 12) % 12, near = (t) => Math.min(Math.abs(df - t), 12 - Math.abs(df - t)) < .3; return near(0) ? 2 : (near(5) || near(7)) ? 1 : 0; }
 const mxAu = (tr) => (tr.au && tr.au.buf) ? tr.au : null;
 const mxLen = (tr) => mxAu(tr) ? tr.au.len : 256;
 const mxCues = (tr) => mxAu(tr) ? tr.au.cues : [0, 64, 128, 192];
@@ -12912,8 +12934,10 @@ function mxKey(d, a) {   // qué audio usar para este plato: {buf, rate (velocid
   mxKeyReq(d, a); return { buf: a.buf, rate: r, div: 1 };
 }
 function mxDeckStart(d, a, step, t) {
-  if (MX.wk && d.wk && Math.abs(d.bpm / a.bpm - 1) >= .0008) { if (d.src && !d.src.wk) mxSrcStop(d, t); mxWkPlay(d, a, step, t); return; }   // v205: a la velocidad original suena el archivo tal cual (limpio, sin procesar)
-  const A = MX.A, k = mxKey(d, a); mxSrcStop(d, t); const sd0 = 60 / a.bpm / 4, src = A.createBufferSource(), g = A.createGain(); src.buffer = k.buf; src.playbackRate.value = k.rate;
+  /* v214: modo tocadiscos (por defecto): la velocidad mueve el tono y suena el archivo directo, sin procesar. Con TONO FIJO se estira sin cambiar el tono. */
+  const kl = !!S.mxKl, r = d.bpm / a.bpm;
+  if (kl && MX.wk && d.wk && Math.abs(r - 1) >= .0008) { if (d.src && !d.src.wk) mxSrcStop(d, t); mxWkPlay(d, a, step, t); return; }
+  const A = MX.A, k = kl ? mxKey(d, a) : { buf: a.buf, rate: r, div: 1 }; mxSrcStop(d, t); const sd0 = 60 / a.bpm / 4, src = A.createBufferSource(), g = A.createGain(); src.buffer = k.buf; src.playbackRate.value = k.rate;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .005); src.connect(g); g.connect(d.f); src.start(t, Math.max(0, (a.t0 + step * sd0) / k.div)); d.src = src; d.sg = g;
 }
 /* v197: cambio de velocidad sin cambiar el tono, en tiempo real (WSOLA dentro de un AudioWorklet). */
@@ -13024,7 +13048,7 @@ function mxTick() {
         } else { if (d.src) mxSrcStop(d, d.next);
           try { mxPlayStep(tr, d.step, d.next + mxSw(tr, d.step, sd), sd, d.f, d.dls, true); } catch (e) { } }
         d.next += sd; d.step = (d.step + 1) % len; if (d.loop && (d.step >= d.loop.a + d.loop.n || d.step < d.loop.a)) d.step = d.loop.a % len; } }
-    if (d.sl) { const s = d.sl, o = MX.d[1 - d.i], bpm = o.playing ? o.bpm : d.bpm;
+    if (d.sl) { const s = d.sl, o = MX.d[1 - d.i], bpm = o.playing ? (a ? mxFit(o.bpm, a.bpm) : o.bpm) : d.bpm;
       if (a) { if (!s.src) { try { mxSrcStart(s, a, s.step, Math.max(now + .01, s.next), bpm / a.bpm, MX.slg, mxCues(tr)[s.sec]); } catch (e) { } } }
       else { if (s.next < now - .2) s.next = now + .02; let n = 0;
         while (s.next < now + .13 && n++ < 8) { const sd = mxDur(bpm);
@@ -13054,10 +13078,10 @@ function mxPlay(d, on) {
   d.playing = true; mxRun();
 }
 function mxSetBpm(d, bpm) {
-  d.bpm = Math.max(96, Math.min(128, Math.round(bpm))); d.dirty = true; { const a = mxAu(MX_TR[d.tr]); if (a && MX.A) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
-  const r = mxRef(d); if (d.playing && r && Math.round(r.bpm) === d.bpm) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
+  d.bpm = Math.max(50, Math.min(240, Math.round(bpm * 2) / 2)); d.dirty = true; { const a = mxAu(MX_TR[d.tr]); if (a && MX.A && S.mxKl) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
+  const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
-function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, r.bpm); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
+function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, mxFit(r.bpm, MX_TR[d.tr].au ? MX_TR[d.tr].au.bpm : r.bpm)); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
 function mxLoad(d, n) { d.tr = n; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
 function mxCue(d, s) { if (d.playing) d.cueQ = s; else d.step = mxCues(MX_TR[d.tr])[s]; MX.f.cue = 1; MX.f['cue' + d.i] = s; }
 function mxSlice(d, s) {
@@ -13254,7 +13278,7 @@ const MX_EX = [
       ['Prende la <b>caja de ritmos</b>.', '#mxdrum', () => DR.on],
       ['Elige una canción en el plato A y dale <b>▶</b>.', MXA + '.mxh', () => MX.d[0].playing],
       ['Toca <b>IGUALAR</b> en el plato A para ir a la velocidad de la caja.', MXA + '.mxsync', () => MX.f.sync]],
-    why2: 0, why: 'La caja de ritmos, el teclado y todas las canciones usan las mismas notas, así que todo combina. Solo hay que igualar la velocidad. Al cerrar el mezclador la música sigue: prueba el teclado encima.' },
+    why: 'La caja de ritmos marca el pulso y el plato lo sigue: con IGUALAR quedan a la misma velocidad y en el mismo golpe. Si una canción es el doble de rápida, IGUALAR la engancha a medio tiempo. Al cerrar el mezclador la música sigue: prueba el teclado encima.' },
   { lv: 3, t: 'Bucle, eco y freno', pre: () => mxGo(0, 0), st: [
       ['Toca <b>🔁1</b>: la canción se queda repitiendo un compás.', MXA + '.mxfx', () => MX.d[0].loop && MX.d[0].loop.n === 16],
       ['Tócalo otra vez para soltar el bucle.', MXA + '.mxfx', () => !MX.d[0].loop],
@@ -13265,6 +13289,17 @@ const MX_EX = [
       ['Pon el dedo sobre el <b>disco</b> del plato A y muévelo en círculo, adelante y atrás.', MXA + '.mxdisc', () => MX.f.scr],
       ['Suelta el disco: la canción sigue en su pulso. Ahora toca varios <b>PADS</b> de abajo al ritmo.', '.mxpads', () => MX.f.pad]],
     why: 'Al mover el disco con la mano, la música va tan rápido como tu dedo, hacia adelante o hacia atrás: eso es rayar o «scratch». Los pads son sonidos sueltos que el DJ dispara encima de la canción.' },
+  { lv: 3, t: 'Velocidad y tono', pre: () => { S.mxKl = false; mxGo(0, 1); }, st: [
+      [() => `El plato A suena en <b>${(mxKeyNow(MX.d[0]) || { txt: 'su tono' }).txt}</b> (mira arriba, junto al nombre). Sube la velocidad con <b>+</b> hasta <b>117</b> y oye cómo la música se pone más aguda.`, MXA + '.mxbpm', () => MX.d[0].bpm >= 117],
+      ['El letrero del tono subió un escalón: eso es un <b>semitono</b>. Ahora baja con <b>−</b> hasta <b>104</b>: suena más grave.', MXA + '.mxbpm', () => MX.d[0].bpm <= 104],
+      ['Toca <b>🎚 Tono libre</b> (en el centro) para cambiarlo a <b>🔒 Tono fijo</b>.', '#mxkl', () => !!S.mxKl],
+      ['Con el tono fijo, sube otra vez hasta <b>110</b>: cambia la velocidad, pero el tono se queda quieto.', MXA + '.mxbpm', () => MX.d[0].bpm >= 110],
+      ['Vuelve a <b>🎚 Tono libre</b>: así suenan los tocadiscos de verdad.', '#mxkl', () => !S.mxKl]],
+    why: 'En un tocadiscos, girar más rápido hace todo más agudo, como cuando aceleras una voz. Cada 6 de cada 100 de velocidad mueve el tono un semitono (de 110 a 117, o de 110 a 104). Hasta ahí casi no se nota; con dos semitonos (de 110 a 123) ya se oye distinta, y más allá suena forzada. Por eso los DJ suben la velocidad de a poquitos, canción por canción. «Tono fijo» usa un truco de computador para cambiar solo la velocidad.' },
+  { lv: 3, t: 'Tonos que combinan', pre: () => { S.mxKl = false; mxGo(0, 1); mxLoad(MX.d[1], 4); MX.xf = .5; mxXf(); }, st: [
+      ['Dale <b>▶</b> al plato B. Van al mismo pulso, pero mira el letrero del centro: <b>los tonos chocan</b>. Escucha cómo las melodías pelean.', MXB + '.mxplay', () => MX.d[1].playing],
+      ['Cambia la canción del plato B hasta que el letrero diga <b>«combinan»</b> o <b>«mismo tono»</b>.', MXB + '.mxsong', () => MX.f.pick1 && mxKeyFit(mxKeyNow(MX.d[0]), mxKeyNow(MX.d[1])) > 0]],
+    why: 'Cada canción está hecha con una familia de notas: su tono. Si dos canciones tienen el mismo tono o tonos vecinos, sus melodías se abrazan; si no, suenan desafinadas juntas. Cuando dos tonos chocan, el DJ mezcla solo los tambores (sin la parte de melodía), cambia rápido, o busca otra canción. Y en modo tocadiscos, mover la velocidad también mueve el tono: a veces eso las acerca.' },
   { lv: 4, t: 'Mezcla completa', pre: () => { mxLoad(MX.d[1], 3); mxSetBpm(MX.d[1], 106); mxGo(0, 0); }, st: [
       ['<b>1.</b> Iguala el BPM del plato B al del A (con − o con IGUALAR).', MXB + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm],
       ['<b>2.</b> Baja los <b>BAJOS de B</b> antes de que entre.', MXKN(MXSB, 3), () => MX.d[1].eq[2] < 20],
@@ -13301,7 +13336,7 @@ function mxExDone() {
   o.innerHTML = `<div class="mxcard"><b class="mxct">⭐ ¡Lo lograste!</b><p class="mxcs">${ex.t}</p><p class="mxwhy"><b>💡 ¿Por qué funciona?</b> ${ex.why}</p><div class="mxcb">${i + 1 < MX_EX.length ? '<button class="btn" id="mxnx">Siguiente ejercicio</button>' : ''}<button class="btn ghost" id="mxls">Ver ejercicios</button><button class="btn ghost" id="mxfr">Seguir jugando</button></div></div>`;
   w.appendChild(o);
   if (ex.star) { const c = MX.chal, tips = []; let st = 1;
-    if (!c || c.n < 20) tips.push('Pasaste de golpe. Prueba dejar las dos canciones sonando juntas un rato.');
+    if (!c || c.n < 10) tips.push('Pasaste de golpe. Prueba dejar las dos canciones sonando juntas un rato.');
     else { const sync = c.bad / c.n < .15, clean = c.clash / c.n < .35, slow = (c.t1 - c.t0) >= 4; if (sync) st++; else tips.push('Los pulsos no iban juntos: iguala el BPM antes de mover la palanca.'); if (sync && clean && slow) st++; else { if (!clean) tips.push('Sonaron los dos bajos a la vez: baja los BAJOS de una canción mientras mezclas.'); if (!slow) tips.push('Fue muy rápido: mueve la palanca despacio, durante varios compases.'); } }
     if (!S.mxStars || st > S.mxStars) { S.mxStars = st; save(); } MX.chal = null;
     $('.mxct', o).textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st) + (st === 3 ? ' ¡Mezcla perfecta!' : ' ¡Bien!'); if (tips.length) $('.mxcs', o).innerHTML = tips.join('<br>'); else $('.mxcs', o).textContent = 'BPM igual, un solo bajo y sin afán.'; }
@@ -13324,7 +13359,7 @@ const mxDisc = (c) => `<svg viewBox="-50 -50 100 100"><circle r="47" fill="#1115
 function mxDeckHTML(d) {
   const tr = MX_TR[d.tr], L = 'AB'[d.i];
   return `<div class="mxd" data-d="${d.i}" style="--c:${tr.c}">
-    <div class="mxh"><span class="mxl">${L}</span><button class="mxsong"><small><em>${tr.g}</em> · ${tr.bpm} BPM ▾</small><b>${tr.n}</b></button></div>
+    <div class="mxh"><span class="mxl">${L}</span><button class="mxsong"><small><em>${tr.g}</em> · ${tr.bpm} BPM · <i class="mxky"></i> ▾</small><b>${tr.n}</b></button></div>
     <div class="mxpos"><i></i>${[1, 2, 3].map(k => `<u data-m="${k}"></u>`).join('')}</div>
     <div class="mxmid"><div class="mxdisc">${mxDisc(tr.c)}</div>
       <div class="mxside"><div class="mxbpm"><button class="mxb" data-b="-1" aria-label="Más lento">−</button><div class="mxbn"><b>${d.bpm}</b><small>BPM</small></div><button class="mxb" data-b="1" aria-label="Más rápido">+</button></div>
@@ -13346,16 +13381,16 @@ function openMixer() {
           <div class="mxkn">${[['AGUDOS', 'e0'], ['MEDIOS', 'e1'], ['BAJOS', 'e2'], ['FILTRO', 'f']].map(([n, k]) => `<div class="mxk1"><div class="mxknob" data-k="${k}" data-def="${k === 'f' ? 100 : 50}" role="slider" tabindex="0" aria-label="${n} del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><small>${n}</small></div>`).join('')}</div>
           <div class="mxvf"><div class="mxfd" data-k="v" data-def="86" role="slider" tabindex="0" aria-label="Volumen del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="mxvu"><i></i></div><small>VOL</small></div></div>`).join(`<div class="mxms"><div class="mxknob big" id="mxmv" data-def="80" role="slider" tabindex="0" aria-label="Volumen general" aria-valuemin="0" aria-valuemax="100"><i></i></div><small>TODO</small></div>`)}</div>
         <div class="mxfade"><div class="mxfl2"><b>A</b><span>MEZCLA</span><b>B</b></div><input type="range" id="mxxf" min="0" max="100" value="${Math.round(MX.xf * 100)}" aria-label="Palanca de mezcla"></div>
-        <div class="mxbtns"><button class="btn sm" id="mxdrum"></button><button class="btn sm ghost" id="mxstop">⏹ Parar</button></div></div>
+        <div class="mxbtns"><button class="btn sm" id="mxdrum"></button><button class="btn sm ghost" id="mxkl" aria-label="Tono libre o fijo"></button><button class="btn sm ghost" id="mxstop">⏹ Parar</button></div></div>
       <div id="mxdb"></div></div>
     <div class="mxpads"></div></div>`, 'full');
   mxSpFetch(); mxPadsDraw();
   const draw = (d) => { const h = $(d.i ? '#mxdb' : '#mxda'); h.innerHTML = mxDeckHTML(d); const e = h.firstElementChild;
     $('.mxsong', e).onclick = () => { const l = $('.mxlist', e); l.hidden = !l.hidden; };
     e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { mxLoad(d, +b.dataset.t); draw(d); mxTutShow(); });
-    e.querySelectorAll('.mxb').forEach(b => b.onclick = () => { mxBus(); mxSetBpm(d, d.bpm + (+b.dataset.b)); $('.mxbn b', e).textContent = d.bpm; });
+    e.querySelectorAll('.mxb').forEach(b => b.onclick = () => { mxBus(); mxSetBpm(d, Math.round(d.bpm) === d.bpm ? d.bpm + (+b.dataset.b) : (+b.dataset.b > 0 ? Math.ceil(d.bpm) : Math.floor(d.bpm))); });
     $('.mxplay', e).onclick = () => mxPlay(d);
-    $('.mxsync', e).onclick = () => { mxSync(d); $('.mxbn b', e).textContent = d.bpm; };
+    $('.mxsync', e).onclick = () => mxSync(d);
     e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
     e.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => mxLoop(d, +b.dataset.lp));
     e.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => mxLoopB(d, +b.dataset.lb));
@@ -13375,30 +13410,37 @@ function openMixer() {
   $('#mxxf', m).oninput = (e) => { MX.xf = +e.target.value / 100; mxBus(); mxXf(); };
   $('#mxstop', m).onclick = () => { mxStopAll(); try { if (DR.on) mxDrum(false); } catch (e) { } };
   $('#mxdrum', m).onclick = () => mxDrum(!DR.on);
+  $('#mxkl', m).onclick = () => { S.mxKl = !S.mxKl; save(); MX.d.forEach(d => { d.dirty = true; d.ks = null; }); toast(S.mxKl ? '🔒 Tono fijo: la velocidad cambia, el tono no' : '🎚 Tono libre: como un tocadiscos, más rápido suena más agudo'); };
   if (!S.mxTut && MX.ex < 0) { mxExStart(0); return; } mxTutShow();
   cancelAnimationFrame(MX.raf);
+  const vus = MX.d.map(d => m.querySelector(`.mxst[data-st="${d.i}"] .mxvu i`)), mt = $('#mxmatch', m), klb = $('#mxkl', m), rb = $('#mxrec', m), db = $('#mxdrum', m), set = (el, k, v) => { if (el[k] !== v) el[k] = v; }, tg = (el, c, on) => { on = !!on; const k = '_' + c; if (el[k] !== on) { el[k] = on; el.classList.toggle(c, on); } };
+  let pads = null, fr = 0;
+  /* v214: la pantalla se pinta a ~30 cuadros y sin buscar elementos en cada cuadro, para dejarle el procesador al sonido */
   const loop = () => {
-    if (!document.querySelector('.mxw')) return; MX.raf = requestAnimationFrame(loop);
+    if (!m.isConnected) return; MX.raf = requestAnimationFrame(loop); if (fr++ & 1) return;
     const now = MX.A ? MX.A.currentTime : 0;
-    MX.d.forEach(d => { const e = document.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
+    MX.d.forEach(d => { const e = m.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
+      const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
       const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len - 1 - Math.max(0, Math.min(3, Math.round((d.next - now) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
-      const ps = $('.mxpos i', e); ps.style.width = (st / len * 100).toFixed(1) + '%'; if (e._len !== len) { e._len = len; const c = mxCues(tr); e.querySelectorAll('.mxpos u').forEach(u => u.style.left = (c[+u.dataset.m] / len * 100) + '%'); }
-      const ld = tr.au.st === 1 || !!d.ksq; if (e._ld !== ld) { e._ld = ld; e.classList.toggle('ld', ld); }
-      e.classList.toggle('play', d.playing); const pb = $('.mxplay', e); if (pb.textContent !== (d.playing ? '⏸' : '▶')) pb.textContent = d.playing ? '⏸' : '▶';
-      e.querySelectorAll('.mxdots i').forEach((x, k) => x.classList.toggle('on', d.playing && k === beat));
-      e.querySelectorAll('[data-q]').forEach((x, k) => { x.classList.toggle('on', k === sec); x.classList.toggle('q', d.cueQ === k); });
-      const vu = document.querySelector(`.mxst[data-st="${d.i}"] .mxvu i`), stp = vu.parentNode.parentNode.parentNode; let pk = 0;
+      const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
+      tg(e, 'ld', tr.au.st === 1 || !!d.ksq); tg(e, 'play', d.playing); set(c.pb, 'textContent', d.playing ? '⏸' : '▶'); set(c.bn, 'textContent', String(d.bpm));
+      const kn = mxKeyNow(d); set(c.ky, 'textContent', kn ? kn.txt : '');
+      c.dots.forEach((x, k) => tg(x, 'on', d.playing && k === beat));
+      c.q.forEach((x, k) => { tg(x, 'on', k === sec); tg(x, 'q', d.cueQ === k); });
+      const vu = vus[d.i], stp = vu.parentNode.parentNode.parentNode; let pk = 0;
       if (d.an && (d.playing || d.sl || d.pk > .02)) { d.an.getByteTimeDomainData(d.buf); for (let q = 0; q < 256; q += 2) { const a = Math.abs(d.buf[q] - 128) / 128; if (a > pk) pk = a; } }
-      d.pk = Math.max(pk, (d.pk || 0) * .88); vu.style.transform = `scaleY(${Math.min(1, d.pk * 1.3).toFixed(2)})`; if (stp._c !== MX_TR[d.tr].c) { stp._c = MX_TR[d.tr].c; stp.style.setProperty('--c', stp._c); }
-      e.querySelectorAll('[data-lp]').forEach(x => x.classList.toggle('on', !!d.loop && !d.loop.fr && d.loop.n === +x.dataset.lp * 16)); e.querySelectorAll('[data-lb]').forEach(x => x.classList.toggle('on', !!d.loop && !!d.loop.fr && Math.abs(d.loop.b - +x.dataset.lb) < 1e-6)); $('.mxeco', e).classList.toggle('on', !!d.echo);
-      const dsc = $('.mxdisc svg', e); if (d.scr) dsc.style.transform = `rotate(${d.rot}deg)`; else if (d.playing) { d.rot = ((d.rot || 0) + d.bpm / 112 * 3) % 360; dsc.style.transform = `rotate(${d.rot}deg)`; } });
-    const a = MX.d[0], b = MX.d[1], eq = a.bpm === b.bpm, mt = $('#mxmatch');
-    const txt = eq ? '✓ ¡Cuadran!' : `${a.bpm} ≠ ${b.bpm}`; if (mt.textContent !== txt) { mt.textContent = txt; mt.classList.toggle('ok', eq); }
-    document.querySelectorAll('.mxpads [data-lp2]').forEach(x => x.classList.toggle('on', !!MX.lp[x.dataset.lp2]));
-    const rb = $('#mxrec'), rt = MX.rec ? `⏹ ${Math.floor((Date.now() - MX.recT) / 1000)} s` : (MX.last ? '⏺ Grabar otra' : '⏺ Grabar'); if (rb.textContent !== rt) { rb.textContent = rt; rb.classList.toggle('on', !!MX.rec); }
-    const db = $('#mxdrum'), dt = DR.on ? `⏹ Caja de ritmos · ${Math.round((DR.b && DR.b.bpm) || 0)}` : '🥁 Caja de ritmos'; if (db.textContent !== dt) { db.textContent = dt; db.classList.toggle('on', !!DR.on); }
+      d.pk = Math.max(pk, (d.pk || 0) * .78); const sy = Math.min(1, d.pk * 1.3).toFixed(2); if (vu._s !== sy) { vu._s = sy; vu.style.transform = `scaleY(${sy})`; } if (stp._c !== tr.c) { stp._c = tr.c; stp.style.setProperty('--c', tr.c); }
+      c.lp.forEach(x => tg(x, 'on', !!d.loop && !d.loop.fr && d.loop.n === +x.dataset.lp * 16)); c.lb.forEach(x => tg(x, 'on', !!d.loop && !!d.loop.fr && Math.abs(d.loop.b - +x.dataset.lb) < 1e-6)); tg(c.eco, 'on', d.echo);
+      if (d.scr) c.dsc.style.transform = `rotate(${d.rot}deg)`; else if (d.playing) { d.rot = ((d.rot || 0) + d.bpm / 112 * 6) % 360; c.dsc.style.transform = `rotate(${d.rot.toFixed(1)}deg)`; } });
+    const a = MX.d[0], b = MX.d[1], eq = mxSame(a.bpm, b.bpm), kf = mxKeyFit(mxKeyNow(a), mxKeyNow(b));
+    const txt = (eq ? (a.bpm === b.bpm ? '✓ ¡Cuadran!' : '✓ Cuadran a medio tiempo') : `${a.bpm} ≠ ${b.bpm}`) + '|' + kf;
+    if (mt._t !== txt) { mt._t = txt; mt.innerHTML = txt.split('|')[0] + (kf < 0 ? '' : `<small class="k${kf}">${['♪ Los tonos chocan', '♪ Tonos vecinos: combinan', '♪ Mismo tono'][kf]}</small>`); mt.classList.toggle('ok', eq); }
+    set(klb, 'textContent', S.mxKl ? '🔒 Tono fijo' : '🎚 Tono libre'); tg(klb, 'on', S.mxKl);
+    if (!pads) pads = [...m.querySelectorAll('.mxpads [data-lp2]')]; if (pads.length && !pads[0].isConnected) pads = null; else pads.forEach(x => tg(x, 'on', MX.lp[x.dataset.lp2]));
+    const rt = MX.rec ? `⏹ ${Math.floor((Date.now() - MX.recT) / 1000)} s` : (MX.last ? '⏺ Grabar otra' : '⏺ Grabar'); set(rb, 'textContent', rt); tg(rb, 'on', MX.rec);
+    const dt = DR.on ? `⏹ Caja de ritmos · ${Math.round((DR.b && DR.b.bpm) || 0)}` : '🥁 Caja de ritmos'; set(db, 'textContent', dt); tg(db, 'on', DR.on);
     { const ex = MX_EX[MX.ex]; if (ex && ex.star && a.playing && b.playing && MX.xf > .08 && MX.xf < .92) { const c = MX.chal || (MX.chal = { n: 0, bad: 0, clash: 0, t0: now }); c.n++; c.t1 = now;
-        const pa = (a.step - (a.next - now) / mxDur(a.bpm)) / 4, pb = (b.step - (b.next - now) / mxDur(b.bpm)) / 4; let df = Math.abs((pa - pb) % 1); if (df > .5) df = 1 - df; if (a.bpm !== b.bpm || df > .12) c.bad++; if (a.eq[2] > 35 && b.eq[2] > 35) c.clash++; }
+        const pa = (a.step - (a.next - now) / mxDur(a.bpm)) / 4, pb = (b.step - (b.next - now) / mxDur(b.bpm)) / 4; let df = Math.abs((pa - pb) % 1); if (df > .5) df = 1 - df; if (!mxSame(a.bpm, b.bpm) || (a.bpm === b.bpm && df > .12)) c.bad++; if (a.eq[2] > 35 && b.eq[2] > 35) c.clash++; }
       if (ex && MX.tut >= 0 && MX.tut < ex.st.length) { let ok = false; try { ok = ex.st[MX.tut][2](); } catch (e) { } if (ok) { MX.tut++; MX.f = {}; try { sfx.good && sfx.good(); } catch (e) { } mxTutShow(); } } }
   }; loop();
 }
