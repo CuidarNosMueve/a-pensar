@@ -8497,7 +8497,7 @@ const dKey = (base, song, sec) => base + (song ? '~s' + song : '') + (sec ? '~c'
 function dBoard(base, song, sec) { const B = BOARDS.find(x => x.id === base) || { id: base, name: 'Mesa', bpm: 100, root: 60 }; if (S.bpmo && S.bpmo[base]) B.bpm = S.bpmo[base]; return Object.assign({}, B, { id: dKey(base, song, sec), baseId: base, song, sec }); }
 function dEnsure(base, song, sec, fromKey) {
   const k = dKey(base, song, sec); if (S.drum[k]) return;
-  if (sec > 0) { const src = S.drum[fromKey] || S.drum[dKey(base, song, 0)] || drumPat(dKey(base, song, 0)); S.drum[k] = JSON.parse(JSON.stringify(src)); }
+  if (sec > 0 || (song > 0 && fromKey)) { const src = S.drum[fromKey] || S.drum[dKey(base, song, 0)] || drumPat(fromKey || dKey(base, song, 0)); S.drum[k] = JSON.parse(JSON.stringify(src)); }   // v211: canción nueva también copia los cuadritos
   save();
 }
 let drumEl = null;
@@ -11267,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '210'; let updChk = 0, updBusy = false;
+const BUILD_ID = '211'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13966,6 +13966,13 @@ setInterval(() => { try {
 { const clean = () => document.querySelectorAll('.purows optgroup,.pukbar optgroup').forEach(g => { if (!g.children.length) g.remove(); });
   const _rb = puRowsBar; puRowsBar = function () { const r = _rb.apply(this, arguments); clean(); return r; };
   const _kb = puKbdBar; puKbdBar = function () { const r = _kb.apply(this, arguments); clean(); return r; }; }
+
+/* v211: cada sección tiene su propia vuelta de acordes (aunque los cuadritos sean iguales)
+   y cada canción su tonalidad: 1 = tono base, 2 = una quinta (V), 3 = una cuarta (IV).
+   1→2 sube a la dominante, 2→3 pasa por la tónica común, 3→1 resuelve IV→I. */
+const SEC_PROG = [[0, 9, 5, 7], [9, 5, 0, 7], [5, 7, 9, 0], [5, 0, 7, 0]], SONG_KEY = [0, -5, 5];
+{ const _dh = drumHit; drumHit = function (k, i, b) { try { const pr = SEC_PROG[(b && b.sec) || 0] || SEC_PROG[0]; for (let q = 0; q < 16; q++) PROG[q] = pr[q >> 2]; } catch (e) { } return _dh.apply(this, arguments); }; }
+{ const _db = dBoard; dBoard = function (base, song, sec) { const B = _db.apply(this, arguments); B.root = (B.root || 60) + (SONG_KEY[song || 0] || 0); return B; }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
