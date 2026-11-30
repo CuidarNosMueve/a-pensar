@@ -1801,6 +1801,12 @@ body.pulso #hud,body.pulso #action{visibility:hidden}
 .pukbar .pua{width:40px;height:36px;border-radius:10px;border:2px solid #7a4fd6;background:#fff;font-size:16px;color:#3a2a6a}
 /* v207: mezclador abierto → lo de atrás se queda quieto (ahorra CPU del iPad) */
 body.mxopen #world *, body.mxopen #world, body.mxopen #party, body.mxopen #party * { animation-play-state: paused !important; }
+/* v208: fila de bucles (corchea, tresillo, negra, blanca + compases) y fila de efectos */
+.mxlpr{grid-template-columns:auto repeat(7,1fr)!important}
+.mxfx2{grid-template-columns:auto repeat(2,1fr)!important}
+.mxlpr button[data-lb]{font-size:15px!important}
+/* v208: cuando algo ocupa toda la pantalla, el mundo de atrás ni se dibuja */
+body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 
 </style>
 </head>
@@ -11261,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '207'; let updChk = 0, updBusy = false;
+const BUILD_ID = '208'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13006,12 +13012,12 @@ function mxTick() {
   { const c = MX.lp && Object.keys(MX.lp).length ? mxClock() : null; if (c) for (const k in MX.lp) { const l = MX.lp[k]; try { l.src.playbackRate.setTargetAtTime(c.bpm / l.bpm0, now, .05); } catch (e) { } } }
   for (const d of MX.d) {
     const tr = MX_TR[d.tr], a = mxAu(tr), len = mxLen(tr);
-    if (d.playing) { if (d.next < now - .2) { d.next = now + .02; d.dirty = true; } let n = 0;
+    if (d.playing) { if (d.next < now - .2) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
       while (d.next < now + .13 && n++ < 8) { const sd = mxDur(d.bpm);
         if (d.step % 16 === 0 && d.cueQ != null) { d.step = mxCues(tr)[d.cueQ]; d.cueQ = null; }
         if (d.step >= len) d.step = d.step % len;
         if (a) {
-          if (d.scr) { } else if (!d.src || d.dirty || d.sStep !== d.step || d.sBuf !== a.buf) { try { mxDeckStart(d, a, d.step, d.next); } catch (e) { } d.dirty = false; d.sBuf = a.buf; }
+          if (d.scr || (d.loop && d.loop.fr)) { } else if (!d.src || d.dirty || d.sStep !== d.step || d.sBuf !== a.buf) { try { mxDeckStart(d, a, d.step, d.next); } catch (e) { } d.dirty = false; d.sBuf = a.buf; }
           d.sStep = d.step + 1;
           if (S.party && !(typeof PLV !== 'undefined' && PLV.box) && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
         } else { if (d.src) mxSrcStop(d, d.next);
@@ -13041,7 +13047,7 @@ function mxAlign(o, r) {   // pone "o" (plato o trozo) en el próximo pulso del 
 }
 function mxPlay(d, on) {
   const A = mxBus(); if (!A) return;
-  if (on === false || (on == null && d.playing)) { d.playing = false; mxSrcStop(d, A.currentTime); mxIdle(); return; }
+  if (on === false || (on == null && d.playing)) { d.playing = false; mxSrcStop(d, A.currentTime); mxLoopStopQ(d); mxIdle(); return; }
   d.step = Math.floor(d.step / 16) * 16; d.cueQ = null; d.dirty = true; const r = mxRef(d);
   if (r) mxAlign(d, r); else d.next = A.currentTime + .06;
   d.playing = true; mxRun();
@@ -13076,7 +13082,23 @@ function mxCtl(el, get, set) {
   paint();
 }
 /* --- v194: bucle, eco, freno, rayar, pads, grabar --- */
-function mxLoop(d, bars) { if (!bars || (d.loop && d.loop.n === bars * 16)) { d.loop = null; return; } const a = Math.floor(Math.max(0, d.step - 1) / 16) * 16; d.loop = { a, n: bars * 16 }; MX.f.loop = 1; }
+/* v208: bucles cortos: corchea (½ negra), tresillo (⅓ de negra), negra, blanca. La canción sigue contando por debajo y al soltar vuelve a donde iba. */
+function mxLoopStopQ(d) { (d.lq || []).forEach(o => { try { o.g.gain.cancelScheduledValues(0); o.g.gain.setTargetAtTime(0, MX.A.currentTime, .004); o.src.stop(MX.A.currentTime + .05); } catch (e) { } }); d.lq = []; }
+function mxLoopB(d, beats) {
+  if (d.loop && d.loop.fr && Math.abs(d.loop.b - beats) < 1e-6) { d.loop = null; mxLoopStopQ(d); d.dirty = true; return; }
+  const a = mxAu(MX_TR[d.tr]); if (!a || !MX.A) { toast('Espera: la canción todavía está cargando'); return; }
+  const ln = beats * 4, pos = Math.floor(Math.max(0, d.step - 1) / ln + 1e-6) * ln;
+  mxSrcStop(d, MX.A.currentTime); mxLoopStopQ(d); d.loop = { fr: 1, b: beats, a: 0, n: 1e9, pos, nx: null }; MX.f.loop = 1; }
+function mxLoopRun(d, a, now) {
+  const L = d.loop, A = MX.A, sd0 = 60 / a.bpm / 4, rate = d.bpm / a.bpm, dur = L.b * 4 * sd0 / rate;
+  if (L.nx == null || L.nx < now - .05) L.nx = Math.max(now + .02, d.next || 0); if (!d.lq) d.lq = [];
+  d.lq = d.lq.filter(o => o.end > now - .1); let n = 0;
+  while (L.nx < now + .13 && n++ < 12) { const t = L.nx, src = A.createBufferSource(), g = A.createGain(); src.buffer = a.buf; src.playbackRate.value = rate;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.setValueAtTime(1, Math.max(t + .004, t + dur - .005)); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(g); g.connect(d.f); src.start(t, Math.max(0, a.t0 + L.pos * sd0)); src.stop(t + dur + .01); d.lq.push({ src, g, end: t + dur }); L.nx += dur; } }
+function mxLoop(d, bars) {
+  if (d.loop && d.loop.fr) { d.loop = null; mxLoopStopQ(d); d.dirty = true; if (!bars) return; }
+  if (!bars || (d.loop && d.loop.n === bars * 16)) { d.loop = null; return; } const a = Math.floor(Math.max(0, d.step - 1) / 16) * 16; d.loop = { a, n: bars * 16 }; MX.f.loop = 1; }
 function mxEcho(d, on) { mxBus(); d.echo = on == null ? !d.echo : on; if (d.es) d.es.gain.setTargetAtTime(d.echo ? .5 : 0, MX.A.currentTime, .03); MX.f.echo = 1; }
 function mxBrake(d) {
   const A = mxBus(); if (!A || !d.playing) return; const t = A.currentTime; d.playing = false; MX.f.brake = 1;
@@ -13163,7 +13185,7 @@ function mxRecCard() {
   $('#mxsv', o).onclick = async () => { const name = 'mi-mezcla.' + L.ext; try { const f = new File([L.blob], name, { type: L.blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Mi mezcla' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = L.url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 }
-function mxStopAll() { const t = MX.A ? MX.A.currentTime : 0; Object.keys(MX.lp || {}).forEach(mxLpStop); MX.d.forEach(d => { d.playing = false; d.loop = null; mxScrOff(d); mxSrcStop(d, t); if (d.sl) mxSrcStop(d.sl, t); d.sl = null; }); mxIdle(); }
+function mxStopAll() { const t = MX.A ? MX.A.currentTime : 0; Object.keys(MX.lp || {}).forEach(mxLpStop); MX.d.forEach(d => { d.playing = false; d.loop = null; mxLoopStopQ(d); mxScrOff(d); mxSrcStop(d, t); if (d.sl) mxSrcStop(d.sl, t); d.sl = null; }); mxIdle(); }
 function mxDrum(on) {
   const base = 'pueblo';
   if (!on) { try { drumStop(); drumChip(); } catch (e) { } return; }
@@ -13306,7 +13328,8 @@ function mxDeckHTML(d) {
         <div class="mxrow"><button class="mxplay" aria-label="Sonar o parar">▶</button><button class="mxsync">IGUALAR</button></div>
         <div class="mxdots">${[0, 1, 2, 3].map(() => '<i></i>').join('')}</div></div></div>
     <div class="mxcues"><small>PARTES</small>${MX_SEC.map((s, i) => `<button data-q="${i}"><b>${i + 1}</b>${s}</button>`).join('')}</div>
-    <div class="mxfx"><small>BUCLE</small>${[1, 2, 4].map(n => `<button data-lp="${n}" aria-label="Bucle de ${n} compases">🔁${n}</button>`).join('')}<button class="mxeco">ECO</button><button class="mxbrk">FRENO</button></div>
+    <div class="mxfx mxlpr"><small>BUCLE</small>${[[.5, '♪', 'corchea (media negra)'], [1 / 3, '♪³', 'tresillo (un tercio de negra)'], [1, '♩', 'negra'], [2, '2♩', 'blanca']].map(([b, t, n]) => `<button data-lb="${b}" aria-label="Bucle de ${n}" title="${n}">${t}</button>`).join('')}${[1, 2, 4].map(n => `<button data-lp="${n}" aria-label="Bucle de ${n} compases">🔁${n}</button>`).join('')}</div>
+    <div class="mxfx mxfx2"><small>EFECTO</small><button class="mxeco">ECO</button><button class="mxbrk">FRENO</button></div>
     <div class="mxsl"><small>TROZOS</small>${MX_SEC.map((s, i) => `<button data-s="${i}" aria-label="Trozo ${i + 1}">✂${i + 1}</button>`).join('')}</div>
     <div class="mxlist" hidden>${MX_TR.map((t, i) => `<button data-t="${i}" style="--c:${t.c}"><b>${t.g} · ${t.n}</b><small>${t.bpm} BPM</small></button>`).join('')}</div></div>`;
 }
@@ -13332,6 +13355,7 @@ function openMixer() {
     $('.mxsync', e).onclick = () => { mxSync(d); $('.mxbn b', e).textContent = d.bpm; };
     e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
     e.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => mxLoop(d, +b.dataset.lp));
+    e.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => mxLoopB(d, +b.dataset.lb));
     $('.mxeco', e).onclick = () => mxEcho(d); $('.mxbrk', e).onclick = () => mxBrake(d);
     { const dc = $('.mxdisc', e), off = () => mxScrOff(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
@@ -13363,7 +13387,7 @@ function openMixer() {
       const vu = document.querySelector(`.mxst[data-st="${d.i}"] .mxvu i`), stp = vu.parentNode.parentNode.parentNode; let pk = 0;
       if (d.an && (d.playing || d.sl || d.pk > .02)) { d.an.getByteTimeDomainData(d.buf); for (let q = 0; q < 256; q += 2) { const a = Math.abs(d.buf[q] - 128) / 128; if (a > pk) pk = a; } }
       d.pk = Math.max(pk, (d.pk || 0) * .88); vu.style.transform = `scaleY(${Math.min(1, d.pk * 1.3).toFixed(2)})`; if (stp._c !== MX_TR[d.tr].c) { stp._c = MX_TR[d.tr].c; stp.style.setProperty('--c', stp._c); }
-      e.querySelectorAll('[data-lp]').forEach(x => x.classList.toggle('on', !!d.loop && d.loop.n === +x.dataset.lp * 16)); $('.mxeco', e).classList.toggle('on', !!d.echo);
+      e.querySelectorAll('[data-lp]').forEach(x => x.classList.toggle('on', !!d.loop && !d.loop.fr && d.loop.n === +x.dataset.lp * 16)); e.querySelectorAll('[data-lb]').forEach(x => x.classList.toggle('on', !!d.loop && !!d.loop.fr && Math.abs(d.loop.b - +x.dataset.lb) < 1e-6)); $('.mxeco', e).classList.toggle('on', !!d.echo);
       const dsc = $('.mxdisc svg', e); if (d.scr) dsc.style.transform = `rotate(${d.rot}deg)`; else if (d.playing) { d.rot = ((d.rot || 0) + d.bpm / 112 * 3) % 360; dsc.style.transform = `rotate(${d.rot}deg)`; } });
     const a = MX.d[0], b = MX.d[1], eq = a.bpm === b.bpm, mt = $('#mxmatch');
     const txt = eq ? '✓ ¡Cuadran!' : `${a.bpm} ≠ ${b.bpm}`; if (mt.textContent !== txt) { mt.textContent = txt; mt.classList.toggle('ok', eq); }
@@ -13907,6 +13931,28 @@ function puKbdBar() {
 /* v207: con el mezclador abierto se apaga todo lo que no se usa (luces de fiesta y animaciones del mundo) para que el audio no se trabe */
 setInterval(() => { try { const on = !!document.querySelector('.mxw'); if (on !== document.body.classList.contains('mxopen')) document.body.classList.toggle('mxopen', on);
   if (on && typeof PLV !== 'undefined') { PLV.box = true; const L = document.getElementById('party'); if (L && !L.hidden) { L.hidden = true; L.classList.remove('live'); } } } catch (e) { } }, 300);
+
+/* v208: foco. Al abrir otra cosa o entrar a otro lugar, se apaga lo demás (música de la caja, mezclador, Pulso, sonidos en vivo, cámara)
+   y mientras algo ocupa toda la pantalla, el mundo de atrás no se dibuja. La caja, el mezclador, el teclado y Pulso sí pueden convivir. */
+const FOC = { map: null, other: false };
+function focFam() { return !!document.querySelector('.mxw,.drumfull,.synw,#puw,.puwin'); }
+function focStop() {
+  try { if (DR.on) { drumStop(); DR.queue = null; try { drumChip(); } catch (e) { } } } catch (e) { }
+  try { mxStopAll(); } catch (e) { }
+  try { for (const k in PU.inst) { try { PU.inst[k].allOff(); } catch (e) { } } } catch (e) { }
+  try { if (typeof LV !== 'undefined') { if (LV.nz) lvNoise(false); if (LV.sh) lvShep(false); } } catch (e) { }
+  try { if (typeof camStop === 'function') camStop(); } catch (e) { }
+}
+{ const _rn = render; render = function () { if (document.body.classList.contains('covered')) return; return _rn.apply(this, arguments); }; }
+setInterval(() => { try {
+  if (FOC.map == null) FOC.map = MAP;
+  const fam = focFam(), full = (typeof ARCADE !== 'undefined' && ARCADE.on) || (typeof PC !== 'undefined' && PC.on) || (typeof DP !== 'undefined' && DP.on) || (typeof ARENA !== 'undefined' && ARENA.on);
+  const other = full || (!fam && !!document.querySelector('#modal > *')) || (typeof R !== 'undefined' && R.on);
+  const cov = full || fam; if (cov !== document.body.classList.contains('covered')) document.body.classList.toggle('covered', cov);
+  if (MAP !== FOC.map) { FOC.map = MAP; focStop(); }
+  if (other && !FOC.other) focStop();
+  FOC.other = other;
+} catch (e) { } }, 300);
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
