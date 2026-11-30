@@ -11256,7 +11256,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '204'; let updChk = 0, updBusy = false;
+const BUILD_ID = '205'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12901,7 +12901,7 @@ function mxKey(d, a) {   // qué audio usar para este plato: {buf, rate (velocid
   mxKeyReq(d, a); return { buf: a.buf, rate: r, div: 1 };
 }
 function mxDeckStart(d, a, step, t) {
-  if (MX.wk && d.wk) { if (d.src && !d.src.wk) mxSrcStop(d, t); mxWkPlay(d, a, step, t); return; }
+  if (MX.wk && d.wk && Math.abs(d.bpm / a.bpm - 1) >= .0008) { if (d.src && !d.src.wk) mxSrcStop(d, t); mxWkPlay(d, a, step, t); return; }   // v205: a la velocidad original suena el archivo tal cual (limpio, sin procesar)
   const A = MX.A, k = mxKey(d, a); mxSrcStop(d, t); const sd0 = 60 / a.bpm / 4, src = A.createBufferSource(), g = A.createGain(); src.buffer = k.buf; src.playbackRate.value = k.rate;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .005); src.connect(g); g.connect(d.f); src.start(t, Math.max(0, (a.t0 + step * sd0) / k.div)); d.src = src; d.sg = g;
 }
