@@ -11248,7 +11248,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '201'; let updChk = 0, updBusy = false;
+const BUILD_ID = '202'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13818,10 +13818,13 @@ function puFxPanel() {
 { const _oMx = openMixer; openMixer = function () { const r = _oMx.apply(this, arguments); try { const h = document.querySelector('.mxw .shead'); if (h && !h.querySelector('#mxpfx')) { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.id = 'mxpfx'; b.textContent = '🎛 Efectos Pulso'; b.onclick = () => { puLoad(); puFxPanel(); }; h.insertBefore(b, h.querySelector('#mxrec')); puBtn(h, 'win'); } } catch (e) { } return r; }; }
 
 /* v199: los sintes y bajos de la caja de ritmos suenan con Pulso desde el principio, con los presets más parecidos a sus sonidos de antes */
-const PU_ROWDEF = { bass: 'Daft Punk Around Bass', bass2: 'Rufus Du Sol Warm Analog Bass', syn: 'Frankie Knuckles Organ Stab', syn2: 'The Doors Church Organ Pad', pluck: 'Stimming Deep Pluck Chord' };
+const PU_ROWDEF = { bass: 'Daft Punk Around Bass', bass2: 'Rufus Du Sol Warm Analog Bass', syn: 'Frankie Knuckles Organ Stab', syn2: 'Chemical Brothers Block Rocker', pluck: 'Stimming Deep Pluck Chord' };
 function puDefaults() { if (!PU.bank || S.puDef) return; S.puDef = 1; S.pulso = S.pulso || {};
   for (const k in PU_ROWDEF) { const i = PU.bank.findIndex(p => p.n === PU_ROWDEF[k]); if (i >= 0) S.pulso[k] = { i, m: [0, 0, 0, 0], o: {} }; } save(); }
 puLoad(puDefaults);
+/* v202: Sinte largo = Chemical Brothers Block Rocker (se aplica una vez, también a quien ya tenía el anterior) */
+function puDef2() { if (!PU.bank || S.puDef2) return; S.puDef2 = 1; S.pulso = S.pulso || {}; const i = PU.bank.findIndex(p => p.n === 'Chemical Brothers Block Rocker'); if (i >= 0) { S.pulso.syn2 = { i, m: [0, 0, 0, 0], o: {} }; save(); } }
+puLoad(puDef2);
 { const _dOp2 = drumOpen; drumOpen = function () { puLoad(puDefaults); return _dOp2.apply(this, arguments); }; }
 
 /* v200: en la caja de ritmos, elegir el preset de Pulso de cada fila con flechas o con una lista */
@@ -13844,7 +13847,7 @@ function puRowsBar() {
     sel.onchange = () => puRowSet(k, +sel.value);
     r.querySelectorAll('.pua').forEach(b => b.onclick = () => { const n = PU.bank.length; let i = +sel.value; i = i < 0 ? (+b.dataset.d > 0 ? 0 : n - 1) : (i + +b.dataset.d + n) % n; sel.value = i; puRowSet(k, i); }); });
 }
-{ const _dOp3 = drumOpen; drumOpen = function () { const r = _dOp3.apply(this, arguments); puLoad(() => { puDefaults(); puRowsBar(); }); return r; }; }
+{ const _dOp3 = drumOpen; drumOpen = function () { const r = _dOp3.apply(this, arguments); puLoad(() => { puDefaults(); puDef2(); puRowsBar(); }); return r; }; }
 { const _pd = puDraw; puDraw = function () { _pd(); try { puRowsBar(); } catch (e) { } }; }
 
 /* Leandro: la caja de ritmos nunca pide pagar (se libera justo antes de abrirla, sin esperar al reloj) */
