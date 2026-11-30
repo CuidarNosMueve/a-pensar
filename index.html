@@ -11267,7 +11267,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '212'; let updChk = 0, updBusy = false;
+const BUILD_ID = '213'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12955,10 +12955,11 @@ function mxWkInit(A) {
   if (MX.wkTry === A || !A.audioWorklet || typeof AudioWorkletNode === 'undefined') return; MX.wkTry = A;
   let url; try { url = URL.createObjectURL(new Blob([MX_WK_SRC], { type: 'application/javascript' })); } catch (e) { return; }
   A.audioWorklet.addModule(url).then(() => { if (MX.A !== A) return;
-    MX.d.forEach(d => { try { d.wk = new AudioWorkletNode(A, 'mx-stretch', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] }); d.wk.connect(d.f); d.wkId = null; d.dirty = true; } catch (e) { d.wk = null; } });
+    MX.d.forEach(d => { try { d.wk = new AudioWorkletNode(A, 'mx-stretch', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] }); d.wkOn = false; d.wkId = null; d.dirty = true; } catch (e) { d.wk = null; } });
     MX.wk = MX.d.every(d => d.wk); }).catch(() => { MX.wk = false; });
 }
 function mxWkPlay(d, a, step, t) {
+  if (!d.wkOn) { try { d.wk.connect(d.f); } catch (e) { } d.wkOn = true; } d.wkUse = MX.A.currentTime;
   if (d.wkId !== a.f) { const c = a.buf.getChannelData(0).slice(0); d.wk.port.postMessage({ cmd: 'buf', data: c }, [c.buffer]); d.wkId = a.f; }
   const sd0 = 60 / a.bpm / 4; d.wk.port.postMessage({ cmd: 'play', t, pos: Math.max(0, a.t0 + step * sd0), rate: d.bpm / a.bpm }); d.src = { wk: true }; d.sg = null;
 }
@@ -13012,8 +13013,8 @@ function mxTick() {
   { const c = MX.lp && Object.keys(MX.lp).length ? mxClock() : null; if (c) for (const k in MX.lp) { const l = MX.lp[k]; try { l.src.playbackRate.setTargetAtTime(c.bpm / l.bpm0, now, .05); } catch (e) { } } }
   for (const d of MX.d) {
     const tr = MX_TR[d.tr], a = mxAu(tr), len = mxLen(tr);
-    if (d.playing) { if (d.next < now - .2) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
-      while (d.next < now + .13 && n++ < 8) { const sd = mxDur(d.bpm);
+    if (d.playing) { if (d.next < now - .45) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
+      while (d.next < now + .18 && n++ < 10) { const sd = mxDur(d.bpm);
         if (d.step % 16 === 0 && d.cueQ != null) { d.step = mxCues(tr)[d.cueQ]; d.cueQ = null; }
         if (d.step >= len) d.step = d.step % len;
         if (a) {
@@ -13975,6 +13976,30 @@ setInterval(() => { try {
 const SEC_PROG = [[0, 9, 5, 7], [9, 5, 0, 7], [5, 7, 9, 0], [5, 0, 7, 0]], SONG_KEY = [0, -5, 5];
 { const _dh = drumHit; drumHit = function (k, i, b) { try { const pr = SEC_PROG[(b && b.sec) || 0] || SEC_PROG[0]; for (let q = 0; q < 16; q++) PROG[q] = pr[q >> 2]; } catch (e) { } return _dh.apply(this, arguments); }; }
 { const _db = dBoard; dBoard = function (base, song, sec) { const B = _db.apply(this, arguments); B.root = (B.root || 60) + (SONG_KEY[song || 0] || 0); return B; }; }
+
+/* v213: lo que no está sonando se desconecta del parlante: así el iPad deja de calcular
+   reverbs, compresores y osciladores de la caja de ritmos, de Pulso, de los sonidos en vivo
+   y del estirador de tempo del mezclador mientras no se usan (eso era lo que trababa el mezclador). */
+function sleeper(get, idleMs, busy) { const z = { on: true, last: performance.now() };
+  z.wake = () => { z.last = performance.now(); if (!z.on) { const p = get(); if (p) { try { p[0].connect(p[1]); } catch (e) { } } z.on = true; } };
+  z.tick = () => { let b = false; try { b = busy(); } catch (e) { } if (b) { z.wake(); return; } if (z.on && performance.now() - z.last > idleMs) { const p = get(); if (p) { try { p[0].disconnect(p[1]); } catch (e) { } } z.on = false; } };
+  return z; }
+const SLP = [];
+// caja de ritmos + teclado (comparten la mesa de mezcla)
+const SLP_DR = sleeper(() => DAU.ctx && DAU.hp ? [DAU.hp, DAU.lp] : null, 6000, () => DR.on); SLP.push(SLP_DR);
+{ const _db2 = drumBus; drumBus = function () { const r = _db2.apply(this, arguments); SLP_DR.wake(); return r; }; }
+{ const _sn2 = synthNote; synthNote = function () { SLP_DR.wake(); return _sn2.apply(this, arguments); }; }
+{ const _ds2 = drumStart; drumStart = function () { SLP_DR.wake(); return _ds2.apply(this, arguments); }; }
+// sonidos en vivo (ruido, sube y sube, pads con reverb larga)
+const SLP_LV = sleeper(() => LV.A && LV.out ? [LV.out, LV.A.destination] : null, 7000, () => !!(LV.nz || LV.sh)); SLP.push(SLP_LV);
+{ const _lb = lvBus; lvBus = function () { const r = _lb.apply(this, arguments); SLP_LV.wake(); return r; }; }
+// cada instancia de Pulso se duerme sola cuando no tiene notas
+{ const P = PuSynth.prototype, _n = P.note;
+  P.note = function () { this._last = performance.now(); if (this._zz) { try { this.lim.connect(this.dest); } catch (e) { } this._zz = false; } return _n.apply(this, arguments); };
+  setInterval(() => { try { const now = performance.now(); for (const k in PU.inst) { const s = PU.inst[k]; if (!s || s._zz) continue; if ((s.voices || []).length) { s._last = now; continue; } if (now - (s._last || 0) > 6000) { try { s.lim.disconnect(s.dest); } catch (e) { } s._zz = true; } } } catch (e) { } }, 1000); }
+{ const _pg = puGet; puGet = function (key, dest, idx) { const old = PU.inst[key]; if (old && old._zz && dest && old.dest !== dest) { old._zz = false; try { old.lim.connect(old.dest); } catch (e) { } } return _pg.apply(this, arguments); }; }
+// estirador de tempo del mezclador: solo conectado mientras se usa
+setInterval(() => { try { SLP.forEach(z => z.tick()); if (MX && MX.A) MX.d.forEach(d => { if (d.wk && d.wkOn && !(d.src && d.src.wk) && MX.A.currentTime - (d.wkUse || 0) > 1) { try { d.wk.disconnect(d.f); } catch (e) { } d.wkOn = false; } }); } catch (e) { } }, 1000);
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
