@@ -1803,7 +1803,7 @@ body.pulso #hud,body.pulso #action{visibility:hidden}
 body.mxopen #world *, body.mxopen #world, body.mxopen #party, body.mxopen #party * { animation-play-state: paused !important; }
 /* v208: fila de bucles (corchea, tresillo, negra, blanca + compases) y fila de efectos */
 .mxlpr{grid-template-columns:auto repeat(7,1fr)!important}
-.mxfx2{grid-template-columns:auto repeat(2,1fr)!important}
+.mxfx2{grid-template-columns:auto repeat(3,1fr)!important}
 .mxlpr button[data-lb]{font-size:15px!important}
 /* v208: cuando algo ocupa toda la pantalla, el mundo de atrás ni se dibuja */
 body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
@@ -1840,6 +1840,10 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .mxplay.wait{background:#f2c14e !important;color:#2b1d16;animation:mxwait .5s steps(2) infinite}@keyframes mxwait{50%{filter:brightness(1.35)}}
 
 .dsg.dsmxb{font-size:16px;background:#2a2150;color:#ffd23f}.dsg.dsmxb.on{background:#ffd23f;color:#2a2150}.dsmx{font:800 12px Nunito,system-ui,sans-serif;color:#7a4fd6;padding:0 6px;white-space:nowrap}
+
+.mxsort{grid-column:1/-1;display:flex;gap:6px}.mxsort button{flex:1;min-height:44px;border-radius:10px;background:#242d44;color:#fff;border:2px solid #3a4666;font:900 13px Nunito,system-ui,sans-serif;text-align:center;align-items:center}
+.mxsort button.on{background:#ffd23f;color:#2b1d16;border-color:#ffd23f}
+.mxrep{min-height:40px;border-radius:10px;background:#242d44;color:#fff;border:2px solid #3a4666;font:900 12px Nunito,system-ui,sans-serif;padding:0 10px}.mxrep.on{background:#3f9a4a;border-color:#8be28f}
 
 </style>
 </head>
@@ -11321,7 +11325,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '224'; let updChk = 0, updBusy = false;
+const BUILD_ID = '225'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13134,7 +13138,7 @@ function mxTick() {
           if (S.party && !(typeof PLV !== 'undefined' && PLV.box) && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
         } else { if (d.src) mxSrcStop(d, d.next);
           try { mxPlayStep(tr, d.step, d.next + mxSw(tr, d.step, sd), sd, d.f, d.dls, true); } catch (e) { } }
-        d.next += sd; d.step = (d.step + 1) % len; if (d.loop && (d.step >= d.loop.a + d.loop.n || d.step < d.loop.a)) d.step = d.loop.a % len; } }
+        d.next += sd; if (d.step + 1 >= len && !d.sloop && !d.loop && !d.scr) { mxSrcStop(d, d.next); d.playing = false; d.step = 0; d.cueQ = null; d.dirty = true; mxIdle(); break; } d.step = (d.step + 1) % len; if (d.loop && (d.step >= d.loop.a + d.loop.n || d.step < d.loop.a)) d.step = d.loop.a % len; } }
     if (d.sl) { const s = d.sl, o = MX.d[1 - d.i], bpm = o.playing ? (a ? mxFit(o.bpm, a.bpm) : o.bpm) : d.bpm;
       if (a) { if (!s.src) { try { mxSrcStart(s, a, s.step, Math.max(now + .01, s.next), bpm / a.bpm, MX.slg, mxCues(tr)[s.sec]); } catch (e) { } } }
       else { if (s.next < now - .2) s.next = now + .02; let n = 0;
@@ -13548,6 +13552,13 @@ function mxExList() {
 }
 /* ---------- ventana ---------- */
 const mxDisc = (c) => `<svg viewBox="-50 -50 100 100"><circle r="47" fill="#11151f" stroke="#2b1d16" stroke-width="4"/><circle r="36" fill="none" stroke="#2a3142" stroke-width="2"/><circle r="27" fill="none" stroke="#2a3142" stroke-width="2"/><circle r="15" fill="${c}" stroke="#2b1d16" stroke-width="3"/><rect x="-2.5" y="-45" width="5" height="16" rx="2" fill="#fffdf7"/><circle r="3" fill="#2b1d16"/></svg>`;
+function mxListHTML() {
+  const so = S.mxSort || 'g', it = (t, i) => `<button data-t="${i}" style="--c:${t.c}"><b>${t.n}</b><small>${so === 'g' ? '' : t.g + ' · '}${t.bpm} BPM</small></button>`;
+  const bar = `<div class="mxsort" role="group" aria-label="Ordenar canciones">${[['n', 'A–Z'], ['g', 'Género'], ['t', 'Tempo']].map(([k, n]) => `<button data-so="${k}" class="${so === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (so === 'n') return bar + '<h6>Por nombre · A a Z</h6>' + MX_TR.map((t, i) => [t, i]).sort((a, b) => a[0].n.localeCompare(b[0].n, 'es')).map(([t, i]) => it(t, i)).join('');
+  if (so === 't') return bar + '<h6>Por tempo · de la más lenta a la más rápida</h6>' + MX_TR.map((t, i) => [t, i]).sort((a, b) => a[0].bpm - b[0].bpm || a[0].n.localeCompare(b[0].n, 'es')).map(([t, i]) => it(t, i)).join('');
+  return bar + [...new Set(MX_TR.map(t => t.g))].map(g => `<h6>${g}</h6>` + MX_TR.map((t, i) => t.g === g ? it(t, i) : '').join('')).join('');
+}
 function mxDeckHTML(d) {
   const tr = MX_TR[d.tr], L = 'AB'[d.i];
   return `<div class="mxd" data-d="${d.i}" style="--c:${tr.c}">
@@ -13559,9 +13570,9 @@ function mxDeckHTML(d) {
         <div class="mxdots">${[0, 1, 2, 3].map(() => '<i></i>').join('')}</div></div></div>
     <div class="mxcues"><small>PARTES</small>${MX_SEC.map((s, i) => `<button data-q="${i}"><b>${i + 1}</b>${s}</button>`).join('')}</div>
     <div class="mxfx mxlpr"><small>BUCLE</small>${[[.5, '♪', 'corchea (media negra)'], [1 / 3, '♪³', 'tresillo (un tercio de negra)'], [1, '♩', 'negra'], [2, '2♩', 'blanca']].map(([b, t, n]) => `<button data-lb="${b}" aria-label="Bucle de ${n}" title="${n}">${t}</button>`).join('')}${[1, 2, 4].map(n => `<button data-lp="${n}" aria-label="Bucle de ${n} compases">🔁${n}</button>`).join('')}</div>
-    <div class="mxfx mxfx2"><small>EFECTO</small><button class="mxeco">ECO</button><button class="mxbrk">FRENO</button></div>
+    <div class="mxfx mxfx2"><small>EFECTO</small><button class="mxeco">ECO</button><button class="mxbrk">FRENO</button><button class="mxrep ${d.sloop ? 'on' : ''}" aria-label="Repetir la canción al terminar" aria-pressed="${!!d.sloop}">🔁 REPETIR</button></div>
     <div class="mxsl"><small>TROZOS</small>${MX_SEC.map((s, i) => `<button data-s="${i}" aria-label="Trozo ${i + 1}">✂${i + 1}</button>`).join('')}</div>
-    <div class="mxlist" hidden>${[...new Set(MX_TR.map(t => t.g))].map(g => `<h6>${g}</h6>` + MX_TR.map((t, i) => t.g === g ? `<button data-t="${i}" style="--c:${t.c}"><b>${t.n}</b><small>${t.bpm} BPM</small></button>` : '').join('')).join('')}</div></div>`;
+    <div class="mxlist" hidden>${mxListHTML()}</div></div>`;
 }
 function openMixer() {
   mxBus(); MX.d.forEach(d => mxFetch(d.tr));
@@ -13590,6 +13601,8 @@ function openMixer() {
     e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
     e.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => mxLoop(d, +b.dataset.lp));
     e.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => mxLoopB(d, +b.dataset.lb));
+    $('.mxrep', e).onclick = (ev) => { d.sloop = !d.sloop; ev.currentTarget.classList.toggle('on', d.sloop); ev.currentTarget.setAttribute('aria-pressed', d.sloop); toast(d.sloop ? '🔁 La canción se repite sin parar' : '➡️ Al terminar la canción, el plato se detiene'); };
+    e.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { S.mxSort = b.dataset.so; save(); draw(d); $('.mxlist', $(d.i ? '#mxdb' : '#mxda')).hidden = false; });
     $('.mxeco', e).onclick = () => mxEcho(d); $('.mxbrk', e).onclick = () => mxBrake(d);
     { const dc = $('.mxdisc', e), off = () => mxScrRel(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
