@@ -7678,7 +7678,7 @@ function musSection() {
 function musLoad(id, cb) {
   if (MUS.bufs[id]) return cb(MUS.bufs[id]);
   if (MUS.loading[id]) return; MUS.loading[id] = true;
-  fetch('music_' + id + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => { MUS.bufs[id] = buf; MUS.loading[id] = false; cb(buf); }).catch(() => { MUS.loading[id] = false; });
+  fetch('music_' + id + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => { MUS.bufs[id] = buf; MUS.loading[id] = false; MUS.lru = (MUS.lru || []).filter(x => x !== id).concat(id); while (MUS.lru.length > 2) delete MUS.bufs[MUS.lru.shift()]; cb(buf); }).catch(() => { MUS.loading[id] = false; });
 }
 function musPlay(id) {
   if (!AC || AC.state !== 'running') return;
@@ -11320,7 +11320,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '221'; let updChk = 0, updBusy = false;
+const BUILD_ID = '222'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12986,7 +12986,7 @@ function mxFetch(i) {
 }
 function mxTrim() {   // memoria: guarda las canciones de los dos platos y las 2 más recientes
   const keep = new Set(MX.d.map(d => d.tr)); const rest = MX_TR.map((t, i) => i).filter(i => MX_TR[i].au.buf && !keep.has(i)).sort((x, y) => MX_TR[y].au.used - MX_TR[x].au.used);
-  rest.slice(2).forEach(i => { MX_TR[i].au.buf = null; MX_TR[i].au.st = 0; });
+  rest.slice(1).forEach(i => { MX_TR[i].au.buf = null; MX_TR[i].au.st = 0; });
 }
 function mxSrcStop(o, t) { if (o.src && o.src.wk) { try { o.wk.port.postMessage({ cmd: 'stop', t }); } catch (e) { } o.src = null; return; } if (o.src) { try { o.sg.gain.cancelScheduledValues(t); o.sg.gain.setTargetAtTime(0, t, .004); o.src.stop(t + .04); } catch (e) { } o.src = null; } }
 function mxSrcStart(o, a, step, t, rate, out, loop) {
@@ -13180,7 +13180,7 @@ function mxSetBpm(d, bpm) {
   const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
 function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, mxFit(r.bpm, MX_TR[d.tr].au ? MX_TR[d.tr].au.bpm : r.bpm)); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
-function mxLoad(d, n) { d.tr = n; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
+function mxLoad(d, n) { d.tr = n; d.rbc = null; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
 function mxCue(d, s) { if (d.playing) d.cueQ = s; else d.step = mxCues(MX_TR[d.tr])[s]; MX.f.cue = 1; MX.f['cue' + d.i] = s; }
 function mxSlice(d, s) {
   const A = mxBus(); if (!A) return; if (s == null) { if (d.sl) mxSrcStop(d.sl, A.currentTime); d.sl = null; mxIdle(); return; }
@@ -13240,8 +13240,10 @@ function mxScrOn(d, e, el) {
   const A = mxBus(), tr = MX_TR[d.tr], a = mxAu(tr); if (!A) return; if (!a) { toast('Para rayar, espera a que cargue la canción'); return; }
   const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = Math.max(0, a.t0 + st * sd0);
   const sr = a.buf.sampleRate, w0 = Math.max(0, p - 8), i0 = Math.floor(w0 * sr), n = Math.min(Math.floor(16 * sr), a.buf.length - i0); if (n < sr) return;
-  const rb = A.createBuffer(1, n, sr), src = a.buf.getChannelData(0), dst = rb.getChannelData(0); for (let i = 0; i < n; i++) dst[i] = src[i0 + n - 1 - i];
-  mxSrcStop(d, now); d.scr = { p, w0, w1: w0 + n / sr, rb, ang: mxAng(e, el), last: performance.now(), dir: 0, o: {}, a, v: 0, rel: 0, svg: el.querySelector('svg') }; MX.f.scr = 1;
+  let rb; const rc = d.rbc; if (rc && rc.buf === a.buf && p > rc.w0 + 3 && p < rc.w1 - 3) { rb = rc.rb; }
+  else { rb = A.createBuffer(1, n, sr); const src = a.buf.getChannelData(0), dst = rb.getChannelData(0); for (let i = 0; i < n; i++) dst[i] = src[i0 + n - 1 - i]; d.rbc = { buf: a.buf, rb, w0, w1: w0 + n / sr }; }
+  const W0 = d.rbc.w0, W1 = d.rbc.w1;
+  mxSrcStop(d, now); d.scr = { p, w0: W0, w1: W1, rb, ang: mxAng(e, el), last: performance.now(), dir: 0, o: {}, a, v: 0, rel: 0, svg: el.querySelector('svg') }; MX.f.scr = 1;
   { const s = d.scr; s.iv = setInterval(() => mxScrSpin(d, s), 25); }
 }
 function mxScrSet(d, s, v) {   // pone el sonido del rayado a la velocidad v (vueltas hacia adelante + / atrás −)
@@ -13571,10 +13573,11 @@ function openMixer() {
   const vus = MX.d.map(d => m.querySelector(`.mxst[data-st="${d.i}"] .mxvu i`)), mt = $('#mxmatch', m), klb = $('#mxkl', m), rb = $('#mxrec', m), db = $('#mxdrum', m), set = (el, k, v) => { if (el[k] !== v) el[k] = v; }, tg = (el, c, on) => { on = !!on; const k = '_' + c; if (el[k] !== on) { el[k] = on; el.classList.toggle(c, on); } };
   let pads = null, fr = 0;
   /* v214: la pantalla se pinta a ~30 cuadros y sin buscar elementos en cada cuadro, para dejarle el procesador al sonido */
+  const dk = [];
   const loop = () => {
     if (!m.isConnected) return; MX.raf = requestAnimationFrame(loop); if (fr++ & 1) return;
     const now = MX.A ? MX.A.currentTime : 0;
-    MX.d.forEach(d => { const e = m.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
+    MX.d.forEach(d => { let e = dk[d.i]; if (!e || !e.isConnected) e = dk[d.i] = m.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
       const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
       const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len - 1 - Math.max(0, Math.min(3, Math.round((d.next - now) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
       const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
@@ -13938,6 +13941,7 @@ function puGuidePaint() {
   const g = puGuide(), lab = $('#pugdl', w); PUW.g = g;
   const txt = g ? `🎵 ${g.song}: <b>${g.key}</b>${g.cn ? ` · acorde <b>${g.cn}</b>` : ''}` : 'Pon a sonar una canción en el mezclador y aquí verás qué notas combinan.';
   if (lab && lab._t !== txt) { lab._t = txt; lab.innerHTML = txt; }
+  const sig = g ? [...g.pcs].join() + '|' + (g.ch ? [...g.ch].join() : '') + '|' + S.puGd + S.puLk : '-'; if (kb._sig === sig) return; kb._sig = sig;
   kb.querySelectorAll('[data-n]').forEach(el => { const pc = +el.dataset.n % 12;
     el.classList.toggle('ok', !!(g && S.puGd && g.pcs.has(pc))); el.classList.toggle('ch', !!(g && S.puGd && g.ch && g.ch.has(pc))); el.classList.toggle('no', !!(g && S.puLk && !g.pcs.has(pc))); });
 }
@@ -13975,7 +13979,7 @@ function puFadersWire(w, s) {
       mxCtl(el, () => (on && s.base(on) < .5) ? 0 : puClamp((s.base(k) - a) / (b - a), 0, 1) * 100, (v) => {
         let x = a + v / 100 * (b - a); if (ix) x = Math.round(x);
         if (on) { const want = v > 1 ? 1 : 0; if ((s.base(on) >= .5 ? 1 : 0) !== want) s.ov[on] = want; }
-        s.setParam(k, x); puSaveRow(); show(j); }); }
+        s.ov[k] = x; show(j); if (!s._rq) s._rq = requestAnimationFrame(() => { s._rq = 0; s.refresh(); puSaveRow(); }); }); }
     show(j); });
 }
 function puDraw() {
