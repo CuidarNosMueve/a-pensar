@@ -8455,7 +8455,8 @@ function drumNow(i, b) {
   const pg = Math.floor(i / 16);
   if (pg !== drumPg) drumPageTo(pg, b);
   (DR.lastCells || []).forEach(c => { if (c.isConnected) c.classList.remove('now'); });
-  const cs = [...document.querySelectorAll('.dcell[data-i="' + i + '"]')];
+  if (!DR.cc || !DR.cc.ok || !DR.cc.ok.isConnected) { DR.cc = { ok: document.querySelector('.dcell') }; document.querySelectorAll('.dcell[data-i]').forEach(c => { (DR.cc[c.dataset.i] = DR.cc[c.dataset.i] || []).push(c); }); }
+  const cs = DR.cc[i] || [];
   cs.forEach(c => c.classList.add('now')); DR.lastCells = cs; DR.lastCell = cs[0] || null;
 }
 function drumPageTo(pg, b) {
@@ -8493,7 +8494,7 @@ function drumStart(b) {
         if (DR.queue && (sw === 'loop' ? DR.step === 0 : DR.step % (sw === 'bar' ? 16 : 4) === 0)) { const q = DR.queue; DR.queue = null; DR.b = b = q; pat = drumPat(b.id); LEN = Math.max(16, 16 * (pat.pages || 1)); DR.step = DR.step % LEN; setTimeout(() => { try { drumSwitchUI(q); } catch (e) { } }, Math.max(0, (DR.next - A.currentTime) * 1000)); } }
       const i = DR.step % LEN;
       for (const [, k] of DRUM_ROWS) if (pat[k][i]) { try { drumHit(k, i, b, DR.next); } catch (er) { } }
-      const ii = i, when = Math.max(0, (DR.next - A.currentTime) * 1000);
+      const ii = i, when = Math.max(0, (DR.next - A.currentTime + (typeof mxLat === 'function' ? mxLat(A) : 0)) * 1000 - 8);
       setTimeout(() => { drumNow(ii, b); }, when);
       DR.next += dtOf(); DR.step++;
     }
@@ -11320,7 +11321,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '223'; let updChk = 0, updBusy = false;
+const BUILD_ID = '224'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12957,7 +12958,7 @@ const MX_TR = [
 ];
 /* v193: canciones grabadas (mix_NN.mp3). [archivo, BPM real, segundo del primer pulso, largo en semicorcheas, 4 cues en semicorcheas].
    Si el archivo no ha cargado (o no hay internet), suena la versión de sintetizador del mismo género. */
-const MX_AU = [["mx_01.mp3", 123.47, 0.4657, 2176, [0, 768, 1408, 1088]], ["mx_03.mp3", 123.47, 0.0911, 1792, [0, 832, 1152, 1088]], ["mx_04.mp3", 123.47, 0.4455, 1792, [0, 768, 1280, 1088]], ["mx_05.mp3", 123.47, 1.8324, 1664, [0, 640, 1152, 896]], ["mx_06.mp3", 116.54, 0.6865, 1792, [0, 832, 1344, 1024]], ["mx_07.mp3", 116.54, 2.0004, 1984, [0, 768, 1600, 1280]], ["mx_08.mp3", 130.81, 0.4443, 1920, [0, 896, 1408, 1024]], ["mx_09.mp3", 130.81, 0.0048, 1984, [0, 768, 1344, 1216]], ["mx_10.mp3", 130.81, 0.3966, 2048, [0, 1024, 1408, 1152]], ["mx_11.mp3", 130.81, 1.7105, 1984, [0, 576, 1344, 1152]], ["mx_12.mp3", 138.59, 0.487, 1792, [0, 832, 1280, 1216]], ["mx_14.mp3", 138.59, 1.6866, 1984, [0, 384, 1728, 1664]], ["mx_15.mp3", 138.59, 0.0586, 2176, [0, 1216, 1664, 1600]], ["mx_16.mp3", 146.83, 0.796, 2496, [0, 1024, 1536, 1280]], ["mx_17.mp3", 146.83, 0.0298, 2496, [0, 576, 1152, 1088]], ["mx_18.mp3", 146.83, 1.1706, 2688, [0, 576, 896, 768]], ["mx_19.mp3", 146.83, 0.7449, 3008, [0, 384, 1792, 1664]], ["mx_20.mp3", 174.61, 0.1038, 2752, [0, 1024, 1536, 1472]], ["mx_21.mp3", 174.61, 0.0752, 2880, [0, 1280, 2048, 1984]], ["mx_22.mp3", 174.61, 0.8877, 3200, [0, 512, 2048, 1664]], ["mx_23.mp3", 174.61, 1.0273, 3456, [0, 2112, 3072, 2816]], ["mx_24.mp3", 98.0, 0.6505, 1408, [0, 512, 896, 832]], ["mx_25.mp3", 98.0, 1.9452, 1408, [0, 704, 896, 832]], ["mx_26.mp3", 116.54, 1.9039, 2368, [0, 960, 1280, 1152]], ["mx_27.mp3", 116.54, 0.1019, 1664, [0, 256, 1408, 960]], ["mx_28.mp3", 110.0, 0.375, 1472, [0, 704, 1024, 896]], ["mx_29.mp3", 116.54, 0.1394, 1664, [0, 512, 1024, 768]], ["mx_30.mp3", 123.47, 0.5518, 1792, [0, 640, 1280, 1216]], ["mx_31.mp3", 123.47, 0.0607, 2112, [0, 832, 1344, 1088]], ["mx_32.mp3", 123.47, 0.5973, 1920, [0, 640, 1344, 1024]], ["mx_33.mp3", 116.54, 0.1502, 1984, [0, 576, 1152, 832]], ["mx_34.mp3", 110.0, 0.0398, 1984, [0, 768, 1600, 1344]], ["mx_35.mp3", 103.83, 0.0301, 2368, [0, 256, 896, 1472]], ["mx_36.mp3", 110.0, 0.233, 1088, [0, 384, 960, 832]], ["mx_37.mp3", 116.54, 1.743, 1728, [0, 640, 1280, 960]], ["mx_38.mp3", 103.83, 0.4214, 704, [0, 320, 576, 512]]];
+const MX_AU = [["mx_01.mp3", 123.47, 0.4657, 2176, [0, 768, 1408, 1088]], ["mx_03.mp3", 123.47, 0.0996, 1792, [0, 832, 1152, 1088]], ["mx_04.mp3", 123.47, 0.451, 1792, [0, 768, 1280, 1088]], ["mx_05.mp3", 123.47, 1.8324, 1664, [0, 640, 1152, 896]], ["mx_06.mp3", 116.54, 0.6865, 1792, [0, 832, 1344, 1024]], ["mx_07.mp3", 116.54, 2.0004, 1984, [0, 768, 1600, 1280]], ["mx_08.mp3", 130.81, 0.4488, 1920, [0, 896, 1408, 1024]], ["mx_09.mp3", 130.81, 0.0048, 1984, [0, 768, 1344, 1216]], ["mx_10.mp3", 130.81, 0.3966, 2048, [0, 1024, 1408, 1152]], ["mx_11.mp3", 130.81, 1.69, 1984, [0, 576, 1344, 1152]], ["mx_12.mp3", 138.59, 0.487, 1792, [0, 832, 1280, 1216]], ["mx_14.mp3", 138.59, 1.6961, 1984, [0, 384, 1728, 1664]], ["mx_15.mp3", 138.59, 0.0586, 2176, [0, 1216, 1664, 1600]], ["mx_16.mp3", 146.83, 0.796, 2496, [0, 1024, 1536, 1280]], ["mx_17.mp3", 146.83, 0.0353, 2496, [0, 576, 1152, 1088]], ["mx_18.mp3", 146.83, 1.1456, 2688, [0, 576, 896, 768]], ["mx_19.mp3", 146.83, 0.7394, 3008, [0, 384, 1792, 1664]], ["mx_20.mp3", 174.61, 0.1038, 2752, [0, 1024, 1536, 1472]], ["mx_21.mp3", 174.61, 0.0752, 2880, [0, 1280, 2048, 1984]], ["mx_22.mp3", 174.61, 0.8877, 3200, [0, 512, 2048, 1664]], ["mx_23.mp3", 174.61, 1.0273, 3456, [0, 2112, 3072, 2816]], ["mx_24.mp3", 98.0, 0.6505, 1408, [0, 512, 896, 832]], ["mx_25.mp3", 98.0, 1.9452, 1408, [0, 704, 896, 832]], ["mx_26.mp3", 116.54, 1.9039, 2368, [0, 960, 1280, 1152]], ["mx_27.mp3", 116.54, 0.1174, 1664, [0, 256, 1408, 960]], ["mx_28.mp3", 110.0, 0.375, 1472, [0, 704, 1024, 896]], ["mx_29.mp3", 116.54, 0.1349, 1664, [0, 512, 1024, 768]], ["mx_30.mp3", 123.47, 0.5518, 1792, [0, 640, 1280, 1216]], ["mx_31.mp3", 123.47, 0.0607, 2112, [0, 832, 1344, 1088]], ["mx_32.mp3", 123.47, 0.5878, 1920, [0, 640, 1344, 1024]], ["mx_33.mp3", 116.54, 0.1417, 1984, [0, 576, 1152, 832]], ["mx_34.mp3", 110.0, 0.0398, 1984, [0, 768, 1600, 1344]], ["mx_35.mp3", 103.83, 0.0151, 2368, [0, 256, 896, 1472]], ["mx_36.mp3", 110.0, 0.2385, 1088, [0, 384, 960, 832]], ["mx_37.mp3", 116.54, 1.7645, 1728, [0, 640, 1280, 960]], ["mx_38.mp3", 103.83, 0.4214, 704, [0, 320, 576, 512]]];
 const MX_NAMES = ["Arpa en la Oscuridad", "Marimba de Chonta", "Tambor y Coro", "Cantadora de Hierro", "Sombras de Lagos", "Noche de Lagos", "Oud en la Tormenta", "Arena y Relámpago", "Metales del Sinú", "Fanfarria del Sinú", "Acordeón Roto", "Máscara de la Selva", "Chamán de Cristal", "Trance del Guembri", "Hechizo del Atlas", "Cuatro Continentes", "Brújula de Tambores", "Río Oscuro", "Corriente de Kora", "Caravana de Medianoche", "Metales de los Balcanes", "Selva de Neón", "Gaitas Fosforescentes", "Bloque Químico", "Bodega de Chicago", "Cruz de Neón", "Noche en Barranquilla", "Palenque Futuro", "Flor Interior", "Robot de Medianoche", "Corazón Digital", "Desierto de Sal", "Río Interior", "Fiebre Eléctrica", "Cielo de Asfalto", "Órgano de Playa"];
 const mxI = (f) => MX_TR.findIndex(t => t.au && t.au.f === f + '.mp3');
 MX_TR.forEach((t, i) => { const a = MX_AU[i]; t.n = MX_NAMES[i]; t.au = { f: a[0], bpm: a[1], t0: a[2], len: a[3], cues: a[4], buf: null, st: 0, used: 0 }; t.bpm = Math.round(a[1] * 2) / 2; });
@@ -13142,6 +13143,20 @@ function mxTick() {
           s.next += sd; s.step++; } } }
   }
 }
+/* v224: lo que se OYE va un poco después de currentTime (latencia de salida). Las luces usan el tiempo oído. */
+const mxLat = (A) => { try { return Math.min(.15, (A.outputLatency || 0) + (A.baseLatency || 0)); } catch (e) { return 0; } };
+/* v224: rejilla común. Devuelve el próximo instante en la rejilla del reloj que esté sonando (plato del mezclador o caja de ritmos).
+   div = cuántos pasos de 1/16: 1 = semicorchea, 2 = corchea, 4 = negra. Si nada suena, devuelve «ya». */
+function mxGridT(A, div) {
+  div = div || 1; const now = A.currentTime;
+  let ck = null; try { const d = typeof MX !== 'undefined' && MX.A === A ? MX.d.find(x => x.playing) : null; if (d) ck = { next: d.next, step: d.step, sd: 60 / d.bpm / 4 }; } catch (e) { }
+  if (!ck) try { if (typeof DR !== 'undefined' && DR.on && DR.b) ck = { next: DR.next, step: DR.step, sd: 60 / ((DR.b && DR.b.bpm) || 100) / 4 }; } catch (e) { }
+  if (!ck || !(ck.sd > 0)) return now;
+  let k = Math.floor((ck.next - now) / ck.sd), t = ck.next - k * ck.sd, st = ck.step - k;   // primer paso de la rejilla que aún no ha pasado
+  if (t < now + .004) { t += ck.sd; st++; }
+  const r = ((st % div) + div) % div; if (r) t += (div - r) * ck.sd;
+  return t;
+}
 function mxRun() { if (!MX.timer) MX.timer = setInterval(mxTick, 30); try { if (MUS.g) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }
 const mxAny = () => MX.d[0].playing || MX.d[1].playing || MX.d[0].sl || MX.d[1].sl || (MX.lp && Object.keys(MX.lp).length > 0);
 function mxIdle() { if (mxAny()) return; clearInterval(MX.timer); MX.timer = null; try { if (MUS.g && !(DR && DR.on)) MUS.g.gain.setTargetAtTime(musVol() * .7, MX.A.currentTime, .3); } catch (e) { } }
@@ -13292,7 +13307,7 @@ function mxScrOff(d) { const s = d.scr; if (!s) return; clearInterval(s.iv); mxS
   d.scr = null; d.dirty = true; }
 const MX_PADS = [['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🪘', 'Bongó'], ['💥', 'Platillo'], ['🔫', 'Láser'], ['🚨', 'Sirena'], ['🥁', 'Redoble'], ['🚀', 'Subida']];
 function mxPad(k) {
-  const A = mxBus(); if (!A) return; const t = A.currentTime + .005, o = MX.slg, pd = MX.d.find(x => x.playing), sd = mxDur(pd ? pd.bpm : (typeof DR !== 'undefined' && DR.on && DR.b ? DR.b.bpm : 110)); MX.f.pad = 1;
+  const A = mxBus(); if (!A) return; const t = S.mxQ === false ? A.currentTime + .005 : mxGridT(A, 1), o = MX.slg, pd = MX.d.find(x => x.playing), sd = mxDur(pd ? pd.bpm : (typeof DR !== 'undefined' && DR.on && DR.b ? DR.b.bpm : 110)); MX.f.pad = 1;
   if (k === 0) [0, .012, .026].forEach(x => mxNz(A, o, t + x, 'bandpass', 1500, .13, .5));
   else if (k === 1) { mxOsc(A, o, t, 'square', 540, .12, .16, 3000); mxOsc(A, o, t, 'square', 805, .12, .16, 3000); }
   else if (k === 2) { const q = A.createOscillator(), g = A.createGain(); const f = MX.bg = MX.bg === 300 ? 220 : 300; q.frequency.setValueAtTime(f * 1.15, t); q.frequency.exponentialRampToValueAtTime(f, t + .05); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); q.connect(g); g.connect(o); q.start(t); q.stop(t + .25); }
@@ -13599,11 +13614,11 @@ function openMixer() {
   /* v214: la pantalla se pinta a ~30 cuadros y sin buscar elementos en cada cuadro, para dejarle el procesador al sonido */
   const dk = [];
   const loop = () => {
-    if (!m.isConnected) return; MX.raf = requestAnimationFrame(loop); if (fr++ & 1) return;
-    const now = MX.A ? MX.A.currentTime : 0;
+    if (!m.isConnected) return; MX.raf = requestAnimationFrame(loop); fr++;
+    const now = MX.A ? MX.A.currentTime : 0, hn = now - (MX.A ? mxLat(MX.A) : 0) + .012;
     MX.d.forEach(d => { let e = dk[d.i]; if (!e || !e.isConnected) e = dk[d.i] = m.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
       const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
-      const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len - 1 - Math.max(0, Math.min(3, Math.round((d.next - now) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
+      const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len * 4 - Math.max(1, Math.min(6, Math.ceil((d.next - hn) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
       const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
       tg(e, 'ld', tr.au.st === 1 || !!d.ksq); tg(e, 'play', d.playing); { const wt = d.playing && d.next - now > .1; tg(c.pb, 'wait', wt); set(c.pb, 'textContent', wt ? '⏳' : d.playing ? '⏸' : '▶'); } set(c.bn, 'textContent', String(d.bpm));
       const kn = mxKeyNow(d); set(c.ky, 'textContent', kn ? kn.txt : '');
@@ -14026,7 +14041,7 @@ function puDraw() {
     ${adv ? `<div class="pumac">${[0, 1, 2, 3].map(i => `<div class="puk big"><div class="mxknob big" data-pm="${i}" role="slider" tabindex="0" aria-label="${p.m[i]}"><i></i></div><small>${p.m[i]}</small><em data-pmc="${i}">${Math.round(s.mac[i] * 100)}%</em></div>`).join('')}
       <div class="putabs">${PU_TABS.map((t, i) => `<button class="${i === PUW.tab ? 'on' : ''}" data-pt="${i}">${t[0]}</button>`).join('')}</div></div>
     <div class="pubody">${body}</div>` : `<div class="pubody basic">${puFaders(s)}</div>`}
-    <div class="pugd"><span id="pugdl"></span><button class="pubtn ${S.puGd ? 'on' : ''}" id="pugd1" aria-pressed="${!!S.puGd}">${S.puGd ? '👁 Mostrar notas: sí' : '👁 Mostrar notas: no'}</button><button class="pubtn ${S.puLk ? 'on' : ''}" id="pugd2" aria-pressed="${!!S.puLk}">${S.puLk ? '🔒 Bloquear otras: sí' : '🔓 Bloquear otras: no'}</button></div>
+    <div class="pugd"><span id="pugdl"></span><button class="pubtn ${S.puGd ? 'on' : ''}" id="pugd1" aria-pressed="${!!S.puGd}">${S.puGd ? '👁 Mostrar notas: sí' : '👁 Mostrar notas: no'}</button><button class="pubtn ${S.puQ !== false ? 'on' : ''}" id="pugq" aria-pressed="${S.puQ !== false}">${S.puQ === false ? '⏱ Al ritmo: no' : '⏱ Al ritmo: ' + ({ 1: '1/16', 2: '1/8', 4: '1/4' }[S.puQd || 1])}</button><button class="pubtn ${S.puLk ? 'on' : ''}" id="pugd2" aria-pressed="${!!S.puLk}">${S.puLk ? '🔒 Bloquear otras: sí' : '🔓 Bloquear otras: no'}</button></div>
     <div class="pukeys"><div class="puoct"><button id="puod" aria-label="Bajar octava">−</button><b>Octava ${Math.floor(PUW.oct / 12) - 1}–${Math.floor(PUW.oct / 12) + 1}</b><button id="puou" aria-label="Subir octava">+</button></div>
       <div class="pukb" id="pukb">${wh.map((k, i) => `<button class="wk" data-n="${k.n}" style="left:${(i * ww).toFixed(3)}%;width:${ww.toFixed(3)}%"></button>`).join('')}${keys.filter(k => k.b).map(k => { const bf = wh.filter(x => x.n < k.n).length; return `<button class="bk" data-n="${k.n}" style="left:calc(${(bf * ww).toFixed(3)}% - ${(ww * .3).toFixed(3)}%);width:${(ww * .6).toFixed(3)}%"></button>`; }).join('')}</div></div>
     <div class="pulist" id="pulist" hidden><div class="pulh"><b>Presets</b><button class="pubtn" id="pulx">Cerrar</button></div><div class="pucats">${cats.map(c => `<button data-pc="${c}" class="${c === (PUW.cat || p.c) ? 'on' : ''}">${c}</button>`).join('')}</div><div class="pulitems" id="pulitems"></div></div>
@@ -14043,6 +14058,7 @@ function puDraw() {
   $('#pux', w).onclick = puClose;
   $('#puadv', w).onclick = () => { S.puAdv = !adv; save(); puDraw(); };
   $('#pugd1', w).onclick = () => { S.puGd = !S.puGd; save(); puDraw(); }; $('#pugd2', w).onclick = () => { S.puLk = !S.puLk; save(); puDraw(); };
+  $('#pugq', w).onclick = () => { const d = S.puQd || 1; if (S.puQ === false) { S.puQ = true; S.puQd = 1; } else if (d === 1) S.puQd = 2; else if (d === 2) S.puQd = 4; else S.puQ = false; save(); puDraw(); };
   if (!adv) puFadersWire(w, s);
   $('#pued', w).onchange = (e) => { const k = e.target.value; s.allOff(); if (k === 'win') { PUW.key = 'win'; puGet('win', ac().destination, PU.inst.win ? PU.inst.win.idx : 0); } else { const r = k.slice(4), c = S.pulso[r]; const A2 = ac(); const dest = r === 'kbd' ? synthChain(A2).out : drumBus(A2).ch[r]; puRow(r, dest); PUW.key = k; } puDraw(); };
   const go = (d) => { const n = (s.idx + d + PU.bank.length) % PU.bank.length; s.allOff(); s.setPreset(n); puSaveRow(); PUW.cat = s.p.c; puDraw(); puPreview(); };
@@ -14056,8 +14072,8 @@ function puDraw() {
   $('#puod', w).onclick = () => { PUW.oct = Math.max(24, PUW.oct - 12); puDraw(); }; $('#puou', w).onclick = () => { PUW.oct = Math.min(84, PUW.oct + 12); puDraw(); };
   // teclado: se sostiene mientras el dedo está encima
   const kb = $('#pukb', w), pid = {};
-  const press = (id, n) => { if (pid[id] === n) return; if (S.puLk && PUW.g && !PUW.g.pcs.has(n % 12)) return; release(id); const el = kb.querySelector(`[data-n="${n}"]`); if (!el) return; pid[id] = n; el.classList.add('down'); PUW.held[id] = s.note(n, s.A.currentTime, null, .9); };
-  const release = (id) => { const n = pid[id]; if (n == null) return; const el = kb.querySelector(`[data-n="${n}"]`); if (el) el.classList.remove('down'); const v = PUW.held[id]; if (v) s.off(v, s.A.currentTime); delete PUW.held[id]; delete pid[id]; };
+  const press = (id, n) => { if (pid[id] === n) return; if (S.puLk && PUW.g && !PUW.g.pcs.has(n % 12)) return; release(id); const el = kb.querySelector(`[data-n="${n}"]`); if (!el) return; pid[id] = n; el.classList.add('down'); const t = S.puQ === false ? s.A.currentTime : mxGridT(s.A, S.puQd || 1); PUW.held[id] = s.note(n, t, null, .9); PUW.ht = PUW.ht || {}; PUW.ht[id] = t; };
+  const release = (id) => { const n = pid[id]; if (n == null) return; const el = kb.querySelector(`[data-n="${n}"]`); if (el) el.classList.remove('down'); const v = PUW.held[id]; if (v) s.off(v, Math.max(s.A.currentTime, ((PUW.ht || {})[id] || 0) + .06)); delete PUW.held[id]; delete pid[id]; };
   const at = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY), k = t && t.closest && t.closest('#pukb [data-n]'); return k ? +k.dataset.n : null; };
   kb.onpointerdown = (e) => { e.preventDefault(); try { kb.setPointerCapture(e.pointerId); } catch (er) { } try { s.A.resume(); } catch (er) { } const n = at(e); if (n != null) press(e.pointerId, n); };
   kb.onpointermove = (e) => { if (pid[e.pointerId] == null) return; const n = at(e); if (n != null) press(e.pointerId, n); };
