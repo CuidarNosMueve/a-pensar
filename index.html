@@ -1870,6 +1870,10 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .mxtp .mxfd.fine::after{content:'FINO';position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:900 10px Nunito,system-ui,sans-serif;color:#ffd166}
 .mxtp .mxfd{position:relative}
 
+.mxcpo{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.mxcpo>div{background:#fffdf7;color:#2b1d16;border-radius:16px;padding:16px;width:min(520px,90vw);display:flex;flex-direction:column;gap:10px;font:700 15px Nunito,system-ui,sans-serif}
+.mxcpo textarea{height:160px;font:13px ui-monospace,monospace;border-radius:10px;border:2px solid #7a4fd6;padding:8px}
+
 </style>
 </head>
 <body>
@@ -11355,7 +11359,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '230'; let updChk = 0, updBusy = false;
+const BUILD_ID = '231'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13021,10 +13025,19 @@ function mxPosNow(d) { const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) return d.st
 function mxCueSet(d, k) {
   const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) { toast('Espera a que cargue la canción'); return; } const len = mxLen(tr), q = d.wz > 1 ? 1 : 4;   // con zoom se marca a la semicorchea; sin zoom, al pulso
   let st = Math.round(mxPosNow(d) / q) * q; st = Math.max(0, Math.min(len - 16, st));
-  if (!S.mxCu) S.mxCu = {}; const c = (S.mxCu[a.f] || a.cues).slice(); c[k] = st; S.mxCu[a.f] = c; save(); d.dirty = true; mxWvReset(d);
+  if (!S.mxCu) S.mxCu = {}; const c = (S.mxCu[a.f] || a.cues).slice(); c[k] = st; S.mxCu[a.f] = c; save(); d.dirty = true; mxWvReset(d); mxCueBtn();
   toast(`📍 ${MX_SEC[k]} marcado en el compás ${Math.floor(st / 16) + 1}` + (st % 16 ? `, pulso ${Math.floor(st % 16 / 4) + 1}` : ''));
 }
-function mxCueReset(d) { const a = mxAu(MX_TR[d.tr]); if (!a) return; if (S.mxCu) delete S.mxCu[a.f]; save(); d.dirty = true; mxWvReset(d); toast('↺ Partes originales de la canción'); }
+/* v231: copiar los cues marcados para pegarlos en el chat y dejarlos fijos en la app */
+function mxCueBtn() { const b = document.getElementById('mxcpy'); if (b) b.hidden = !(S.mxCu && Object.keys(S.mxCu).length); }
+function mxCueExport() {
+  const u = S.mxCu || {}, lines = Object.keys(u).map(f => { const t = MX_TR.find(x => x.au && x.au.f === f); return `${t ? t.n : f} (${f}): ${u[f].join(',')}`; });
+  const txt = 'PARTES MEZCLADOR\n' + lines.join('\n'); let ok = false;
+  try { navigator.clipboard.writeText(txt).then(() => toast('📋 Copiado. Pégalo en el chat con Claude')); ok = true; } catch (e) { }
+  const o = document.createElement('div'); o.className = 'mxcpo'; o.innerHTML = `<div><b>📋 Tus partes marcadas</b><p>${ok ? 'Ya están copiadas. ' : ''}Pégalas en el chat con Claude para dejarlas fijas en la app.</p><textarea readonly></textarea><button class="btn">Listo</button></div>`;
+  o.querySelector('textarea').value = txt; o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o); const ta = o.querySelector('textarea'); ta.focus(); ta.select();
+}
+function mxCueReset(d) { const a = mxAu(MX_TR[d.tr]); if (!a) return; if (S.mxCu) delete S.mxCu[a.f]; save(); d.dirty = true; mxWvReset(d); mxCueBtn(); toast('↺ Partes originales de la canción'); }
 function mxWvReset(d) { const e = document.querySelector(`.mxd[data-d="${d.i}"]`); if (e && e._c) { e._c.wk = null; e._c.wtk = null; e._c.len = null; } }
 const mxSecOf = (tr, st) => { const c = mxCues(tr); let k = 0, best = -1; c.forEach((v, i) => { if (v <= st && v > best) { best = v; k = i; } }); return k; };
 /* v227: ondas que pasan mientras suena. Picos de graves/medios/agudos cada 4 ms, calculados una vez por canción. */
@@ -13676,7 +13689,7 @@ function mxDeckHTML(d) {
 }
 function openMixer() {
   mxBus(); MX.d.forEach(d => mxFetch(d.tr));
-  const m = openModal(`<div class="sheet mxw"><div class="shead"><b>🎧 Mezclador</b><button class="btn sm ghost" id="mxrec">⏺ Grabar</button><button class="btn sm" id="mxtut">🎓 Ejercicios</button><button class="xbtn" id="mxx" aria-label="Cerrar">✕</button></div>
+  const m = openModal(`<div class="sheet mxw"><div class="shead"><b>🎧 Mezclador</b><button class="btn sm ghost" id="mxcpy" hidden>📋 Mis partes</button><button class="btn sm ghost" id="mxrec">⏺ Grabar</button><button class="btn sm" id="mxtut">🎓 Ejercicios</button><button class="xbtn" id="mxx" aria-label="Cerrar">✕</button></div>
     <div class="mxtip" id="mxtip" hidden></div>
     <div class="mxbody"><div id="mxda"></div>
       <div class="mxc"><div class="mxmatch" id="mxmatch"></div>
@@ -13723,7 +13736,7 @@ function openMixer() {
   mxCtl($('#mxmv', m), () => MX.mv, mxMaster);
   $('#mxx', m).onclick = () => { closeModal(); if (mxAny()) toast('🎧 La mezcla sigue sonando: prueba el teclado encima'); };
   $('#mxtut', m).onclick = () => mxExList();
-  $('#mxrec', m).onclick = () => mxRecToggle();
+  $('#mxrec', m).onclick = () => mxRecToggle(); $('#mxcpy', m).onclick = () => mxCueExport(); mxCueBtn();
   $('#mxxf', m).oninput = (e) => { MX.xf = +e.target.value / 100; mxBus(); mxXf(); };
   $('#mxstop', m).onclick = () => { mxStopAll(); try { if (DR.on) mxDrum(false); } catch (e) { } };
   $('#mxdrum', m).onclick = () => mxDrum(!DR.on);
@@ -13767,7 +13780,7 @@ function openMixer() {
 { const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
 /* la mezcla sigue sonando mientras estés cerca de la mesa; si te vas lejos, se apaga */
 setInterval(() => { try { if (!mxAny()) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
-window.__mx = { mxCueSet, mxCueReset, mxPosNow, mxScrWave, mxWave, mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
+window.__mx = { mxCueExport, mxCueSet, mxCueReset, mxPosNow, mxScrWave, mxWave, mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
 
 /* ===== v197: PULSO web. Versión para el iPad del sinte Pulso (fork de Vital, GPLv3) que lee sus presets .vital.
    Motor hecho con nodos de Web Audio: 3 osciladores con unísono, filtro (analógico, sucio, ladder, diodo, formante, peine),
