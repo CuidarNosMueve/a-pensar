@@ -1839,6 +1839,8 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 
 .mxplay.wait{background:#f2c14e !important;color:#2b1d16;animation:mxwait .5s steps(2) infinite}@keyframes mxwait{50%{filter:brightness(1.35)}}
 
+.dsg.dsmxb{font-size:16px;background:#2a2150;color:#ffd23f}.dsg.dsmxb.on{background:#ffd23f;color:#2a2150}.dsmx{font:800 12px Nunito,system-ui,sans-serif;color:#7a4fd6;padding:0 6px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -8477,6 +8479,7 @@ function drumStart(b) {
   const A = ac(); if (!A) return;
   try { if (A.state === 'suspended') A.resume(); } catch (e) { }
   DR.on = true; DR.b = b; DR.step = 0; DR.next = A.currentTime + .08; DR.lastCell = null; DR.lastCells = [];
+  try { const d = typeof MX !== 'undefined' && MX.A === A ? MX.d.find(x => x.playing) : null; if (d) { const rd = 60 / d.bpm / 4; DR.next = Math.max(A.currentTime + .03, d.next + ((16 - d.step % 16) % 16) * rd); } } catch (e) { }   // v220: entra en el 1 del mezclador
   const dtOf = () => Math.max(.04, 60 / (((DR.b && DR.b.bpm) || b.bpm || 100) * 4));
   if (MUS.g) MUS.g.gain.setTargetAtTime(0, A.currentTime, .2);
   const tick = () => {
@@ -8524,23 +8527,42 @@ window.__dau = () => DAU;
    Al cambiar mientras suena, espera a que termine la vuelta (todas las páginas) y sigue sin cortar. ===== */
 if (!S.dsel) S.dsel = {};
 const DSEC = ['A', 'B', 'C', 'D'];
-const dKey = (base, song, sec) => base + (song ? '~s' + song : '') + (sec ? '~c' + sec : '');
-function dBoard(base, song, sec) { const B = BOARDS.find(x => x.id === base) || { id: base, name: 'Mesa', bpm: 100, root: 60 }; if (S.bpmo && S.bpmo[base]) B.bpm = S.bpmo[base]; return Object.assign({}, B, { id: dKey(base, song, sec), baseId: base, song, sec }); }
+/* v220: canción 🎚 «Igual al mezclador»: un ritmo por familia de género, con el BPM y el tono de la canción que suena en el mezclador. */
+const DRMX_TPL = {
+  four: { n: 'Four on the floor', kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: '..x...x...x...x.' },
+  trance: { n: 'Trance', kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: '.xxx.xxx.xxx.xxx' },
+  brk: { n: 'Breakbeat', kick: 'x.........x..x..', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: 'x.........x.....' },
+  half: { n: 'Medio tiempo', kick: 'x.........x.....', snare: '........x.......', hat: 'x.x.x.x.x.x.x.x.', bass2: '4.......4.......' },
+  dnb: { n: 'Drum & bass', kick: 'x.........x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass2: '4.........4.....' },
+  cumbia: { n: 'Cumbia', kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', perc: '..x...x...x...x.' },
+  down: { n: 'Downtempo', kick: 'x.........x.....', snare: '........x.......', hat: 'x.x.x.x.x.x.x.x.', bass: 'x.........x.....' } };
+const drmxFam = (g) => /Trance|Psy|Goa/i.test(g) ? 'trance' : /Drum|Neuro/i.test(g) ? 'dnb' : /Dubstep/i.test(g) ? 'half' : /Break|Big Beat/i.test(g) ? 'brk' : /Cumbia|Champeta/i.test(g) ? 'cumbia' : /Downtempo/i.test(g) ? 'down' : 'four';
+function drmxNow() {   // lo que suena en el mezclador: BPM, tono (ya con el cambio del tocadiscos) y familia
+  try { if (typeof MX === 'undefined' || !MX.A) return null; const pl = MX.d.filter(d => d.playing && MX_TR[d.tr].au && MX_TR[d.tr].au.key); if (!pl.length) return null;
+    const d = pl.length > 1 ? MX.d[MX.xf < .5 ? 0 : 1] : pl[0], tr = MX_TR[d.tr], a = tr.au, sh = S.mxKl ? 0 : Math.round(12 * Math.log2(d.bpm / a.bpm));
+    const ton = ((a.key[0] + sh) % 12 + 12) % 12, maj = a.key[1] === 'M' ? ton : (ton + 3) % 12;   // la caja piensa en mayor: usa la relativa mayor
+    return { bpm: d.bpm, root: 55 + ((maj - 7) % 12 + 12) % 12, fam: drmxFam(tr.g), name: tr.n, ton, md: a.key[1] }; } catch (e) { return null; }
+}
+const dKey = (base, song, sec) => song === 3 ? base + '~mx' + ((S.drmx && S.drmx.fam) || 'four') + (sec ? '~c' + sec : '') : base + (song ? '~s' + song : '') + (sec ? '~c' + sec : '');
+function dBoard(base, song, sec) { const B = BOARDS.find(x => x.id === base) || { id: base, name: 'Mesa', bpm: 100, root: 60 }; if (S.bpmo && S.bpmo[base]) B.bpm = S.bpmo[base]; if (song === 3 && S.drmx) { B.bpm = S.drmx.bpm; B.root = S.drmx.root; } return Object.assign({}, B, { id: dKey(base, song, sec), baseId: base, song, sec }); }
 function dEnsure(base, song, sec, fromKey) {
   const k = dKey(base, song, sec); if (S.drum[k]) return;
+  if (song === 3 && !sec) { const T = DRMX_TPL[(S.drmx && S.drmx.fam) || 'four'], o = { pages: 1 }; for (const [, r] of DRUM_ROWS) o[r] = (T[r] || '................').split('').map(c => c === 'x' ? 1 : c === '.' ? 0 : +c); S.drum[k] = o; save(); return; }
   if (sec > 0 || (song > 0 && fromKey)) { const src = S.drum[fromKey] || S.drum[dKey(base, song, 0)] || drumPat(fromKey || dKey(base, song, 0)); S.drum[k] = JSON.parse(JSON.stringify(src)); }   // v211: canción nueva también copia los cuadritos
   save();
 }
 let drumEl = null;
 function drumSwitchUI(kb) { S.dsel[kb.baseId] = { song: kb.song, sec: kb.sec }; save(); if (drumEl && drumEl.isConnected) drumOpen(kb, drumEl); }
 { const _dO = drumOpen; drumOpen = function (b, el) {
-    const base = b.baseId || b.id, sel = S.dsel[base] || { song: 0, sec: 0 }, kb = dBoard(base, sel.song, sel.sec); drumEl = el;
+    const base0 = b.baseId || b.id;
+    { const m = drmxNow(); if (m && !(DR.on && DR.b && DR.b.baseId === base0)) { const nw = !S.drmx || S.drmx.name !== m.name || S.drmx.bpm !== m.bpm || S.drmx.root !== m.root; S.drmx = m; if (nw || !el.querySelector('.dsongs')) S.dsel[base0] = { song: 3, sec: 0 }; } }
+    const base = base0, sel = S.dsel[base] || { song: 0, sec: 0 }, kb = dBoard(base, sel.song, sel.sec); drumEl = el;
     dEnsure(base, sel.song, sel.sec); const pp = drumPat(kb.id); if (drumPg >= (pp.pages || 1)) drumPg = 0;
     _dO(kb, el);
     { const pb = el.querySelector('#dplay'); if (pb && DR.on) pb.textContent = '■ Parar'; }
     const pg = el.querySelector('.dpages'); if (!pg) return;
     const q = DR.queue && DR.queue.baseId === base ? DR.queue : null, playing = DR.on && DR.b && DR.b.baseId === base;
-    pg.insertAdjacentHTML('beforebegin', `<div class="dsongs"><span class="dsl2">Canción</span>${[0, 1, 2].map(n => `<button class="dsg ${n === sel.song ? 'on' : ''} ${q && q.song === n && q.sec === 0 && n !== sel.song ? 'q' : ''}" data-song="${n}">${n + 1}</button>`).join('')}
+    pg.insertAdjacentHTML('beforebegin', `<div class="dsongs"><span class="dsl2">Canción</span>${(S.drmx ? [0, 1, 2, 3] : [0, 1, 2]).map(n => `<button class="dsg ${n === 3 ? 'dsmxb' : ''} ${n === sel.song ? 'on' : ''} ${q && q.song === n && q.sec === 0 && n !== sel.song ? 'q' : ''}" data-song="${n}" ${n === 3 ? `title="Igual al mezclador"` : ''}>${n === 3 ? '🎚' : n + 1}</button>`).join('')}${sel.song === 3 && S.drmx ? `<span class="dsmx">🎚 ${S.drmx.name} · ${S.drmx.bpm} BPM · ${DRMX_TPL[S.drmx.fam].n}</span>` : ''}
       <span class="dsl2">Sección</span>${DSEC.map((l, n) => `<button class="dsg sec ${n === sel.sec ? 'on' : ''} ${q && q.song === sel.song && q.sec === n && n !== sel.sec ? 'q' : ''} ${S.drum[dKey(base, sel.song, n)] ? '' : 'new'}" data-sec="${n}">${l}</button>`).join('')}
       <span class="dsl2">Cambia</span>${[['beat', 'Cada negra'], ['bar', 'Cada compás'], ['loop', 'Al final']].map(([m, l]) => `<button class="dsg dsw ${(S.dsw || 'beat') === m ? 'on' : ''}" data-dsw="${m}">${l}</button>`).join('')}</div>`);
     { const sgs = el.querySelector('.dsongs'); if (sgs) sgs.appendChild(pg); }
@@ -11298,7 +11320,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '220'; let updChk = 0, updBusy = false;
+const BUILD_ID = '221'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
