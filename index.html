@@ -11320,7 +11320,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '222'; let updChk = 0, updBusy = false;
+const BUILD_ID = '223'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13464,10 +13464,30 @@ const MX_EX = [
   { lv: 4, t: 'Reto: mezcla con estrellas', star: true, pre: () => { mxLoad(MX.d[1], mxI('mx_04')); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm + 5); MX.chal = null; }, st: [
       ['Mezcla del plato A al B lo mejor que puedas y deja la palanca en la <b>B</b>. ¡Te califico con estrellas!', '.mxfade', () => MX.d[1].playing && MX.xf > .95]],
     why: 'Una buena mezcla tiene tres cosas: las dos canciones al mismo BPM y en el mismo pulso, un solo bajo sonando a la vez, y un cambio sin afán, de varios compases.' },
+  { lv: 4, t: 'Gran final: de la más lenta a la más rápida', pre: () => { S.mxKl = false; mxLoad(MX.d[1], mxI('mx_34')); mxGo(0, mxI('mx_24')); MX.xf = 0; mxXf(); }, st: [
+      [() => `Parada ${1} de 4. En el plato B ya está «Desierto de Sal», que va más rápido: <b>${MX_TR[mxI('mx_34')].bpm} BPM</b>. Toca <b>▶</b> en el plato B. Todavía no se oye.`, MXB + '.mxplay', () => MX.d[1].playing],
+      [() => `Ahora acelera lo que suena: deja apretado el <b>+</b> del plato A hasta que llegue a <b>${MX.d[1].bpm}</b>. Oye cómo sube la velocidad y el tono. Se detiene solo cuando cuadran.`, MXA + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm, 3],
+      ['Lleva despacio la palanca <b>MEZCLA</b> hasta la B.', '.mxfade', () => MX.xf > .9, 3],
+      ['Ya solo suena B. Para el plato A con <b>⏸</b>: ahí va a quedar lista la siguiente canción.', MXA + '.mxplay', () => { if (MX.d[0].playing) return false; const n = mxI('mx_03'); if (MX.d[0].tr !== n) { MX.d[0].loop = null; mxLoad(MX.d[0], n); const e = document.querySelector('.mxw'); if (e && MX.redraw) MX.redraw(MX.d[0]); } return true; }],
+      [() => `Parada ${2} de 4. En el plato A ya está «Marimba de Chonta», que va más rápido: <b>${MX_TR[mxI('mx_03')].bpm} BPM</b>. Toca <b>▶</b> en el plato A. Todavía no se oye.`, MXA + '.mxplay', () => MX.d[0].playing],
+      [() => `Ahora acelera lo que suena: deja apretado el <b>+</b> del plato B hasta que llegue a <b>${MX.d[0].bpm}</b>. Oye cómo sube la velocidad y el tono. Se detiene solo cuando cuadran.`, MXB + '.mxbpm', () => MX.d[1].bpm === MX.d[0].bpm, 3],
+      ['Toca <b>🔁1</b> en el plato B: se queda repitiendo un compás y le abre espacio a la canción nueva.', MXB + '.mxfx', () => !!MX.d[1].loop],
+      ['Lleva despacio la palanca <b>MEZCLA</b> hasta la A.', '.mxfade', () => MX.xf < .1, 3],
+      ['Ya solo suena A. Para el plato B con <b>⏸</b>: ahí va a quedar lista la siguiente canción.', MXB + '.mxplay', () => { if (MX.d[1].playing) return false; const n = mxI('mx_16'); if (MX.d[1].tr !== n) { MX.d[1].loop = null; mxLoad(MX.d[1], n); const e = document.querySelector('.mxw'); if (e && MX.redraw) MX.redraw(MX.d[1]); } return true; }],
+      [() => `Parada ${3} de 4. En el plato B ya está «Trance del Guembri», que va más rápido: <b>${MX_TR[mxI('mx_16')].bpm} BPM</b>. Toca <b>▶</b> en el plato B. Todavía no se oye.`, MXB + '.mxplay', () => MX.d[1].playing],
+      [() => `Ahora acelera lo que suena: deja apretado el <b>+</b> del plato A hasta que llegue a <b>${MX.d[1].bpm}</b>. Oye cómo sube la velocidad y el tono. Se detiene solo cuando cuadran.`, MXA + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm, 3],
+      ['Lleva despacio la palanca <b>MEZCLA</b> hasta la B.', '.mxfade', () => MX.xf > .9, 3],
+      ['Ya solo suena B. Para el plato A con <b>⏸</b>: ahí va a quedar lista la siguiente canción.', MXA + '.mxplay', () => { if (MX.d[0].playing) return false; const n = mxI('mx_20'); if (MX.d[0].tr !== n) { MX.d[0].loop = null; mxLoad(MX.d[0], n); const e = document.querySelector('.mxw'); if (e && MX.redraw) MX.redraw(MX.d[0]); } return true; }],
+      [() => `Parada ${4} de 4. En el plato A ya está «Río Oscuro», que va más rápido: <b>${MX_TR[mxI('mx_20')].bpm} BPM</b>. Toca <b>▶</b> en el plato A. Todavía no se oye.`, MXA + '.mxplay', () => MX.d[0].playing],
+      [() => `Ahora acelera lo que suena: deja apretado el <b>+</b> del plato B hasta que llegue a <b>${MX.d[0].bpm}</b>. Oye cómo sube la velocidad y el tono. Se detiene solo cuando cuadran.`, MXB + '.mxbpm', () => MX.d[1].bpm === MX.d[0].bpm, 3],
+      ['Toca <b>🔁1</b> en el plato B: se queda repitiendo un compás y le abre espacio a la canción nueva.', MXB + '.mxfx', () => !!MX.d[1].loop],
+      ['Lleva despacio la palanca <b>MEZCLA</b> hasta la A.', '.mxfade', () => MX.xf < .1, 3],
+      ['¡Llegaste! Para el plato B con <b>⏸</b> y escucha la canción más rápida del mezclador.', MXB + '.mxplay', () => !MX.d[1].playing]],
+    why: 'Hiciste un viaje de 98 a 174,5 BPM con 5 canciones. El truco de los DJ: la canción nueva espera a su propia velocidad, se acelera la que suena hasta alcanzarla, se cruzan con la palanca y se suelta la vieja. Como todas las canciones de este mezclador están afinadas en el sistema tocadiscos, al igualar la velocidad también quedan en el mismo tono.' },
 ];
 if (!S.mxDone) S.mxDone = {};
 /* v219: al lograr un paso, deja escuchar el resultado un momento antes de seguir (sobre todo al igualar o al terminar). */
-const MX_LISTEN = { 'Iguala los BPM': 5, 'El botón IGUALAR': 5, 'Entra en el 1': 4, 'Cambio de bajos': 4, 'Tonos que combinan': 4, 'Mezcla completa': 5, 'Reto: mezcla con estrellas': 4 };
+const MX_LISTEN = { 'Iguala los BPM': 5, 'El botón IGUALAR': 5, 'Entra en el 1': 4, 'Cambio de bajos': 4, 'Tonos que combinan': 4, 'Mezcla completa': 5, 'Gran final: de la más lenta a la más rápida': 8, 'Reto: mezcla con estrellas': 4 };
 function mxTutOk(ex) {
   if (MX.lsn) return; const st = ex.st[MX.tut], last = MX.tut === ex.st.length - 1, sec = st[3] != null ? st[3] : last ? (MX_LISTEN[ex.t] || 3) : 0;
   try { sfx.good && sfx.good(); } catch (e) { }
@@ -13545,7 +13565,11 @@ function openMixer() {
   const draw = (d) => { const h = $(d.i ? '#mxdb' : '#mxda'); h.innerHTML = mxDeckHTML(d); const e = h.firstElementChild;
     $('.mxsong', e).onclick = () => { const l = $('.mxlist', e); l.hidden = !l.hidden; };
     e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { mxLoad(d, +b.dataset.t); draw(d); mxTutShow(); });
-    e.querySelectorAll('.mxb').forEach(b => b.onclick = () => { mxBus(); { const st = +b.dataset.b, o = MX.d[1 - d.i].bpm; let nb = d.bpm + st; if ((st > 0 && d.bpm < o && nb > o) || (st < 0 && d.bpm > o && nb < o)) nb = o; mxSetBpm(d, nb); } }  /* v215: al pasar por la velocidad del otro plato, se detiene justo ahí */);
+    e.querySelectorAll('.mxb').forEach(b => { const one = () => { mxBus(); const st = +b.dataset.b, o = MX.d[1 - d.i].bpm; let nb = d.bpm + st; const hit = (st > 0 && d.bpm < o && nb >= o) || (st < 0 && d.bpm > o && nb <= o); if (hit) nb = o; mxSetBpm(d, nb); return hit; };   /* v215: al pasar por la velocidad del otro plato, se detiene justo ahí */
+      /* v223: mantener apretado repite (acelera o frena de corrido) */
+      let hT = null, hI = null, held = false; const end = () => { clearTimeout(hT); clearInterval(hI); hT = hI = null; };
+      b.onpointerdown = () => { held = false; end(); hT = setTimeout(() => { held = true; hI = setInterval(() => { if (one()) end(); }, 110); }, 380); };
+      b.onpointerup = b.onpointercancel = b.onpointerleave = end; b.onclick = () => { if (held) { held = false; return; } one(); }; });
     $('.mxplay', e).onclick = () => mxPlay(d);
     $('.mxsync', e).onclick = () => mxSync(d);
     e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
@@ -13556,7 +13580,7 @@ function openMixer() {
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
       b.onpointerdown = (ev) => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (er) { } mxSlice(d, +b.dataset.s); b.classList.add('on'); }; b.onpointerup = off; b.onpointercancel = off; b.onlostpointercapture = off; });
   };
-  MX.d.forEach(draw);
+  MX.d.forEach(draw); MX.redraw = draw;
   MX.d.forEach(d => { const st = m.querySelector(`.mxst[data-st="${d.i}"]`); st.style.setProperty('--c', MX_TR[d.tr].c);
     st.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k;
       if (k === 'v') mxCtl(el, () => d.vol, v => mxVol(d, v)); else if (k === 'f') mxCtl(el, () => d.filt, v => mxFilt(d, v)); else mxCtl(el, () => d.eq[+k[1]], v => mxEq(d, +k[1], v)); }); });
