@@ -3533,8 +3533,11 @@ function platesTouch() {
 
 /* ---------- bucle ---------- */
 let last = 0;
+let frSkip = 0;
 function frame(ts) {
   requestAnimationFrame(frame);
+  /* v229: con el mezclador, la caja de ritmos o el sintetizador abiertos, el mundo (que está tapado) se mueve a 6 cuadros por segundo: el procesador queda para el sonido */
+  if (window.__devOpen && (++frSkip % 10)) { last = ts; return; }
   const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts;
   P.t += dt;
   if (!P.lock && !modalOpen()) physics(dt);
@@ -8187,6 +8190,8 @@ function drumOpen(b, el) {
 
 /* ===== Interruptor de luces de fiesta ===== */
 if (S.party == null) S.party = false;
+/* v229: con cualquier ventana abierta las luces no se ven: no se programa nada para ellas */
+function partyLive() { return !!S.party && !document.body.classList.contains('modal'); }
 const PARTY_COL = { perc: '#ff8a00', syn: '#39ff6a', bass: '#b84dff', kick: '#ff2a55', hat: '#00e5ff', snare: '#ffd400', bass2: '#00ffb3', syn2: '#ff4fd8' };
 function partySwitchSVG(on) {
   return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
@@ -8427,7 +8432,7 @@ function drumMixApply(b) {
 }
 function drumHit(k, i, b, t) {
   const A = ac(); if (!A) return; const D = drumBus(A);
-  try { if (S.party) setTimeout(() => partyHit(k), Math.max(0, (t - A.currentTime) * 1000)); } catch (e) { } const g = A.createGain(); g.connect(D.ch[k] || A.destination);
+  try { if (partyLive()) setTimeout(() => partyHit(k), Math.max(0, (t - A.currentTime) * 1000)); } catch (e) { } const g = A.createGain(); g.connect(D.ch[k] || A.destination);
   const f = (n) => 440 * Math.pow(2, (n - 69) / 12);
   if (k === 'kick') { const o = A.createOscillator(), o2 = A.createOscillator(), g2 = A.createGain(); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + .12); o.frequency.exponentialRampToValueAtTime(40, t + .4); g.gain.setValueAtTime(1.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g); o.start(t); o.stop(t + .47);
     o2.type = 'triangle'; o2.frequency.setValueAtTime(900, t); o2.frequency.exponentialRampToValueAtTime(120, t + .02); g2.gain.setValueAtTime(.5, t); g2.gain.exponentialRampToValueAtTime(.001, t + .03); o2.connect(g2); g2.connect(D.ch.kick); o2.start(t); o2.stop(t + .04);
@@ -8508,7 +8513,7 @@ function drumStart(b) {
     let LEN = Math.max(16, 16 * (pat.pages || 1));
     if (DR.next < A.currentTime) DR.next = A.currentTime + .02;      // si el reloj se atrasó, no acumular
     let guard = 0;
-    while (DR.next < A.currentTime + .12 && guard++ < 8) {
+    while (DR.next < A.currentTime + .2 && guard++ < 10) {   // v229: más margen (0,2 s) para que un tirón de la pantalla no atrase los golpes
       if (DR.step >= LEN) DR.step = 0;
       { const sw = S.dsw || 'beat';   // v206: cuándo entra la sección/canción pedida: por negra (4 cuadritos), por compás (16) o al terminar la vuelta
         if (DR.queue && (sw === 'loop' ? DR.step === 0 : DR.step % (sw === 'bar' ? 16 : 4) === 0)) { const q = DR.queue; DR.queue = null; DR.b = b = q; pat = drumPat(b.id); LEN = Math.max(16, 16 * (pat.pages || 1)); DR.step = DR.step % LEN; setTimeout(() => { try { drumSwitchUI(q); } catch (e) { } }, Math.max(0, (DR.next - A.currentTime) * 1000)); } }
@@ -11341,7 +11346,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '228'; let updChk = 0, updBusy = false;
+const BUILD_ID = '229'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12837,7 +12842,7 @@ partyHit = function (k) {
 { const _dF2 = danceFrame; danceFrame = function () {
     if (PLV.box && !document.body.classList.contains('modal')) PLV.box = false;
     _dF2();
-    const L = $('#party'); if (L) { const h = !S.party || !!PLV.box; if (L.hidden !== h) L.hidden = h; if (PLV.box && L.classList.contains('live')) L.classList.remove('live'); }
+    const L = $('#party'); if (L) { const h = !S.party || !!PLV.box || document.body.classList.contains('modal'); if (L.hidden !== h) L.hidden = h; if (h && L.classList.contains('live')) L.classList.remove('live'); }
   }; }
 
 /* v189: el interruptor FIESTA va en un poste alto (antes quedaba tapado por el personaje) */
@@ -13005,7 +13010,7 @@ const mxSecOf = (tr, st) => { const c = mxCues(tr); let k = 0, best = -1; c.forE
 /* v227: ondas que pasan mientras suena. Picos de graves/medios/agudos cada 4 ms, calculados una vez por canción. */
 const MX_WV = 32;   // pasos (semicorcheas) visibles = 2 compases
 function mxWave(a) {
-  if (a.wf || a.wfb || !a.buf) return; a.wfb = 1; const b = a.buf, sr = b.sampleRate, x = b.getChannelData(0), R = 250, cs = Math.floor(sr / R), nc = Math.ceil(x.length / cs);
+  if (a.wf || a.wfb || !a.buf || a.wfq === 1) return; a.wfb = 1; const b = a.buf, sr = b.sampleRate, x = b.getChannelData(0), R = 250, cs = Math.floor(sr / R), nc = Math.ceil(x.length / cs);
   const L = new Float32Array(nc), M = new Float32Array(nc), H = new Float32Array(nc), k1 = 1 - Math.exp(-6.2832 * 200 / sr), k2 = 1 - Math.exp(-6.2832 * 2500 / sr); let y1 = 0, y2 = 0, c = 0;
   const go = () => { try { const ce = Math.min(nc, c + 5000); for (; c < ce; c++) { let l = 0, m = 0, h = 0; const e = Math.min(x.length, (c + 1) * cs); for (let i = c * cs; i < e; i++) { const v = x[i]; y1 += k1 * (v - y1); y2 += k2 * (v - y2); const al = y1 < 0 ? -y1 : y1, am = Math.abs(y2 - y1), ah = Math.abs(v - y2); if (al > l) l = al; if (am > m) m = am; if (ah > h) h = ah; } L[c] = l; M[c] = m; H[c] = h; }
       if (c < nc) { setTimeout(go, 0); return; }
@@ -13013,26 +13018,34 @@ function mxWave(a) {
       a.wf = { R, nc, l: nz(L), m: nz(M), h: nz(H) }; a.wfb = 0; } catch (e) { a.wfb = 0; } };
   setTimeout(go, 0);
 }
-function mxWvDraw(d, c, pos) {
-  const cv = c.wv, cx = c.wx, tr = MX_TR[d.tr], a = mxAu(tr), dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return;
-  if (c.wcw !== cw || c.wch !== ch) { c.wcw = cw; c.wch = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.wk = null; }
-  const wf = a && a.wf, lp = d.loop && !d.loop.fr ? d.loop : null, key = pos.toFixed(2) + '|' + (wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + tr.c + '|' + d.tr; if (c.wk === key) return; c.wk = key;
-  const W = cv.width, H = cv.height, mid = H / 2, ppx = W / MX_WV, sd0 = a ? 60 / a.bpm / 4 : .15, len = mxLen(tr), cues = mxCues(tr), X = (st) => W / 2 + (st - pos) * ppx;
-  cx.clearRect(0, 0, W, H);
+/* v229: la onda se pinta UNA vez en una tira ancha (3 pantallas) y en cada cuadro solo se desliza esa imagen. Mucho menos trabajo por cuadro. */
+function mxWvTile(d, c, s0, W, H, dpr) {
+  const tr = MX_TR[d.tr], a = mxAu(tr), wf = a && a.wf, lp = d.loop && !d.loop.fr ? d.loop : null, tl = c.wt || (c.wt = document.createElement('canvas')), TW = W * 3;
+  if (tl.width !== TW || tl.height !== H) { tl.width = TW; tl.height = H; } const cx = c.wtx || (c.wtx = tl.getContext('2d')), mid = H / 2, ppx = W / MX_WV, sd0 = a ? 60 / a.bpm / 4 : .15, len = mxLen(tr), cues = mxCues(tr), X = (st) => (st - s0) * ppx;
+  cx.clearRect(0, 0, TW, H);
   if (lp) { cx.fillStyle = 'rgba(90,230,130,.28)'; cx.fillRect(X(lp.a), 0, lp.n * ppx, H); }
-  const s0 = Math.floor(pos - MX_WV / 2), s1 = Math.ceil(pos + MX_WV / 2);
-  for (let q = Math.ceil(s0 / 4) * 4; q <= s1; q += 4) { const bar = q % 16 === 0; cx.fillStyle = bar ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)'; cx.fillRect(Math.round(X(q)), bar ? 0 : H * .3, bar ? 2 * dpr : dpr, bar ? H : H * .4); }
-  if (wf) { const R = wf.R, lo = [], mi = [], hi = [], st = 2; cx.beginPath();
-    for (let px = 0; px < W; px += st) { const t0 = a.t0 + (pos + (px - W / 2) / ppx) * sd0, t1 = t0 + st / ppx * sd0; let i0 = Math.floor(t0 * R), i1 = Math.max(i0, Math.floor(t1 * R)); if (i1 < 0 || i0 >= wf.nc) continue; i0 = Math.max(0, i0); i1 = Math.min(wf.nc - 1, i1); if (i1 - i0 > 8) i0 = i1 - 8; let l = 0, m = 0, h = 0; for (let i = i0; i <= i1; i++) { if (wf.l[i] > l) l = wf.l[i]; if (wf.m[i] > m) m = wf.m[i]; if (wf.h[i] > h) h = wf.h[i]; } lo.push(px, l); mi.push(px, m * .85); hi.push(px, h * .7); }
+  for (let q = Math.ceil(s0 / 4) * 4; q <= s0 + MX_WV * 3; q += 4) { const bar = q % 16 === 0; cx.fillStyle = bar ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)'; cx.fillRect(Math.round(X(q)), bar ? 0 : H * .3, bar ? 2 * dpr : dpr, bar ? H : H * .4); }
+  if (wf) { const R = wf.R, lo = [], mi = [], hi = [], st = 2;
+    for (let px = 0; px < TW; px += st) { const t0 = a.t0 + (s0 + px / ppx) * sd0, t1 = t0 + st / ppx * sd0; let i0 = Math.floor(t0 * R), i1 = Math.max(i0, Math.floor(t1 * R)); if (i1 < 0 || i0 >= wf.nc) continue; i0 = Math.max(0, i0); i1 = Math.min(wf.nc - 1, i1); if (i1 - i0 > 8) i0 = i1 - 8; let l = 0, m = 0, h = 0; for (let i = i0; i <= i1; i++) { if (wf.l[i] > l) l = wf.l[i]; if (wf.m[i] > m) m = wf.m[i]; if (wf.h[i] > h) h = wf.h[i]; } lo.push(px, l); mi.push(px, m * .85); hi.push(px, h * .7); }
     [[lo, tr.c, .95], [mi, '#ffffff', .5], [hi, '#ffffff', .95]].forEach(([arr, col, al]) => { cx.globalAlpha = al; cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < arr.length; i += 2) { const hh = arr[i + 1] / 255 * mid * .96; if (hh > .4) cx.rect(arr[i], mid - hh, 2, hh * 2); } cx.fill(); }); cx.globalAlpha = 1;
-  } else { cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillRect(0, mid, W, dpr); }
-  cx.fillStyle = 'rgba(0,0,0,.38)'; cx.fillRect(0, 0, W / 2, H);   // lo que ya sonó, más oscuro
+  } else { cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillRect(0, mid, TW, dpr); }
   cx.font = `bold ${Math.round(11 * dpr)}px system-ui`; cx.textBaseline = 'top';
-  cues.forEach((q, i) => { const x = X(q); if (x < -20 || x > W + 20 || q >= len) return; cx.fillStyle = '#ffd166'; cx.fillRect(Math.round(x), 0, 2 * dpr, H); cx.fillRect(Math.round(x), 0, 12 * dpr, 13 * dpr); cx.fillStyle = '#10141d'; cx.fillText(String(i + 1), Math.round(x) + 3 * dpr, 1 * dpr); });
+  cues.forEach((q, i) => { const x = X(q); if (x < -20 || x > TW + 20 || q >= len) return; cx.fillStyle = '#ffd166'; cx.fillRect(Math.round(x), 0, 2 * dpr, H); cx.fillRect(Math.round(x), 0, 12 * dpr, 13 * dpr); cx.fillStyle = '#10141d'; cx.fillText(String(i + 1), Math.round(x) + 3 * dpr, 1 * dpr); });
+}
+function mxWvDraw(d, c, pos) {
+  const cv = c.wv, cx = c.wx, tr = MX_TR[d.tr], a = mxAu(tr), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!c.wcw || !(c.wn = (c.wn || 0) + 1 & 63)) { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; if (c.wcw !== cw || c.wch !== ch) { c.wcw = cw; c.wch = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.wk = null; c.wtk = null; } }   // el tamaño solo se mide de vez en cuando
+  const W = cv.width, H = cv.height, ppx = W / MX_WV, lp = d.loop && !d.loop.fr ? d.loop : null, key = (a && a.wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + d.tr + '|' + (a ? 1 : 0);
+  const px = Math.round(pos * ppx), k2 = px + '|' + key; if (c.wk === k2) return; c.wk = k2;
+  if (c.wtk !== key || pos - MX_WV / 2 < c.ws0 || pos + MX_WV / 2 > c.ws0 + MX_WV * 3) { c.wtk = key; c.ws0 = Math.floor(pos / 4) * 4 - MX_WV * 1.5 + (d.scr && d.scr.v < 0 ? -MX_WV * .5 : MX_WV * .5); mxWvTile(d, c, c.ws0, W, H, dpr); }
+  cx.clearRect(0, 0, W, H); cx.drawImage(c.wt, Math.round(W / 2 - (pos - c.ws0) * ppx), 0);
+  cx.fillStyle = 'rgba(0,0,0,.38)'; cx.fillRect(0, 0, W / 2, H);   // lo que ya sonó, más oscuro
   cx.fillStyle = '#fff'; cx.fillRect(Math.round(W / 2 - dpr), 0, 2 * dpr, H);
 }
 function mxFetch(i) {
   const a = MX_TR[i].au; if (!a) return; a.used = Date.now(); if (a.buf || a.st === 1) return; const A = mxBus(); if (!A) return; a.st = 1;
+  /* v229: la onda viene ya calculada en un archivo pequeño (mxw_NN.wav: 44 bytes de cabecera y 3 tiras de 100 puntos por segundo); si no llega, se calcula aquí */
+  if (!a.wf && !a.wfq) { a.wfq = 1; fetch(a.f.replace('mx_', 'mxw_').replace('.mp3', '.wav') + '?v=229').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const u = new Uint8Array(b, 44), nc = Math.floor(u.length / 3); if (nc < 100) throw 0; a.wf = { R: 100, nc, l: u.subarray(0, nc), m: u.subarray(nc, 2 * nc), h: u.subarray(2 * nc, 3 * nc) }; a.wfq = 2; }).catch(() => { a.wfq = 3; }); }
   fetch(a.f + '?v=226').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(buf => { a.buf = buf; a.st = 2; mxTrim(); }).catch(() => { a.st = 3; });
 }
 function mxTrim() {   // memoria: guarda las canciones de los dos platos y las 2 más recientes
@@ -13160,7 +13173,7 @@ function mxNz(A, out, t, type, f, dur, vol) {
 /* toca un paso (semicorchea) de una canción. step: 0..255 = 4 partes × 4 compases × 16 */
 function mxPlayStep(tr, step, t, sd, out, dly, lights) {
   const A = MX.A, i = step % 16, bar = Math.floor(step / 16), sec = Math.floor(step / 64) % 4, on = (tr.arr || MX_ARR)[sec], ch = tr.prog[bar % 4];
-  const L = (k) => { if (lights && S.party && typeof partyHit === 'function') setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (t - A.currentTime) * 1000)); };
+  const L = (k) => { if (lights && partyLive() && typeof partyHit === 'function') setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (t - A.currentTime) * 1000)); };
   if (on.indexOf('k') >= 0 && mxAt(tr.k, i) === 'x') { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + .11); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(out); o.start(t); o.stop(t + .32); L('kick'); }
   if (on.indexOf('s') >= 0 && mxAt(tr.s, i) === 'x') { mxNz(A, out, t, 'bandpass', 1900, .15, .5); mxOsc(A, out, t, 'triangle', 190, .05, .25); L('snare'); }
   if (on.indexOf('h') >= 0) { const h = mxAt(tr.h, i); if (h === 'x') { mxNz(A, out, t, 'highpass', 7500, .045, .2); L('hat'); } else if (h === 'o') { mxNz(A, out, t, 'highpass', 6500, .2, .2); L('hat'); } }
@@ -13181,7 +13194,7 @@ function mxTick() {
         if (a) {
           if (d.scr || (d.loop && d.loop.fr)) { } else if (!d.src || d.dirty || d.sStep !== d.step || d.sBuf !== a.buf) { try { mxDeckStart(d, a, d.step, d.next); } catch (e) { } d.dirty = false; d.sBuf = a.buf; }
           d.sStep = d.step + 1;
-          if (S.party && !(typeof PLV !== 'undefined' && PLV.box) && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
+          if (partyLive() && !(typeof PLV !== 'undefined' && PLV.box) && typeof partyHit === 'function') { const i = d.step % 16, k = i % 4 === 0 ? (i % 8 === 4 ? 'snare' : 'kick') : (i % 2 === 0 ? 'hat' : null); if (k) setTimeout(() => { try { partyHit(k); } catch (e) { } }, Math.max(0, (d.next - now) * 1000)); }
         } else { if (d.src) mxSrcStop(d, d.next);
           try { mxPlayStep(tr, d.step, d.next + mxSw(tr, d.step, sd), sd, d.f, d.dls, true); } catch (e) { } }
         d.next += sd; if (d.step + 1 >= len && !d.sloop && !d.loop && !d.scr) { mxSrcStop(d, d.next); d.playing = false; d.step = 0; d.cueQ = null; d.dirty = true; mxIdle(); break; } d.step = (d.step + 1) % len; if (d.loop && (d.step >= d.loop.a + d.loop.n || d.step < d.loop.a)) d.step = d.loop.a % len; } }
@@ -14169,7 +14182,7 @@ function puRow(k, dest) { const c = S.pulso && S.pulso[k]; if (!c || !PU.bank ||
     if (c && ['syn', 'syn2', 'bass', 'bass2', 'pluck'].indexOf(k) >= 0) {
       if (!PU.bank) { puLoad(); return _dHp(k, i, b, t); }
       const A = ac(); if (!A) return; const D = drumBus(A), s = puRow(k, D.ch[k] || A.destination); if (!s) return _dHp(k, i, b, t);
-      try { if (S.party) setTimeout(() => partyHit(k), Math.max(0, (t - A.currentTime) * 1000)); } catch (e) { }
+      try { if (partyLive()) setTimeout(() => partyHit(k), Math.max(0, (t - A.currentTime) * 1000)); } catch (e) { }
       const stp = 60 / ((b.bpm || 100) * 4), st = ((i % 16) + 16) % 16, pgt = [0, 0, 5, 7][Math.floor(i / 16) % 4] || 0, rt = PROG[st], ch = CHORD[rt] || [0, 4, 7];
       if (k === 'syn') s.note(b.root + pgt + SYN_STEPS[st], t, stp * .9, .85);
       else if (k === 'bass') s.note(b.root + pgt + BASS_STEPS[st] - 12, t, stp * .9, .9);
@@ -14314,8 +14327,8 @@ function puKbdBar() {
 { const _oS2 = openSynth; openSynth = function () { const r = _oS2.apply(this, arguments); puLoad(() => { puDef3(); puKbdBar(); }); return r; }; }
 
 /* v207: con el mezclador abierto se apaga todo lo que no se usa (luces de fiesta y animaciones del mundo) para que el audio no se trabe */
-setInterval(() => { try { const on = !!document.querySelector('.mxw'); if (on !== document.body.classList.contains('mxopen')) document.body.classList.toggle('mxopen', on);
-  if (on && typeof PLV !== 'undefined') { PLV.box = true; const L = document.getElementById('party'); if (L && !L.hidden) { L.hidden = true; L.classList.remove('live'); } } } catch (e) { } }, 300);
+setInterval(() => { try { const on = !!document.querySelector('#modal .mxw, #modal .drumfull, #modal .synfull'); if (on !== document.body.classList.contains('mxopen')) document.body.classList.toggle('mxopen', on); window.__devOpen = on;   // v229: también la caja de ritmos y el sintetizador
+  if (document.body.classList.contains('modal') && typeof PLV !== 'undefined') { PLV.box = true; const L = document.getElementById('party'); if (L && !L.hidden) { L.hidden = true; L.classList.remove('live'); } } } catch (e) { } }, 300);
 
 /* v208: foco. Al abrir otra cosa o entrar a otro lugar, se apaga lo demás (música de la caja, mezclador, Pulso, sonidos en vivo, cámara)
    y mientras algo ocupa toda la pantalla, el mundo de atrás no se dibuja. La caja, el mezclador, el teclado y Pulso sí pueden convivir. */
