@@ -7630,7 +7630,7 @@ function funOn(ev) {
 }
 
 /* ===== Música de verdad: una canción por sección (hecha con Python) ===== */
-const SONGS = { inicio: 'Cuna y lecturas', pueblo: 'El pueblo', puerto: 'El puerto', torre: 'La torre', techo: 'Mundo de cabeza', oscura: 'Zona oscura', garabato: 'El Gran Garabato', jefe: '¡Pelea!', arcade: 'Juegos especiales', escritorio: 'El escritorio' };
+const SONGS = { inicio: 'Cuna y lecturas · Marimba de Chonta', pueblo: 'El pueblo · Tambor y Coro', puerto: 'El puerto · Selva de Neón', torre: 'La torre · Trance del Guembri', techo: 'Mundo de cabeza · Arpa al revés', oscura: 'Zona oscura · Sombras de Lagos', garabato: 'El Gran Garabato · Cuatro Continentes', jefe: '¡Pelea! · Caravana de Medianoche', arcade: 'Juegos especiales · Metales del Sinú', escritorio: 'El escritorio · Arpa suave' };
 const MUS = { cur: null, src: null, g: null, bufs: {}, loading: {}, dj: null, djT: 0 };
 if (S.ui[0] == null) { S.ui[0] = true; save(); }
 const musOn = () => !!S.ui[0];
@@ -11274,7 +11274,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '215'; let updChk = 0, updBusy = false;
+const BUILD_ID = '216'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
