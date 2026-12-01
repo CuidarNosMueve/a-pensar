@@ -11274,7 +11274,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '214'; let updChk = 0, updBusy = false;
+const BUILD_ID = '215'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12858,7 +12858,7 @@ window.__camara = { CAM, camFotos, camGuardar, appCamara };
    2 platos, BPM visibles, partes (cues), trozos (slices), palanca de mezcla y tutorial. Suena junto con la caja de ritmos y el teclado. ===== */
 const MX_MIN = [0, 2, 3, 5, 7, 8, 10], MX_MAJ = [0, 2, 4, 5, 7, 9, 11];
 const K4 = 'x...x...x...x...', S24 = '....x.......x...', HOFF = '..x...x...x...x.', H8 = 'x.x.x.x.x.x.x.x.';
-const MX_TR = [
+const MX_TR0 = [
   { n: 'Casa Feliz', g: 'House', bpm: 112, c: '#f2862e', root: 50, sc: 'm', prog: [0, 5, 2, 6], k: K4, s: S24, h: HOFF, b: '0..0..2.0..0..4.', c1: '..x..x....x..x..', l: '4...2...0.2.....4...2...4.6.7...', tb: 'sawtooth', tl: 'triangle' },
   { n: 'Robot Tecno', g: 'Techno', bpm: 114, c: '#7a8aa0', root: 50, sc: 'm', prog: [0, 0, 0, 6], k: K4, s: S24, h: 'x.xxx.xxx.xxx.xx', b: '0.00.0.00.00.0.0', c1: '', l: '7..7..4.....7..4..7..7..9...7...', tb: 'square', tl: 'square', arr: ['k', 'khb', 'kshbl', 'hl'] },
   { n: 'Disco Estrella', g: 'Disco', bpm: 110, c: '#ff7eb6', root: 53, sc: 'M', prog: [0, 3, 4, 0], k: K4, s: S24, h: '..o...o...o...o.', b: '0.7.0.7.0.7.0.7.', c1: 'x..x..x.....x...', l: '4.4.7...6.4.....2.2.4...6.4.2...', tb: 'triangle', tl: 'sawtooth' },
@@ -12870,13 +12870,41 @@ const MX_TR = [
   { n: 'Noche de Neón', g: 'Synthwave', bpm: 110, c: '#e5483a', root: 50, sc: 'm', prog: [5, 6, 0, 0], k: K4, s: S24, h: H8, b: '0.0.0.0.0.0.0.0.', c1: '=', l: '4...4.2.0.......2...2.4.7.......', tb: 'sawtooth', tl: 'sawtooth', arr: ['kb', 'kshb', 'kshbcl', 'bcl'] },
   { n: 'Cohete Breaks', g: 'Breakbeat', bpm: 113, c: '#00b3a4', root: 50, sc: 'm', prog: [0, 2, 5, 4], k: 'x.........x..x..', s: '....x..x....x...', h: H8, b: '0..0......2.0...', c1: '..x.......x.....', l: '7.7...4...2.....7.7...9...b.....', tb: 'square', tl: 'triangle' },
 ];
+/* v215: canciones de Suno (oscuras, para grandes). Todas afinadas en el sistema «tocadiscos»: al igualar dos velocidades, quedan en el mismo tono. */
+const MX_TR = [
+  { ...MX_TR0[4], n: "Arpa en la Oscuridad", g: "Progressive", c: '#3fa7d6', bpm: 123.5, root: 47, sc: 'm' },
+  { ...MX_TR0[4], n: "Arpa en la Oscuridad II", g: "Progressive", c: '#3fa7d6', bpm: 123.5, root: 47, sc: 'm' },
+  { ...MX_TR0[1], n: "Marimba de Chonta", g: "Minimal", c: '#2bb673', bpm: 123.5, root: 47, sc: 'm' },
+  { ...MX_TR0[0], n: "Tambor y Coro", g: "Afro House", c: '#c0763a', bpm: 123.5, root: 47, sc: 'm' },
+  { ...MX_TR0[0], n: "Tambor y Coro II", g: "Afro House", c: '#c0763a', bpm: 123.5, root: 47, sc: 'm' },
+  { ...MX_TR0[2], n: "Sombras de Lagos", g: "Dark Disco", c: '#ff7eb6', bpm: 116.5, root: 46, sc: 'm' },
+  { ...MX_TR0[2], n: "Sombras de Lagos II", g: "Dark Disco", c: '#ff7eb6', bpm: 116.5, root: 46, sc: 'm' },
+  { ...MX_TR0[1], n: "Oud en la Tormenta", g: "Techno", c: '#e5a13a', bpm: 131.0, root: 48, sc: 'm' },
+  { ...MX_TR0[1], n: "Oud en la Tormenta II", g: "Techno", c: '#e5a13a', bpm: 131.0, root: 48, sc: 'm' },
+  { ...MX_TR0[9], n: "Metales del Sinú", g: "Breakbeat", c: '#00b3a4', bpm: 131.0, root: 48, sc: 'm' },
+  { ...MX_TR0[9], n: "Metales del Sinú II", g: "Breakbeat", c: '#00b3a4', bpm: 131.0, root: 48, sc: 'm' },
+  { ...MX_TR0[7], n: "Acordeón Roto", g: "Dubstep", c: '#9b59b6', bpm: 138.5, root: 49, sc: 'm' },
+  { ...MX_TR0[7], n: "Acordeón Roto II", g: "Dubstep", c: '#9b59b6', bpm: 138.5, root: 49, sc: 'm' },
+  { ...MX_TR0[7], n: "Máscara de la Selva", g: "Dubstep", c: '#6c3fb0', bpm: 138.5, root: 49, sc: 'm' },
+  { ...MX_TR0[7], n: "Máscara de la Selva II", g: "Dubstep", c: '#6c3fb0', bpm: 138.5, root: 49, sc: 'm' },
+  { ...MX_TR0[4], n: "Trance del Guembri", g: "Goa Trance", c: '#e5483a', bpm: 147.0, root: 50, sc: 'm' },
+  { ...MX_TR0[4], n: "Trance del Guembri II", g: "Goa Trance", c: '#e5483a', bpm: 147.0, root: 50, sc: 'm' },
+  { ...MX_TR0[4], n: "Cuatro Continentes", g: "Psytrance", c: '#d4398c', bpm: 147.0, root: 50, sc: 'm' },
+  { ...MX_TR0[4], n: "Cuatro Continentes II", g: "Psytrance", c: '#d4398c', bpm: 147.0, root: 50, sc: 'm' },
+  { ...MX_TR0[9], n: "Río Oscuro", g: "Drum & Bass", c: '#2f7cf6', bpm: 174.5, root: 53, sc: 'm' },
+  { ...MX_TR0[9], n: "Río Oscuro II", g: "Drum & Bass", c: '#2f7cf6', bpm: 174.5, root: 53, sc: 'm' },
+  { ...MX_TR0[9], n: "Caravana de Medianoche", g: "Neurofunk", c: '#7a8aa0', bpm: 174.5, root: 53, sc: 'm' },
+  { ...MX_TR0[9], n: "Caravana de Medianoche II", g: "Neurofunk", c: '#7a8aa0', bpm: 174.5, root: 53, sc: 'm' },
+  { ...MX_TR0[5], n: "Selva de Neón", g: "Cumbia", c: '#3f9a4a', bpm: 98.0, root: 55, sc: 'm' },
+  { ...MX_TR0[5], n: "Selva de Neón II", g: "Cumbia", c: '#3f9a4a', bpm: 98.0, root: 55, sc: 'm' }
+];
 /* v193: canciones grabadas (mix_NN.mp3). [archivo, BPM real, segundo del primer pulso, largo en semicorcheas, 4 cues en semicorcheas].
    Si el archivo no ha cargado (o no hay internet), suena la versión de sintetizador del mismo género. */
-const MX_AU = [["mix_01.mp3", 110.0, 0.156, 768, [0, 64, 128, 576]], ["mix_02.mp3", 110.0, 0.1277, 832, [0, 64, 256, 448]], ["mix_03.mp3", 110.0, 0.1176, 768, [0, 64, 128, 448]], ["mix_04.mp3", 110.0, 0.0762, 1024, [0, 64, 128, 576]], ["mix_05.mp3", 110.0, 1.7263, 896, [0, 64, 128, 704]], ["mix_06.mp3", 110.0, 0.1872, 768, [0, 64, 640, 512]], ["mix_07.mp3", 110.0, 0.0747, 768, [0, 64, 128, 384]], ["mix_08.mp3", 110.0, 0.0123, 768, [0, 64, 256, 384]], ["mix_09.mp3", 110.0, 0.0929, 960, [0, 64, 128, 512]], ["mix_10.mp3", 110.0, 0.09, 384, [0, 64, 128, 320]]];
-const MX_NAMES = ["Aventura Mañanera", "Marcha de Resortes", "Tarde en el Parque", "Salto de Nenúfar", "En sus Marcas, ¡Remix!", "Patitas en el Bolsillo", "Sol en la Alfombra", "Salto de Palanca", "Héroe del Joystick", "Carrera de Botones"];
-MX_TR.forEach((t, i) => { const a = MX_AU[i]; t.n = MX_NAMES[i]; t.au = { f: a[0], bpm: a[1], t0: a[2], len: a[3], cues: a[4], buf: null, st: 0, used: 0 }; t.bpm = Math.round(a[1]); });
-/* v214: tono de cada canción [nota 0=Do..11=Si, 'M' mayor / 'm' menor], medido del audio. */
-const MX_KEYS = [[2, 'M'], [9, 'm'], [6, 'M'], [2, 'M'], [3, 'm'], [7, 'M'], [2, 'M'], [10, 'M'], [9, 'm'], [7, 'm']];
+const MX_AU = [["mx_01.mp3", 123.47, 0.4657, 2176, [0, 768, 1408, 1088]], ["mx_02.mp3", 123.47, 0.0759, 2048, [0, 640, 1408, 1216]], ["mx_03.mp3", 123.47, 0.0911, 1792, [0, 832, 1152, 1088]], ["mx_04.mp3", 123.47, 0.4455, 1792, [0, 768, 1280, 1088]], ["mx_05.mp3", 123.47, 1.8324, 1664, [0, 640, 1152, 896]], ["mx_06.mp3", 116.54, 0.6865, 1792, [0, 832, 1344, 1024]], ["mx_07.mp3", 116.54, 2.0004, 1984, [0, 768, 1600, 1280]], ["mx_08.mp3", 130.81, 0.4443, 1920, [0, 896, 1408, 1024]], ["mx_09.mp3", 130.81, 0.0048, 1984, [0, 768, 1344, 1216]], ["mx_10.mp3", 130.81, 0.3966, 2048, [0, 1024, 1408, 1152]], ["mx_11.mp3", 130.81, 1.7105, 1984, [0, 576, 1344, 1152]], ["mx_12.mp3", 138.59, 0.487, 1792, [0, 832, 1280, 1216]], ["mx_13.mp3", 138.59, 0.3472, 1728, [0, 768, 1280, 1152]], ["mx_14.mp3", 138.59, 1.6866, 1984, [0, 384, 1728, 1664]], ["mx_15.mp3", 138.59, 0.0586, 2176, [0, 1216, 1664, 1600]], ["mx_16.mp3", 146.83, 0.796, 2496, [0, 1024, 1536, 1280]], ["mx_17.mp3", 146.83, 0.0298, 2496, [0, 576, 1152, 1088]], ["mx_18.mp3", 146.83, 1.1706, 2688, [0, 576, 896, 768]], ["mx_19.mp3", 146.83, 0.7449, 3008, [0, 384, 1792, 1664]], ["mx_20.mp3", 174.61, 0.1038, 2752, [0, 1024, 1536, 1472]], ["mx_21.mp3", 174.61, 0.0752, 2880, [0, 1280, 2048, 1984]], ["mx_22.mp3", 174.61, 0.8877, 3200, [0, 512, 2048, 1664]], ["mx_23.mp3", 174.61, 1.0273, 3456, [0, 2112, 3072, 2816]], ["mx_24.mp3", 98.0, 0.6505, 1408, [0, 512, 896, 832]], ["mx_25.mp3", 98.0, 1.9452, 1408, [0, 704, 896, 832]]];
+const MX_NAMES = ["Arpa en la Oscuridad", "Arpa en la Oscuridad II", "Marimba de Chonta", "Tambor y Coro", "Tambor y Coro II", "Sombras de Lagos", "Sombras de Lagos II", "Oud en la Tormenta", "Oud en la Tormenta II", "Metales del Sinú", "Metales del Sinú II", "Acordeón Roto", "Acordeón Roto II", "Máscara de la Selva", "Máscara de la Selva II", "Trance del Guembri", "Trance del Guembri II", "Cuatro Continentes", "Cuatro Continentes II", "Río Oscuro", "Río Oscuro II", "Caravana de Medianoche", "Caravana de Medianoche II", "Selva de Neón", "Selva de Neón II"];
+MX_TR.forEach((t, i) => { const a = MX_AU[i]; t.n = MX_NAMES[i]; t.au = { f: a[0], bpm: a[1], t0: a[2], len: a[3], cues: a[4], buf: null, st: 0, used: 0 }; t.bpm = Math.round(a[1] * 2) / 2; });
+/* tono de cada canción [nota 0=Do..11=Si, 'M' mayor / 'm' menor], medido del audio. */
+const MX_KEYS = [[11, "m"], [11, "m"], [11, "m"], [11, "m"], [11, "m"], [10, "m"], [10, "m"], [0, "m"], [0, "m"], [0, "m"], [0, "m"], [1, "m"], [1, "m"], [1, "m"], [1, "m"], [2, "m"], [2, "m"], [2, "m"], [2, "m"], [5, "m"], [5, "m"], [5, "m"], [5, "m"], [7, "m"], [7, "m"]];
 MX_TR.forEach((t, i) => { if (t.au) t.au.key = MX_KEYS[i] || null; });
 const MX_KN = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
 /* dos velocidades "cuadran" si son iguales, o una es el doble de la otra (medio tiempo) */
@@ -12896,7 +12924,7 @@ const mxCues = (tr) => mxAu(tr) ? tr.au.cues : [0, 64, 128, 192];
 const mxSecOf = (tr, st) => { const c = mxCues(tr); let k = 0, best = -1; c.forEach((v, i) => { if (v <= st && v > best) { best = v; k = i; } }); return k; };
 function mxFetch(i) {
   const a = MX_TR[i].au; if (!a) return; a.used = Date.now(); if (a.buf || a.st === 1) return; const A = mxBus(); if (!A) return; a.st = 1;
-  fetch(a.f + '?v=197').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(buf => { a.buf = buf; a.st = 2; mxTrim(); }).catch(() => { a.st = 3; });
+  fetch(a.f + '?v=215').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(buf => { a.buf = buf; a.st = 2; mxTrim(); }).catch(() => { a.st = 3; });
 }
 function mxTrim() {   // memoria: guarda las canciones de los dos platos y las 2 más recientes
   const keep = new Set(MX.d.map(d => d.tr)); const rest = MX_TR.map((t, i) => i).filter(i => MX_TR[i].au.buf && !keep.has(i)).sort((x, y) => MX_TR[y].au.used - MX_TR[x].au.used);
@@ -13241,7 +13269,7 @@ const MX_EX = [
       ['Ahora la <b>4 · Calma</b>: se va el bombo.', MXA + '.mxcues', () => MX.f.cue0 === 3],
       ['Vuelve a la <b>1 · Inicio</b>.', MXA + '.mxcues', () => MX.f.cue0 === 0]],
     why: 'Cada canción tiene partes: el inicio, cuando entra el ritmo, cuando suena todo y un momento de calma. Cuando tocas una parte, el salto espera a que termine el compás: por eso nunca se pierde el ritmo. Los DJ llaman a estos puntos «cues».' },
-  { lv: 1, t: 'Iguala los BPM', pre: () => { mxLoad(MX.d[1], 1); mxSetBpm(MX.d[1], 104); mxGo(0, 0); }, st: [
+  { lv: 1, t: 'Iguala los BPM', pre: () => { mxLoad(MX.d[1], 2); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm - 6); }, st: [
       [() => `Mira los dos números: A va a ${MX.d[0].bpm} y B a ${MX.d[1].bpm}. Con <b>+</b> sube el plato B hasta que sean iguales.`, MXB + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm]],
     why: 'BPM son los «pulsos por minuto»: qué tan rápido va una canción. Si dos canciones van a distinta velocidad, sus bombos se separan y suenan como caballos galopando. Con el mismo número, laten juntas.' },
   { lv: 1, t: 'Cambia de canción', pre: () => { mxLoad(MX.d[1], 2); mxSetBpm(MX.d[1], MX_TR[0].bpm); mxGo(0, 0); }, st: [
@@ -13249,7 +13277,7 @@ const MX_EX = [
       ['Arrastra despacio la palanca <b>MEZCLA</b> hasta la B.', '.mxfade', () => MX.xf > .9],
       ['Ya solo suena B. Para el plato A con <b>⏸</b>.', MXA + '.mxplay', () => !MX.d[0].playing]],
     why: 'La palanca reparte el sonido: a la izquierda solo A, a la derecha solo B y en el centro las dos. El plato B arrancó justo en el pulso del A porque el mezclador lo espera para que entren juntos.' },
-  { lv: 1, t: 'El botón IGUALAR', pre: () => { mxGo(0, 0); mxGo(1, 4, 116); MX.xf = .5; mxXf(); }, st: [
+  { lv: 1, t: 'El botón IGUALAR', pre: () => { mxGo(0, 0); mxGo(1, 4, MX_TR[4].bpm - 7); MX.xf = .5; mxXf(); }, st: [
       [() => `Escucha: A va a ${MX.d[0].bpm} y B a ${MX.d[1].bpm}, suenan desordenadas. Toca <b>IGUALAR</b> en el plato B.`, MXB + '.mxsync', () => MX.f.sync]],
     why: 'IGUALAR copia el BPM del otro plato y acomoda el pulso de un solo toque. Es la ayuda rápida; hacerlo a mano con − y + te entrena el oído.' },
   { lv: 2, t: 'El ecualizador', pre: () => mxGo(0, 0), st: [
@@ -13289,19 +13317,19 @@ const MX_EX = [
       ['Pon el dedo sobre el <b>disco</b> del plato A y muévelo en círculo, adelante y atrás.', MXA + '.mxdisc', () => MX.f.scr],
       ['Suelta el disco: la canción sigue en su pulso. Ahora toca varios <b>PADS</b> de abajo al ritmo.', '.mxpads', () => MX.f.pad]],
     why: 'Al mover el disco con la mano, la música va tan rápido como tu dedo, hacia adelante o hacia atrás: eso es rayar o «scratch». Los pads son sonidos sueltos que el DJ dispara encima de la canción.' },
-  { lv: 3, t: 'Velocidad y tono', pre: () => { S.mxKl = false; mxGo(0, 1); }, st: [
-      [() => `El plato A suena en <b>${(mxKeyNow(MX.d[0]) || { txt: 'su tono' }).txt}</b> (mira arriba, junto al nombre). Sube la velocidad con <b>+</b> hasta <b>117</b> y oye cómo la música se pone más aguda.`, MXA + '.mxbpm', () => MX.d[0].bpm >= 117],
-      ['El letrero del tono subió un escalón: eso es un <b>semitono</b>. Ahora baja con <b>−</b> hasta <b>104</b>: suena más grave.', MXA + '.mxbpm', () => MX.d[0].bpm <= 104],
+  { lv: 3, t: 'Velocidad y tono', pre: () => { S.mxKl = false; mxGo(0, 1); MX.v0 = MX.d[0].bpm; }, st: [
+      [() => `El plato A suena en <b>${(mxKeyNow(MX.d[0]) || { txt: 'su tono' }).txt}</b> (mira arriba, junto al nombre). Sube la velocidad con <b>+</b> hasta <b>${MX.v0 + 7}</b> y oye cómo la música se pone más aguda.`, MXA + '.mxbpm', () => MX.d[0].bpm >= MX.v0 + 7],
+      [() => `El letrero del tono subió un escalón: eso es un <b>semitono</b>. Ahora baja con <b>−</b> hasta <b>${MX.v0 - 7}</b>: suena más grave.`, MXA + '.mxbpm', () => MX.d[0].bpm <= MX.v0 - 7],
       ['Toca <b>🎚 Tono libre</b> (en el centro) para cambiarlo a <b>🔒 Tono fijo</b>.', '#mxkl', () => !!S.mxKl],
-      ['Con el tono fijo, sube otra vez hasta <b>110</b>: cambia la velocidad, pero el tono se queda quieto.', MXA + '.mxbpm', () => MX.d[0].bpm >= 110],
+      [() => `Con el tono fijo, sube otra vez hasta <b>${MX.v0}</b>: cambia la velocidad, pero el tono se queda quieto.`, MXA + '.mxbpm', () => MX.d[0].bpm >= MX.v0],
       ['Vuelve a <b>🎚 Tono libre</b>: así suenan los tocadiscos de verdad.', '#mxkl', () => !S.mxKl]],
-    why: 'En un tocadiscos, girar más rápido hace todo más agudo, como cuando aceleras una voz. Cada 6 de cada 100 de velocidad mueve el tono un semitono (de 110 a 117, o de 110 a 104). Hasta ahí casi no se nota; con dos semitonos (de 110 a 123) ya se oye distinta, y más allá suena forzada. Por eso los DJ suben la velocidad de a poquitos, canción por canción. «Tono fijo» usa un truco de computador para cambiar solo la velocidad.' },
-  { lv: 3, t: 'Tonos que combinan', pre: () => { S.mxKl = false; mxGo(0, 1); mxLoad(MX.d[1], 4); MX.xf = .5; mxXf(); }, st: [
-      ['Dale <b>▶</b> al plato B. Van al mismo pulso, pero mira el letrero del centro: <b>los tonos chocan</b>. Escucha cómo las melodías pelean.', MXB + '.mxplay', () => MX.d[1].playing],
-      ['Cambia la canción del plato B hasta que el letrero diga <b>«combinan»</b> o <b>«mismo tono»</b>.', MXB + '.mxsong', () => MX.f.pick1 && mxKeyFit(mxKeyNow(MX.d[0]), mxKeyNow(MX.d[1])) > 0]],
-    why: 'Cada canción está hecha con una familia de notas: su tono. Si dos canciones tienen el mismo tono o tonos vecinos, sus melodías se abrazan; si no, suenan desafinadas juntas. Cuando dos tonos chocan, el DJ mezcla solo los tambores (sin la parte de melodía), cambia rápido, o busca otra canción. Y en modo tocadiscos, mover la velocidad también mueve el tono: a veces eso las acerca.' },
-  { lv: 4, t: 'Mezcla completa', pre: () => { mxLoad(MX.d[1], 3); mxSetBpm(MX.d[1], 106); mxGo(0, 0); }, st: [
-      ['<b>1.</b> Iguala el BPM del plato B al del A (con − o con IGUALAR).', MXB + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm],
+    why: 'En un tocadiscos, girar más rápido hace todo más agudo, como cuando aceleras una voz. Cada 6 de cada 100 de velocidad mueve el tono un semitono (de 123 a 130, por ejemplo). Uno o dos semitonos casi no se notan; más allá la canción suena forzada. Por eso los DJ suben la velocidad de a poquitos, canción por canción. «Tono fijo» usa un truco de computador para cambiar solo la velocidad.' },
+  { lv: 3, t: 'Tonos que combinan', pre: () => { S.mxKl = false; mxGo(0, 0); mxLoad(MX.d[1], 5); MX.xf = .5; mxXf(); }, st: [
+      [() => `Dale <b>▶</b> al plato B. Va a ${MX.d[1].bpm} y el A a ${MX.d[0].bpm}: no cuadran de velocidad y el letrero del centro dice que <b>los tonos chocan</b>. Escucha cómo pelean.`, MXB + '.mxplay', () => MX.d[1].playing],
+      ['Toca <b>IGUALAR</b> en el plato B. Mira el letrero del centro.', MXB + '.mxsync', () => MX.f.sync && mxKeyFit(mxKeyNow(MX.d[0]), mxKeyNow(MX.d[1])) > 0]],
+    why: 'Cada canción está hecha con una familia de notas: su tono. Estas canciones están afinadas con un truco de tocadiscos: al acelerar una para igualarla con otra, su tono sube justo lo necesario y quedan en el mismo tono. Si alguna vez dos tonos chocan, el DJ mezcla solo los tambores (el inicio y el final de cada canción son solo ritmo, para eso), cambia rápido, o busca otra canción.' },
+  { lv: 4, t: 'Mezcla completa', pre: () => { mxLoad(MX.d[1], 3); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm + 5); }, st: [
+      ['<b>1.</b> Iguala el BPM del plato B al del A (con − o con IGUALAR).', MXB + '.mxbpm', () => mxSame(MX.d[0].bpm, MX.d[1].bpm)],
       ['<b>2.</b> Baja los <b>BAJOS de B</b> antes de que entre.', MXKN(MXSB, 3), () => MX.d[1].eq[2] < 20],
       ['<b>3.</b> Dale <b>▶</b> al plato B.', MXB + '.mxplay', () => MX.d[1].playing],
       ['<b>4.</b> Lleva la palanca al <b>centro</b>.', '.mxfade', () => MX.xf > .35 && MX.xf < .65],
@@ -13309,14 +13337,14 @@ const MX_EX = [
       ['<b>6.</b> …y sube los <b>BAJOS de B</b>.', MXKN(MXSB, 3), () => MX.d[1].eq[2] > 40],
       ['<b>7.</b> Termina de llevar la palanca hasta la <b>B</b>.', '.mxfade', () => MX.xf > .9],
       ['<b>8.</b> Para el plato A.', MXA + '.mxplay', () => !MX.d[0].playing]],
-    why: 'Esta es la mezcla que hace un DJ de verdad: iguala la velocidad, mete la canción nueva sin bajos para que no choque, cambia los bajos y termina de pasar. Nadie nota dónde acaba una canción y empieza la otra.' },
+    why: 'Esta es la mezcla que hace un DJ de verdad: iguala la velocidad, mete la canción nueva sin bajos para que no choque, cambia los bajos y termina de pasar. Truco: el inicio y el final de cada canción son solo ritmo, sin bajo ni melodía; mezcla ahí y nunca chocan. Nadie nota dónde acaba una canción y empieza la otra.' },
   { lv: 4, t: 'Tu primer set', pre: () => { }, st: [
       ['Pon a sonar una canción en el plato A.', MXA + '.mxh', () => MX.d[0].playing],
-      ['Mezcla hacia B: elige canción, iguala BPM, ▶ y palanca hasta la B.', MXB + '.mxh', () => MX.d[1].playing && MX.xf > .9 && MX.d[0].bpm === MX.d[1].bpm],
+      ['Mezcla hacia B: elige canción, iguala BPM, ▶ y palanca hasta la B.', MXB + '.mxh', () => MX.d[1].playing && MX.xf > .9 && mxSame(MX.d[0].bpm, MX.d[1].bpm)],
       ['Mientras suena B, carga <b>otra canción distinta</b> en el plato A.', MXA + '.mxsong', () => MX.f.pick0],
-      ['Iguala su BPM y vuelve con la palanca hasta la <b>A</b>.', '.mxfade', () => MX.d[0].playing && MX.xf < .1 && MX.d[0].bpm === MX.d[1].bpm]],
+      ['Iguala su BPM y vuelve con la palanca hasta la <b>A</b>.', '.mxfade', () => MX.d[0].playing && MX.xf < .1 && mxSame(MX.d[0].bpm, MX.d[1].bpm)]],
     why: 'Así trabaja un DJ: mientras suena una canción, prepara la siguiente en el otro plato. Tres canciones seguidas sin parar ya son un «set».' },
-  { lv: 4, t: 'Reto: mezcla con estrellas', star: true, pre: () => { mxLoad(MX.d[1], 3); mxSetBpm(MX.d[1], 106); mxGo(0, 0); MX.chal = null; }, st: [
+  { lv: 4, t: 'Reto: mezcla con estrellas', star: true, pre: () => { mxLoad(MX.d[1], 3); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm + 5); MX.chal = null; }, st: [
       ['Mezcla del plato A al B lo mejor que puedas y deja la palanca en la <b>B</b>. ¡Te califico con estrellas!', '.mxfade', () => MX.d[1].playing && MX.xf > .95]],
     why: 'Una buena mezcla tiene tres cosas: las dos canciones al mismo BPM y en el mismo pulso, un solo bajo sonando a la vez, y un cambio sin afán, de varios compases.' },
 ];
@@ -13388,7 +13416,7 @@ function openMixer() {
   const draw = (d) => { const h = $(d.i ? '#mxdb' : '#mxda'); h.innerHTML = mxDeckHTML(d); const e = h.firstElementChild;
     $('.mxsong', e).onclick = () => { const l = $('.mxlist', e); l.hidden = !l.hidden; };
     e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { mxLoad(d, +b.dataset.t); draw(d); mxTutShow(); });
-    e.querySelectorAll('.mxb').forEach(b => b.onclick = () => { mxBus(); mxSetBpm(d, Math.round(d.bpm) === d.bpm ? d.bpm + (+b.dataset.b) : (+b.dataset.b > 0 ? Math.ceil(d.bpm) : Math.floor(d.bpm))); });
+    e.querySelectorAll('.mxb').forEach(b => b.onclick = () => { mxBus(); { const st = +b.dataset.b, o = MX.d[1 - d.i].bpm; let nb = d.bpm + st; if ((st > 0 && d.bpm < o && nb > o) || (st < 0 && d.bpm > o && nb < o)) nb = o; mxSetBpm(d, nb); } }  /* v215: al pasar por la velocidad del otro plato, se detiene justo ahí */);
     $('.mxplay', e).onclick = () => mxPlay(d);
     $('.mxsync', e).onclick = () => mxSync(d);
     e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
