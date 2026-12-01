@@ -11277,7 +11277,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '217'; let updChk = 0, updBusy = false;
+const BUILD_ID = '218'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13081,7 +13081,7 @@ function mxTick() {
   for (const d of MX.d) {
     const tr = MX_TR[d.tr], a = mxAu(tr), len = mxLen(tr);
     if (d.playing) { if (d.next < now - .45) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
-      while (d.next < now + .18 && n++ < 10) { const sd = mxDur(d.bpm);
+      while (d.next < now + (a ? .09 : .18) && n++ < 10) { const sd = mxDur(d.bpm);
         if (d.step % 16 === 0 && d.cueQ != null) { d.step = mxCues(tr)[d.cueQ]; d.cueQ = null; }
         if (d.step >= len) d.step = d.step % len;
         if (a) {
@@ -13117,11 +13117,12 @@ function mxPlay(d, on) {
   const A = mxBus(); if (!A) return;
   if (on === false || (on == null && d.playing)) { d.playing = false; mxSrcStop(d, A.currentTime); mxLoopStopQ(d); mxIdle(); return; }
   d.step = Math.floor(d.step / 16) * 16; d.cueQ = null; d.dirty = true; const r = mxRef(d);
-  if (r) mxAlign(d, r); else d.next = A.currentTime + .06;
+  if (r) mxAlign(d, r); else d.next = A.currentTime + .03;
   d.playing = true; mxRun();
 }
 function mxSetBpm(d, bpm) {
-  d.bpm = Math.max(50, Math.min(240, Math.round(bpm * 2) / 2)); d.dirty = true; { const a = mxAu(MX_TR[d.tr]); if (a && MX.A && S.mxKl) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
+  d.bpm = Math.max(50, Math.min(240, Math.round(bpm * 2) / 2)); d.dirty = true; { const a0 = mxAu(MX_TR[d.tr]); if (a0 && MX.A && !S.mxKl && d.src && !d.src.wk && !d.scr) { try { d.src.playbackRate.setTargetAtTime(d.bpm / a0.bpm, MX.A.currentTime, .01); } catch (e) { } } }   // v218: la velocidad cambia al instante
+  { const a = mxAu(MX_TR[d.tr]); if (a && MX.A && S.mxKl) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
   const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
 function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, mxFit(r.bpm, MX_TR[d.tr].au ? MX_TR[d.tr].au.bpm : r.bpm)); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
@@ -13176,22 +13177,38 @@ function mxBrake(d) {
 }
 const mxAng = (e, el) => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
 function mxScrOn(d, e, el) {
+  if (d.scr) mxScrOff(d);
   const A = mxBus(), tr = MX_TR[d.tr], a = mxAu(tr); if (!A) return; if (!a) { toast('Para rayar, espera a que cargue la canción'); return; }
   const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = Math.max(0, a.t0 + st * sd0);
-  const sr = a.buf.sampleRate, w0 = Math.max(0, p - 4), i0 = Math.floor(w0 * sr), n = Math.min(Math.floor(8 * sr), a.buf.length - i0); if (n < sr) return;
+  const sr = a.buf.sampleRate, w0 = Math.max(0, p - 8), i0 = Math.floor(w0 * sr), n = Math.min(Math.floor(16 * sr), a.buf.length - i0); if (n < sr) return;
   const rb = A.createBuffer(1, n, sr), src = a.buf.getChannelData(0), dst = rb.getChannelData(0); for (let i = 0; i < n; i++) dst[i] = src[i0 + n - 1 - i];
-  mxSrcStop(d, now); d.scr = { p, w0, w1: w0 + n / sr, rb, ang: mxAng(e, el), last: performance.now(), dir: 0, o: {}, a }; MX.f.scr = 1;
+  mxSrcStop(d, now); d.scr = { p, w0, w1: w0 + n / sr, rb, ang: mxAng(e, el), last: performance.now(), dir: 0, o: {}, a, v: 0, rel: 0, svg: el.querySelector('svg') }; MX.f.scr = 1;
+  { const s = d.scr; s.iv = setInterval(() => mxScrSpin(d, s), 25); }
+}
+function mxScrSet(d, s, v) {   // pone el sonido del rayado a la velocidad v (vueltas hacia adelante + / atrás −)
+  const A = MX.A, now = A.currentTime, dir = v > .04 ? 1 : v < -.04 ? -1 : 0, sp = Math.min(4, Math.abs(v));
+  if (dir && (dir !== s.dir || !s.o.src)) { mxSrcStop(s.o, now); const src = A.createBufferSource(), g = A.createGain(); src.buffer = dir > 0 ? s.a.buf : s.rb; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + .004); src.connect(g); g.connect(d.f); src.playbackRate.value = sp; src.start(now, dir > 0 ? s.p : s.w1 - s.p); s.o.src = src; s.o.sg = g; s.dir = dir; }
+  if (s.o.src) s.o.src.playbackRate.setTargetAtTime(dir ? sp : .001, now, .015);
 }
 function mxScrMove(d, e, el) {
-  const s = d.scr; if (!s) return; const A = MX.A, now = A.currentTime, ang = mxAng(e, el); let da = ang - s.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; s.ang = ang;
+  const s = d.scr; if (!s || s.rel) return; const ang = mxAng(e, el); let da = ang - s.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; s.ang = ang;
   const pn = performance.now(), el2 = Math.max(.008, (pn - s.last) / 1000); s.last = pn; const dt = da / (2 * Math.PI) * 1.8, v = dt / el2;
+  s.v = s.v * .4 + v * .6;
   s.p = Math.max(s.w0 + .05, Math.min(s.w1 - .05, s.p + dt)); d.rot = ((d.rot || 0) + da * 180 / Math.PI) % 360;
-  const dir = v > .04 ? 1 : v < -.04 ? -1 : 0;
-  if (dir && (dir !== s.dir || !s.o.src)) { mxSrcStop(s.o, now); const src = A.createBufferSource(), g = A.createGain(); src.buffer = dir > 0 ? s.a.buf : s.rb; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + .004); src.connect(g); g.connect(d.f); src.playbackRate.value = Math.min(4, Math.abs(v)); src.start(now, dir > 0 ? s.p : s.w1 - s.p); s.o.src = src; s.o.sg = g; s.dir = dir; }
-  if (s.o.src) s.o.src.playbackRate.setTargetAtTime(dir ? Math.min(4, Math.abs(v)) : .001, now, .012);
-  clearTimeout(s.tm); s.tm = setTimeout(() => { if (d.scr === s && s.o.src) s.o.src.playbackRate.setTargetAtTime(.001, MX.A.currentTime, .02); }, 70);
+  if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`;   // el disco sigue al dedo sin esperar al dibujo
+  mxScrSet(d, s, s.v);
 }
-function mxScrOff(d) { const s = d.scr; if (!s) return; clearTimeout(s.tm); mxSrcStop(s.o, MX.A.currentTime); d.scr = null; d.dirty = true; }
+/* v218: el disco tiene inercia. Si el dedo se queda quieto o lo suelta, el sonido no se corta: sigue girando y se va frenando. */
+function mxScrSpin(d, s) {
+  if (d.scr !== s) { clearInterval(s.iv); return; } const pn = performance.now();
+  if (!s.rel && pn - s.last < 60) return;                       // el dedo se está moviendo: manda el dedo
+  s.v *= s.rel ? .94 : .9; const dt = s.v * .025, np = s.p + dt;
+  if (np <= s.w0 + .05 || np >= s.w1 - .05) s.v = 0; else { s.p = np; d.rot = ((d.rot || 0) + dt / 1.8 * 360) % 360; if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`; }
+  mxScrSet(d, s, s.v);
+  if (s.rel && (Math.abs(s.v) < .12 || pn - s.rel > 1400)) mxScrOff(d);
+}
+function mxScrRel(d) { const s = d.scr; if (!s) return; if (Math.abs(s.v) < .25 || performance.now() - s.last > 140) { mxScrOff(d); return; } s.rel = performance.now(); }
+function mxScrOff(d) { const s = d.scr; if (!s) return; clearInterval(s.iv); mxSrcStop(s.o, MX.A.currentTime); d.scr = null; d.dirty = true; }
 const MX_PADS = [['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🪘', 'Bongó'], ['💥', 'Platillo'], ['🔫', 'Láser'], ['🚨', 'Sirena'], ['🥁', 'Redoble'], ['🚀', 'Subida']];
 function mxPad(k) {
   const A = mxBus(); if (!A) return; const t = A.currentTime + .005, o = MX.slg, pd = MX.d.find(x => x.playing), sd = mxDur(pd ? pd.bpm : (typeof DR !== 'undefined' && DR.on && DR.b ? DR.b.bpm : 110)); MX.f.pad = 1;
@@ -13438,7 +13455,7 @@ function openMixer() {
     e.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => mxLoop(d, +b.dataset.lp));
     e.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => mxLoopB(d, +b.dataset.lb));
     $('.mxeco', e).onclick = () => mxEcho(d); $('.mxbrk', e).onclick = () => mxBrake(d);
-    { const dc = $('.mxdisc', e), off = () => mxScrOff(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
+    { const dc = $('.mxdisc', e), off = () => mxScrRel(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
       b.onpointerdown = (ev) => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (er) { } mxSlice(d, +b.dataset.s); b.classList.add('on'); }; b.onpointerup = off; b.onpointercancel = off; b.onlostpointercapture = off; });
   };
@@ -13491,7 +13508,7 @@ function openMixer() {
 { const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
 /* la mezcla sigue sonando mientras estés cerca de la mesa; si te vas lejos, se apaga */
 setInterval(() => { try { if (!mxAny()) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
-window.__mx = { MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
+window.__mx = { mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
 
 /* ===== v197: PULSO web. Versión para el iPad del sinte Pulso (fork de Vital, GPLv3) que lee sus presets .vital.
    Motor hecho con nodos de Web Audio: 3 osciladores con unísono, filtro (analógico, sucio, ladder, diodo, formante, peine),
