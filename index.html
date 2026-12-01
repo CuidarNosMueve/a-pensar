@@ -1861,6 +1861,15 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .mxwv:active{cursor:grabbing}
 @media (orientation:landscape) and (max-height:760px){.mxwv{height:26px}.mxd{gap:4px!important}.mxd .mxdt .mxdisc{width:clamp(64px,10vh,84px)}.mxd .mxmid{gap:4px}.mxd .mxplay,.mxd .mxsync{height:40px}.mxd .mxbn{height:40px}}
 
+/* v230: marcar partes propias y tempo fino */
+.mxcues .mxced{min-height:46px;width:58px;padding:2px;border-radius:12px;background:#11151f;border:2px dashed #3a4560;color:#aab4cc;font:900 10px Nunito,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mxcues .mxced span{font:800 10px Nunito,system-ui,sans-serif;color:#ffd166}
+.mxcues.ed .mxced{background:#ffd166;color:#11151f;border-style:solid;border-color:#fffdf7}.mxcues.ed .mxced span{color:#11151f}
+.mxcues.ed button[data-q]{border-style:dashed;border-color:#ffd166}.mxcues.ed .mxqn{font-size:11px;line-height:1.1}
+.mxtp .mxfd.fine{background:linear-gradient(#0e121c,#0e121c) center/6px 100% no-repeat,linear-gradient(#ffd23f,#ffd23f) center/26px 3px no-repeat,#3a2f10;outline:2px solid #ffd166;outline-offset:2px}
+.mxtp .mxfd.fine::after{content:'FINO';position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:900 10px Nunito,system-ui,sans-serif;color:#ffd166}
+.mxtp .mxfd{position:relative}
+
 </style>
 </head>
 <body>
@@ -11346,7 +11355,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '229'; let updChk = 0, updBusy = false;
+const BUILD_ID = '230'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13005,7 +13014,18 @@ function mxKeyNow(d) {
 function mxKeyFit(ka, kb) { if (!ka || !kb) return -1; const df = (((ka.rel - kb.rel) % 12) + 12) % 12, near = (t) => Math.min(Math.abs(df - t), 12 - Math.abs(df - t)) < .3; return near(0) ? 2 : (near(5) || near(7)) ? 1 : 0; }
 const mxAu = (tr) => (tr.au && tr.au.buf) ? tr.au : null;
 const mxLen = (tr) => mxAu(tr) ? tr.au.len : 256;
-const mxCues = (tr) => mxAu(tr) ? tr.au.cues : [0, 64, 128, 192];
+const mxCues = (tr) => { if (!mxAu(tr)) return [0, 64, 128, 192]; const u = S.mxCu && S.mxCu[tr.au.f]; return u || tr.au.cues; };
+/* v230: posición exacta (en semicorcheas, con decimales) de lo que está sonando en el plato */
+function mxPosNow(d) { const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) return d.step; if (d.scr) return (d.scr.p - a.t0) / (60 / a.bpm / 4); if (d.playing && MX.A) { let x = (d.next - MX.A.currentTime) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; return d.step - x; } return d.step; }
+/* v230: marcar mis propios cues (2 Ritmo, 3 Todo, 4 Calma) donde está la raya blanca de la onda */
+function mxCueSet(d, k) {
+  const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) { toast('Espera a que cargue la canción'); return; } const len = mxLen(tr), q = d.wz > 1 ? 1 : 4;   // con zoom se marca a la semicorchea; sin zoom, al pulso
+  let st = Math.round(mxPosNow(d) / q) * q; st = Math.max(0, Math.min(len - 16, st));
+  if (!S.mxCu) S.mxCu = {}; const c = (S.mxCu[a.f] || a.cues).slice(); c[k] = st; S.mxCu[a.f] = c; save(); d.dirty = true; mxWvReset(d);
+  toast(`📍 ${MX_SEC[k]} marcado en el compás ${Math.floor(st / 16) + 1}` + (st % 16 ? `, pulso ${Math.floor(st % 16 / 4) + 1}` : ''));
+}
+function mxCueReset(d) { const a = mxAu(MX_TR[d.tr]); if (!a) return; if (S.mxCu) delete S.mxCu[a.f]; save(); d.dirty = true; mxWvReset(d); toast('↺ Partes originales de la canción'); }
+function mxWvReset(d) { const e = document.querySelector(`.mxd[data-d="${d.i}"]`); if (e && e._c) { e._c.wk = null; e._c.wtk = null; e._c.len = null; } }
 const mxSecOf = (tr, st) => { const c = mxCues(tr); let k = 0, best = -1; c.forEach((v, i) => { if (v <= st && v > best) { best = v; k = i; } }); return k; };
 /* v227: ondas que pasan mientras suena. Picos de graves/medios/agudos cada 4 ms, calculados una vez por canción. */
 const MX_WV = 32;   // pasos (semicorcheas) visibles = 2 compases
@@ -13020,11 +13040,11 @@ function mxWave(a) {
 }
 /* v229: la onda se pinta UNA vez en una tira ancha (3 pantallas) y en cada cuadro solo se desliza esa imagen. Mucho menos trabajo por cuadro. */
 function mxWvTile(d, c, s0, W, H, dpr) {
-  const tr = MX_TR[d.tr], a = mxAu(tr), wf = a && a.wf, lp = d.loop && !d.loop.fr ? d.loop : null, tl = c.wt || (c.wt = document.createElement('canvas')), TW = W * 3;
-  if (tl.width !== TW || tl.height !== H) { tl.width = TW; tl.height = H; } const cx = c.wtx || (c.wtx = tl.getContext('2d')), mid = H / 2, ppx = W / MX_WV, sd0 = a ? 60 / a.bpm / 4 : .15, len = mxLen(tr), cues = mxCues(tr), X = (st) => (st - s0) * ppx;
+  const WV = MX_WV / (d.wz || 1), tr = MX_TR[d.tr], a = mxAu(tr), wf = a && a.wf, lp = d.loop && !d.loop.fr ? d.loop : null, tl = c.wt || (c.wt = document.createElement('canvas')), TW = W * 3;
+  if (tl.width !== TW || tl.height !== H) { tl.width = TW; tl.height = H; } const cx = c.wtx || (c.wtx = tl.getContext('2d')), mid = H / 2, ppx = W / WV, sd0 = a ? 60 / a.bpm / 4 : .15, len = mxLen(tr), cues = mxCues(tr), X = (st) => (st - s0) * ppx;
   cx.clearRect(0, 0, TW, H);
   if (lp) { cx.fillStyle = 'rgba(90,230,130,.28)'; cx.fillRect(X(lp.a), 0, lp.n * ppx, H); }
-  for (let q = Math.ceil(s0 / 4) * 4; q <= s0 + MX_WV * 3; q += 4) { const bar = q % 16 === 0; cx.fillStyle = bar ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)'; cx.fillRect(Math.round(X(q)), bar ? 0 : H * .3, bar ? 2 * dpr : dpr, bar ? H : H * .4); }
+  for (let q = Math.ceil(s0 / (d.wz > 1 ? 1 : 4)) * (d.wz > 1 ? 1 : 4); q <= s0 + WV * 3; q += d.wz > 1 ? 1 : 4) { const bar = q % 16 === 0; if (q % 4) { cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(Math.round(X(q)), H * .4, dpr, H * .2); continue; } cx.fillStyle = bar ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)'; cx.fillRect(Math.round(X(q)), bar ? 0 : H * .3, bar ? 2 * dpr : dpr, bar ? H : H * .4); }
   if (wf) { const R = wf.R, lo = [], mi = [], hi = [], st = 2;
     for (let px = 0; px < TW; px += st) { const t0 = a.t0 + (s0 + px / ppx) * sd0, t1 = t0 + st / ppx * sd0; let i0 = Math.floor(t0 * R), i1 = Math.max(i0, Math.floor(t1 * R)); if (i1 < 0 || i0 >= wf.nc) continue; i0 = Math.max(0, i0); i1 = Math.min(wf.nc - 1, i1); if (i1 - i0 > 8) i0 = i1 - 8; let l = 0, m = 0, h = 0; for (let i = i0; i <= i1; i++) { if (wf.l[i] > l) l = wf.l[i]; if (wf.m[i] > m) m = wf.m[i]; if (wf.h[i] > h) h = wf.h[i]; } lo.push(px, l); mi.push(px, m * .85); hi.push(px, h * .7); }
     [[lo, tr.c, .95], [mi, '#ffffff', .5], [hi, '#ffffff', .95]].forEach(([arr, col, al]) => { cx.globalAlpha = al; cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < arr.length; i += 2) { const hh = arr[i + 1] / 255 * mid * .96; if (hh > .4) cx.rect(arr[i], mid - hh, 2, hh * 2); } cx.fill(); }); cx.globalAlpha = 1;
@@ -13035,12 +13055,13 @@ function mxWvTile(d, c, s0, W, H, dpr) {
 function mxWvDraw(d, c, pos) {
   const cv = c.wv, cx = c.wx, tr = MX_TR[d.tr], a = mxAu(tr), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!c.wcw || !(c.wn = (c.wn || 0) + 1 & 63)) { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; if (c.wcw !== cw || c.wch !== ch) { c.wcw = cw; c.wch = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.wk = null; c.wtk = null; } }   // el tamaño solo se mide de vez en cuando
-  const W = cv.width, H = cv.height, ppx = W / MX_WV, lp = d.loop && !d.loop.fr ? d.loop : null, key = (a && a.wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + d.tr + '|' + (a ? 1 : 0);
+  const WV = MX_WV / (d.wz || 1), W = cv.width, H = cv.height, ppx = W / WV, lp = d.loop && !d.loop.fr ? d.loop : null, key = (a && a.wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + d.tr + '|' + (a ? 1 : 0) + '|' + (d.wz || 1) + '|' + mxCues(tr).join(',');
   const px = Math.round(pos * ppx), k2 = px + '|' + key; if (c.wk === k2) return; c.wk = k2;
-  if (c.wtk !== key || pos - MX_WV / 2 < c.ws0 || pos + MX_WV / 2 > c.ws0 + MX_WV * 3) { c.wtk = key; c.ws0 = Math.floor(pos / 4) * 4 - MX_WV * 1.5 + (d.scr && d.scr.v < 0 ? -MX_WV * .5 : MX_WV * .5); mxWvTile(d, c, c.ws0, W, H, dpr); }
+  if (c.wtk !== key || pos - WV / 2 < c.ws0 || pos + WV / 2 > c.ws0 + WV * 3) { c.wtk = key; c.ws0 = Math.floor(pos / 4) * 4 - WV * 1.5 + (d.scr && d.scr.v < 0 ? -WV * .5 : WV * .5); mxWvTile(d, c, c.ws0, W, H, dpr); }
   cx.clearRect(0, 0, W, H); cx.drawImage(c.wt, Math.round(W / 2 - (pos - c.ws0) * ppx), 0);
   cx.fillStyle = 'rgba(0,0,0,.38)'; cx.fillRect(0, 0, W / 2, H);   // lo que ya sonó, más oscuro
   cx.fillStyle = '#fff'; cx.fillRect(Math.round(W / 2 - dpr), 0, 2 * dpr, H);
+  if (d.wz > 1) { cx.font = `900 ${Math.round(11 * dpr)}px system-ui`; cx.textBaseline = 'top'; cx.fillStyle = '#ffd166'; cx.fillText('🔍 ×' + d.wz, W - 46 * dpr, 3 * dpr); }
 }
 function mxFetch(i) {
   const a = MX_TR[i].au; if (!a) return; a.used = Date.now(); if (a.buf || a.st === 1) return; const A = mxBus(); if (!A) return; a.st = 1;
@@ -13252,8 +13273,8 @@ function mxPlay(d, on) {
   } else if (r) mxAlignBar(d, r); else d.next = A.currentTime + .03;
   d.playing = true; mxRun();
 }
-function mxSetBpm(d, bpm) {
-  d.bpm = Math.max(50, Math.min(240, Math.round(bpm * 2) / 2)); d.dirty = true; { const a0 = mxAu(MX_TR[d.tr]); if (a0 && MX.A && !S.mxKl && d.src && !d.src.wk && !d.scr) { try { d.src.playbackRate.setTargetAtTime(d.bpm / a0.bpm, MX.A.currentTime, .01); } catch (e) { } } }   // v218: la velocidad cambia al instante
+function mxSetBpm(d, bpm, fine) {
+  d.bpm = Math.max(50, Math.min(240, fine ? Math.round(bpm * 10) / 10 : Math.round(bpm * 2) / 2));   // v230: en modo fino, de a 0,1 BPM d.dirty = true; { const a0 = mxAu(MX_TR[d.tr]); if (a0 && MX.A && !S.mxKl && d.src && !d.src.wk && !d.scr) { try { d.src.playbackRate.setTargetAtTime(d.bpm / a0.bpm, MX.A.currentTime, .01); } catch (e) { } } }   // v218: la velocidad cambia al instante
   { const a = mxAu(MX_TR[d.tr]); if (a && MX.A && S.mxKl) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
   const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
@@ -13270,15 +13291,16 @@ function mxVol(d, v) { d.vol = v; if (d.vg) d.vg.gain.setTargetAtTime(Math.pow(v
 function mxEq(d, k, v) { d.eq[k] = v; const n = [d.eH, d.eM, d.eL][k]; if (n) n.gain.setTargetAtTime(v <= 50 ? -26 * (1 - v / 50) : 6 * (v - 50) / 50, MX.A.currentTime, .03); MX.f.eq = 1; }
 function mxMaster(v) { MX.mv = v; if (MX.master) MX.master.gain.setTargetAtTime(v / 100, MX.A.currentTime, .02); }
 /* perilla o fader: se arrastra hacia arriba y abajo */
-function mxCtl(el, get, set) {
-  const fd = el.classList.contains('mxfd'), def = +(el.dataset.def || 50);
+function mxCtl(el, get, set, fine) {
+  const fd = el.classList.contains('mxfd'), def = +(el.dataset.def || 50); let fn = false, ft = null, yd = 0;
   const paint = () => { const v = get(); if (fd) el.firstElementChild.style.bottom = `calc(${v}% - ${v * .28}px)`; else el.firstElementChild.style.transform = `rotate(${-135 + v * 2.7}deg)`; el.setAttribute('aria-valuenow', Math.round(v)); };
-  const put = (v) => { set(Math.max(0, Math.min(100, v))); paint(); };
+  const put = (v) => { set(Math.max(0, Math.min(100, v)), fn); paint(); };
   let y0 = null, v0 = 0, last = 0;
   el.onpointerdown = (e) => { e.preventDefault(); mxBus(); try { el.setPointerCapture(e.pointerId); } catch (er) { } const n = performance.now(); if (n - last < 320) { put(def); y0 = null; return; } last = n;
-    if (fd) { const r = el.getBoundingClientRect(); put((r.bottom - 14 - e.clientY) / (r.height - 28) * 100); } y0 = e.clientY; v0 = get(); };
-  el.onpointermove = (e) => { if (y0 == null) return; put(v0 + (y0 - e.clientY) / (fd ? el.clientHeight - 28 : 130) * 100); };
-  el.onpointerup = el.onpointercancel = () => { y0 = null; };
+    if (fd && !fine) { const r = el.getBoundingClientRect(); put((r.bottom - 14 - e.clientY) / (r.height - 28) * 100); } y0 = yd = e.clientY; v0 = get();
+    if (fine) { clearTimeout(ft); ft = setTimeout(() => { ft = null; if (y0 == null) return; fn = true; el.classList.add('fine'); y0 = yd; v0 = get(); try { navigator.vibrate && navigator.vibrate(15); } catch (er) { } }, 1000); } };   // v230: quieto 1 s → modo fino (10 veces más lento)
+  el.onpointermove = (e) => { if (y0 == null) return; yd = e.clientY; if (ft && Math.abs(e.clientY - y0) > 6) { clearTimeout(ft); ft = null; } put(v0 + (y0 - e.clientY) / (fd ? el.clientHeight - 28 : 130) * 100 * (fn ? .1 : 1)); };
+  el.onpointerup = el.onpointercancel = () => { y0 = null; clearTimeout(ft); ft = null; if (fn) { fn = false; el.classList.remove('fine'); } };
   el.onkeydown = (e) => { const k = e.key; if (k === 'ArrowUp' || k === 'ArrowRight') put(get() + 5); else if (k === 'ArrowDown' || k === 'ArrowLeft') put(get() - 5); else return; e.preventDefault(); };
   paint();
 }
@@ -13364,7 +13386,7 @@ function mxScrSpin(d, s) {
 /* v227: arrastrar la onda mueve la canción (como el disco). Al soltar, sigue con la inercia y frena hasta la velocidad de la canción. */
 function mxScrWave(d, e, cv) {
   const s = d.scr; if (!s || s.rel) return; const sd0 = 60 / s.a.bpm / 4, dx = e.clientX - s.px; s.px = e.clientX;
-  const dt = -dx / (cv.clientWidth / MX_WV) * sd0, pn = performance.now(), el2 = Math.max(.008, (pn - s.last) / 1000); s.last = pn;
+  const dt = -dx / (cv.clientWidth / (MX_WV / (d.wz || 1))) * sd0, pn = performance.now(), el2 = Math.max(.008, (pn - s.last) / 1000); s.last = pn;
   s.v = s.v * .4 + dt / el2 * .6; s.p = Math.max(s.w0 + .05, Math.min(s.a.buf.duration - .1, s.w1 - .05, s.p + dt)); mxScrCtr(d, s); mxScrSet(d, s, s.v);
 }
 function mxScrRel(d) {
@@ -13646,7 +13668,7 @@ function mxDeckHTML(d) {
       <div class="mxside">
         <div class="mxrow"><button class="mxplay" aria-label="Sonar o parar">▶</button><button class="mxsync">IGUALAR</button></div>
         <div class="mxdots">${[0, 1, 2, 3].map(() => '<i></i>').join('')}</div></div></div>
-    <div class="mxcues"><small>PARTES</small>${MX_SEC.map((s, i) => `<button data-q="${i}"><b>${i + 1}</b>${s}</button>`).join('')}</div>
+    <div class="mxcues"><button class="mxced" aria-label="Marcar mis propias partes" aria-pressed="false">PARTES<span>✎ marcar</span></button>${MX_SEC.map((s, i) => `<button data-q="${i}"><b>${i + 1}</b><span class="mxqn">${s}</span></button>`).join('')}</div>
     <div class="mxfx mxlpr"><small>BUCLE</small>${[[.5, '♪', 'corchea (media negra)'], [1 / 3, '♪³', 'tresillo (un tercio de negra)'], [1, '♩', 'negra'], [2, '2♩', 'blanca']].map(([b, t, n]) => `<button data-lb="${b}" aria-label="Bucle de ${n}" title="${n}">${t}</button>`).join('')}${[1, 2, 4].map(n => `<button data-lp="${n}" aria-label="Bucle de ${n} compases">🔁${n}</button>`).join('')}</div>
     <div class="mxfx mxfx2"><small>EFECTO</small><button class="mxeco">ECO</button><button class="mxbrk">FRENO</button><button class="mxrep ${d.sloop ? 'on' : ''}" aria-label="Repetir la canción al terminar" aria-pressed="${!!d.sloop}">🔁 REPETIR</button></div>
     <div class="mxsl"><small>TROZOS</small>${MX_SEC.map((s, i) => `<button data-s="${i}" aria-label="Trozo ${i + 1}">✂${i + 1}</button>`).join('')}</div>
@@ -13671,18 +13693,26 @@ function openMixer() {
     e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { mxLoad(d, +b.dataset.t); draw(d); mxTutShow(); });
     /* v226: el tempo es un fader vertical como el de un tocadiscos de DJ (±20 % de la velocidad original). Se «pega» a la velocidad original y a la del otro plato. */
     { const tf = $('.mxtf', e), base = () => MX_TR[d.tr].bpm;
-      mxCtl(tf, () => Math.max(0, Math.min(100, 50 + (d.bpm / base() - 1) / MX_TPR * 50)), v => { let nb = base() * (1 + (v - 50) / 50 * MX_TPR); const o = MX.d[1 - d.i].bpm; if (Math.abs(nb - o) < .7) nb = o; else if (Math.abs(nb - base()) < .7) nb = base(); mxSetBpm(d, nb); });
+      mxCtl(tf, () => Math.max(0, Math.min(100, 50 + (d.bpm / base() - 1) / MX_TPR * 50)), (v, fn) => { let nb = base() * (1 + (v - 50) / 50 * MX_TPR); const o = MX.d[1 - d.i].bpm; if (!fn) { if (Math.abs(nb - o) < .7) nb = o; else if (Math.abs(nb - base()) < .7) nb = base(); } mxSetBpm(d, nb, fn); }, true);
       d.tfp = () => { const v = Math.max(0, Math.min(100, 50 + (d.bpm / base() - 1) / MX_TPR * 50)); tf.firstElementChild.style.bottom = `calc(${v}% - ${v * .28}px)`; tf.setAttribute('aria-valuenow', Math.round(v)); tf.classList.toggle('zero', d.bpm === base()); }; d.tfp(); }
     $('.mxplay', e).onclick = () => mxPlay(d);
     $('.mxsync', e).onclick = () => mxSync(d);
-    e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => mxCue(d, +b.dataset.q));
+    { const ed = $('.mxced', e), cu = e.querySelector('.mxcues'), qs = [...e.querySelectorAll('[data-q]')];
+      const paint = () => { const on = !!d.ced; cu.classList.toggle('ed', on); ed.setAttribute('aria-pressed', on); qs.forEach((b, i) => { $('.mxqn', b).textContent = on ? (i ? 'Marcar ' + MX_SEC[i] : '↺ Original') : MX_SEC[i]; }); };
+      ed.onclick = () => { d.ced = !d.ced; paint(); if (d.ced) toast('Mueve la onda hasta donde quieras y toca la parte para marcarla. Deja el dedo quieto 1 s en la onda para ver de cerca.'); };
+      qs.forEach(b => b.onclick = () => { const k = +b.dataset.q; if (!d.ced) { mxCue(d, k); return; } if (k === 0) mxCueReset(d); else mxCueSet(d, k); d.ced = false; paint(); }); paint(); }
     e.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => mxLoop(d, +b.dataset.lp));
     e.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => mxLoopB(d, +b.dataset.lb));
     $('.mxrep', e).onclick = (ev) => { d.sloop = !d.sloop; ev.currentTarget.classList.toggle('on', d.sloop); ev.currentTarget.setAttribute('aria-pressed', d.sloop); toast(d.sloop ? '🔁 La canción se repite sin parar' : '➡️ Al terminar la canción, el plato se detiene'); };
     e.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { S.mxSort = b.dataset.so; save(); draw(d); $('.mxlist', $(d.i ? '#mxdb' : '#mxda')).hidden = false; });
     $('.mxeco', e).onclick = () => mxEcho(d); $('.mxbrk', e).onclick = () => mxBrake(d);
     { const dc = $('.mxdisc', e), off = () => mxScrRel(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
-    { const cv = $('.mxwv', e), off = () => mxScrRel(d); cv.onpointerdown = (ev) => { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, cv); if (d.scr) d.scr.wave = 1; }; cv.onpointermove = (ev) => { if (d.scr && d.scr.wave) mxScrWave(d, ev, cv); }; cv.onpointerup = off; cv.onpointercancel = off; }
+    { const cv = $('.mxwv', e); let lt = null, x0 = 0, zt = null;
+      const zOff = () => { clearTimeout(zt); zt = setTimeout(() => { if (!d.scr) { d.wz = 1; mxWvReset(d); } }, 6000); };
+      const off = () => { clearTimeout(lt); lt = null; mxScrRel(d); if (d.wz > 1) zOff(); };
+      cv.onpointerdown = (ev) => { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (er) { } clearTimeout(zt); mxScrOn(d, ev, cv); if (d.scr) d.scr.wave = 1; x0 = ev.clientX;
+        clearTimeout(lt); lt = setTimeout(() => { lt = null; if (!d.scr) return; d.wz = d.wz > 1 ? 1 : 4; mxWvReset(d); try { navigator.vibrate && navigator.vibrate(15); } catch (er) { } }, 1000); };   // v230: quieto 1 s → zoom (o lo quita)
+      cv.onpointermove = (ev) => { if (lt && Math.abs(ev.clientX - x0) > 8) { clearTimeout(lt); lt = null; } if (d.scr && d.scr.wave) mxScrWave(d, ev, cv); }; cv.onpointerup = off; cv.onpointercancel = off; }
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
       b.onpointerdown = (ev) => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (er) { } mxSlice(d, +b.dataset.s); b.classList.add('on'); }; b.onpointerup = off; b.onpointercancel = off; b.onlostpointercapture = off; });
   };
@@ -13737,7 +13767,7 @@ function openMixer() {
 { const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
 /* la mezcla sigue sonando mientras estés cerca de la mesa; si te vas lejos, se apaga */
 setInterval(() => { try { if (!mxAny()) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
-window.__mx = { mxScrWave, mxWave, mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
+window.__mx = { mxCueSet, mxCueReset, mxPosNow, mxScrWave, mxWave, mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
 
 /* ===== v197: PULSO web. Versión para el iPad del sinte Pulso (fork de Vital, GPLv3) que lee sus presets .vital.
    Motor hecho con nodos de Web Audio: 3 osciladores con unísono, filtro (analógico, sucio, ladder, diodo, formante, peine),
