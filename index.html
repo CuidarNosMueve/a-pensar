@@ -11298,7 +11298,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '219'; let updChk = 0, updBusy = false;
+const BUILD_ID = '220'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13235,17 +13235,37 @@ function mxScrMove(d, e, el) {
   if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`;   // el disco sigue al dedo sin esperar al dibujo
   mxScrSet(d, s, s.v);
 }
-/* v218: el disco tiene inercia. Si el dedo se queda quieto o lo suelta, el sonido no se corta: sigue girando y se va frenando. */
+/* v219: física de tocadiscos al soltar el disco.
+   · Si venía hacia adelante más rápido que la canción: sigue rápido y va bajando hasta la velocidad normal (nunca se detiene).
+   · Si venía hacia atrás (o quieto): se detiene, se queda quieto un instante y el motor lo vuelve a llevar a la velocidad normal.
+   La canción sigue desde donde quedó el disco (como en un tocadiscos de verdad). */
 function mxScrSpin(d, s) {
-  if (d.scr !== s) { clearInterval(s.iv); return; } const pn = performance.now();
-  if (!s.rel && pn - s.last < 60) return;                       // el dedo se está moviendo: manda el dedo
-  s.v *= s.rel ? .94 : .9; const dt = s.v * .025, np = s.p + dt;
-  if (np <= s.w0 + .05 || np >= s.w1 - .05) s.v = 0; else { s.p = np; d.rot = ((d.rot || 0) + dt / 1.8 * 360) % 360; if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`; }
+  if (d.scr !== s) { clearInterval(s.iv); return; } const pn = performance.now(), A = MX.A, now = A.currentTime;
+  const r = d.bpm / s.a.bpm, dtR = .025;
+  if (!s.rel) { if (pn - s.last < 60) return; s.v *= .8; }          // dedo quieto encima: el disco se frena bajo la mano
+  else if (!d.playing) { s.v *= .9; if (Math.abs(s.v) < .05) { mxScrOff(d); return; } }
+  else if (s.mode === 'down') { s.v = r + (s.v - r) * .9; if (Math.abs(s.v - r) < .03 * r) { mxScrHand(d, s); return; } }
+  else { const t = (pn - s.rel) / 1000; s.v = t < .12 ? 0 : Math.min(r, r * (t - .12) / .45); if (t >= .57) { mxScrHand(d, s); return; } }
+  const dt = s.v * dtR, hi = s.v > 0 ? s.a.buf.duration - .1 : s.w1 - .05, np = s.p + dt;
+  if (np <= s.w0 + .05 || np >= hi) s.v = 0; else { s.p = np; d.rot = ((d.rot || 0) + dt / 1.8 * 360) % 360; if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`; }
   mxScrSet(d, s, s.v);
-  if (s.rel && (Math.abs(s.v) < .12 || pn - s.rel > 1400)) mxScrOff(d);
 }
-function mxScrRel(d) { const s = d.scr; if (!s) return; if (Math.abs(s.v) < .25 || performance.now() - s.last > 140) { mxScrOff(d); return; } s.rel = performance.now(); }
-function mxScrOff(d) { const s = d.scr; if (!s) return; clearInterval(s.iv); mxSrcStop(s.o, MX.A.currentTime); d.scr = null; d.dirty = true; }
+function mxScrRel(d) {
+  const s = d.scr; if (!s) return; if (performance.now() - s.last > 140) s.v *= .3;
+  const r = d.bpm / s.a.bpm; if (!d.playing) { if (Math.abs(s.v) < .25) { mxScrOff(d); return; } s.rel = performance.now(); return; }
+  s.mode = s.v > r * .3 ? 'down' : 'up'; if (s.mode === 'up') { s.v = 0; mxScrSet(d, s, 0); } s.rel = performance.now();
+}
+/* le devuelve la canción al plato justo donde quedó el disco, sin corte */
+function mxScrHand(d, s) {
+  const A = MX.A, now = A.currentTime, a = s.a, sd0 = 60 / a.bpm / 4, r = d.bpm / a.bpm, st = (s.p - a.t0) / sd0, len = mxLen(MX_TR[d.tr]);
+  const step = Math.ceil(st + .001), t = now + (step - st) * sd0 / r;
+  d.step = ((step % len) + len) % len; d.next = t; if (d.loop && !d.loop.fr) d.loop = null; d.sStep = -1;
+  clearInterval(s.iv); if (s.o.src) { try { s.o.src.playbackRate.cancelScheduledValues(now); s.o.src.playbackRate.setValueAtTime(r, now); } catch (e) { } mxSrcStop(s.o, t); }
+  d.scr = null; d.dirty = true;
+}
+function mxScrOff(d) { const s = d.scr; if (!s) return; clearInterval(s.iv); mxSrcStop(s.o, MX.A.currentTime);
+  if (!d.playing) { const a = s.a, st = (s.p - a.t0) / (60 / a.bpm / 4); d.step = Math.max(0, Math.round(st)) % mxLen(MX_TR[d.tr]); }
+  d.scr = null; d.dirty = true; }
 const MX_PADS = [['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🪘', 'Bongó'], ['💥', 'Platillo'], ['🔫', 'Láser'], ['🚨', 'Sirena'], ['🥁', 'Redoble'], ['🚀', 'Subida']];
 function mxPad(k) {
   const A = mxBus(); if (!A) return; const t = A.currentTime + .005, o = MX.slg, pd = MX.d.find(x => x.playing), sd = mxDur(pd ? pd.bpm : (typeof DR !== 'undefined' && DR.on && DR.b ? DR.b.bpm : 110)); MX.f.pad = 1;
