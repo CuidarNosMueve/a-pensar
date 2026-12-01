@@ -1818,6 +1818,27 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .mxlist h6{grid-column:1/-1;margin:6px 2px 0;font:900 12px Nunito,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f}
 .mxlist h6:first-child{margin-top:0}
 
+/* v219: Pulso básico (faders) y guía de notas */
+.puwin{grid-template-rows:auto auto 1fr auto auto}
+.puwin:has(.pubody.basic){grid-template-rows:auto 1fr auto auto}
+.pubody.basic{overflow-x:auto;overflow-y:hidden;align-content:stretch}
+.pufb{display:flex;gap:6px;align-items:stretch;min-height:100%;padding:6px 8px;background:#151a26;border:2px solid #232b3d;border-radius:16px;flex:1}
+.pufv{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;flex:1;max-width:80px}
+.pufv .mxfd{flex:1;min-height:100px;width:44px}
+.pufv small{font:900 10.5px Nunito,system-ui,sans-serif;color:#d5dcec;text-align:center;line-height:1.1;max-width:76px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;border-top:3px solid var(--c);padding-top:3px;width:100%}
+.pufv em{font:800 10px Nunito,system-ui,sans-serif;color:var(--c);font-style:normal;white-space:nowrap}
+.pugd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 13px Nunito,system-ui,sans-serif;color:#cfd6e6}
+.pugd span{flex:1;min-width:160px}.pugd b{color:#ffd23f}
+.pugd .pubtn{width:auto;padding:0 12px;height:40px;font:800 13px Nunito,system-ui,sans-serif}.pugd .pubtn.on{background:#1f4a45;border-color:#36d6c3}
+.pukb .wk.ok{background:linear-gradient(#fdfdfd,#c9f3ec)}.pukb .bk.ok{background:#1d6b61}
+.pukb .wk.ok::after,.pukb .bk.ok::after{content:'';position:absolute;left:50%;bottom:10px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#36d6c3}
+.pukb .wk.ch{background:linear-gradient(#fff6c8,#ffd23f)}.pukb .bk.ch{background:#b8860b}
+.pukb .wk.ch::after,.pukb .bk.ch::after{background:#e5483a;width:14px;height:14px;margin-left:-7px}
+.pukb .wk.no{background:linear-gradient(#bfc3cb,#9ea3ad);opacity:.55}.pukb .bk.no{background:#3b4150;opacity:.45}
+@media (orientation:portrait){.pubody.basic{overflow:hidden}.pufb{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:10px 4px}.pufv{max-width:none;min-width:0}.pufv .mxfd{min-height:80px}}
+
+.mxplay.wait{background:#f2c14e !important;color:#2b1d16;animation:mxwait .5s steps(2) infinite}@keyframes mxwait{50%{filter:brightness(1.35)}}
+
 </style>
 </head>
 <body>
@@ -11277,7 +11298,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '218'; let updChk = 0, updBusy = false;
+const BUILD_ID = '219'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13109,6 +13130,11 @@ function mxRef(d) {
   if (typeof DR !== 'undefined' && DR.on && DR.b) return { bpm: DR.b.bpm || 100, next: DR.next, step: DR.step };
   return null;
 }
+/* v219: cuantizar el play: la canción espera al primer tiempo (el 1) del próximo compás del otro plato y entra desde el inicio de su compás. */
+function mxAlignBar(o, r) {
+  const rd = mxDur(r.bpm), toBar = (16 - (r.step % 16)) % 16; o.next = Math.max(MX.A.currentTime + .03, r.next + toBar * rd);
+  o.step = Math.floor(o.step / 16) * 16; o.dirty = true;
+}
 function mxAlign(o, r) {   // pone "o" (plato o trozo) en el próximo pulso del reloj r, en el mismo lugar del compás
   const rd = mxDur(r.bpm), toBeat = (4 - (r.step % 4)) % 4; o.next = Math.max(MX.A.currentTime + .03, r.next + toBeat * rd);
   const inBar = (r.step + toBeat) % 16; o.step = Math.floor(o.step / 16) * 16 + inBar; o.dirty = true;
@@ -13117,7 +13143,13 @@ function mxPlay(d, on) {
   const A = mxBus(); if (!A) return;
   if (on === false || (on == null && d.playing)) { d.playing = false; mxSrcStop(d, A.currentTime); mxLoopStopQ(d); mxIdle(); return; }
   d.step = Math.floor(d.step / 16) * 16; d.cueQ = null; d.dirty = true; const r = mxRef(d);
-  if (r) mxAlign(d, r); else d.next = A.currentTime + .03;
+  const ex = MX_EX[MX.ex];
+  if (r && ex && ex.qoff) {   // ejercicio «Entra en el 1»: sin ayuda, arranca donde toques y se mide qué tan cerca del 1 caíste
+    const rd = mxDur(r.bpm), now = A.currentTime, pos = r.step - (r.next - now) / rd, ib = ((pos % 16) + 16) % 16, off = (ib < 8 ? ib : ib - 16) / 4;
+    d.step = Math.floor(d.step / 16) * 16; d.next = now + .02; MX.hit = off;
+    if (Math.abs(off) <= .3) { MX.f.hit1 = 1; toast('🎯 ¡Justo en el 1!'); }
+    else { toast(off > 0 ? `Entraste ${off.toFixed(1)} tiempos tarde: se oye como caballos. Para B y prueba otra vez.` : `Entraste ${(-off).toFixed(1)} tiempos antes del 1. Para B y prueba otra vez.`); setTimeout(() => { if (d.playing && !MX.f.hit1) mxPlay(d, false); }, 1800); }
+  } else if (r) mxAlignBar(d, r); else d.next = A.currentTime + .03;
   d.playing = true; mxRun();
 }
 function mxSetBpm(d, bpm) {
@@ -13152,21 +13184,26 @@ function mxCtl(el, get, set) {
 }
 /* --- v194: bucle, eco, freno, rayar, pads, grabar --- */
 /* v208: bucles cortos: corchea (½ negra), tresillo (⅓ de negra), negra, blanca. La canción sigue contando por debajo y al soltar vuelve a donde iba. */
-function mxLoopStopQ(d) { (d.lq || []).forEach(o => { try { o.g.gain.cancelScheduledValues(0); o.g.gain.setTargetAtTime(0, MX.A.currentTime, .004); o.src.stop(MX.A.currentTime + .05); } catch (e) { } }); d.lq = []; }
+function mxLoopStopQ(d, t) { const A = MX.A; if (!A) { d.lq = []; return; } t = Math.max(A.currentTime, t || 0); (d.lq || []).forEach(o => { try { o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .004); o.src.stop(t + .05); } catch (e) { } }); d.lq = []; }
+/* v219: el momento exacto en que entra o sale un bucle: el próximo paso ya programado, para que no quede un hueco en silencio */
+const mxEdge = (d) => Math.max(MX.A.currentTime + .015, d.playing && d.next ? d.next : 0);
 function mxLoopB(d, beats) {
-  if (d.loop && d.loop.fr && Math.abs(d.loop.b - beats) < 1e-6) { d.loop = null; mxLoopStopQ(d); d.dirty = true; return; }
+  if (d.loop && d.loop.fr && Math.abs(d.loop.b - beats) < 1e-6) { d.loop = null; mxLoopStopQ(d, MX.A ? mxEdge(d) : 0); d.dirty = true; return; }
   const a = mxAu(MX_TR[d.tr]); if (!a || !MX.A) { toast('Espera: la canción todavía está cargando'); return; }
-  const ln = beats * 4, pos = Math.floor(Math.max(0, d.step - 1) / ln + 1e-6) * ln;
-  mxSrcStop(d, MX.A.currentTime); mxLoopStopQ(d); d.loop = { fr: 1, b: beats, a: 0, n: 1e9, pos, nx: null }; MX.f.loop = 1; }
+  const ln = beats * 4, pos = Math.floor(Math.max(0, d.step) / ln + 1e-6) * ln;
+  const t = mxEdge(d); mxSrcStop(d, t); mxLoopStopQ(d, t); d.loop = { fr: 1, b: beats, a: 0, n: 1e9, pos, nx: d.playing ? t : null, first: d.playing ? d.step : null }; MX.f.loop = 1; }
 function mxLoopRun(d, a, now) {
   const L = d.loop, A = MX.A, sd0 = 60 / a.bpm / 4, rate = d.bpm / a.bpm, dur = L.b * 4 * sd0 / rate;
   if (L.nx == null || L.nx < now - .05) L.nx = Math.max(now + .02, d.next || 0); if (!d.lq) d.lq = [];
   d.lq = d.lq.filter(o => o.end > now - .1); let n = 0;
-  while (L.nx < now + .13 && n++ < 12) { const t = L.nx, src = A.createBufferSource(), g = A.createGain(); src.buffer = a.buf; src.playbackRate.value = rate;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.setValueAtTime(1, Math.max(t + .004, t + dur - .005)); g.gain.linearRampToValueAtTime(0, t + dur);
-    src.connect(g); g.connect(d.f); src.start(t, Math.max(0, a.t0 + L.pos * sd0)); src.stop(t + dur + .01); d.lq.push({ src, g, end: t + dur }); L.nx += dur; } }
+  while (L.nx < now + .13 && n++ < 12) {
+    // el primer trozo sigue desde donde iba la canción (sin saltar atrás) hasta el final del bucle; después se repite completo
+    const st = L.first != null && L.first > L.pos && L.first < L.pos + L.b * 4 ? L.first : L.pos, dd = dur * (1 - (st - L.pos) / (L.b * 4)); L.first = null;
+    const t = L.nx, src = A.createBufferSource(), g = A.createGain(); src.buffer = a.buf; src.playbackRate.value = rate;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.setValueAtTime(1, Math.max(t + .004, t + dd - .005)); g.gain.linearRampToValueAtTime(0, t + dd);
+    src.connect(g); g.connect(d.f); src.start(t, Math.max(0, a.t0 + st * sd0)); src.stop(t + dd + .01); d.lq.push({ src, g, end: t + dd }); L.nx += dd; } }
 function mxLoop(d, bars) {
-  if (d.loop && d.loop.fr) { d.loop = null; mxLoopStopQ(d); d.dirty = true; if (!bars) return; }
+  if (d.loop && d.loop.fr) { d.loop = null; mxLoopStopQ(d, MX.A ? mxEdge(d) : 0); d.dirty = true; if (!bars) return; }
   if (!bars || (d.loop && d.loop.n === bars * 16)) { d.loop = null; return; } const a = Math.floor(Math.max(0, d.step - 1) / 16) * 16; d.loop = { a, n: bars * 16 }; MX.f.loop = 1; }
 function mxEcho(d, on) { mxBus(); d.echo = on == null ? !d.echo : on; if (d.es) d.es.gain.setTargetAtTime(d.echo ? .5 : 0, MX.A.currentTime, .03); MX.f.echo = 1; }
 function mxBrake(d) {
@@ -13302,13 +13339,17 @@ const MX_EX = [
       ['Vuelve a la <b>1 · Inicio</b>.', MXA + '.mxcues', () => MX.f.cue0 === 0]],
     why: 'Cada canción tiene partes: el inicio, cuando entra el ritmo, cuando suena todo y un momento de calma. Cuando tocas una parte, el salto espera a que termine el compás: por eso nunca se pierde el ritmo. Los DJ llaman a estos puntos «cues».' },
   { lv: 1, t: 'Iguala los BPM', pre: () => { mxLoad(MX.d[1], mxI('mx_03')); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm - 6); }, st: [
-      [() => `Mira los dos números: A va a ${MX.d[0].bpm} y B a ${MX.d[1].bpm}. Con <b>+</b> sube el plato B hasta que sean iguales.`, MXB + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm]],
+      [() => `Mira los dos números: A va a ${MX.d[0].bpm} y B a ${MX.d[1].bpm}. Con <b>+</b> sube el plato B hasta que sean iguales.`, MXB + '.mxbpm', () => MX.d[0].bpm === MX.d[1].bpm, 5]],
     why: 'BPM son los «pulsos por minuto»: qué tan rápido va una canción. Si dos canciones van a distinta velocidad, sus bombos se separan y suenan como caballos galopando. Con el mismo número, laten juntas.' },
   { lv: 1, t: 'Cambia de canción', pre: () => { mxLoad(MX.d[1], mxI('mx_03')); mxSetBpm(MX.d[1], MX_TR[0].bpm); mxGo(0, 0); }, st: [
       ['Los BPM ya están iguales. Toca <b>▶</b> en el plato B. Todavía no se oye: la palanca está en A.', MXB + '.mxplay', () => MX.d[1].playing],
       ['Arrastra despacio la palanca <b>MEZCLA</b> hasta la B.', '.mxfade', () => MX.xf > .9],
       ['Ya solo suena B. Para el plato A con <b>⏸</b>.', MXA + '.mxplay', () => !MX.d[0].playing]],
-    why: 'La palanca reparte el sonido: a la izquierda solo A, a la derecha solo B y en el centro las dos. El plato B arrancó justo en el pulso del A porque el mezclador lo espera para que entren juntos.' },
+    why: 'La palanca reparte el sonido: a la izquierda solo A, a la derecha solo B y en el centro las dos. Al tocar ▶, el plato B mostró ⏳ y esperó al primer tiempo (el 1) del compás de A para entrar. Eso se llama CUANTIZAR: el mezclador te ayuda a que las dos canciones empiecen juntas.' },
+  { lv: 1, t: 'Entra en el 1', qoff: true, pre: () => { mxLoad(MX.d[1], mxI('mx_03')); mxSetBpm(MX.d[1], MX_TR[0].bpm); mxGo(0, 0); MX.xf = .5; mxXf(); MX.hit = null; }, st: [
+      ['Ahora sin ayuda. Mira los 4 puntitos del plato A: se encienden con cada tiempo. Cuenta 1, 2, 3, 4… y toca <b>▶</b> en el plato B justo en el <b>1</b> (el primer puntito).', MXB + '.mxplay', () => MX.f.hit1, 4],
+      ['¡Bien! Las dos canciones laten juntas desde el primer tiempo. Arrastra la palanca hasta la B para terminar el cambio.', '.mxfade', () => MX.xf > .9]],
+    why: 'Las canciones de baile van en compases de 4 tiempos. Si la segunda entra en el 1, los bombos y los cambios de parte caen juntos. Si entra tarde o temprano, se oye como dos caballos galopando. Fuera de este ejercicio, el mezclador cuantiza: espera al 1 por ti.' },
   { lv: 1, t: 'El botón IGUALAR', pre: () => { mxGo(0, 0); mxGo(1, mxI('mx_05'), MX_TR[mxI('mx_05')].bpm - 7); MX.xf = .5; mxXf(); }, st: [
       [() => `Escucha: A va a ${MX.d[0].bpm} y B a ${MX.d[1].bpm}, suenan desordenadas. Toca <b>IGUALAR</b> en el plato B.`, MXB + '.mxsync', () => MX.f.sync]],
     why: 'IGUALAR copia el BPM del otro plato y acomoda el pulso de un solo toque. Es la ayuda rápida; hacerlo a mano con − y + te entrena el oído.' },
@@ -13381,6 +13422,18 @@ const MX_EX = [
     why: 'Una buena mezcla tiene tres cosas: las dos canciones al mismo BPM y en el mismo pulso, un solo bajo sonando a la vez, y un cambio sin afán, de varios compases.' },
 ];
 if (!S.mxDone) S.mxDone = {};
+/* v219: al lograr un paso, deja escuchar el resultado un momento antes de seguir (sobre todo al igualar o al terminar). */
+const MX_LISTEN = { 'Iguala los BPM': 5, 'El botón IGUALAR': 5, 'Entra en el 1': 4, 'Cambio de bajos': 4, 'Tonos que combinan': 4, 'Mezcla completa': 5, 'Reto: mezcla con estrellas': 4 };
+function mxTutOk(ex) {
+  if (MX.lsn) return; const st = ex.st[MX.tut], last = MX.tut === ex.st.length - 1, sec = st[3] != null ? st[3] : last ? (MX_LISTEN[ex.t] || 3) : 0;
+  try { sfx.good && sfx.good(); } catch (e) { }
+  const go = () => { MX.lsn = null; if (MX_EX[MX.ex] !== ex) return; MX.tut++; MX.f = {}; mxTutShow(); };
+  if (!sec) { go(); return; }
+  const tip = $('#mxtip'), id = MX.lsn = setTimeout(go, sec * 1000);
+  if (tip) { document.querySelectorAll('.mxhl').forEach(e => e.classList.remove('mxhl')); tip.hidden = false;
+    tip.innerHTML = `<span class="mxtn">✅ ¡Bien hecho!</span><p>🎧 Escucha cómo suena ahora${last ? '' : '. En un momento sigue el próximo paso'}…</p><button class="btn sm" id="mxtk">Seguir ▸</button>`;
+    $('#mxtk').onclick = () => { clearTimeout(id); go(); }; }
+}
 function mxTutShow() {
   const tip = $('#mxtip'); if (!tip) return; document.querySelectorAll('.mxhl').forEach(e => e.classList.remove('mxhl'));
   const ex = MX_EX[MX.ex]; if (!ex || MX.tut < 0) { tip.hidden = true; return; }
@@ -13403,7 +13456,7 @@ function mxExDone() {
   const nx = $('#mxnx', o); if (nx) nx.onclick = () => mxExStart(i + 1);
   $('#mxls', o).onclick = () => { o.remove(); mxExList(); }; $('#mxfr', o).onclick = () => o.remove();
 }
-function mxExStart(i) { S.mxTut = 1; MX.ex = i; MX.tut = 0; mxReset(); try { MX_EX[i].pre(); } catch (e) { } MX.f = {}; openMixer(); }
+function mxExStart(i) { clearTimeout(MX.lsn); MX.lsn = null; S.mxTut = 1; MX.ex = i; MX.tut = 0; mxReset(); try { MX_EX[i].pre(); } catch (e) { } MX.f = {}; openMixer(); }
 function mxExList() {
   const w = document.querySelector('.mxw'); if (!w) return; const old = $('.mxov', w); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'mxov';
@@ -13483,7 +13536,7 @@ function openMixer() {
       const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
       const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len - 1 - Math.max(0, Math.min(3, Math.round((d.next - now) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
       const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
-      tg(e, 'ld', tr.au.st === 1 || !!d.ksq); tg(e, 'play', d.playing); set(c.pb, 'textContent', d.playing ? '⏸' : '▶'); set(c.bn, 'textContent', String(d.bpm));
+      tg(e, 'ld', tr.au.st === 1 || !!d.ksq); tg(e, 'play', d.playing); { const wt = d.playing && d.next - now > .1; tg(c.pb, 'wait', wt); set(c.pb, 'textContent', wt ? '⏳' : d.playing ? '⏸' : '▶'); } set(c.bn, 'textContent', String(d.bpm));
       const kn = mxKeyNow(d); set(c.ky, 'textContent', kn ? kn.txt : '');
       c.dots.forEach((x, k) => tg(x, 'on', d.playing && k === beat));
       c.q.forEach((x, k) => { tg(x, 'on', k === sec); tg(x, 'q', d.cueQ === k); });
@@ -13501,14 +13554,14 @@ function openMixer() {
     const dt = DR.on ? `⏹ Caja de ritmos · ${Math.round((DR.b && DR.b.bpm) || 0)}` : '🥁 Caja de ritmos'; set(db, 'textContent', dt); tg(db, 'on', DR.on);
     { const ex = MX_EX[MX.ex]; if (ex && ex.star && a.playing && b.playing && MX.xf > .08 && MX.xf < .92) { const c = MX.chal || (MX.chal = { n: 0, bad: 0, clash: 0, t0: now }); c.n++; c.t1 = now;
         const pa = (a.step - (a.next - now) / mxDur(a.bpm)) / 4, pb = (b.step - (b.next - now) / mxDur(b.bpm)) / 4; let df = Math.abs((pa - pb) % 1); if (df > .5) df = 1 - df; if (!mxSame(a.bpm, b.bpm) || (a.bpm === b.bpm && df > .12)) c.bad++; if (a.eq[2] > 35 && b.eq[2] > 35) c.clash++; }
-      if (ex && MX.tut >= 0 && MX.tut < ex.st.length) { let ok = false; try { ok = ex.st[MX.tut][2](); } catch (e) { } if (ok) { MX.tut++; MX.f = {}; try { sfx.good && sfx.good(); } catch (e) { } mxTutShow(); } } }
+      if (ex && MX.tut >= 0 && MX.tut < ex.st.length) { let ok = false; try { ok = ex.st[MX.tut][2](); } catch (e) { } if (ok) mxTutOk(ex); } }
   }; loop();
 }
 /* en el mundo: el mezclador está a la derecha del teclado de la mesa grande */
 { const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
 /* la mezcla sigue sonando mientras estés cerca de la mesa; si te vas lejos, se apaga */
 setInterval(() => { try { if (!mxAny()) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
-window.__mx = { mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
+window.__mx = { mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
 
 /* ===== v197: PULSO web. Versión para el iPad del sinte Pulso (fork de Vital, GPLv3) que lee sus presets .vital.
    Motor hecho con nodos de Web Audio: 3 osciladores con unísono, filtro (analógico, sucio, ladder, diodo, formante, peine),
@@ -13821,6 +13874,31 @@ function puFmt(k, v) {
   if (k === 'portamento_time') return v <= -9.9 ? 'no' : Math.round(Math.pow(2, v) * 1000) + ' ms';
   const r = PU_RNG[k] || [0, 1]; return Math.round((v - r[0]) / (r[1] - r[0]) * 100) + '%';
 }
+/* v219: guía de notas. Si suena una canción del mezclador, Pulso sabe su tonalidad y el acorde de cada compás
+   (medido del audio: una letra por compás, A=Do menor, B=Do mayor, C=Do# menor… '.'=sin acorde claro). */
+const MX_CHORDS = {"mx_01.mp3":".WW.IIWWPPWWWWWWWWWWWWWWWWWWWWWWPPPPWWWWPPPPWWWWPPIIWWWWPPIIWWWWPPIIWWWWPPIINNNNWWWWWWWWWWWWWWWWWWWWIIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW","mx_03.mp3":"...WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW","mx_04.mp3":"WWWWWWWWWWWWWWWWWWWWIITTWFFFIITTWWWWWWWWWWWWWWWWWWWWWWWWPPPPPPPPPPIIWWTWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW","mx_05.mp3":".UUWWWWWWU.WWWWWWWWWWWWWWWWWWWWWWW.WWW.WWWWWWWWWWWWWWWWWWW.WWW.WWWWWWWWWWWWWWWWWWW.WWWWWWWWWWWWWWWWWWWWW","mx_06.mp3":".UUGGGUUUUUUUUUUUURRGGGGGGGGGGGGGGGGGGGGGGGGGGGUUURRGGGUUURRGGUUUUKKGGNNUURRGGGGGGGGGGGGGGGGGGNNUURRGGNNUUUUUUUU","mx_07.mp3":"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKUUUUUUUUUUUUUUUUUUU.UUUUUUUKKUUUUEEEEEEEEEEEEEEEEUUUUUUUUUUUU.","mx_08.mp3":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","mx_09.mp3":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","mx_10.mp3":"..AHHHFFAAAAAAAAAAAAHHKKAAAAAAAAAAAAHHLLAAAAAAAAAAAAAAAAAAAAHHKKAAAAAAAAAAOOKKAAAAHHKKAAAAAAKKAAAAHHKKAAAAAAKKAAAAHHKKAAAAHHV..A","mx_11.mp3":"......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKKAAKKK.KKK.KKAAAAAAKKK.KKAAAAAAAAAAAAAAAAAA","mx_12.mp3":".CFFMMCCCCGGGCCCCCHHHHCCCCXXXXCCCCHHHHC.CCQQQQCCCCCCMMMMMMMMCCCCCCCTTTTTMMMCCCCCCCCCJJJJ.JJJCCCCCCGGGGCCCCMMMMMM","mx_14.mp3":"CCCC.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCTTTTTTTTTTTTTTTTCCCCCCCJJJJJJJJJJJ...J.JJTTTTTTTTTTTTTTT","mx_15.mp3":"CCCC.CCCCCCCCCCCCCCCCCCCCCCCCCTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTFFFFFFFF","mx_16.mp3":".EEEE.EEOOOEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEESSSSSEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEOOE..","mx_17.mp3":".EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..EEE","mx_18.mp3":"EEEEEEEEEEEEEEOEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEO.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEHHHEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBOOEEEEEEEEEE..EEEE.","mx_19.mp3":"OOOOEEEESS.SGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.E.E...EEEEEEEEEEEEEEE","mx_20.mp3":"..KKKK..KKKKKK..KKHHKKKKDDDDKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUAAAAKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUKKKKKKKHHKKKKUUUU","mx_21.mp3":"..KKHHHHUUUUKKKKKKKAAAAUUUKKKKKKKKKKHHHUUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKKKKKKHHHHUUUUKKKK.K..","mx_22.mp3":"KKKKKKKKKKKKKKKKKKJJDDDDDD.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.KKKKKKKKKDDDDUUUUKKKKKKKKKRRRJJJJKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..UUUUUUKKK..","mx_23.mp3":"KKXXKKKKKKKRRRPKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...I...KKKKIIIIKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.KKKKKKK.KKKKKKKKKKIIIIIKKKKKKKKKKK.KKKKKKKKKKKKKKKKKK","mx_24.mp3":".OEEHHOOEEEEEEOOEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEOOEEEEEEOOEEEEEEOO","mx_25.mp3":"OOOOOEEOOOOOOOOOOEEEEEEAAOOAAOOOOOOOOOOAAOOAAOOEEEEEEEEEEEEEEEEAAOOAAOOOOEEEEEEOOOOOE.O.","mx_26.mp3":"UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUKNEEEEEEEEUUUUUUUUUUUUUUUUUUUUUUUUUTRRSSS.SSSSSSSSSSUUUUUUUUUUUUGGUUUUUUUUUUUUUSSSUUUUUUUUU","mx_27.mp3":"GGGGGGGGGGGGGGGGUUUUUUUUUURRNNGGUUUUUUUUUUUUUUUUUURRNNGGUUUUUUUUUUUUUUUUUURRNNGGUURRNNGGUURRNNGGGG.GGGGG","mx_28.mp3":".SQQSSQQPPMMLLIIEESSEESSEEEEEEEEEESSEEEEEEEEEEEEEELLLLBBEESSEESSSSSSSSSSSSSSSSSSEEEEEESSSSSS","mx_29.mp3":".ULLUULLUUKKKKK.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKUULLUULLUULLUUKKKKKKKKKKUURRUURRSSSSSSSS..SSSSNNNKKKKKKK","mx_30.mp3":".WV.MMWWWWWWPPIIWWMMMMWWWWUUUWWWWWMMMHWWWWWWWWWWWWWWWWWWWWMMMMWWWWMMMHWWWWWWWWWWWWWWWWWWMMMMWWWWMMMMWWWWUMMMWWWW","mx_31.mp3":".WWWWWWWIIIIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTTWWWWWWTTWWWWWWWWWWWWWWWWWWWWPPTT","mx_32.mp3":"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWFFFFFFFFFFFFFFFFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..WWWW","mx_33.mp3":"KKKKKKKKKKKKKKKKKKKKKKUUUUUUUUKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKUUUUUUUUUUUKKKKKKKKKKKKKKKKKKKKKKKKKU","mx_34.mp3":".SSSSSSSSSLLLLSSSSEEEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSLLEESSPPSSSSLLPPSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","mx_35.mp3":"JJJJJJJJJJJJGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGGGGQQQQGG..QQQQGG.GQQQQGGGGGGGGGGGGQQQQGGGGQQQQGGGGGGGGGGGG.G.GGGGGQQQQ","mx_36.mp3":"SSSSSSSSEEEEEEEEEEEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSIISSIILLLLLLLL","mx_37.mp3":"URRGGGUUUUUUUUUUURRGGGGKKKKUUUUUURRRGGGNNRRUUUUUUKKGGGGGGKKUUUUUUKKGGGGNNRRUUUUUURRGGGGGGRRUUUUUURRGGGGGGRRR","mx_38.mp3":"QXJJJJJJJJJJJ.JJJ.JJJ.JJJXXXXXXXXXXXXXJJJJJJ"};
+const PU_NN = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+if (S.puGd == null) S.puGd = true; if (S.puLk == null) S.puLk = true;
+function puGuide() {
+  try { if (typeof MX === 'undefined' || !MX.A) return null;
+    const pl = MX.d.filter(d => d.playing && MX_TR[d.tr].au && MX_TR[d.tr].au.key); if (!pl.length) return null;
+    const d = pl.length > 1 ? MX.d[MX.xf < .5 ? 0 : 1] : pl[0], a = MX_TR[d.tr].au, [k0, md] = a.key;
+    const sh = S.mxKl ? 0 : Math.round(12 * Math.log2(d.bpm / a.bpm)), root = ((k0 + sh) % 12 + 12) % 12;
+    const pcs = new Set((md === 'm' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map(i => (root + i) % 12));
+    const cs = MX_CHORDS[a.f] || '', c = cs[Math.floor(Math.max(0, d.step - 1) / 16) % Math.max(1, cs.length)];
+    let ch = null, cn = '';
+    if (c && c !== '.') { const v = c.charCodeAt(0) - 65, r = ((Math.floor(v / 2) + sh) % 12 + 12) % 12, mj = v % 2; ch = new Set([r, (r + (mj ? 4 : 3)) % 12, (r + 7) % 12]); cn = PU_NN[r] + (mj ? '' : ' m'); }
+    return { pcs, ch, cn, key: PU_NN[root] + (md === 'm' ? ' menor' : ' mayor'), song: MX_TR[d.tr].n };
+  } catch (e) { return null; }
+}
+function puGuidePaint() {
+  const w = $('#puw'), kb = w && $('#pukb', w); if (!kb) { clearInterval(PUW.gT); PUW.gT = null; return; }
+  const g = puGuide(), lab = $('#pugdl', w); PUW.g = g;
+  const txt = g ? `🎵 ${g.song}: <b>${g.key}</b>${g.cn ? ` · acorde <b>${g.cn}</b>` : ''}` : 'Pon a sonar una canción en el mezclador y aquí verás qué notas combinan.';
+  if (lab && lab._t !== txt) { lab._t = txt; lab.innerHTML = txt; }
+  kb.querySelectorAll('[data-n]').forEach(el => { const pc = +el.dataset.n % 12;
+    el.classList.toggle('ok', !!(g && S.puGd && g.pcs.has(pc))); el.classList.toggle('ch', !!(g && S.puGd && g.ch && g.ch.has(pc))); el.classList.toggle('no', !!(g && S.puLk && !g.pcs.has(pc))); });
+}
 function puSynth() { return PU.inst[PUW.key]; }
 function puSaveRow() { const k = PUW.key; if (!/^row_/.test(k)) return; const r = k.slice(4), s = PU.inst[k]; if (!s || !S.pulso || !S.pulso[r]) return; S.pulso[r] = { i: s.idx, m: s.mac.slice(), o: Object.assign({}, s.ov) }; s._cfg = S.pulso[r]; clearTimeout(PUW.svT); PUW.svT = setTimeout(save, 400); }
 function openPulso(key) {
@@ -13836,12 +13914,34 @@ function openPulso(key) {
   if (PU.st === 1) toast('⏳ Cargando Pulso…'); if (PU.st === 3) toast('No se pudo cargar Pulso (¿sin internet?)');
 }
 function puClose() { const w = $('#puw'); if (w) w.remove(); document.body.classList.remove('pulso'); const s = puSynth(); if (s) s.allOff(); PUW.held = {}; }
+/* v219: modo básico: faders verticales como en una consola de verdad. El panel completo queda en «Avanzado». */
+const PU_FAD = [
+  ['mac', 0, '#ffd23f'], ['mac', 1, '#ffd23f'], ['mac', 2, '#ffd23f'], ['mac', 3, '#ffd23f'],
+  ['filter_1_cutoff', 'Filtro', '#36d6c3', 8, 136, 'filter_1_on'], ['filter_1_resonance', 'Resonancia', '#36d6c3', 0, 1, 'filter_1_on'],
+  ['delay_dry_wet', 'Eco', '#7a8cff', 0, 1, 'delay_on'], ['delay_tempo', 'Tiempo eco', '#7a8cff', 12, 4, 'delay_on', 1], ['delay_feedback', 'Repetir eco', '#7a8cff', 0, .95, 'delay_on'],
+  ['reverb_dry_wet', 'Reverb', '#ff7eb6', 0, 1, 'reverb_on'], ['reverb_decay_time', 'Cola reverb', '#ff7eb6', -3, 4, 'reverb_on'],
+  ['env_1_attack', 'Ataque', '#f2862e', 0, 1.6], ['env_1_release', 'Soltar', '#f2862e', 0, 1.9], ['voice_amplitude', 'Volumen', '#e9edf5', 0, 1]];
+function puFaders(s) {
+  return `<div class="pufb">${PU_FAD.map((f, j) => { const lab = f[0] === 'mac' ? s.p.m[f[1]] : f[1];
+    return `<div class="pufv" style="--c:${f[2]}"><em data-fv="${j}"></em><div class="mxfd" data-fj="${j}" data-def="${f[0] === 'mac' ? 50 : 50}" role="slider" tabindex="0" aria-label="${lab}" aria-valuemin="0" aria-valuemax="100"><i></i></div><small>${lab}</small></div>`; }).join('')}</div>`;
+}
+function puFadersWire(w, s) {
+  const show = (j) => { const f = PU_FAD[j], e = w.querySelector(`[data-fv="${j}"]`); if (!e) return; e.textContent = f[0] === 'mac' ? Math.round(s.mac[f[1]] * 100) + '%' : (f[5] && s.base(f[5]) < .5 ? 'apagado' : puFmt(f[0], s.val(f[0]))); };
+  w.querySelectorAll('[data-fj]').forEach(el => { const j = +el.dataset.fj, f = PU_FAD[j];
+    if (f[0] === 'mac') mxCtl(el, () => s.mac[f[1]] * 100, (v) => { s.setMacro(f[1], v / 100); puSaveRow(); show(j); });
+    else { const [k, , , a, b, on, ix] = f;
+      mxCtl(el, () => (on && s.base(on) < .5) ? 0 : puClamp((s.base(k) - a) / (b - a), 0, 1) * 100, (v) => {
+        let x = a + v / 100 * (b - a); if (ix) x = Math.round(x);
+        if (on) { const want = v > 1 ? 1 : 0; if ((s.base(on) >= .5 ? 1 : 0) !== want) s.ov[on] = want; }
+        s.setParam(k, x); puSaveRow(); show(j); }); }
+    show(j); });
+}
 function puDraw() {
   const w = $('#puw'), s = puSynth(); if (!w || !s) return; const p = s.p;
   const knob = (k, lab, ix, mn, mx) => { const r = PU_RNG[k] || [mn != null ? mn : 0, mx != null ? mx : 1]; return `<div class="puk"><div class="mxknob" data-pk="${k}" data-mn="${mn != null ? mn : r[0]}" data-mx="${mx != null ? mx : r[1]}" data-ix="${ix ? 1 : 0}" role="slider" tabindex="0" aria-label="${lab}"><i></i></div><small>${lab}</small><em data-pv="${k}">${puFmt(k, s.val(k))}</em></div>`; };
   const sel = (k, opts, lab) => { const cur = s.ov[k] != null ? s.ov[k] : /_shape$/.test(k) ? -1 : Math.round(s.base(k)); const nm = /_shape$/.test(k) && cur < 0 ? (k.startsWith('lfo') ? ((p.l || [])[+k[4] - 1] || ['Triangle'])[0] : ((p.w || [])[+k[4] - 1] || ['Saw'])[0]) : opts[cur]; return `<label class="pusel"><small>${lab}</small><select data-ps="${k}">${/_shape$/.test(k) && cur < 0 ? `<option value="-1" selected>${nm} (preset)</option>` : ''}${opts.map((o, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`; };
   const sw = (k, lab) => `<button class="pusw ${s.base(k) >= .5 ? 'on' : ''}" data-psw="${k}">${lab || (s.base(k) >= .5 ? 'Encendido' : 'Apagado')}</button>`;
-  const tab = PU_TABS[PUW.tab];
+  const tab = PU_TABS[PUW.tab], adv = !!S.puAdv;
   let body;
   if (tab[1]) body = tab[1].map(([gt, items]) => `<section class="pug"><h4>${gt}</h4><div class="pugi">${items.map(it => it[0] === 'k' ? knob(it[1], it[2], it[3], it[4], it[5]) : it[0] === 'sel' ? sel(it[1], it[2], it[3]) : sw(it[1], it[2])).join('')}</div></section>`).join('');
   else body = `<section class="pug wide"><h4>CONEXIONES DE MODULACIÓN</h4><p class="pumsg">Cada fila mueve un control con una fuente. Ajusta cuánto con la perilla.</p><div class="pumods">${p.mo.map((m, i) => `<div class="pumo"><b>${PU_SRCN[m[0]] || m[0]}</b><span>→</span><i>${m[1].replace(/_/g, ' ')}</i><div class="puk sm"><div class="mxknob" data-pmo="${i}" role="slider" tabindex="0" aria-label="Cantidad"><i></i></div><em data-pmv="${i}">${Math.round(m[2] * 100)}%</em></div></div>`).join('') || '<p class="pumsg">Este preset no tiene modulaciones.</p>'}</div></section>`;
@@ -13852,11 +13952,12 @@ function puDraw() {
     <div class="puhead"><b class="pulogo">PULSO</b>
       <button class="pubtn" id="pupv" aria-label="Preset anterior">◀</button><button class="pupre" id="pupre"><small>${p.c} · ${p.s || ''}</small><b>${p.n}</b></button><button class="pubtn" id="punx" aria-label="Preset siguiente">▶</button>
       <label class="puedit"><small>Editando</small><select id="pued">${[['win', 'Solo esta ventana']].concat(PU_USES.filter(([k]) => S.pulso && S.pulso[k]).map(([k, n]) => ['row_' + k, n.replace('🎹 ', '').replace('🥁 ', '')])).map(([k, n]) => `<option value="${k}" ${k === PUW.key ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <button class="pubtn wide" id="puuse">🎯 Usar en…</button><button class="xbtn" id="pux" aria-label="Cerrar">✕</button></div>
-    <div class="pumac">${[0, 1, 2, 3].map(i => `<div class="puk big"><div class="mxknob big" data-pm="${i}" role="slider" tabindex="0" aria-label="${p.m[i]}"><i></i></div><small>${p.m[i]}</small><em data-pmc="${i}">${Math.round(s.mac[i] * 100)}%</em></div>`).join('')}
+      <button class="pubtn wide" id="puadv" aria-pressed="${adv}">${adv ? '🎚 Básico' : '🎛 Avanzado'}</button><button class="pubtn wide" id="puuse">🎯 Usar en…</button><button class="xbtn" id="pux" aria-label="Cerrar">✕</button></div>
+    ${adv ? `<div class="pumac">${[0, 1, 2, 3].map(i => `<div class="puk big"><div class="mxknob big" data-pm="${i}" role="slider" tabindex="0" aria-label="${p.m[i]}"><i></i></div><small>${p.m[i]}</small><em data-pmc="${i}">${Math.round(s.mac[i] * 100)}%</em></div>`).join('')}
       <div class="putabs">${PU_TABS.map((t, i) => `<button class="${i === PUW.tab ? 'on' : ''}" data-pt="${i}">${t[0]}</button>`).join('')}</div></div>
-    <div class="pubody">${body}</div>
-    <div class="pukeys"><div class="puoct"><button id="puod" aria-label="Bajar octava">−</button><b>Octava ${Math.floor(PUW.oct / 12) - 1}</b><button id="puou" aria-label="Subir octava">+</button></div>
+    <div class="pubody">${body}</div>` : `<div class="pubody basic">${puFaders(s)}</div>`}
+    <div class="pugd"><span id="pugdl"></span><button class="pubtn ${S.puGd ? 'on' : ''}" id="pugd1" aria-pressed="${!!S.puGd}">${S.puGd ? '👁 Mostrar notas: sí' : '👁 Mostrar notas: no'}</button><button class="pubtn ${S.puLk ? 'on' : ''}" id="pugd2" aria-pressed="${!!S.puLk}">${S.puLk ? '🔒 Bloquear otras: sí' : '🔓 Bloquear otras: no'}</button></div>
+    <div class="pukeys"><div class="puoct"><button id="puod" aria-label="Bajar octava">−</button><b>Octava ${Math.floor(PUW.oct / 12) - 1}–${Math.floor(PUW.oct / 12) + 1}</b><button id="puou" aria-label="Subir octava">+</button></div>
       <div class="pukb" id="pukb">${wh.map((k, i) => `<button class="wk" data-n="${k.n}" style="left:${(i * ww).toFixed(3)}%;width:${ww.toFixed(3)}%"></button>`).join('')}${keys.filter(k => k.b).map(k => { const bf = wh.filter(x => x.n < k.n).length; return `<button class="bk" data-n="${k.n}" style="left:calc(${(bf * ww).toFixed(3)}% - ${(ww * .3).toFixed(3)}%);width:${(ww * .6).toFixed(3)}%"></button>`; }).join('')}</div></div>
     <div class="pulist" id="pulist" hidden><div class="pulh"><b>Presets</b><button class="pubtn" id="pulx">Cerrar</button></div><div class="pucats">${cats.map(c => `<button data-pc="${c}" class="${c === (PUW.cat || p.c) ? 'on' : ''}">${c}</button>`).join('')}</div><div class="pulitems" id="pulitems"></div></div>
     <div class="pulist" id="puusep" hidden><div class="pulh"><b>Usar «${p.n}» en…</b><button class="pubtn" id="puux">Cerrar</button></div><div class="puuse">${PU_USES.map(([k, n]) => `<button data-pu="${k}" class="${S.pulso && S.pulso[k] && S.pulso[k].i === s.idx ? 'on' : ''}"><b>${n}</b><small>${S.pulso && S.pulso[k] ? PU.bank[S.pulso[k].i].n : 'su sonido normal'}</small></button>`).join('')}</div><button class="pubtn" id="puoff">Quitar Pulso de todos</button></div>
@@ -13870,6 +13971,9 @@ function puDraw() {
   w.querySelectorAll('[data-psw]').forEach(el => el.onclick = () => { const k = el.dataset.psw; s.setParam(k, s.base(k) >= .5 ? 0 : 1); puSaveRow(); puDraw(); });
   w.querySelectorAll('[data-pt]').forEach(el => el.onclick = () => { PUW.tab = +el.dataset.pt; puDraw(); });
   $('#pux', w).onclick = puClose;
+  $('#puadv', w).onclick = () => { S.puAdv = !adv; save(); puDraw(); };
+  $('#pugd1', w).onclick = () => { S.puGd = !S.puGd; save(); puDraw(); }; $('#pugd2', w).onclick = () => { S.puLk = !S.puLk; save(); puDraw(); };
+  if (!adv) puFadersWire(w, s);
   $('#pued', w).onchange = (e) => { const k = e.target.value; s.allOff(); if (k === 'win') { PUW.key = 'win'; puGet('win', ac().destination, PU.inst.win ? PU.inst.win.idx : 0); } else { const r = k.slice(4), c = S.pulso[r]; const A2 = ac(); const dest = r === 'kbd' ? synthChain(A2).out : drumBus(A2).ch[r]; puRow(r, dest); PUW.key = k; } puDraw(); };
   const go = (d) => { const n = (s.idx + d + PU.bank.length) % PU.bank.length; s.allOff(); s.setPreset(n); puSaveRow(); PUW.cat = s.p.c; puDraw(); puPreview(); };
   $('#pupv', w).onclick = () => go(-1); $('#punx', w).onclick = () => go(1);
@@ -13882,12 +13986,13 @@ function puDraw() {
   $('#puod', w).onclick = () => { PUW.oct = Math.max(24, PUW.oct - 12); puDraw(); }; $('#puou', w).onclick = () => { PUW.oct = Math.min(84, PUW.oct + 12); puDraw(); };
   // teclado: se sostiene mientras el dedo está encima
   const kb = $('#pukb', w), pid = {};
-  const press = (id, n) => { if (pid[id] === n) return; release(id); const el = kb.querySelector(`[data-n="${n}"]`); if (!el) return; pid[id] = n; el.classList.add('down'); PUW.held[id] = s.note(n, s.A.currentTime, null, .9); };
+  const press = (id, n) => { if (pid[id] === n) return; if (S.puLk && PUW.g && !PUW.g.pcs.has(n % 12)) return; release(id); const el = kb.querySelector(`[data-n="${n}"]`); if (!el) return; pid[id] = n; el.classList.add('down'); PUW.held[id] = s.note(n, s.A.currentTime, null, .9); };
   const release = (id) => { const n = pid[id]; if (n == null) return; const el = kb.querySelector(`[data-n="${n}"]`); if (el) el.classList.remove('down'); const v = PUW.held[id]; if (v) s.off(v, s.A.currentTime); delete PUW.held[id]; delete pid[id]; };
   const at = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY), k = t && t.closest && t.closest('#pukb [data-n]'); return k ? +k.dataset.n : null; };
   kb.onpointerdown = (e) => { e.preventDefault(); try { kb.setPointerCapture(e.pointerId); } catch (er) { } try { s.A.resume(); } catch (er) { } const n = at(e); if (n != null) press(e.pointerId, n); };
   kb.onpointermove = (e) => { if (pid[e.pointerId] == null) return; const n = at(e); if (n != null) press(e.pointerId, n); };
   kb.onpointerup = kb.onpointercancel = (e) => release(e.pointerId);
+  puGuidePaint(); if (!PUW.gT) PUW.gT = setInterval(puGuidePaint, 120);
 }
 const PU_USES = [['kbd', '🎹 Teclado del sinte'], ['syn', '🥁 Caja: Sinte'], ['syn2', '🥁 Caja: Sinte largo'], ['pluck', '🥁 Caja: Acordes'], ['bass', '🥁 Caja: Bajo'], ['bass2', '🥁 Caja: Bajo largo']];
 function puPreview() { const s = puSynth(); if (!s) return; const t = s.A.currentTime + .02, low = /Bass|Sub/i.test(s.p.s + s.p.n); [0, 4, 7].forEach((iv, j) => s.note((low ? 36 : 60) + (low ? [0, 7, 12][j] : iv), t + (low ? j * .18 : 0), low ? .16 : .5, .8)); }
