@@ -124,7 +124,7 @@ const puMtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const puClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function puLoad(cb) {
   if (PU.bank) { if (cb) cb(); return; } if (cb) PU.cb.push(cb); if (PU.st === 1) return; PU.st = 1;
-  fetch('pulso_presets.json?v=197').then(r => { if (!r.ok) throw 0; return r.json(); }).then(b => { PU.bank = b; PU.st = 2; const q = PU.cb; PU.cb = []; q.forEach(f => { try { f(); } catch (e) { } }); }).catch(() => { PU.st = 3; PU.cb = []; });
+  fetch('pulso_presets.json?v=238').then(r => { if (!r.ok) throw 0; return r.json(); }).then(b => { PU.bank = b; PU.st = 2; const q = PU.cb; PU.cb = []; q.forEach(f => { try { f(); } catch (e) { } }); }).catch(() => { PU.st = 3; PU.cb = []; });
 }
 var PU_BPM = 110; const puBpm = () => PU_BPM;
 /* ---------- formas de onda ---------- */
@@ -414,7 +414,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 /* ---------- arranque: el iPad solo deja sonar después de un toque ---------- */
 $('msg').onclick = () => { audio(); $('msg').hidden = true; syn && syn.note(ST.oct + 12, A.currentTime + .02, .4, .8); };
 document.addEventListener('pointerdown', () => { if (!$('msg').hidden && PU.bank) { audio(); $('msg').hidden = true; } }, true);
-puLoad(() => { PU.bank.forEach(p => { p.v.filter_1_on = 1; for (let k = 1; k <= 3; k++) if (p.v['osc_' + k + '_destination'] != null) p.v['osc_' + k + '_destination'] = 0; });   /* todos los osciladores pasan por el filtro 1 */
+puLoad(() => { PU.bank.forEach(p => { p.v.filter_1_on = 1; for (let k = 1; k <= 3; k++) if (p.v['osc_' + k + '_destination'] != null || k === 2) p.v['osc_' + k + '_destination'] = 0; });   /* todos los osciladores pasan por el filtro 1 */
   if (ST.i >= PU.bank.length) ST.i = 0; paint(); if (A) audio(); });
 setTimeout(() => { if (PU.st === 3) $('pn').textContent = 'No se pudieron cargar los sonidos'; }, 4000);
 })();

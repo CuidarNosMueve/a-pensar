@@ -11452,7 +11452,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '237'; let updChk = 0, updBusy = false;
+const BUILD_ID = '238'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -14045,7 +14045,7 @@ const puMtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const puClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function puLoad(cb) {
   if (PU.bank) { if (cb) cb(); return; } if (cb) PU.cb.push(cb); if (PU.st === 1) return; PU.st = 1;
-  fetch('pulso_presets.json?v=197').then(r => { if (!r.ok) throw 0; return r.json(); }).then(b => { PU.bank = b; PU.st = 2; const q = PU.cb; PU.cb = []; q.forEach(f => { try { f(); } catch (e) { } }); }).catch(() => { PU.st = 3; PU.cb = []; });
+  fetch('pulso_presets.json?v=238').then(r => { if (!r.ok) throw 0; return r.json(); }).then(b => { PU.bank = b; PU.st = 2; const q = PU.cb; PU.cb = []; q.forEach(f => { try { f(); } catch (e) { } }); }).catch(() => { PU.st = 3; PU.cb = []; });
 }
 const puBpm = () => { try { const d = MX.d.find(x => x.playing); if (d) return d.bpm; } catch (e) { } try { if (DR.on && DR.b) return DR.b.bpm || 110; } catch (e) { } return 110; };
 /* ---------- formas de onda ---------- */
