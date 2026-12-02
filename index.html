@@ -11417,7 +11417,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '233'; let updChk = 0, updBusy = false;
+const BUILD_ID = '234'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13078,13 +13078,17 @@ const mxAu = (tr) => (tr.au && tr.au.buf) ? tr.au : null;
 const mxLen = (tr) => mxAu(tr) ? tr.au.len : 256;
 const mxCues = (tr) => { if (!mxAu(tr)) return [0, 64, 128, 192]; const u = S.mxCu && S.mxCu[tr.au.f]; return u || tr.au.cues; };
 /* v230: posición exacta (en semicorcheas, con decimales) de lo que está sonando en el plato */
-function mxPosNow(d) { const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) return d.step; if (d.scr) return (d.scr.p - a.t0) / (60 / a.bpm / 4); if (d.playing && MX.A) { let x = (d.next - MX.A.currentTime) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; return d.step - x; } return d.step; }
+/* v234: los cues propios NO se ajustan a la rejilla: la rejilla del plato se corre (d.off, en segundos) para que el cue marcado caiga justo en el 1 */
+const mxT0 = (d, a) => a.t0 + (d.off || 0);
+const mxOffSt = (d, a) => a ? (d.off || 0) / (60 / a.bpm / 4) : 0;
+function mxCueTo(d, c, q) { const a = mxAu(MX_TR[d.tr]), len = mxLen(MX_TR[d.tr]); q = q || 16; let st = Math.round(c / q) * q; if (st >= len) st -= q; st = Math.max(0, st); d.step = st; d.off = a ? (c - st) * 60 / a.bpm / 4 : 0; d.dirty = true; }
+function mxPosNow(d) { const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) return d.step; if (d.scr) return (d.scr.p - mxT0(d, a)) / (60 / a.bpm / 4); if (d.playing && MX.A) { let x = (d.next - MX.A.currentTime) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; return d.step - x; } return d.step; }
 /* v230: marcar mis propios cues (2 Ritmo, 3 Todo, 4 Calma) donde está la raya blanca de la onda */
 function mxCueSet(d, k) {
-  const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) { toast('Espera a que cargue la canción'); return; } const len = mxLen(tr), q = d.wz > 1 ? 1 : 4;   // con zoom se marca a la semicorchea; sin zoom, al pulso
-  let st = Math.round(mxPosNow(d) / q) * q; st = Math.max(0, Math.min(len - 16, st));
+  const tr = MX_TR[d.tr], a = mxAu(tr); if (!a) { toast('Espera a que cargue la canción'); return; } const len = mxLen(tr);
+  let st = Math.round((mxPosNow(d) + mxOffSt(d, a)) * 100) / 100; st = Math.max(0, Math.min(len - 16, st));   // v234: exacto, sin ajustar
   if (!S.mxCu) S.mxCu = {}; const c = (S.mxCu[a.f] || a.cues).slice(); c[k] = st; S.mxCu[a.f] = c; save(); d.dirty = true; mxWvReset(d); mxCueBtn();
-  toast(`📍 ${MX_SEC[k]} marcado en el compás ${Math.floor(st / 16) + 1}` + (st % 16 ? `, pulso ${Math.floor(st % 16 / 4) + 1}` : ''));
+  toast(`📍 ${MX_SEC[k]} marcado aquí. Al saltar a esta parte, ese punto será el 1 del compás.`);
 }
 /* v231: copiar los cues marcados para pegarlos en el chat y dejarlos fijos en la app */
 function mxCueBtn() { const b = document.getElementById('mxcpy'); if (b) b.hidden = !(S.mxCu && Object.keys(S.mxCu).length); }
@@ -13117,11 +13121,11 @@ function mxWvTile(d, c, s0, W, H, dpr) {
   if (lp) { cx.fillStyle = 'rgba(90,230,130,.28)'; cx.fillRect(X(lp.a), 0, lp.n * ppx, H); }
   for (let q = Math.ceil(s0 / (d.wz > 1 ? 1 : 4)) * (d.wz > 1 ? 1 : 4); q <= s0 + WV * 3; q += d.wz > 1 ? 1 : 4) { const bar = q % 16 === 0; if (q % 4) { cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(Math.round(X(q)), H * .4, dpr, H * .2); continue; } cx.fillStyle = bar ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)'; cx.fillRect(Math.round(X(q)), bar ? 0 : H * .3, bar ? 2 * dpr : dpr, bar ? H : H * .4); }
   if (wf) { const R = wf.R, lo = [], mi = [], hi = [], st = 2;
-    for (let px = 0; px < TW; px += st) { const t0 = a.t0 + (s0 + px / ppx) * sd0, t1 = t0 + st / ppx * sd0; let i0 = Math.floor(t0 * R), i1 = Math.max(i0, Math.floor(t1 * R)); if (i1 < 0 || i0 >= wf.nc) continue; i0 = Math.max(0, i0); i1 = Math.min(wf.nc - 1, i1); if (i1 - i0 > 8) i0 = i1 - 8; let l = 0, m = 0, h = 0; for (let i = i0; i <= i1; i++) { if (wf.l[i] > l) l = wf.l[i]; if (wf.m[i] > m) m = wf.m[i]; if (wf.h[i] > h) h = wf.h[i]; } lo.push(px, l); mi.push(px, m * .85); hi.push(px, h * .7); }
+    for (let px = 0; px < TW; px += st) { const t0 = mxT0(d, a) + (s0 + px / ppx) * sd0, t1 = t0 + st / ppx * sd0; let i0 = Math.floor(t0 * R), i1 = Math.max(i0, Math.floor(t1 * R)); if (i1 < 0 || i0 >= wf.nc) continue; i0 = Math.max(0, i0); i1 = Math.min(wf.nc - 1, i1); if (i1 - i0 > 8) i0 = i1 - 8; let l = 0, m = 0, h = 0; for (let i = i0; i <= i1; i++) { if (wf.l[i] > l) l = wf.l[i]; if (wf.m[i] > m) m = wf.m[i]; if (wf.h[i] > h) h = wf.h[i]; } lo.push(px, l); mi.push(px, m * .85); hi.push(px, h * .7); }
     [[lo, tr.c, .95], [mi, '#ffffff', .5], [hi, '#ffffff', .95]].forEach(([arr, col, al]) => { cx.globalAlpha = al; cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < arr.length; i += 2) { const hh = arr[i + 1] / 255 * mid * .96; if (hh > .4) cx.rect(arr[i], mid - hh, 2, hh * 2); } cx.fill(); }); cx.globalAlpha = 1;
   } else { cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillRect(0, mid, TW, dpr); }
   cx.font = `bold ${Math.round(11 * dpr)}px system-ui`; cx.textBaseline = 'top';
-  cues.forEach((q, i) => { const x = X(q); if (x < -20 || x > TW + 20 || q >= len) return; cx.fillStyle = '#ffd166'; cx.fillRect(Math.round(x), 0, 2 * dpr, H); cx.fillRect(Math.round(x), 0, 12 * dpr, 13 * dpr); cx.fillStyle = '#10141d'; cx.fillText(String(i + 1), Math.round(x) + 3 * dpr, 1 * dpr); });
+  const oS = mxOffSt(d, a); cues.forEach((q, i) => { const x = X(q - oS); if (x < -20 || x > TW + 20 || q >= len) return; cx.fillStyle = '#ffd166'; cx.fillRect(Math.round(x), 0, 2 * dpr, H); cx.fillRect(Math.round(x), 0, 12 * dpr, 13 * dpr); cx.fillStyle = '#10141d'; cx.fillText(String(i + 1), Math.round(x) + 3 * dpr, 1 * dpr); });
 }
 /* v232: debajo de la onda, toda la canción en chiquito: lo que ya sonó se ve más claro, la raya blanca es donde va */
 function mxOvDraw(d, c, e, st, len) {
@@ -13139,7 +13143,7 @@ function mxOvDraw(d, c, e, st, len) {
 function mxWvDraw(d, c, pos) {
   const cv = c.wv, cx = c.wx, tr = MX_TR[d.tr], a = mxAu(tr), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!c.wcw || !(c.wn = (c.wn || 0) + 1 & 63)) { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; if (c.wcw !== cw || c.wch !== ch) { c.wcw = cw; c.wch = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.wk = null; c.wtk = null; } }   // el tamaño solo se mide de vez en cuando
-  const WV = MX_WV / (d.wz || 1), W = cv.width, H = cv.height, ppx = W / WV, lp = d.loop && !d.loop.fr ? d.loop : null, key = (a && a.wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + d.tr + '|' + (a ? 1 : 0) + '|' + (d.wz || 1) + '|' + mxCues(tr).join(',');
+  const WV = MX_WV / (d.wz || 1), W = cv.width, H = cv.height, ppx = W / WV, lp = d.loop && !d.loop.fr ? d.loop : null, key = (d.off || 0).toFixed(4) + '|' + (a && a.wf ? 1 : 0) + '|' + (lp ? lp.a + ',' + lp.n : 0) + '|' + d.tr + '|' + (a ? 1 : 0) + '|' + (d.wz || 1) + '|' + mxCues(tr).join(',');
   const px = Math.round(pos * ppx), k2 = px + '|' + key; if (c.wk === k2) return; c.wk = k2;
   if (c.wtk !== key || pos - WV / 2 < c.ws0 || pos + WV / 2 > c.ws0 + WV * 3) { c.wtk = key; c.ws0 = Math.floor(pos / 4) * 4 - WV * 1.5 + (d.scr && d.scr.v < 0 ? -WV * .5 : WV * .5); mxWvTile(d, c, c.ws0, W, H, dpr); }
   cx.clearRect(0, 0, W, H); cx.drawImage(c.wt, Math.round(W / 2 - (pos - c.ws0) * ppx), 0);
@@ -13161,8 +13165,9 @@ function mxSrcStop(o, t) { if (o.src && o.src.wk) { try { o.wk.port.postMessage(
 function mxSrcStart(o, a, step, t, rate, out, loop) {
   const A = MX.A; mxSrcStop(o, t); const sd0 = 60 / a.bpm / 4, src = A.createBufferSource(), g = A.createGain(); src.buffer = a.buf; src.playbackRate.value = rate;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .005); src.connect(g); g.connect(out);
+  const T0 = a.t0 + (o.off || 0);
   if (loop != null) { src.loop = true; src.loopStart = a.t0 + loop * sd0; src.loopEnd = src.loopStart + 16 * sd0; src.start(t, src.loopStart + (step % 16) * sd0); }
-  else src.start(t, Math.max(0, a.t0 + step * sd0));
+  else src.start(t, Math.max(0, T0 + step * sd0));
   o.src = src; o.sg = g;
 }
 /* v195: cambiar la velocidad sin cambiar el tono. Se estira la canción (WSOLA: trozos seguidos, empalmados donde la onda más se parece)
@@ -13193,7 +13198,7 @@ function mxDeckStart(d, a, step, t) {
   const kl = !!S.mxKl, r = d.bpm / a.bpm;
   if (kl && MX.wk && d.wk && Math.abs(r - 1) >= .0008) { if (d.src && !d.src.wk) mxSrcStop(d, t); mxWkPlay(d, a, step, t); return; }
   const A = MX.A, k = kl ? mxKey(d, a) : { buf: a.buf, rate: r, div: 1 }; mxSrcStop(d, t); const sd0 = 60 / a.bpm / 4, src = A.createBufferSource(), g = A.createGain(); src.buffer = k.buf; src.playbackRate.value = k.rate;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .005); src.connect(g); g.connect(d.f); src.start(t, Math.max(0, (a.t0 + step * sd0) / k.div)); d.src = src; d.sg = g;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .005); src.connect(g); g.connect(d.f); src.start(t, Math.max(0, (mxT0(d, a) + step * sd0) / k.div)); d.src = src; d.sg = g;
 }
 /* v197: cambio de velocidad sin cambiar el tono, en tiempo real (WSOLA dentro de un AudioWorklet). */
 const MX_WK_SRC = `
@@ -13240,7 +13245,7 @@ function mxWkInit(A) {
 function mxWkPlay(d, a, step, t) {
   if (!d.wkOn) { try { d.wk.connect(d.f); } catch (e) { } d.wkOn = true; } d.wkUse = MX.A.currentTime;
   if (d.wkId !== a.f) { const c = a.buf.getChannelData(0).slice(0); d.wk.port.postMessage({ cmd: 'buf', data: c }, [c.buffer]); d.wkId = a.f; }
-  const sd0 = 60 / a.bpm / 4; d.wk.port.postMessage({ cmd: 'play', t, pos: Math.max(0, a.t0 + step * sd0), rate: d.bpm / a.bpm }); d.src = { wk: true }; d.sg = null;
+  const sd0 = 60 / a.bpm / 4; d.wk.port.postMessage({ cmd: 'play', t, pos: Math.max(0, mxT0(d, a) + step * sd0), rate: d.bpm / a.bpm }); d.src = { wk: true }; d.sg = null;
 }
 
 const MX_SEC = ['Inicio', 'Ritmo', 'Todo', 'Calma'], MX_ARR = ['kh', 'kshb', 'kshbcl', 'hcl'];
@@ -13294,8 +13299,8 @@ function mxTick() {
     const tr = MX_TR[d.tr], a = mxAu(tr), len = mxLen(tr);
     if (d.playing) { if (d.next < now - .45) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
       while (d.next < now + (a ? .09 : .18) && n++ < 10) { const sd = mxDur(d.bpm);
-        if (d.step % 4 === 0 && d.jq != null) { d.step = Math.max(0, d.jq) % len; d.jq = null; }   // v232: hot cue / beat jump, en el siguiente pulso
-        if (d.step % 16 === 0 && d.cueQ != null) { d.step = mxCues(tr)[d.cueQ]; d.cueQ = null; }
+        if (d.step % 4 === 0 && d.jq != null) { if (d.jqx) mxCueTo(d, d.jq, 4); else d.step = Math.max(0, d.jq) % len; d.jq = null; d.jqx = 0; d.dirty = true; }   // v232: hot cue / beat jump, en el siguiente pulso
+        if (d.step % 16 === 0 && d.cueQ != null) { mxCueTo(d, mxCues(tr)[d.cueQ]); d.cueQ = null; }
         if (d.step >= len) d.step = d.step % len;
         if (a) {
           if (d.scr || (d.loop && d.loop.fr)) { } else if (!d.src || d.dirty || d.sStep !== d.step || d.sBuf !== a.buf) { try { mxDeckStart(d, a, d.step, d.next); } catch (e) { } d.dirty = false; d.sBuf = a.buf; }
@@ -13364,7 +13369,7 @@ function mxSetBpm(d, bpm, fine) {
   const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
 function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, mxFit(r.bpm, MX_TR[d.tr].au ? MX_TR[d.tr].au.bpm : r.bpm)); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
-function mxLoad(d, n) { d.tr = n; d.cp = 0; d.jq = null; d.rbc = null; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
+function mxLoad(d, n) { d.tr = n; d.cp = 0; d.jq = null; d.off = 0; d.rbc = null; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
 /* ---------- v232: diseños del mezclador y controlador estilo FLX4 ---------- */
 const MX_SKINS = [['sencillo', 'Sencillo'], ['estudio', 'Estudio'], ['flx4', 'Estilo FLX4'], ['torna', 'Tornamesas']];
 const mxSkin = () => MX_SKINS.some(k => k[0] === S.mxSkin) ? S.mxSkin : 'estudio';
@@ -13378,8 +13383,8 @@ function mxBeatJump(d, n) { if (d.playing) d.jq = Math.ceil(d.step / 4) * 4 + n;
 const mxHcs = (d) => { const a = mxAu(MX_TR[d.tr]); if (!a) return null; S.mxHc = S.mxHc || {}; return S.mxHc[a.f] || (S.mxHc[a.f] = [null, null, null, null]); };
 function mxHot(d, k, long) { const h = mxHcs(d); if (!h) { toast('Espera a que cargue la canción'); return; }
   if (long) { if (h[k] != null) { h[k] = null; save(); toast(`🗑 Hot cue ${k + 5} borrado`); } return; }
-  if (h[k] == null) { h[k] = Math.max(0, Math.round(mxPosNow(d))); save(); MX.f['hcs' + d.i] = 1; toast(`📍 Hot cue ${k + 5} guardado. Tócalo para volver aquí; déjalo oprimido para borrarlo.`); return; }
-  mxJump(d, h[k]); MX.f['hcj' + d.i] = 1; }
+  if (h[k] == null) { h[k] = Math.max(0, Math.round((mxPosNow(d) + mxOffSt(d, mxAu(MX_TR[d.tr]))) * 100) / 100); save(); MX.f['hcs' + d.i] = 1; toast(`📍 Hot cue ${k + 5} guardado. Tócalo para volver aquí; déjalo oprimido para borrarlo.`); return; }
+  if (d.playing) { d.jq = h[k]; d.jqx = 1; } else mxCueTo(d, h[k], 4); MX.f['hcj' + d.i] = 1; }
 /* CUE como en los controladores: sonando → vuelve al punto de cue y para; parado → marca el cue donde está y suena mientras lo sostienes */
 function mxCueBtnF(d, down) { const A = mxBus(); if (!A) return; if (d.cp == null) d.cp = 0;
   if (down) { if (d.playing) { mxPlay(d, false); d.step = d.cp; d.dirty = true; d.ch = 0; MX.f['cueb' + d.i] = 1; return; }
@@ -13414,7 +13419,7 @@ function mxPkMirror(d, e) { const pads = [...e.querySelectorAll('[data-pp]')], s
     if (m === 1) pads.forEach((b, k) => { const on = !!(src[k] && src[k].classList.contains('on')); if (b._on !== on) { b._on = on; b.classList.toggle('on', on); } });
     else pads.forEach(b => { if (b._on) { b._on = false; b.classList.remove('on'); } });
     const pl = !!d.playing; if (pb._pl !== pl) { pb._pl = pl; pb.classList.toggle('on', pl); } }; }
-function mxCue(d, s) { if (d.playing) d.cueQ = s; else d.step = mxCues(MX_TR[d.tr])[s]; MX.f.cue = 1; MX.f['cue' + d.i] = s; }
+function mxCue(d, s) { if (d.playing) d.cueQ = s; else mxCueTo(d, mxCues(MX_TR[d.tr])[s]); MX.f.cue = 1; MX.f['cue' + d.i] = s; }
 function mxSlice(d, s) {
   const A = mxBus(); if (!A) return; if (s == null) { if (d.sl) mxSrcStop(d.sl, A.currentTime); d.sl = null; mxIdle(); return; }
   const o = MX.d[1 - d.i], sl = { sec: s, step: 0, next: A.currentTime + .04 }; if (o.playing) mxAlign(sl, { bpm: o.bpm, next: o.next, step: o.step });
@@ -13457,7 +13462,7 @@ function mxLoopRun(d, a, now) {
     const st = L.first != null && L.first > L.pos && L.first < L.pos + L.b * 4 ? L.first : L.pos, dd = dur * (1 - (st - L.pos) / (L.b * 4)); L.first = null;
     const t = L.nx, src = A.createBufferSource(), g = A.createGain(); src.buffer = a.buf; src.playbackRate.value = rate;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .003); g.gain.setValueAtTime(1, Math.max(t + .004, t + dd - .005)); g.gain.linearRampToValueAtTime(0, t + dd);
-    src.connect(g); g.connect(d.f); src.start(t, Math.max(0, a.t0 + st * sd0)); src.stop(t + dd + .01); d.lq.push({ src, g, end: t + dd }); L.nx += dd; } }
+    src.connect(g); g.connect(d.f); src.start(t, Math.max(0, mxT0(d, a) + st * sd0)); src.stop(t + dd + .01); d.lq.push({ src, g, end: t + dd }); L.nx += dd; } }
 function mxLoop(d, bars) {
   if (d.loop && d.loop.fr) { d.loop = null; mxLoopStopQ(d, MX.A ? mxEdge(d) : 0); d.dirty = true; if (!bars) return; }
   if (!bars || (d.loop && d.loop.n === bars * 16)) { d.loop = null; return; } const a = Math.floor(Math.max(0, d.step - 1) / 16) * 16; d.loop = { a, n: bars * 16 }; MX.f.loop = 1; }
@@ -13485,7 +13490,7 @@ function mxScrOn(d, e, el) {
   const pPrev = d.scr && d.scr.a === mxAu(MX_TR[d.tr]) ? d.scr.p : null;   // v232: si el disco aún giraba, se agarra donde va
   if (d.scr) mxScrOff(d);
   const A = mxBus(), tr = MX_TR[d.tr], a = mxAu(tr); if (!A) return; if (!a) { toast('Para rayar, espera a que cargue la canción'); return; }
-  const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = pPrev != null ? pPrev : Math.max(0, a.t0 + st * sd0);
+  const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = pPrev != null ? pPrev : Math.max(0, mxT0(d, a) + st * sd0);
   const wn = mxScrWin(d, A, a, p); if (!wn) return; const rb = wn.rb, W0 = wn.w0, W1 = wn.w1;
   mxSrcStop(d, now); d.scr = { p, w0: W0, w1: W1, rb, ang: mxAng(e, el), px: e.clientX, last: performance.now(), dir: 0, o: {}, a, v: 0, rel: 0, svg: el.querySelector('svg') }; MX.f.scr = 1;
   { const s = d.scr; s.iv = setInterval(() => mxScrSpin(d, s), 25); }
@@ -13531,14 +13536,14 @@ function mxScrRel(d) {
 }
 /* le devuelve la canción al plato justo donde quedó el disco, sin corte */
 function mxScrHand(d, s) {
-  const A = MX.A, now = A.currentTime, a = s.a, sd0 = 60 / a.bpm / 4, r = d.bpm / a.bpm, st = (s.p - a.t0) / sd0, len = mxLen(MX_TR[d.tr]);
+  const A = MX.A, now = A.currentTime, a = s.a, sd0 = 60 / a.bpm / 4, r = d.bpm / a.bpm, st = (s.p - mxT0(d, a)) / sd0, len = mxLen(MX_TR[d.tr]);
   const step = Math.ceil(st + .001), t = now + (step - st) * sd0 / r;
   d.step = ((step % len) + len) % len; d.next = t; if (d.loop && !d.loop.fr) d.loop = null; d.sStep = -1;
   clearInterval(s.iv); if (s.o.src) { try { s.o.src.playbackRate.cancelScheduledValues(now); s.o.src.playbackRate.setValueAtTime(r, now); } catch (e) { } mxSrcStop(s.o, t); }
   d.scr = null; d.dirty = true;
 }
 function mxScrOff(d) { const s = d.scr; if (!s) return; clearInterval(s.iv); mxSrcStop(s.o, MX.A.currentTime);
-  if (!d.playing) { const a = s.a, st = (s.p - a.t0) / (60 / a.bpm / 4); d.step = Math.max(0, Math.round(st)) % mxLen(MX_TR[d.tr]); }
+  if (!d.playing) { const a = s.a, st = (s.p - mxT0(d, a)) / (60 / a.bpm / 4); d.step = Math.max(0, Math.round(st)) % mxLen(MX_TR[d.tr]); }
   d.scr = null; d.dirty = true; }
 const MX_PADS = [['👏', 'Palmas'], ['🔔', 'Cencerro'], ['🪘', 'Bongó'], ['💥', 'Platillo'], ['🔫', 'Láser'], ['🚨', 'Sirena'], ['🥁', 'Redoble'], ['🚀', 'Subida']];
 function mxPad(k) {
@@ -13901,7 +13906,7 @@ function openMixer() {
     MX.d.forEach(d => { let e = dk[d.i]; if (!e || !e.isConnected) e = dk[d.i] = m.querySelector(`.mxd[data-d="${d.i}"]`); if (!e) return;
       const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), wv: $('.mxwv', e), wx: $('.mxwv', e).getContext('2d'), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
       const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len * 4 - Math.max(1, Math.min(6, Math.ceil((d.next - hn) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
-      { const a = mxAu(tr); let pf = st; if (a) { mxWave(a); if (d.scr) pf = (d.scr.p - a.t0) / (60 / a.bpm / 4); else if (d.playing) { let x = (d.next - hn) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; pf = d.step - x; if (pf < 0) pf += len; } else pf = d.step; if (!d.loop) pf = ((pf % len) + len) % len; try { mxWvDraw(d, c, pf); } catch (er) { } } else mxWvDraw(d, c, st); }
+      { const a = mxAu(tr); let pf = st; if (a) { mxWave(a); if (d.scr) pf = (d.scr.p - mxT0(d, a)) / (60 / a.bpm / 4); else if (d.playing) { let x = (d.next - hn) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; pf = d.step - x; if (pf < 0) pf += len; } else pf = d.step; if (!d.loop) pf = ((pf % len) + len) % len; try { mxWvDraw(d, c, pf); } catch (er) { } } else mxWvDraw(d, c, st); }
       try { mxOvDraw(d, c, e, st, len); } catch (er) { }
       { const pk = c.pk || (c.pk = mxPkMirror(d, e)); pk(); }
       const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
