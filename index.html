@@ -1874,6 +1874,64 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .mxcpo>div{background:#fffdf7;color:#2b1d16;border-radius:16px;padding:16px;width:min(520px,90vw);display:flex;flex-direction:column;gap:10px;font:700 15px Nunito,system-ui,sans-serif}
 .mxcpo textarea{height:160px;font:13px ui-monospace,monospace;border-radius:10px;border:2px solid #7a4fd6;padding:8px}
 
+/* v232: toda la canción en chiquito bajo la onda */
+.mxovw{display:block;width:100%;height:24px;flex:none;border-radius:6px;background:#0b0e16;border:1px solid #232a3a;touch-action:none;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+@media (orientation:landscape) and (max-height:760px){.mxovw{height:16px}}
+#mxskin{height:36px;border-radius:10px;border:2px solid #3a4560;background:#11151f;color:#fffdf7;font:800 13px Nunito,system-ui,sans-serif;padding:0 6px;max-width:170px}
+
+/* v232: diseños del mezclador */
+.mxpk{display:none}
+/* Sencillo: solo lo esencial */
+.mxw.sk-sencillo .mxced,.mxw.sk-sencillo .mxlpr,.mxw.sk-sencillo .mxfx2,.mxw.sk-sencillo .mxsl,.mxw.sk-sencillo .mxtp,.mxw.sk-sencillo .mxkn,.mxw.sk-sencillo .mxms,.mxw.sk-sencillo #mxkl{display:none!important}
+.mxw.sk-sencillo .mxcues{grid-template-columns:repeat(4,1fr)}.mxw.sk-sencillo .mxcues button{min-height:58px;font-size:15px}.mxw.sk-sencillo .mxcues button b{font-size:20px}
+.mxw.sk-sencillo .mxplay{width:84px;height:58px;font-size:28px}.mxw.sk-sencillo .mxsync{height:58px;font-size:16px}
+.mxw.sk-sencillo .mxstrips{justify-content:space-evenly}.mxw.sk-sencillo .mxvf .mxfd{min-height:200px;width:54px}
+/* Estilo FLX4: jog grande, tempo largo, transporte a la izquierda y 8 pads con 4 modos */
+.mxw.sk-flx4 .mxcues,.mxw.sk-flx4 .mxlpr,.mxw.sk-flx4 .mxfx2,.mxw.sk-flx4 .mxsl,.mxw.sk-flx4 .mxside,.mxw.sk-flx4 .mxpads{display:none!important}
+.mxw.sk-flx4 .mxd{background:#1a1c22;border-color:#060709;border-top-color:var(--c)}
+.mxw.sk-flx4 .mxdisc{width:clamp(120px,27vh,230px)!important;border-radius:50%;box-shadow:0 0 0 6px #2b2e36,0 0 0 9px #0b0c0f}
+.mxw.sk-flx4 .mxpk{display:grid;grid-template-columns:auto 1fr;gap:8px;flex:none}
+.mxtrn{display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.mxtrn button{width:66px;height:44px;border-radius:12px;background:#24272f;color:#e9ecf3;border:2px solid #3a3e49;font:900 11px/1.05 Nunito,system-ui,sans-serif}
+.mxtrn .fcue{border-color:#f29a2e;color:#f29a2e}.mxtrn .fcue.on{background:#f29a2e;color:#1a1c22}
+.mxtrn .fplay{border-color:#3fd07a;color:#3fd07a;font-size:14px}.mxtrn .fplay.on{background:#3fd07a;color:#1a1c22}
+.mxtrn .fsync:active{background:#e9ecf3;color:#1a1c22}
+.mxpm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mxmodes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mxmodes button{min-height:40px;border-radius:9px;background:#24272f;color:#aab4cc;border:2px solid #3a3e49;font:900 10px/1.05 Nunito,system-ui,sans-serif;padding:0 2px}
+.mxmodes button.on{background:#e9ecf3;color:#1a1c22;border-color:#fff}
+.mxpg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mxpg button{min-height:46px;border-radius:10px;border:2px solid #060709;background:#2b2e36;color:#fff;font:900 11px/1.1 Nunito,system-ui,sans-serif;padding:2px;transition:filter .08s}
+.mxpg[data-m="0"] button.set{background:var(--c);color:#11151f}.mxpg[data-m="0"] button.hc{background:#ff5c8a}.mxpg[data-m="0"] button.empty{background:#2b2e36;color:#6f7686}
+.mxpg[data-m="1"] button{background:#2f6fe0}.mxpg[data-m="2"] button{background:#239b5b}.mxpg[data-m="3"] button{background:#7a4fd6}
+.mxpg button.on{background:#ffd23f!important;color:#2b1d16!important}.mxpg button.hit{filter:brightness(1.8)}
+.mxw.sk-flx4 [data-f]{font-size:0!important}.mxw.sk-flx4 [data-f]::after{content:attr(data-f);font:900 10px Nunito,system-ui,sans-serif;letter-spacing:.5px}
+.mxw.sk-flx4 .mxc .mxstrips,.mxw.sk-flx4 .mxfade{background:#1a1c22}
+/* Tornamesas: platos de vinilo con brazo, pitch largo y mezclador de batalla */
+.mxw.sk-torna .mxcues,.mxw.sk-torna .mxlpr,.mxw.sk-torna .mxfx2,.mxw.sk-torna .mxsl,.mxw.sk-torna .mxsync,.mxw.sk-torna .mxpads,.mxw.sk-torna .mxced{display:none!important}
+.mxw.sk-torna .mxd{background:linear-gradient(160deg,#6a707c,#3d424c);border-color:#15171c;border-top-color:#a9afba}
+.mxw.sk-torna .mxdisc{position:relative;width:clamp(130px,31vh,250px)!important;border-radius:50%;padding:5px;background:repeating-conic-gradient(#b9bec8 0 2deg,#8e939d 2deg 4deg);box-shadow:0 0 0 4px #2a2d33}
+.mxw.sk-torna .mxdisc::before{content:'';position:absolute;right:-4%;top:-3%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#e8eaee 30%,#7c818b 32%);box-shadow:0 2px 4px #0008;z-index:2}
+.mxw.sk-torna .mxdisc::after{content:'';position:absolute;right:3%;top:3%;width:3.5%;height:62%;border-radius:4px;background:linear-gradient(90deg,#f2f3f5,#9ca1ab);transform-origin:50% 0;transform:rotate(24deg);box-shadow:1px 2px 3px #0009;z-index:2;pointer-events:none}
+.mxw.sk-torna .mxdisc{pointer-events:auto}
+.mxw.sk-torna .mxplay{border-radius:6px;background:#d6d9df;color:#23262c;width:80px}.mxw.sk-torna .mxd.play .mxplay{background:#ff7a3d;color:#fff}
+.mxw.sk-torna .mxfade{border-color:#ffd23f}.mxw.sk-torna #mxxf{height:52px}
+
+.mxwvw{position:relative;flex:none}.mxwvw .mxwv{width:100%}
+.mxzm{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:8px;background:#11151fcc;border:1px solid #3a4560;font-size:15px;line-height:1;padding:0;color:#fff}.mxzm.on{background:#ffd166;border-color:#fff}
+.mxwv,.mxfd,.mxdisc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#mxpq.on{background:#2f6fe0;color:#fff}
+@media (orientation:landscape) and (max-height:760px){.mxzm{width:22px;height:22px;font-size:11px;right:2px;bottom:2px}}
+@media (orientation:landscape) and (max-height:760px){.mxovw{height:12px}}@media (orientation:landscape) and (max-height:720px){.mxovw{display:none}}
+.mxw.sk-flx4 .mxdisc,.mxw.sk-torna .mxdisc{max-width:56%}@media (max-width:900px){.mxw.sk-flx4 .mxdisc,.mxw.sk-torna .mxdisc{width:clamp(110px,24vw,180px)!important}}
+/* v233: en FLX4 y Tornamesas el BPM va encima del tempo, y el disco nunca se sale del plato */
+.mxw.sk-flx4 .mxmid,.mxw.sk-torna .mxmid{display:flex!important;flex-direction:column}
+.mxw.sk-flx4 .mxdt,.mxw.sk-torna .mxdt{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:6px 8px;width:100%;align-items:center;flex:1;min-height:0}
+.mxw.sk-flx4 .mxdt .mxdisc,.mxw.sk-torna .mxdt .mxdisc{grid-row:1/3;grid-column:1;justify-self:center;align-self:center;max-width:100%!important;max-height:100%}
+.mxw.sk-flx4 .mxdt .mxbpm,.mxw.sk-torna .mxdt .mxbpm{grid-row:1;grid-column:2;justify-self:center;align-self:end}
+.mxw.sk-flx4 .mxdt .mxtp,.mxw.sk-torna .mxdt .mxtp{grid-row:2;grid-column:2;justify-self:center;align-self:stretch;min-height:90px}
+.mxw.sk-flx4 .mxbn,.mxw.sk-torna .mxbn{padding:2px 8px}.mxw.sk-flx4 .mxbn b,.mxw.sk-torna .mxbn b{font-size:22px}
+
 </style>
 </head>
 <body>
@@ -11359,7 +11417,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '231'; let updChk = 0, updBusy = false;
+const BUILD_ID = '233'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13065,6 +13123,19 @@ function mxWvTile(d, c, s0, W, H, dpr) {
   cx.font = `bold ${Math.round(11 * dpr)}px system-ui`; cx.textBaseline = 'top';
   cues.forEach((q, i) => { const x = X(q); if (x < -20 || x > TW + 20 || q >= len) return; cx.fillStyle = '#ffd166'; cx.fillRect(Math.round(x), 0, 2 * dpr, H); cx.fillRect(Math.round(x), 0, 12 * dpr, 13 * dpr); cx.fillStyle = '#10141d'; cx.fillText(String(i + 1), Math.round(x) + 3 * dpr, 1 * dpr); });
 }
+/* v232: debajo de la onda, toda la canción en chiquito: lo que ya sonó se ve más claro, la raya blanca es donde va */
+function mxOvDraw(d, c, e, st, len) {
+  const cv = c.ov || (c.ov = $('.mxovw', e)), tr = MX_TR[d.tr], a = mxAu(tr), wf = a && a.wf, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!c.ocw || !(c.on2 = (c.on2 || 0) + 1 & 63)) { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; if (c.ocw !== cw || c.och !== ch) { c.ocw = cw; c.och = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.oimg = null; c.ok = null; } }
+  const W = cv.width, H = cv.height, cu = mxCues(tr), bk = d.tr + '|' + (wf ? 1 : 0) + '|' + cu.join(',') + '|' + W;
+  if (c.obk !== bk) { c.obk = bk; c.ok = null; const im = c.oimg || (c.oimg = document.createElement('canvas')); im.width = W; im.height = H; const x = im.getContext('2d'); x.clearRect(0, 0, W, H);
+    if (wf) { const sd0 = 60 / a.bpm / 4, mid = H / 2; x.fillStyle = tr.c; x.beginPath(); for (let px = 0; px < W; px += 2) { const t0 = a.t0 + px / W * len * sd0, t1 = a.t0 + (px + 2) / W * len * sd0; let i0 = Math.max(0, Math.floor(t0 * wf.R)), i1 = Math.min(wf.nc - 1, Math.floor(t1 * wf.R)), m = 0; for (let i = i0; i <= i1; i++) { const v = Math.max(wf.l[i], wf.m[i] * .8); if (v > m) m = v; } const hh = m / 255 * mid * .95; if (hh > .5) x.rect(px, mid - hh, 2, hh * 2); } x.fill(); }
+    else { x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(0, H / 2 - dpr, W, 2 * dpr); }
+    x.fillStyle = '#ffd166'; cu.forEach((q, i) => { if (i && q < len) x.fillRect(Math.round(q / len * W), 0, 2 * dpr, H); }); }
+  const px = Math.round(st / len * W), k = px + '|' + bk; if (c.ok === k) return; c.ok = k; const x = cv.getContext('2d');
+  x.clearRect(0, 0, W, H); x.globalAlpha = .45; x.drawImage(c.oimg, 0, 0); x.globalAlpha = 1; x.drawImage(c.oimg, 0, 0, px, H, 0, 0, px, H);
+  x.fillStyle = '#fff'; x.fillRect(Math.max(0, px - dpr), 0, 2 * dpr, H);
+}
 function mxWvDraw(d, c, pos) {
   const cv = c.wv, cx = c.wx, tr = MX_TR[d.tr], a = mxAu(tr), dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!c.wcw || !(c.wn = (c.wn || 0) + 1 & 63)) { const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return; if (c.wcw !== cw || c.wch !== ch) { c.wcw = cw; c.wch = ch; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); c.wk = null; c.wtk = null; } }   // el tamaño solo se mide de vez en cuando
@@ -13223,6 +13294,7 @@ function mxTick() {
     const tr = MX_TR[d.tr], a = mxAu(tr), len = mxLen(tr);
     if (d.playing) { if (d.next < now - .45) { d.next = now + .02; d.dirty = true; } let n = 0; if (a && d.loop && d.loop.fr && !d.scr) { try { mxLoopRun(d, a, now); } catch (e) { } }
       while (d.next < now + (a ? .09 : .18) && n++ < 10) { const sd = mxDur(d.bpm);
+        if (d.step % 4 === 0 && d.jq != null) { d.step = Math.max(0, d.jq) % len; d.jq = null; }   // v232: hot cue / beat jump, en el siguiente pulso
         if (d.step % 16 === 0 && d.cueQ != null) { d.step = mxCues(tr)[d.cueQ]; d.cueQ = null; }
         if (d.step >= len) d.step = d.step % len;
         if (a) {
@@ -13273,10 +13345,10 @@ function mxAlign(o, r) {   // pone "o" (plato o trozo) en el próximo pulso del 
   const rd = mxDur(r.bpm), toBeat = (4 - (r.step % 4)) % 4; o.next = Math.max(MX.A.currentTime + .03, r.next + toBeat * rd);
   const inBar = (r.step + toBeat) % 16; o.step = Math.floor(o.step / 16) * 16 + inBar; o.dirty = true;
 }
-function mxPlay(d, on) {
-  const A = mxBus(); if (!A) return;
+function mxPlay(d, on, exact) {
+  const A = mxBus(); if (!A) return; if (S.mxPQ === false && !(MX_EX[MX.ex] && MX_EX[MX.ex].qoff)) exact = true;   // v232: play libre, sin cuadrar
   if (on === false || (on == null && d.playing)) { d.playing = false; mxSrcStop(d, A.currentTime); mxLoopStopQ(d); mxIdle(); return; }
-  d.step = Math.floor(d.step / 16) * 16; d.cueQ = null; d.dirty = true; const r = mxRef(d);
+  if (!exact) d.step = Math.floor(d.step / 16) * 16; d.cueQ = null; d.jq = null; d.dirty = true; const r = exact ? null : mxRef(d);   // v232: exact = arranca justo donde está (PLAY y CUE del controlador)
   const ex = MX_EX[MX.ex];
   if (r && ex && ex.qoff) {   // ejercicio «Entra en el 1»: sin ayuda, arranca donde toques y se mide qué tan cerca del 1 caíste
     const rd = mxDur(r.bpm), now = A.currentTime, pos = r.step - (r.next - now) / rd, ib = ((pos % 16) + 16) % 16, off = (ib < 8 ? ib : ib - 16) / 4;
@@ -13287,12 +13359,61 @@ function mxPlay(d, on) {
   d.playing = true; mxRun();
 }
 function mxSetBpm(d, bpm, fine) {
-  d.bpm = Math.max(50, Math.min(240, fine ? Math.round(bpm * 10) / 10 : Math.round(bpm * 2) / 2));   // v230: en modo fino, de a 0,1 BPM d.dirty = true; { const a0 = mxAu(MX_TR[d.tr]); if (a0 && MX.A && !S.mxKl && d.src && !d.src.wk && !d.scr) { try { d.src.playbackRate.setTargetAtTime(d.bpm / a0.bpm, MX.A.currentTime, .01); } catch (e) { } } }   // v218: la velocidad cambia al instante
+  d.bpm = Math.max(50, Math.min(240, fine ? Math.round(bpm * 10) / 10 : Math.round(bpm * 2) / 2)); /* v230: en modo fino, de a 0,1 BPM */ d.dirty = true; { const a0 = mxAu(MX_TR[d.tr]); if (a0 && MX.A && !S.mxKl && d.src && !d.src.wk && !d.scr) { try { d.src.playbackRate.setTargetAtTime(d.bpm / a0.bpm, MX.A.currentTime, .01); } catch (e) { } } }   // v218: la velocidad cambia al instante
   { const a = mxAu(MX_TR[d.tr]); if (a && MX.A && S.mxKl) { if (MX.wk && d.wk) { if (d.src && d.src.wk) d.wk.port.postMessage({ cmd: 'rate', t: 0, rate: d.bpm / a.bpm }); } else mxKey(d, a); } } if (d.dl) d.dl.delayTime.setTargetAtTime(mxDur(d.bpm) * 3, MX.A.currentTime, .05);
   const r = mxRef(d); if (d.playing && r && mxSame(r.bpm, d.bpm)) mxAlign(d, r);   // cuando los números quedan iguales, se engancha al pulso
 }
 function mxSync(d) { mxBus(); const r = mxRef(d); if (!r) { toast('Pon a sonar el otro plato o la caja de ritmos primero'); return; } mxSetBpm(d, mxFit(r.bpm, MX_TR[d.tr].au ? MX_TR[d.tr].au.bpm : r.bpm)); if (d.playing) mxAlign(d, r); MX.f.sync = 1; }
-function mxLoad(d, n) { d.tr = n; d.rbc = null; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
+function mxLoad(d, n) { d.tr = n; d.cp = 0; d.jq = null; d.rbc = null; d.ks = null; mxBus(); mxFetch(n); d.dirty = true; mxSetBpm(d, MX_TR[n].bpm); d.cueQ = null; if (!d.playing) d.step = 0; MX.f['pick' + d.i] = 1; }
+/* ---------- v232: diseños del mezclador y controlador estilo FLX4 ---------- */
+const MX_SKINS = [['sencillo', 'Sencillo'], ['estudio', 'Estudio'], ['flx4', 'Estilo FLX4'], ['torna', 'Tornamesas']];
+const mxSkin = () => MX_SKINS.some(k => k[0] === S.mxSkin) ? S.mxSkin : 'estudio';
+function mxSkinApply() { const w = document.querySelector('.mxw'); if (!w) return; MX_SKINS.forEach(([k]) => w.classList.toggle('sk-' + k, k === mxSkin())); const sel = document.getElementById('mxskin'); if (sel) sel.value = mxSkin();
+  document.querySelectorAll('.mxd').forEach(e => { if (e._c) { e._c.wcw = 0; e._c.wk = null; e._c.wtk = null; } }); }
+const MX_PM = ['HOT CUE', 'PAD FX', 'BEAT JUMP', 'SAMPLER'];
+const MX_PFX = [['ECO', '.mxeco'], ['FRENO', '.mxbrk'], ['ROLL ♪', '[data-lb="0.5"]'], ['ROLL ♪³', '[data-lb="' + (1 / 3) + '"]'], ['ROLL ♩', '[data-lb="1"]'], ['ROLL 2♩', '[data-lb="2"]'], ['LOOP 1', '[data-lp="1"]'], ['LOOP 2', '[data-lp="2"]']];
+const MX_BJ = [[-4, '◀ 1 pulso'], [4, '1 pulso ▶'], [-16, '◀ 1 compás'], [16, '1 compás ▶'], [-32, '◀ 2 compases'], [32, '2 compases ▶'], [-64, '◀ 4 compases'], [64, '4 compases ▶']];
+function mxJump(d, st) { const len = mxLen(MX_TR[d.tr]); if (d.playing) d.jq = st; else { d.step = ((Math.max(0, st) % len) + len) % len; d.dirty = true; } }
+function mxBeatJump(d, n) { if (d.playing) d.jq = Math.ceil(d.step / 4) * 4 + n; else { d.step = Math.max(0, Math.min(mxLen(MX_TR[d.tr]) - 1, d.step + n)); d.dirty = true; } MX.f['bj' + d.i] = 1; }
+const mxHcs = (d) => { const a = mxAu(MX_TR[d.tr]); if (!a) return null; S.mxHc = S.mxHc || {}; return S.mxHc[a.f] || (S.mxHc[a.f] = [null, null, null, null]); };
+function mxHot(d, k, long) { const h = mxHcs(d); if (!h) { toast('Espera a que cargue la canción'); return; }
+  if (long) { if (h[k] != null) { h[k] = null; save(); toast(`🗑 Hot cue ${k + 5} borrado`); } return; }
+  if (h[k] == null) { h[k] = Math.max(0, Math.round(mxPosNow(d))); save(); MX.f['hcs' + d.i] = 1; toast(`📍 Hot cue ${k + 5} guardado. Tócalo para volver aquí; déjalo oprimido para borrarlo.`); return; }
+  mxJump(d, h[k]); MX.f['hcj' + d.i] = 1; }
+/* CUE como en los controladores: sonando → vuelve al punto de cue y para; parado → marca el cue donde está y suena mientras lo sostienes */
+function mxCueBtnF(d, down) { const A = mxBus(); if (!A) return; if (d.cp == null) d.cp = 0;
+  if (down) { if (d.playing) { mxPlay(d, false); d.step = d.cp; d.dirty = true; d.ch = 0; MX.f['cueb' + d.i] = 1; return; }
+    const pos = Math.max(0, Math.round(mxPosNow(d))); if (pos !== d.cp) { d.cp = pos; MX.f['cuem' + d.i] = 1; toast('📍 CUE marcado aquí'); } d.step = d.cp; mxPlay(d, true, true); d.ch = performance.now(); }
+  else if (d.ch) { const held = performance.now() - d.ch; d.ch = 0; mxPlay(d, false); d.step = d.cp; d.dirty = true; if (held > 450) MX.f['cueh' + d.i] = 1; } }
+function mxPkHTML() { return `<div class="mxpk"><div class="mxtrn"><button class="fsync">BEAT<br>SYNC</button><button class="fcue">CUE</button><button class="fplay" aria-label="Play o pausa">▶/⏸</button></div>
+  <div class="mxpm"><div class="mxmodes">${MX_PM.map((n, i) => `<button data-pm="${i}">${n}</button>`).join('')}</div><div class="mxpg">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<button data-pp="${k}"><span></span></button>`).join('')}</div></div></div>`; }
+function mxPkDraw(d, e) { const m = d.pm || 0, h = mxHcs(d) || [], cu = mxCues(MX_TR[d.tr]), bk = MX_BANKS[MX.bank];
+  e.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', +b.dataset.pm === m)); const pg = $('.mxpg', e); pg.dataset.m = m;
+  e.querySelectorAll('[data-pp]').forEach(b => { const k = +b.dataset.pp; let t = '', st = '';
+    if (m === 0) { if (k < 4) { t = `${k + 1} · ${MX_SEC[k]}`; st = 'set'; } else if (h[k - 4] != null) { t = `HOT CUE ${k + 1}`; st = 'set hc'; } else { t = `${k + 1} · vacío`; st = 'empty'; } }
+    else if (m === 1) t = MX_PFX[k][0]; else if (m === 2) t = MX_BJ[k][1]; else { const p = bk.p[k]; t = p ? p[0] + ' ' + p[1] : ''; }
+    b.className = st; b.firstChild.textContent = t; }); }
+function mxPkWire(d, e) {
+  $('.fplay', e).onclick = () => mxPlay(d, null, true);
+  $('.fsync', e).onclick = () => mxSync(d);
+  const cb = $('.fcue', e); cb.onpointerdown = (ev) => { ev.preventDefault(); try { cb.setPointerCapture(ev.pointerId); } catch (er) { } cb.classList.add('on'); mxCueBtnF(d, true); };
+  cb.onpointerup = cb.onpointercancel = () => { cb.classList.remove('on'); mxCueBtnF(d, false); };
+  e.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { d.pm = +b.dataset.pm; MX.f['pm' + d.i + '_' + d.pm] = 1; mxPkDraw(d, e); });
+  e.querySelectorAll('[data-pp]').forEach(b => { const k = +b.dataset.pp; let lt = null, lg = false;
+    b.onpointerdown = (ev) => { ev.preventDefault(); const m = d.pm || 0; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160);
+      if (m === 0) { if (k < 4) { mxCue(d, k); return; } lg = false; lt = setTimeout(() => { lt = null; lg = true; mxHot(d, k - 4, true); mxPkDraw(d, e); }, 700); return; }
+      if (m === 1) { const t = $(MX_PFX[k][1], e); if (t) t.click(); MX.f['pfx' + d.i] = 1; return; }
+      if (m === 2) { mxBeatJump(d, MX_BJ[k][0]); return; }
+      const sp = document.querySelector(`.mxpads [data-pad="${k}"]`); if (sp && sp.onpointerdown) sp.onpointerdown({ preventDefault() { } }); };
+    b.onpointerup = () => { if ((d.pm || 0) === 0 && k >= 4 && lt) { clearTimeout(lt); lt = null; if (!lg) { mxHot(d, k - 4); mxPkDraw(d, e); } } };
+    b.onpointercancel = () => { clearTimeout(lt); lt = null; }; });
+  mxPkDraw(d, e); }
+/* las luces de los pads repiten el estado de los botones de siempre (ECO, bucles…) */
+function mxPkMirror(d, e) { const pads = [...e.querySelectorAll('[data-pp]')], src = MX_PFX.map(x => e.querySelector(x[1])), pb = $('.fplay', e); let lm = -1, ltr = -1, lb = -1;
+  return () => { const m = d.pm || 0; if (lm !== m || ltr !== d.tr || lb !== MX.bank) { lm = m; ltr = d.tr; lb = MX.bank; if (m === 3 || m === 0) mxPkDraw(d, e); }
+    if (m === 1) pads.forEach((b, k) => { const on = !!(src[k] && src[k].classList.contains('on')); if (b._on !== on) { b._on = on; b.classList.toggle('on', on); } });
+    else pads.forEach(b => { if (b._on) { b._on = false; b.classList.remove('on'); } });
+    const pl = !!d.playing; if (pb._pl !== pl) { pb._pl = pl; pb.classList.toggle('on', pl); } }; }
 function mxCue(d, s) { if (d.playing) d.cueQ = s; else d.step = mxCues(MX_TR[d.tr])[s]; MX.f.cue = 1; MX.f['cue' + d.i] = s; }
 function mxSlice(d, s) {
   const A = mxBus(); if (!A) return; if (s == null) { if (d.sl) mxSrcStop(d.sl, A.currentTime); d.sl = null; mxIdle(); return; }
@@ -13361,9 +13482,10 @@ function mxScrCtr(d, s) {   // si el disco llega a los bordes del trozo, se pone
   s.rb = wn.rb; s.w0 = wn.w0; s.w1 = wn.w1; mxSrcStop(s.o, MX.A.currentTime); s.dir = 0;
 }
 function mxScrOn(d, e, el) {
+  const pPrev = d.scr && d.scr.a === mxAu(MX_TR[d.tr]) ? d.scr.p : null;   // v232: si el disco aún giraba, se agarra donde va
   if (d.scr) mxScrOff(d);
   const A = mxBus(), tr = MX_TR[d.tr], a = mxAu(tr); if (!A) return; if (!a) { toast('Para rayar, espera a que cargue la canción'); return; }
-  const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = Math.max(0, a.t0 + st * sd0);
+  const sd0 = 60 / a.bpm / 4, now = A.currentTime, st = d.playing ? d.step - Math.max(0, (d.next - now) / mxDur(d.bpm)) : d.step, p = pPrev != null ? pPrev : Math.max(0, a.t0 + st * sd0);
   const wn = mxScrWin(d, A, a, p); if (!wn) return; const rb = wn.rb, W0 = wn.w0, W1 = wn.w1;
   mxSrcStop(d, now); d.scr = { p, w0: W0, w1: W1, rb, ang: mxAng(e, el), px: e.clientX, last: performance.now(), dir: 0, o: {}, a, v: 0, rel: 0, svg: el.querySelector('svg') }; MX.f.scr = 1;
   { const s = d.scr; s.iv = setInterval(() => mxScrSpin(d, s), 25); }
@@ -13389,8 +13511,8 @@ function mxScrSpin(d, s) {
   if (d.scr !== s) { clearInterval(s.iv); return; } const pn = performance.now(), A = MX.A, now = A.currentTime;
   const r = d.bpm / s.a.bpm, dtR = .025; mxScrCtr(d, s);
   if (!s.rel) { if (pn - s.last < 60) return; s.v *= .8; }          // dedo quieto encima: el disco se frena bajo la mano
-  else if (!d.playing) { s.v *= .9; if (Math.abs(s.v) < .05) { mxScrOff(d); return; } }
-  else if (s.mode === 'down') { s.v = r + (s.v - r) * (s.wave ? .94 : .9); if (Math.abs(s.v - r) < .03 * r) { mxScrHand(d, s); return; } }
+  else if (!d.playing) { s.v *= .965; if (Math.abs(s.v) < .04) { mxScrOff(d); return; } }   // v232: frena más despacio
+  else if (s.mode === 'down') { s.v = r + (s.v - r) * (s.wave ? .975 : .96); if (Math.abs(s.v - r) < .03 * r) { mxScrHand(d, s); return; } }
   else { const t = (pn - s.rel) / 1000; s.v = t < .12 ? 0 : Math.min(r, r * (t - .12) / .45); if (t >= .57) { mxScrHand(d, s); return; } }
   const dt = s.v * dtR, hi = s.v > 0 ? s.a.buf.duration - .1 : s.w1 - .05, np = s.p + dt;
   if (np <= s.w0 + .05 || np >= hi) s.v = 0; else { s.p = np; d.rot = ((d.rot || 0) + dt / 1.8 * 360) % 360; if (s.svg) s.svg.style.transform = `rotate(${d.rot.toFixed(1)}deg)`; }
@@ -13403,7 +13525,7 @@ function mxScrWave(d, e, cv) {
   s.v = s.v * .4 + dt / el2 * .6; s.p = Math.max(s.w0 + .05, Math.min(s.a.buf.duration - .1, s.w1 - .05, s.p + dt)); mxScrCtr(d, s); mxScrSet(d, s, s.v);
 }
 function mxScrRel(d) {
-  const s = d.scr; if (!s) return; if (performance.now() - s.last > 140) s.v *= .3;
+  const s = d.scr; if (!s) return; if (performance.now() - s.last > 180) s.v *= .5;
   const r = d.bpm / s.a.bpm; if (!d.playing) { if (Math.abs(s.v) < .25) { mxScrOff(d); return; } s.rel = performance.now(); return; }
   s.mode = (s.wave ? Math.abs(s.v) > r * .3 : s.v > r * .3) ? 'down' : 'up'; if (s.mode === 'up') { s.v = 0; mxScrSet(d, s, 0); } s.rel = performance.now();
 }
@@ -13493,7 +13615,7 @@ const MXA = '.mxd[data-d="0"] ', MXB = '.mxd[data-d="1"] ', MXSA = '.mxst[data-s
 function mxReset() { mxBus(); mxStopAll(); try { if (DR.on) mxDrum(false); } catch (e) { } MX.xf = 0; mxXf(); mxMaster(80);
   MX.d.forEach(d => { mxLoad(d, d.i ? mxI('mx_03') : 0); d.step = 0; d.loop = null; mxEcho(d, false); mxVol(d, 86); mxFilt(d, 100); [0, 1, 2].forEach(k => mxEq(d, k, 50)); }); }
 const mxGo = (i, tr, bpm) => { const d = MX.d[i]; mxLoad(d, tr); if (bpm) mxSetBpm(d, bpm); mxPlay(d, true); };
-const MX_LV = ['Primeros pasos', 'Dos canciones', 'Mezcla limpia', 'Trucos de DJ', 'DJ completo'];
+const MX_LV = ['Primeros pasos', 'Dos canciones', 'Mezcla limpia', 'Trucos de DJ', 'DJ completo', 'Controlador FLX4'];
 /* v194: el orden de los ejercicios cambió; el progreso se guarda por título */
 const MX_EX = [
   { lv: 0, t: 'Pon a sonar una canción', pre: () => { }, st: [
@@ -13612,6 +13734,24 @@ const MX_EX = [
       ['Lleva despacio la palanca <b>MEZCLA</b> hasta la A.', '.mxfade', () => MX.xf < .1, 3],
       ['¡Llegaste! Para el plato B con <b>⏸</b> y escucha la canción más rápida del mezclador.', MXB + '.mxplay', () => !MX.d[1].playing]],
     why: 'Hiciste un viaje de 98 a 174,5 BPM con 5 canciones. El truco de los DJ: la canción nueva espera a su propia velocidad, se acelera la que suena hasta alcanzarla, se cruzan con la palanca y se suelta la vieja. Como todas las canciones de este mezclador están afinadas en el sistema tocadiscos, al igualar la velocidad también quedan en el mismo tono.' },
+  { lv: 5, skin: 'flx4', t: 'FLX4: PLAY y CUE', pre: () => { mxReset(); }, st: [
+      ['En el FLX4, <b>PLAY/PAUSE</b> (▶/⏸) está abajo a la izquierda de cada plato. Tócalo para que suene A.', MXA + '.fplay', () => MX.d[0].playing],
+      ['Mientras suena, toca <b>CUE</b>: la canción vuelve al punto de cue y se para.', MXA + '.fcue', () => MX.f.cueb0],
+      ['Gira el <b>jog</b> (el disco grande) o arrastra la onda para ir a otro lugar. Luego toca <b>CUE</b>: el cue queda marcado ahí.', MXA + '.mxdisc', () => MX.f.cuem0],
+      ['Ahora <b>deja oprimido CUE</b>: suena mientras lo sostienes y al soltar vuelve. Así escuchas antes de lanzar la canción.', MXA + '.fcue', () => MX.f.cueh0]],
+    why: 'En el FLX4 y en los reproductores de club, CUE guarda el punto de partida. Con la canción parada, CUE marca el punto; sonando, la devuelve ahí. Sostenerlo deja escuchar la entrada: luego sueltas CUE y tocas PLAY justo en el 1.' },
+  { lv: 5, skin: 'flx4', t: 'FLX4: BEAT SYNC y crossfader', pre: () => { mxLoad(MX.d[1], mxI('mx_03')); mxGo(0, 0); mxSetBpm(MX.d[1], MX.d[0].bpm - 6); }, st: [
+      ['Toca <b>PLAY</b> en el plato B (derecha).', MXB + '.fplay', () => MX.d[1].playing],
+      ['Toca <b>BEAT SYNC</b> en B: copia la velocidad y el pulso de A.', MXB + '.fsync', () => MX.d[1].bpm === MX.d[0].bpm],
+      ['Mueve el <b>CROSSFADER</b> (abajo en el centro) hacia B.', '.mxfade', () => MX.xf > .9]],
+    why: 'BEAT SYNC hace lo que un DJ hace a mano con el tempo: pone las dos canciones a la misma velocidad y con los bombos juntos. El crossfader pasa el sonido de un lado al otro.' },
+  { lv: 5, skin: 'flx4', t: 'FLX4: los 4 modos de pads', pre: () => mxGo(0, 0), st: [
+      ['Con el modo <b>HOT CUE</b>, toca el pad <b>3</b>: salta a la parte Todo.', MXA + '.mxpk', () => MX.f.cue0 === 2],
+      ['Toca el pad <b>5</b> (vacío): guardas tu propio hot cue. Tócalo otra vez para volver ahí.', MXA + '.mxpg', () => MX.f.hcs0 && MX.f.hcj0],
+      ['Cambia al modo <b>PAD FX</b> y toca <b>ROLL ♩</b>. Tócalo otra vez para soltarlo.', MXA + '.mxpk', () => MX.f.pfx0],
+      ['Modo <b>BEAT JUMP</b>: salta <b>1 compás ▶</b> hacia adelante.', MXA + '.mxpk', () => MX.f.bj0],
+      ['Modo <b>SAMPLER</b>: toca un pad para lanzar un sonido.', MXA + '.mxpk', () => MX.f.pad]],
+    why: 'El FLX4 tiene 8 pads por plato y 4 modos. HOT CUE: puntos para saltar. PAD FX: efectos como el roll (repite un pedacito). BEAT JUMP: salta adelante o atrás sin perder el pulso. SAMPLER: sonidos para lanzar encima.' }
 ];
 if (!S.mxDone) S.mxDone = {};
 /* v219: al lograr un paso, deja escuchar el resultado un momento antes de seguir (sobre todo al igualar o al terminar). */
@@ -13648,7 +13788,7 @@ function mxExDone() {
   const nx = $('#mxnx', o); if (nx) nx.onclick = () => mxExStart(i + 1);
   $('#mxls', o).onclick = () => { o.remove(); mxExList(); }; $('#mxfr', o).onclick = () => o.remove();
 }
-function mxExStart(i) { clearTimeout(MX.lsn); MX.lsn = null; S.mxTut = 1; MX.ex = i; MX.tut = 0; mxReset(); try { MX_EX[i].pre(); } catch (e) { } MX.f = {}; openMixer(); }
+function mxExStart(i) { { const w = MX_EX[i].skin || (['sencillo', 'flx4', 'torna'].includes(mxSkin()) ? 'estudio' : mxSkin()); if (w !== mxSkin()) { S.mxSkin = w; save(); toast('🎛 Este ejercicio usa el diseño ' + MX_SKINS.find(k => k[0] === w)[1]); } } clearTimeout(MX.lsn); MX.lsn = null; S.mxTut = 1; MX.ex = i; MX.tut = 0; mxReset(); try { MX_EX[i].pre(); } catch (e) { } MX.f = {}; openMixer(); }
 function mxExList() {
   const w = document.querySelector('.mxw'); if (!w) return; const old = $('.mxov', w); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'mxov';
@@ -13674,7 +13814,8 @@ function mxDeckHTML(d) {
   return `<div class="mxd" data-d="${d.i}" style="--c:${tr.c}">
     <div class="mxh"><span class="mxl">${L}</span><button class="mxsong"><small><em>${tr.g}</em> · ${tr.bpm} BPM · <i class="mxky"></i> ▾</small><b>${tr.n}</b></button></div>
     <div class="mxpos"><i></i>${[1, 2, 3].map(k => `<u data-m="${k}"></u>`).join('')}</div>
-    <canvas class="mxwv" aria-label="Onda de la canción: arrástrala para mover la canción"></canvas>
+    <div class="mxwvw"><canvas class="mxwv" aria-label="Onda de la canción: arrástrala para mover la canción"></canvas><button class="mxzm" aria-label="Acercar la onda">🔍</button></div>
+    <canvas class="mxovw" aria-label="Toda la canción: toca para saltar a ese lugar"></canvas>
     <div class="mxmid"><div class="mxdt"><div class="mxdisc">${mxDisc(tr.c)}</div>
         <div class="mxtp"><div class="mxfd mxtf" data-def="50" role="slider" tabindex="0" aria-label="Velocidad del plato ${L}: arriba más rápido, abajo más lento" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
         <div class="mxbpm"><div class="mxbn"><b>${d.bpm}</b><small>BPM</small></div></div></div>
@@ -13685,19 +13826,20 @@ function mxDeckHTML(d) {
     <div class="mxfx mxlpr"><small>BUCLE</small>${[[.5, '♪', 'corchea (media negra)'], [1 / 3, '♪³', 'tresillo (un tercio de negra)'], [1, '♩', 'negra'], [2, '2♩', 'blanca']].map(([b, t, n]) => `<button data-lb="${b}" aria-label="Bucle de ${n}" title="${n}">${t}</button>`).join('')}${[1, 2, 4].map(n => `<button data-lp="${n}" aria-label="Bucle de ${n} compases">🔁${n}</button>`).join('')}</div>
     <div class="mxfx mxfx2"><small>EFECTO</small><button class="mxeco">ECO</button><button class="mxbrk">FRENO</button><button class="mxrep ${d.sloop ? 'on' : ''}" aria-label="Repetir la canción al terminar" aria-pressed="${!!d.sloop}">🔁 REPETIR</button></div>
     <div class="mxsl"><small>TROZOS</small>${MX_SEC.map((s, i) => `<button data-s="${i}" aria-label="Trozo ${i + 1}">✂${i + 1}</button>`).join('')}</div>
+    ${mxPkHTML()}
     <div class="mxlist" hidden>${mxListHTML()}</div></div>`;
 }
 function openMixer() {
   mxBus(); MX.d.forEach(d => mxFetch(d.tr));
-  const m = openModal(`<div class="sheet mxw"><div class="shead"><b>🎧 Mezclador</b><button class="btn sm ghost" id="mxcpy" hidden>📋 Mis partes</button><button class="btn sm ghost" id="mxrec">⏺ Grabar</button><button class="btn sm" id="mxtut">🎓 Ejercicios</button><button class="xbtn" id="mxx" aria-label="Cerrar">✕</button></div>
+  const m = openModal(`<div class="sheet mxw"><div class="shead"><b>🎧 Mezclador</b><select id="mxskin" aria-label="Diseño del mezclador">${MX_SKINS.map(([k, n]) => `<option value="${k}">🎛 ${n}</option>`).join('')}</select><button class="btn sm ghost" id="mxcpy" hidden>📋 Mis partes</button><button class="btn sm ghost" id="mxrec">⏺ Grabar</button><button class="btn sm" id="mxtut">🎓 Ejercicios</button><button class="xbtn" id="mxx" aria-label="Cerrar">✕</button></div>
     <div class="mxtip" id="mxtip" hidden></div>
     <div class="mxbody"><div id="mxda"></div>
       <div class="mxc"><div class="mxmatch" id="mxmatch"></div>
         <div class="mxstrips">${[0, 1].map(i => `<div class="mxst" data-st="${i}"><b class="mxstl">${'AB'[i]}</b>
-          <div class="mxkn">${[['AGUDOS', 'e0'], ['MEDIOS', 'e1'], ['BAJOS', 'e2'], ['FILTRO', 'f']].map(([n, k]) => `<div class="mxk1"><div class="mxknob" data-k="${k}" data-def="${k === 'f' ? 100 : 50}" role="slider" tabindex="0" aria-label="${n} del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><small>${n}</small></div>`).join('')}</div>
-          <div class="mxvf"><div class="mxfd" data-k="v" data-def="86" role="slider" tabindex="0" aria-label="Volumen del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="mxvu"><i></i></div><small>VOL</small></div></div>`).join(`<div class="mxms"><div class="mxknob big" id="mxmv" data-def="80" role="slider" tabindex="0" aria-label="Volumen general" aria-valuemin="0" aria-valuemax="100"><i></i></div><small>TODO</small></div>`)}</div>
-        <div class="mxfade"><div class="mxfl2"><b>A</b><span>MEZCLA</span><b>B</b></div><input type="range" id="mxxf" min="0" max="100" value="${Math.round(MX.xf * 100)}" aria-label="Palanca de mezcla"></div>
-        <div class="mxbtns"><button class="btn sm" id="mxdrum"></button><button class="btn sm ghost" id="mxkl" aria-label="Tono libre o fijo"></button><button class="btn sm ghost" id="mxstop">⏹ Parar</button></div></div>
+          <div class="mxkn">${[['AGUDOS', 'e0'], ['MEDIOS', 'e1'], ['BAJOS', 'e2'], ['FILTRO', 'f']].map(([n, k]) => `<div class="mxk1"><div class="mxknob" data-k="${k}" data-def="${k === 'f' ? 100 : 50}" role="slider" tabindex="0" aria-label="${n} del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><small data-f="${{ e0: 'HI', e1: 'MID', e2: 'LOW', f: 'CFX' }[k]}">${n}</small></div>`).join('')}</div>
+          <div class="mxvf"><div class="mxfd" data-k="v" data-def="86" role="slider" tabindex="0" aria-label="Volumen del plato ${'AB'[i]}" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="mxvu"><i></i></div><small data-f="CH ${i + 1}">VOL</small></div></div>`).join(`<div class="mxms"><div class="mxknob big" id="mxmv" data-def="80" role="slider" tabindex="0" aria-label="Volumen general" aria-valuemin="0" aria-valuemax="100"><i></i></div><small data-f="MASTER">TODO</small></div>`)}</div>
+        <div class="mxfade"><div class="mxfl2"><b>A</b><span data-f="CROSSFADER">MEZCLA</span><b>B</b></div><input type="range" id="mxxf" min="0" max="100" value="${Math.round(MX.xf * 100)}" aria-label="Palanca de mezcla"></div>
+        <div class="mxbtns"><button class="btn sm" id="mxdrum"></button><button class="btn sm ghost" id="mxkl" aria-label="Tono libre o fijo"></button><button class="btn sm ghost" id="mxpq" aria-label="Al tocar play, cuadrar o no con la otra canción"></button><button class="btn sm ghost" id="mxstop">⏹ Parar</button></div></div>
       <div id="mxdb"></div></div>
     <div class="mxpads"></div></div>`, 'full');
   mxSpFetch(); mxPadsDraw();
@@ -13708,7 +13850,8 @@ function openMixer() {
     { const tf = $('.mxtf', e), base = () => MX_TR[d.tr].bpm;
       mxCtl(tf, () => Math.max(0, Math.min(100, 50 + (d.bpm / base() - 1) / MX_TPR * 50)), (v, fn) => { let nb = base() * (1 + (v - 50) / 50 * MX_TPR); const o = MX.d[1 - d.i].bpm; if (!fn) { if (Math.abs(nb - o) < .7) nb = o; else if (Math.abs(nb - base()) < .7) nb = base(); } mxSetBpm(d, nb, fn); }, true);
       d.tfp = () => { const v = Math.max(0, Math.min(100, 50 + (d.bpm / base() - 1) / MX_TPR * 50)); tf.firstElementChild.style.bottom = `calc(${v}% - ${v * .28}px)`; tf.setAttribute('aria-valuenow', Math.round(v)); tf.classList.toggle('zero', d.bpm === base()); }; d.tfp(); }
-    $('.mxplay', e).onclick = () => mxPlay(d);
+    $('.mxplay', e).onclick = () => mxPlay(d); mxPkWire(d, e);
+    { const ov = $('.mxovw', e); ov.onpointerdown = (ev) => { ev.preventDefault(); const r = ov.getBoundingClientRect(), len = mxLen(MX_TR[d.tr]); if (!mxAu(MX_TR[d.tr])) return; const st = Math.round(Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * len / 4) * 4; if (d.scr) mxScrOff(d); mxJump(d, st); }; }
     $('.mxsync', e).onclick = () => mxSync(d);
     { const ed = $('.mxced', e), cu = e.querySelector('.mxcues'), qs = [...e.querySelectorAll('[data-q]')];
       const paint = () => { const on = !!d.ced; cu.classList.toggle('ed', on); ed.setAttribute('aria-pressed', on); qs.forEach((b, i) => { $('.mxqn', b).textContent = on ? (i ? 'Marcar ' + MX_SEC[i] : '↺ Original') : MX_SEC[i]; }); };
@@ -13721,11 +13864,14 @@ function openMixer() {
     $('.mxeco', e).onclick = () => mxEcho(d); $('.mxbrk', e).onclick = () => mxBrake(d);
     { const dc = $('.mxdisc', e), off = () => mxScrRel(d); dc.onpointerdown = (ev) => { ev.preventDefault(); try { dc.setPointerCapture(ev.pointerId); } catch (er) { } mxScrOn(d, ev, dc); }; dc.onpointermove = (ev) => mxScrMove(d, ev, dc); dc.onpointerup = off; dc.onpointercancel = off; }
     { const cv = $('.mxwv', e); let lt = null, x0 = 0, zt = null;
-      const zOff = () => { clearTimeout(zt); zt = setTimeout(() => { if (!d.scr) { d.wz = 1; mxWvReset(d); } }, 6000); };
+      const zOff = () => { clearTimeout(zt); zt = setTimeout(() => { if (!d.scr) { d.wz = 1; mxWvReset(d); const z = $('.mxzm', e); if (z) z.classList.remove('on'); } else zOff(); }, 8000); };
       const off = () => { clearTimeout(lt); lt = null; mxScrRel(d); if (d.wz > 1) zOff(); };
+      const zt2 = (on) => { d.wz = on ? 4 : 1; mxWvReset(d); $('.mxzm', e).classList.toggle('on', d.wz > 1); if (d.wz > 1) toast('🔍 Onda de cerca ×4'); };
+      $('.mxzm', e).onclick = () => { zt2(!(d.wz > 1)); clearTimeout(zt); if (d.wz > 1) zOff(); };
+      cv.addEventListener('touchstart', (ev) => ev.preventDefault(), { passive: false }); cv.addEventListener('contextmenu', (ev) => ev.preventDefault());   // v232: en iPad, que el sistema no se robe el dedo quieto
       cv.onpointerdown = (ev) => { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (er) { } clearTimeout(zt); mxScrOn(d, ev, cv); if (d.scr) d.scr.wave = 1; x0 = ev.clientX;
-        clearTimeout(lt); lt = setTimeout(() => { lt = null; if (!d.scr) return; d.wz = d.wz > 1 ? 1 : 4; mxWvReset(d); try { navigator.vibrate && navigator.vibrate(15); } catch (er) { } }, 1000); };   // v230: quieto 1 s → zoom (o lo quita)
-      cv.onpointermove = (ev) => { if (lt && Math.abs(ev.clientX - x0) > 8) { clearTimeout(lt); lt = null; } if (d.scr && d.scr.wave) mxScrWave(d, ev, cv); }; cv.onpointerup = off; cv.onpointercancel = off; }
+        clearTimeout(lt); lt = setTimeout(() => { lt = null; zt2(!(d.wz > 1)); try { navigator.vibrate && navigator.vibrate(15); } catch (er) { } }, 900); };   // v230: quieto 1 s → zoom (o lo quita)
+      cv.onpointermove = (ev) => { if (lt && Math.abs(ev.clientX - x0) > 14) { clearTimeout(lt); lt = null; } if (d.scr && d.scr.wave) mxScrWave(d, ev, cv); }; cv.onpointerup = off; cv.onpointercancel = off; }
     e.querySelectorAll('[data-s]').forEach(b => { const off = () => { if (d.sl) mxSlice(d, null); b.classList.remove('on'); };
       b.onpointerdown = (ev) => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (er) { } mxSlice(d, +b.dataset.s); b.classList.add('on'); }; b.onpointerup = off; b.onpointercancel = off; b.onlostpointercapture = off; });
   };
@@ -13736,10 +13882,12 @@ function openMixer() {
   mxCtl($('#mxmv', m), () => MX.mv, mxMaster);
   $('#mxx', m).onclick = () => { closeModal(); if (mxAny()) toast('🎧 La mezcla sigue sonando: prueba el teclado encima'); };
   $('#mxtut', m).onclick = () => mxExList();
+  $('#mxskin', m).onchange = (ev) => { S.mxSkin = ev.target.value; save(); mxSkinApply(); }; mxSkinApply();
   $('#mxrec', m).onclick = () => mxRecToggle(); $('#mxcpy', m).onclick = () => mxCueExport(); mxCueBtn();
   $('#mxxf', m).oninput = (e) => { MX.xf = +e.target.value / 100; mxBus(); mxXf(); };
   $('#mxstop', m).onclick = () => { mxStopAll(); try { if (DR.on) mxDrum(false); } catch (e) { } };
   $('#mxdrum', m).onclick = () => mxDrum(!DR.on);
+  $('#mxpq', m).onclick = () => { S.mxPQ = S.mxPQ === false; save(); toast(S.mxPQ === false ? '✋ Play libre: la canción arranca justo cuando tocas. Tú la cuadras con el oído y el disco.' : '🧲 Play cuadrado: la canción espera el compás de la otra para entrar.'); };
   $('#mxkl', m).onclick = () => { S.mxKl = !S.mxKl; save(); MX.d.forEach(d => { d.dirty = true; d.ks = null; }); toast(S.mxKl ? '🔒 Tono fijo: la velocidad cambia, el tono no' : '🎚 Tono libre: como un tocadiscos, más rápido suena más agudo'); };
   if (!S.mxTut && MX.ex < 0) { mxExStart(0); return; } mxTutShow();
   cancelAnimationFrame(MX.raf);
@@ -13754,6 +13902,8 @@ function openMixer() {
       const c = e._c || (e._c = { ps: $('.mxpos i', e), mk: [...e.querySelectorAll('.mxpos u')], pb: $('.mxplay', e), dots: [...e.querySelectorAll('.mxdots i')], q: [...e.querySelectorAll('[data-q]')], lp: [...e.querySelectorAll('[data-lp]')], lb: [...e.querySelectorAll('[data-lb]')], eco: $('.mxeco', e), wv: $('.mxwv', e), wx: $('.mxwv', e).getContext('2d'), dsc: $('.mxdisc svg', e), ky: $('.mxky', e), bn: $('.mxbn b', e) });
       const tr = MX_TR[d.tr], len = mxLen(tr), st = d.playing ? (d.step + len * 4 - Math.max(1, Math.min(6, Math.ceil((d.next - hn) / mxDur(d.bpm))))) % len : d.step % len, beat = Math.floor((st % 16) / 4), sec = mxSecOf(tr, st);
       { const a = mxAu(tr); let pf = st; if (a) { mxWave(a); if (d.scr) pf = (d.scr.p - a.t0) / (60 / a.bpm / 4); else if (d.playing) { let x = (d.next - hn) / mxDur(d.bpm); if (x > 6 || x < 0) x = 0; pf = d.step - x; if (pf < 0) pf += len; } else pf = d.step; if (!d.loop) pf = ((pf % len) + len) % len; try { mxWvDraw(d, c, pf); } catch (er) { } } else mxWvDraw(d, c, st); }
+      try { mxOvDraw(d, c, e, st, len); } catch (er) { }
+      { const pk = c.pk || (c.pk = mxPkMirror(d, e)); pk(); }
       const w = (st / len * 100).toFixed(1) + '%'; if (c.w !== w) { c.w = w; c.ps.style.width = w; } if (c.len !== len) { c.len = len; const cu = mxCues(tr); c.mk.forEach(u => u.style.left = (cu[+u.dataset.m] / len * 100) + '%'); }
       tg(e, 'ld', tr.au.st === 1 || !!d.ksq); tg(e, 'play', d.playing); { const wt = d.playing && d.next - now > .1; tg(c.pb, 'wait', wt); set(c.pb, 'textContent', wt ? '⏳' : d.playing ? '⏸' : '▶'); } set(c.bn, 'textContent', String(d.bpm)); if (c.bv !== d.bpm) { c.bv = d.bpm; if (d.tfp) try { d.tfp(); } catch (er) { } }
       const kn = mxKeyNow(d); set(c.ky, 'textContent', kn ? kn.txt : '');
@@ -13767,7 +13917,7 @@ function openMixer() {
     const a = MX.d[0], b = MX.d[1], eq = mxSame(a.bpm, b.bpm), kf = mxKeyFit(mxKeyNow(a), mxKeyNow(b));
     const txt = (eq ? (a.bpm === b.bpm ? '✓ ¡Cuadran!' : '✓ Cuadran a medio tiempo') : `${a.bpm} ≠ ${b.bpm}`) + '|' + kf;
     if (mt._t !== txt) { mt._t = txt; mt.innerHTML = txt.split('|')[0] + (kf < 0 ? '' : `<small class="k${kf}">${['♪ Los tonos chocan', '♪ Tonos vecinos: combinan', '♪ Mismo tono'][kf]}</small>`); mt.classList.toggle('ok', eq); }
-    set(klb, 'textContent', S.mxKl ? '🔒 Tono fijo' : '🎚 Tono libre'); tg(klb, 'on', S.mxKl);
+    set(klb, 'textContent', S.mxKl ? '🔒 Tono fijo' : '🎚 Tono libre'); tg(klb, 'on', S.mxKl); { const q = $('#mxpq', m); set(q, 'textContent', S.mxPQ === false ? '✋ Play libre' : '🧲 Play cuadrado'); tg(q, 'on', S.mxPQ !== false); }
     if (!pads) pads = [...m.querySelectorAll('.mxpads [data-lp2]')]; if (pads.length && !pads[0].isConnected) pads = null; else pads.forEach(x => tg(x, 'on', MX.lp[x.dataset.lp2]));
     const rt = MX.rec ? `⏹ ${Math.floor((Date.now() - MX.recT) / 1000)} s` : (MX.last ? '⏺ Grabar otra' : '⏺ Grabar'); set(rb, 'textContent', rt); tg(rb, 'on', MX.rec);
     const dt = DR.on ? `⏹ Caja de ritmos · ${Math.round((DR.b && DR.b.bpm) || 0)}` : '🥁 Caja de ritmos'; set(db, 'textContent', dt); tg(db, 'on', DR.on);
