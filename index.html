@@ -1971,6 +1971,14 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 #pubig .pubh small{color:#9aa3b8;font-weight:700}
 #pubig iframe{flex:1;border:0;width:100%;background:#0e1119}
 .synw .shead .pubig-open{position:absolute;right:170px;top:50%;transform:translateY(-50%);background:#7a4fd6;color:#fff}
+/* v240: Pulso es el teclado de la app */
+.pnat{gap:0;background:#0e1119}
+.pnat .shead{flex:none}
+.pnat iframe{flex:1;width:100%;border:0;background:#0e1119;display:block}
+.pnat .shead #kbti{position:absolute;left:12px;top:50%;transform:translateY(-50%);margin:0}
+.synw.pnat .shead .pncl{position:absolute;right:66px;top:50%;transform:translateY(-50%)}
+.pnat .kbpay{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99999;box-shadow:0 10px 40px #0008}
+.pnat .shead{background:#0e1119;color:#f3f0e8;border-bottom:2px solid #2a3042}.pnat .shead b{color:#f3f0e8}
 
 </style>
 </head>
@@ -14530,13 +14538,43 @@ function puRow(k, dest) { const c = S.pulso && S.pulso[k]; if (!c || !PU.bank ||
     return _dHp(k, i, b, t); }; }
 /* botones para abrir Pulso desde el teclado, la caja de ritmos y el mezclador */
 function puBtn(host, key) { if (!host || host.querySelector('.pubtn-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubtn-open'; b.textContent = '🎛 Pulso'; b.onclick = () => openPulso(key); const x = host.querySelector('.xbtn'); host.insertBefore(b, x || null); }
-/* v240: el Pulso grande (secuenciador, macros, páginas de faders, candado) se abre dentro de la app, a pantalla completa */
-function puBig() { if (typeof kbTime === 'function' && kbTime() <= 0 && !S.infCoins) { toast('Primero compra tiempo de teclado'); return; }
-  try { document.querySelectorAll('#pubig').forEach(e => e.remove()); } catch (e) { }
-  const o = document.createElement('div'); o.id = 'pubig'; o.innerHTML = '<div class="pubh"><button class="btn sm" id="pubx">✕ Volver</button><b>🎹 Pulso grande</b><small>Secuenciador · macros · efectos · candado de notas</small></div><iframe src="pulso.html?v=240" allow="autoplay" title="Pulso"></iframe>';
-  document.body.appendChild(o); o.querySelector('#pubx').onclick = () => o.remove(); }
-function puBigBtn(host) { if (!host || host.querySelector('.pubig-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubig-open'; b.textContent = '🎹 Pulso grande'; b.onclick = puBig; host.appendChild(b); }
-{ const _oSy = openSynth; openSynth = function (b) { const r = _oSy.apply(this, arguments); try { puBtn(document.querySelector('.synw .shead'), 'teclado'); puBigBtn(document.querySelector('.synw .shead')); } catch (e) { } return r; }; }
+/* v240: Pulso es el teclado de la app. El de antes queda como "Teclado clásico". Pulso vive en pulso.html?app=1 (un iframe)
+   pero suena por el audio de la app: pasa por la misma mesa (Volumen, Graves, Agudos, Resonancia, Eco, Repite, Reverb, Distor.), usa el tiempo de teclado y sigue el tempo del mezclador o la caja */
+const PUH = { b: null };
+function synApply() { const A = ac(); if (!A) return; const Y = S.syn || (S.syn = { lp: .7, hp: 0, dt: .28, dw: .5, rv: .5, w: 'triangle' }), C = synthChain(A), t = A.currentTime, b = PUH.b;
+  C.lp.frequency.setTargetAtTime(200 * Math.pow(70, Y.lp), t, .03); C.hp.frequency.setTargetAtTime(20 * Math.pow(60, Y.hp), t, .03);
+  const dm = Y.ds == null ? '4d' : Y.ds, bpm = (PUH.bpm() || (b && b.bpm) || 100);
+  const dsec = dm === 'free' ? Math.max(.04, Math.min(2.6, Y.dt)) : Math.max(.04, Math.min(2.6, (60 / bpm) * (DLY_MULT[dm] || 1.5)));
+  C.echo.set(dsec, Y.fb == null ? .45 : Y.fb, t); C.vol.gain.setTargetAtTime(Math.pow(Y.vo == null ? 1.1 : Y.vo, 1.6) * 2.2, t, .03);
+  { const q = .7 + (Y.q == null ? 0 : Y.q) * 16; C.lp.Q.setTargetAtTime(q, t, .05); C.hp.Q.setTargetAtTime(.7 + (Y.q || 0) * 6, t, .05); }
+  C.wet.gain.setTargetAtTime(Y.dw * 1.4, t, .05); C.rev.gain.setTargetAtTime(Y.rv * 1.1, t, .05);
+  { const a = Y.di == null ? 0 : Y.di; if (C.ws) C.ws.curve = distCurve(a); if (C.po) C.po.gain.setTargetAtTime(distComp(a), t, .05); }
+  clearTimeout(synApply.t); synApply.t = setTimeout(save, 400); }
+PUH.bpm = () => { try { const d = MX.d.find(x => x.playing); if (d) return d.bpm; } catch (e) { } try { if (DR.on && DR.b) return DR.b.bpm || 110; } catch (e) { } return null; };
+function synClassic(n, t, dur, w) { const A = ac(); if (!A) return; const C = synthChain(A); t = Math.max(t, A.currentTime);
+  while (SYVS.length >= 16) { const v = SYVS.shift(); try { v.g.gain.cancelScheduledValues(A.currentTime); v.g.gain.setTargetAtTime(.0001, A.currentTime, .01); v.o.stop(A.currentTime + .06); } catch (e) { } }
+  const o = A.createOscillator(), g = A.createGain(), vo = { o, g }; SYVS.push(vo); o.onended = () => { const j = SYVS.indexOf(vo); if (j >= 0) SYVS.splice(j, 1); };
+  o.type = w || 'triangle'; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.42, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(C.out); o.start(t); o.stop(t + dur + .06); }
+window.__puHost = {
+  ac: () => { const A = ac(); if (A) synthChain(A); return A; }, dest: () => synthChain(ac()).out,
+  bpm: () => PUH.bpm(), pi: () => { try { puDef3(); } catch (e) { } return S.pulso && S.pulso.kbd ? S.pulso.kbd.i : -1; }, root: () => (PUH.b && PUH.b.root) || 60,
+  pay: () => { try { SLP_DR.wake(); } catch (e) { } const k = $('#pnk'); return k ? kbPay(k) : true; },
+  Y: () => S.syn || (S.syn = { lp: .7, hp: 0, dt: .28, dw: .5, rv: .5, w: 'triangle' }), apply: () => synApply(),
+  divs: () => DLY_DIV, divName: (id) => { const d = DLY_DIV.find(x => x[0] === id); return d ? d[1] : ''; },
+  classic: (n, t, dur, w) => synClassic(n, t, dur, w) };
+const synClassicOpen = openSynth;   /* el teclado de antes, tal cual */
+function puBigBtn(host) { if (!host || host.querySelector('.pubig-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubig-open'; b.textContent = '✨ Teclado nuevo'; b.onclick = () => openSynth(PUH.b); host.appendChild(b); }
+openSynth = function (b) { PUH.b = b; if (!S.syn) S.syn = { lp: .7, hp: 0, dt: .28, dw: .5, rv: .5, w: 'triangle' };
+  const m = openModal(`<div class="sheet dsk synw synfull pnat"><div class="shead"><b>🎹 Sintetizador</b><span id="pnk"></span><button class="btn sm pncl" id="pncl">Teclado clásico</button><button class="xbtn" id="syx">✕</button></div>
+    <iframe src="pulso.html?app=1&v=240" title="Teclado Pulso"></iframe></div>`, 'full');
+  $('#syx', m).onclick = closeModal;
+  $('#pncl', m).onclick = () => { closeModal(); setTimeout(() => { synClassicOpen(b); try { const h = document.querySelector('.synw .shead'); puBtn(h, 'teclado'); puBigBtn(h); } catch (e) { } puLoad(() => { puDef3(); puKbdBar(); }); }, 30); };
+  synApply(); kbChip($('#pnk', m));
+  clearInterval(PUH.iv); PUH.iv = setInterval(() => { if (!document.querySelector('.pnat')) { clearInterval(PUH.iv); return; } synApply(); }, 2000);   /* el eco sigue el tempo del mezclador */
+  return m; };
+{ const _oM = openModal; openModal = function () { try { const f = document.querySelector('.pnat iframe'); if (f && f.contentWindow.__puPanic) f.contentWindow.__puPanic(); } catch (e) { } return _oM.apply(this, arguments); }; }
+{ const _cM = closeModal; closeModal = function () { try { const f = document.querySelector('.pnat iframe'); if (f && f.contentWindow.__puPanic) f.contentWindow.__puPanic(); } catch (e) { } return _cM.apply(this, arguments); }; }
 { const _dOp = drumOpen; drumOpen = function (b, el) { const r = _dOp.apply(this, arguments); try { puBtn(document.querySelector('.drumfull .shead'), 'caja'); } catch (e) { } return r; }; }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#puw')) puClose(); });
 
@@ -14666,7 +14704,7 @@ function puKbdBar() {
   const sel = bar.querySelector('select'); sel.onchange = () => puKbdSet(+sel.value);
   bar.querySelectorAll('.pua').forEach(b => b.onclick = () => { const i = puStep('kbd', +sel.value, +b.dataset.d); sel.value = i; puKbdSet(i); });
 }
-{ const _oS2 = openSynth; openSynth = function () { const r = _oS2.apply(this, arguments); puLoad(() => { puDef3(); puKbdBar(); }); return r; }; }
+/* (v240: la barra de sonidos va en el teclado clásico; el nuevo ya elige sonidos de Pulso) */
 
 /* v207: con el mezclador abierto se apaga todo lo que no se usa (luces de fiesta y animaciones del mundo) para que el audio no se trabe */
 setInterval(() => { try { const on = !!document.querySelector('#modal .mxw, #modal .drumfull, #modal .synfull'); if (on !== document.body.classList.contains('mxopen')) document.body.classList.toggle('mxopen', on); window.__devOpen = on;   // v229: también la caja de ritmos y el sintetizador

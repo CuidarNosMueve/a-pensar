@@ -54,6 +54,11 @@ select.chip{appearance:none;-webkit-appearance:none;padding:0 12px;font-weight:8
 .list .hd{display:flex;align-items:center;gap:10px}.list .hd b{flex:1;font-size:20px}
 .msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#ffd23f;color:#1a1408;font-weight:900;font-size:22px;padding:18px 28px;border-radius:18px;box-shadow:0 10px 40px #000a}
 .msg[hidden]{display:none}
+.inapp .logo{display:none}
+.mac.many{gap:8px}.mac.many .fd .lab{padding:10px 3px}.mac.many .fd .lab b{font-size:14px;overflow-wrap:anywhere}.mac.many .fd .lab span{font-size:22px}
+@media (orientation:portrait){.mac.many{gap:5px}.mac.many .fd{border-radius:14px}.mac.many .fd .lab b{font-size:11px}.mac.many .fd .lab span{font-size:16px}.mac.many .fd .num{left:6px;padding:1px 6px}}
+.ktx{display:flex;gap:6px;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none}.ktx::-webkit-scrollbar{display:none}.ktx b{flex:none;font-size:13px;color:#9aa3b8;font-weight:900;margin-right:2px}.ktx>*{flex:none}.ktx select.chip{margin-left:auto}.ktx button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;background:#171b27;border:2px solid #2a3042;font-weight:900;font-size:15px}.ktx button.on{background:#ffd23f;color:#1a1408;border-color:#ffd23f}.ktx select.chip{height:40px}
+body.extb .bpm button{opacity:.35;pointer-events:none}
 /* secuenciador */
 .seq{display:none;flex:none;gap:8px;align-items:stretch}
 body.sq .seq{display:flex}
@@ -376,15 +381,18 @@ window.__pu = { PU, PuSynth, puLoad, puGet, puWave };
 </script>
 <script>
 (() => {
-const $ = (s) => document.getElementById(s), LS = 'pulso_ipad_v1';
+const $ = (s) => document.getElementById(s);
+/* dentro de la app de los niños (?app=1) Pulso es el teclado: usa el audio, el tiempo de teclado, el tempo y la mesa de efectos de la app */
+const HOST = (() => { try { return /app=1/.test(location.search) && parent !== window ? parent.__puHost || null : null; } catch (e) { return null; } })();
+const LS = HOST ? 'pulso_app_v1' : 'pulso_ipad_v1'; if (HOST) document.documentElement.classList.add('inapp');
 const ST = Object.assign({ i: 0, oct: 48, mode: 'f', bpm: 110, mac: {} }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) { } };
 let A = null, syn = null, master = null;
 PU_BPM = ST.bpm;
 function audio() {
   if (!A) { try { navigator.audioSession && (navigator.audioSession.type = 'playback'); } catch (e) { }   // suena aunque el iPad esté en silencio
-    A = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); master = A.createGain(); master.gain.value = ST.mv;
-    [['lowshelf', 180], ['peaking', 1100], ['highshelf', 4500]].forEach(([t, f], i) => { const q = A.createBiquadFilter(); q.type = t; q.frequency.value = f; if (t === 'peaking') q.Q.value = .8; EQB.push(q); }); EQ_IN = A.createGain(); EQ_IN.connect(EQB[0]); EQB[0].connect(EQB[1]); EQB[1].connect(EQB[2]); EQB[2].connect(master); master.connect(A.destination); eqApply(); }
+    A = HOST ? HOST.ac() : new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (!A) return null; master = A.createGain(); master.gain.value = ST.mv;
+    [['lowshelf', 180], ['peaking', 1100], ['highshelf', 4500]].forEach(([t, f], i) => { const q = A.createBiquadFilter(); q.type = t; q.frequency.value = f; if (t === 'peaking') q.Q.value = .8; EQB.push(q); }); EQ_IN = A.createGain(); EQ_IN.connect(EQB[0]); EQB[0].connect(EQB[1]); EQB[1].connect(EQB[2]); EQB[2].connect(master); master.connect(HOST ? HOST.dest() : A.destination); eqApply(); }
   if (A.state !== 'running') A.resume();
   if (!syn && PU.bank) { syn = new PuSynth(A, EQ_IN, ST.i); restoreMac(); paint(); }
   return syn;
@@ -395,6 +403,10 @@ const PG = [
   ['🔊 Sonido', [['p', 'filter_1_cutoff', 'Filtro', '#36d6c3', 8, 136], ['p', 'filter_1_resonance', 'Resonancia', '#36d6c3', 0, 1], ['p', 'env_1_attack', 'Ataque', '#f2862e', 0, 1.6], ['p', 'env_1_release', 'Soltar', '#f2862e', 0, 1.9], ['p', 'voice_amplitude', 'Volumen voz', '#e9edf5', 0, 1]]],
   ['✨ Efectos', [['p', 'delay_dry_wet', 'Eco', '#7a8cff', 0, 1, 'delay_on'], ['p', 'delay_tempo', 'Tiempo eco', '#7a8cff', 12, 4, 'delay_on', 1], ['p', 'delay_feedback', 'Repetir eco', '#7a8cff', 0, .95, 'delay_on'], ['p', 'reverb_dry_wet', 'Reverb', '#ff7eb6', 0, 1, 'reverb_on'], ['p', 'reverb_decay_time', 'Cola reverb', '#ff7eb6', -3, 4, 'reverb_on'], ['p', 'distortion_drive', 'Distorsión', '#ff5a5a', 0, 24, 'distortion_on']]],
   ['🎚 Mezcla', [['e', 0, 'Graves', '#ff8a3d'], ['e', 1, 'Medios', '#ffd23f'], ['e', 2, 'Agudos', '#36d6c3'], ['v', 0, 'Volumen', '#e9edf5']]]];
+/* la mesa del teclado de la app: los 9 sliders verticales de siempre (Volumen, Graves, Agudos, Resonancia, Eco vel., Eco, Repite, Reverb, Distor.) */
+const KD = { vo: 1.1, hp: 0, lp: .7, q: 0, dt: .28, dw: .5, fb: .45, rv: .5, di: 0 };
+if (HOST) PG.splice(1, 0, ['🎹 Teclado', [['k', 'vo', 'Volumen', '#e9edf5', 0, 1.5], ['k', 'hp', 'Graves', '#ff8a3d', 0, 1], ['k', 'lp', 'Agudos', '#36d6c3', 0, 1], ['k', 'q', 'Resonancia', '#ffd23f', 0, 1], ['k', 'dt', 'Eco vel.', '#7a8cff', .05, 1.6], ['k', 'dw', 'Eco', '#7a8cff', 0, 1.5], ['k', 'fb', 'Repite', '#7a8cff', 0, .86], ['k', 'rv', 'Reverb', '#ff7eb6', 0, 1.6], ['k', 'di', 'Distor.', '#ff5a5a', 0, 1]]]);
+const kY = () => HOST.Y(), kv = (k) => { const Y = kY(); return Y[k] == null ? KD[k] : Y[k]; };
 ST.eq = ST.eq || [.5, .5, .5]; if (ST.mv == null) ST.mv = .85; ST.ov = ST.ov || {}; if (ST.pg == null) ST.pg = 0; if (ST.sq == null) ST.sq = true;
 if (ST.flt) { for (const k in ST.flt) { const f = ST.flt[k]; ST.ov[k] = Object.assign(ST.ov[k] || {}, f[0] != null ? { filter_1_cutoff: f[0] } : {}, f[1] != null ? { filter_1_resonance: f[1] } : {}); } delete ST.flt; }
 const EQB = []; let EQ_IN = null;
@@ -402,9 +414,11 @@ function eqApply() { if (!EQB.length) return; ST.eq.forEach((v, i) => EQB[i].gai
 const mac = $('mac'); let FD = [];
 const XYD = [[['m', 0], ['m', 1], '#ffd23f'], [['m', 2], ['m', 3], '#ff7eb6'], [['p', 'filter_1_cutoff', '', '', 8, 136], ['p', 'filter_1_resonance', '', '', 0, 1], '#ff8a3d']];
 const fv = (f) => { const [t, k, , , a, b, on] = f;
+  if (t === 'k') return Math.max(0, Math.min(1, (kv(k) - a) / (b - a)));
   if (t === 'm') return syn ? syn.mac[k] : 0; if (t === 'e') return ST.eq[k]; if (t === 'v') return ST.mv / 1.2;
   if (!syn) return 0; if (on && syn.base(on) < .5) return 0; return Math.max(0, Math.min(1, (syn.base(k) - a) / (b - a))); };
 const ftxt = (f) => { const [t, k, , , , , on] = f, v = fv(f);
+  if (t === 'k') { if (k === 'dt') { const ds = kY().ds || '4d'; return ds === 'free' ? kv('dt').toFixed(2) + ' s' : (HOST.divName(ds) || ds); } return Math.round(v * 100) + '%'; }
   if (t === 'e') return (v - .5 >= 0 ? '+' : '') + Math.round((v - .5) * 30) + ' dB'; if (t === 'v' || t === 'm') return Math.round(v * 100) + '%'; if (!syn) return '—';
   if (on && syn.base(on) < .5) return 'apagado';
   const x = syn.val(k); if (k === 'filter_1_cutoff') { const h = puMtof(x); return h >= 1000 ? (h / 1000).toFixed(1) + ' kHz' : Math.round(h) + ' Hz'; }
@@ -415,44 +429,55 @@ const ftxt = (f) => { const [t, k, , , , , on] = f, v = fv(f);
 let pend = null; const refresh = () => { if (!pend) pend = requestAnimationFrame(() => { pend = null; syn && syn.refresh(); }); };
 const persist = () => { clearTimeout(persist.t); persist.t = setTimeout(save, 400); };
 function fset(f, v) { v = Math.max(0, Math.min(1, v)); const [t, k, , , a, b, on, ix] = f;
+  if (t === 'k') { const Y = kY(); Y[k] = +(a + v * (b - a)).toFixed(3); if (k === 'dt') Y.ds = 'free'; HOST.apply(); persist(); paintMac(); kTabs(); return; }
   if (t === 'e') { ST.eq[k] = v; eqApply(); } else if (t === 'v') { ST.mv = v * 1.2; eqApply(); }
   else { if (!syn) return; if (t === 'm') { syn.mac[k] = v; ST.mac[syn.idx] = syn.mac.slice(); }
     else { let x = a + v * (b - a); if (ix) x = Math.round(x); const o = ST.ov[syn.idx] = ST.ov[syn.idx] || {}; if (on) { const want = v > .01 ? 1 : 0; syn.ov[on] = want; o[on] = want; } syn.ov[k] = x; o[k] = x; }
     refresh(); }
   persist(); paintMac(); }
-function freset(f) { const [t, k, , , , , on] = f; if (t === 'e') ST.eq[k] = .5; else if (t === 'v') ST.mv = .85; else if (!syn) return; else if (t === 'm') { syn.mac[k] = syn.macDef ? syn.macDef[k] : 0; ST.mac[syn.idx] = syn.mac.slice(); } else { delete syn.ov[k]; if (on) delete syn.ov[on]; const o = ST.ov[syn.idx]; if (o) { delete o[k]; if (on) delete o[on]; } }
+function freset(f) { const [t, k, , , , , on] = f; if (t === 'k') { const Y = kY(); Y[k] = KD[k]; if (k === 'dt') Y.ds = '4d'; HOST.apply(); paintMac(); kTabs(); return; } if (t === 'e') ST.eq[k] = .5; else if (t === 'v') ST.mv = .85; else if (!syn) return; else if (t === 'm') { syn.mac[k] = syn.macDef ? syn.macDef[k] : 0; ST.mac[syn.idx] = syn.mac.slice(); } else { delete syn.ov[k]; if (on) delete syn.ov[on]; const o = ST.ov[syn.idx]; if (o) { delete o[k]; if (on) delete o[on]; } }
   if (t === 'e' || t === 'v') eqApply(); else refresh(); persist(); paintMac(); }
 function build() { const xy = ST.mode === 'xy', pg = PG[ST.pg] || PG[0];
   $('tabs').innerHTML = PG.map((q, i) => `<button data-pg="${i}" class="${i === ST.pg && !xy ? 'on' : ''}">${q[0]}</button>`).join('') + `<button id="mode" class="${xy ? 'on' : ''}">✛ Pads XY</button>`;
   $('tabs').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { ST.pg = +b.dataset.pg; ST.mode = 'f'; save(); build(); }); $('mode').onclick = () => { ST.mode = xy ? 'f' : 'xy'; save(); build(); };
-  document.body.classList.toggle('mxy', xy);
+  document.body.classList.toggle('mxy', xy); kTabs();
   if (xy) { FD = []; mac.style.gridTemplateColumns = innerWidth > innerHeight ? 'repeat(3,1fr)' : '1fr';
     mac.innerHTML = XYD.map((d, j) => `<div class="xy" style="--c:${d[2]};display:block"><div class="dot"></div><span class="lx"></span><span class="ly"></span></div>`).join('');
     [...mac.children].forEach((x, j) => { const [fx, fy] = XYD[j]; const at = (e) => { const r = x.getBoundingClientRect(); fset(fx, (e.clientX - r.left) / r.width); fset(fy, 1 - (e.clientY - r.top) / r.height); };
       x.onpointerdown = (e) => { e.preventDefault(); if (!audio()) return; x._d = 1; try { x.setPointerCapture(e.pointerId); } catch (er) { } at(e); }; x.onpointermove = (e) => { if (x._d) at(e); }; x.onpointerup = x.onpointercancel = () => { x._d = 0; }; }); }
-  else { FD = pg[1]; mac.style.gridTemplateColumns = `repeat(${FD.length},1fr)`;
+  else { FD = pg[1]; mac.style.gridTemplateColumns = `repeat(${FD.length},1fr)`; mac.classList.toggle('many', FD.length > 6);
     mac.innerHTML = FD.map((f, i) => `<div class="fd" style="--c:${f[3]}"><div class="fill"></div><div class="cap"></div><span class="num">${f[0] === 'm' ? f[1] + 1 : '•'}</span><div class="lab"><b></b><span>0%</span></div></div>`).join('');
     [...mac.children].forEach((el, i) => { const f = FD[i]; let tap = 0; const at = (e) => { const r = el.getBoundingClientRect(); return 1 - (e.clientY - r.top) / r.height; };
-      el.onpointerdown = (e) => { e.preventDefault(); if (f[0] !== 'e' && f[0] !== 'v' && !audio()) return; if (f[0] === 'e' || f[0] === 'v') audio(); try { el.setPointerCapture(e.pointerId); } catch (er) { } el.classList.add('act');
+      el.onpointerdown = (e) => { e.preventDefault(); if (f[0] !== 'e' && f[0] !== 'v' && f[0] !== 'k' && !audio()) return; if (f[0] === 'e' || f[0] === 'v' || f[0] === 'k') audio(); try { el.setPointerCapture(e.pointerId); } catch (er) { } el.classList.add('act');
         const now = performance.now(); if (now - tap < 300) { freset(f); tap = 0; return; } tap = now; fset(f, at(e)); };   /* doble toque: vuelve a como venía */
       el.onpointermove = (e) => { if (el.classList.contains('act')) fset(f, at(e)); }; el.onpointerup = el.onpointercancel = () => el.classList.remove('act'); }); }
   labels(); requestAnimationFrame(paintMac); }
+/* en la página Teclado: el ritmo del eco (♩ ♪ … Libre) y el sonido clásico (Suave, Cuadrado, Fuerte, Flauta) */
+function kTabs() { if (!HOST) return; let x = $('ktx'); const on = PG[ST.pg] && PG[ST.pg][0] === '🎹 Teclado' && ST.mode !== 'xy';
+  if (!on) { if (x) x.remove(); return; } if (!x) { x = document.createElement('div'); x.id = 'ktx'; x.className = 'ktx'; $('tabs').insertAdjacentElement('afterend', x); }
+  const Y = kY(), ds = Y.ds || '4d';
+  x.innerHTML = '<b>Eco al ritmo:</b>' + HOST.divs().map(([id, lb]) => `<button data-ds="${id}" class="${ds === id ? 'on' : ''}">${lb}</button>`).join('') +
+    `<select class="chip" id="kcl"><option value="">🎛 Sonido de Pulso</option>${[['triangle', 'Suave'], ['square', 'Cuadrado'], ['sawtooth', 'Fuerte'], ['sine', 'Flauta']].map(([w, n]) => `<option value="${w}">Clásico: ${n}</option>`).join('')}</select>`;
+  x.querySelectorAll('[data-ds]').forEach(b => b.onclick = () => { kY().ds = b.dataset.ds; HOST.apply(); kTabs(); paintMac(); });
+  const sel = x.querySelector('#kcl'); sel.value = ST.cls || ''; sel.onchange = () => { ST.cls = sel.value || null; save(); paint(); audio(); if (A) play(ST.oct + 12, A.currentTime + .02, .4, .8); }; }
 function labels() { if (!PU.bank) return; const nm = syn ? syn.p.m : PU.bank[ST.i].m;
   if (ST.mode === 'xy') { const n2 = nm.concat(['Filtro', 'Resonancia']); [...mac.children].forEach((x, j) => { x.querySelector('.lx').textContent = '← ' + n2[j * 2] + ' →'; x.querySelector('.ly').textContent = '← ' + n2[j * 2 + 1] + ' →'; }); }
   else [...mac.children].forEach((el, i) => { const f = FD[i]; el.querySelector('.lab b').textContent = f[0] === 'm' ? nm[f[1]] : f[2]; }); }
 function paintMac() { if (ST.mode === 'xy') { [...mac.children].forEach((x, j) => { const r = x.getBoundingClientRect(); x.querySelector('.dot').style.transform = `translate(${fv(XYD[j][0]) * r.width}px,${(1 - fv(XYD[j][1])) * r.height}px)`; }); return; }
   [...mac.children].forEach((el, i) => { const f = FD[i], v = fv(f), h = el.clientHeight; el.querySelector('.fill').style.transform = `scaleY(${v})`; el.querySelector('.cap').style.transform = `translateY(${(1 - v) * (h - 6)}px)`; el.querySelector('.lab span').textContent = ftxt(f); }); }
+/* todas las notas pasan por aquí: sonido clásico de la app o el sonido de Pulso */
+function play(m, t, du, vel, opt) { if (HOST && ST.cls) { HOST.classic(m, t, du || .7, ST.cls); return null; } return syn ? syn.note(m, t, du, vel, opt) : null; }
 function restoreMac() { if (!syn) return; syn.macDef = syn.mac.slice(); const m = ST.mac[syn.idx]; if (m) syn.mac = m.slice(); const o = ST.ov[syn.idx]; if (o) Object.assign(syn.ov, o); syn.refresh(); }
 /* ---------- sonidos ---------- */
-function paint() { if (!PU.bank) return; const p = PU.bank[ST.i]; $('pn').textContent = p.n; $('pc').textContent = (p.c || '') + ' · toca para ver todos'; labels(); requestAnimationFrame(paintMac); }
-function pick(i) { const n = PU.bank.length; ST.i = ((i % n) + n) % n; save(); if (syn) { syn.allOff(); syn.setPreset(ST.i); restoreMac(); } paint(); }
+function paint() { if (!PU.bank) return; const p = PU.bank[ST.i]; $('pn').textContent = HOST && ST.cls ? '🎹 Sonido clásico' : p.n; $('pc').textContent = HOST && ST.cls ? 'elige un sonido de Pulso para volver' : (p.c || '') + ' · toca para ver todos'; labels(); requestAnimationFrame(paintMac); }
+function pick(i) { const n = PU.bank.length; ST.i = ((i % n) + n) % n; ST.cls = null; kTabs(); save(); if (syn) { syn.allOff(); syn.setPreset(ST.i); restoreMac(); } paint(); }
 $('pv').onclick = () => pick(ST.i - 1); $('nx').onclick = () => pick(ST.i + 1);
 $('nm').onclick = () => { if (!PU.bank) return; $('list').classList.add('on'); cats(PU.bank[ST.i].c); };
 $('lx').onclick = () => $('list').classList.remove('on');
 function cats(c) { const cs = [...new Set(PU.bank.map(p => p.c))]; $('cats').innerHTML = cs.map(x => `<button data-c="${x}" class="${x === c ? 'on' : ''}">${x}</button>`).join('');
   $('cats').querySelectorAll('button').forEach(b => b.onclick = () => cats(b.dataset.c));
   $('its').innerHTML = PU.bank.map((p, i) => p.c === c ? `<button data-i="${i}" class="${i === ST.i ? 'on' : ''}">${p.n}</button>` : '').join('');
-  $('its').querySelectorAll('button').forEach(b => b.onclick = () => { audio(); pick(+b.dataset.i); $('list').classList.remove('on'); syn && syn.note(ST.oct + 12, A.currentTime + .01, .5, .8); }); }
+  $('its').querySelectorAll('button').forEach(b => b.onclick = () => { audio(); pick(+b.dataset.i); $('list').classList.remove('on'); play(ST.oct + 12, A.currentTime + .01, .5, .8); }); }
 $('bd').onclick = () => { ST.bpm = Math.max(60, ST.bpm - 1); PU_BPM = ST.bpm; $('bv').textContent = ST.bpm; save(); syn && syn.refresh(); };
 $('bu').onclick = () => { ST.bpm = Math.min(200, ST.bpm + 1); PU_BPM = ST.bpm; $('bv').textContent = ST.bpm; save(); syn && syn.refresh(); };
 $('bv').textContent = ST.bpm;
@@ -463,7 +488,7 @@ function buildKb() { const wide = innerWidth > 900, nW = wide ? 17 : 12; let h =
 const held = {}, hold = { on: false, v: {} };
 /* bloquear notas: con el candado, solo suenan las notas de la escala (las demás se oscurecen) */
 const SCALES = [['Mayor', [0, 2, 4, 5, 7, 9, 11]], ['Menor', [0, 2, 3, 5, 7, 8, 10]], ['Pentatónica', [0, 3, 5, 7, 10]], ['Penta mayor', [0, 2, 4, 7, 9]], ['Blues', [0, 3, 5, 6, 7, 10]], ['Dórica', [0, 2, 3, 5, 7, 9, 10]]];
-ST.lk = ST.lk || { on: false, r: 9, s: 1 };
+ST.lk = ST.lk || (HOST ? { on: true, r: HOST.root() % 12, s: 3 } : { on: false, r: 9, s: 1 });   /* en la app empieza como el teclado de siempre: solo las teclas que suenan bien juntas */
 const inSc = (m) => !ST.lk.on || SCALES[ST.lk.s][1].includes(((m - ST.lk.r) % 12 + 12) % 12);
 function lkPaint() { $('lkb').textContent = ST.lk.on ? '🔒 Escala' : '🔓 Todas'; $('lkb').classList.toggle('on', ST.lk.on); $('lkr').hidden = $('lks').hidden = !ST.lk.on;
   kb.querySelectorAll('[data-n]').forEach(k => { const m = ST.oct + +k.dataset.n; k.classList.toggle('off', !inSc(m)); k.classList.toggle('tonic', ST.lk.on && ((m - ST.lk.r) % 12 + 12) % 12 === 0); }); }
@@ -471,7 +496,8 @@ $('lkr').innerHTML = NN.map((n, i) => `<option value="${i}">${n}</option>`).join
 $('lkr').value = ST.lk.r; $('lks').value = ST.lk.s;
 $('lkb').onclick = () => { ST.lk.on = !ST.lk.on; save(); lkPaint(); }; $('lkr').onchange = (e) => { ST.lk.r = +e.target.value; save(); lkPaint(); }; $('lks').onchange = (e) => { ST.lk.s = +e.target.value; save(); lkPaint(); };
 const keyAt = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset && t.dataset.n != null && kb.contains(t) ? +t.dataset.n : null; };
-function down(id, n) { if (!audio()) return; if (held[id] && held[id].n === n) return; const m = ST.oct + n; if (!inSc(m)) return; up(id); sqKey(m);
+function down(id, n) { if (!audio()) return; if (held[id] && held[id].n === n) return; const m = ST.oct + n; if (!inSc(m)) return; if (HOST && !HOST.pay()) return; up(id); sqKey(m);
+  if (HOST && ST.cls) { play(m, A.currentTime, .7, .9); held[id] = { n, v: null }; mark(n, true); setTimeout(() => mark(n, false), 220); return; }
   if (hold.on && hold.v[m]) { syn.off(hold.v[m], A.currentTime); delete hold.v[m]; mark(n, false); held[id] = { n, v: null }; return; }
   const v = syn.note(m, A.currentTime, null, .9); held[id] = { n, v, t: A.currentTime }; mark(n, true); if (hold.on) hold.v[m] = v; }
 function up(id) { const h = held[id]; if (!h) return; delete held[id]; if (!h.v) return; if (hold.on) return; syn.off(h.v, Math.max(A.currentTime, h.t + .08)); mark(h.n, false); }
@@ -499,7 +525,7 @@ function sqPaint() { ST.seq.s.forEach((o, i) => { const e = sts[i], has = o && o
 const sqSave = () => { save(); sqPaint(); };
 sts.forEach((e, i) => { let lt = null, fired = false;
   e.onpointerdown = (ev) => { ev.preventDefault(); fired = false; lt = setTimeout(() => { fired = true; sqOpt(i); }, 450); };
-  e.onpointerup = () => { clearTimeout(lt); if (fired) return; SQ.sel = SQ.sel === i ? -1 : i; sqPaint(); const o = ST.seq.s[i]; if (o.n != null && audio()) syn.note(o.n, A.currentTime + .01, .25, o.v || 1, sqNO(o)); };
+  e.onpointerup = () => { clearTimeout(lt); if (fired) return; SQ.sel = SQ.sel === i ? -1 : i; sqPaint(); const o = ST.seq.s[i]; if (o.n != null && audio()) play(o.n, A.currentTime + .01, .25, o.v || 1, sqNO(o)); };
   e.onpointercancel = () => clearTimeout(lt); });
 const sqNO = (o) => ({ at: o.at, rl: o.rl, fc: o.fc || 0 });
 /* la tecla que toques va al cuadro elegido, y se pasa al siguiente */
@@ -520,12 +546,12 @@ function sqOpt(i) { const o = ST.seq.s[i], w = document.createElement('div'); w.
     w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const v = b.dataset.v; o[b.dataset.k] = v === 'null' ? null : +v; if (o[b.dataset.k] == null) delete o[b.dataset.k]; prev(); paint(); });
     w.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (b.dataset.n === 'x') o.n = null; else o.n = Math.max(24, Math.min(100, (o.n != null ? o.n : ST.oct + 12) + +b.dataset.n)); prev(); paint(); });
     w.querySelector('#so0').onclick = () => { const n = o.n; for (const k in o) delete o[k]; o.n = n; prev(); paint(); }; w.querySelector('#so1').onclick = () => w.remove(); };
-  const prev = () => { sqSave(); if (o.n != null && audio()) sqPlayStep(o, A.currentTime + .02, 60 / ST.bpm / 4, -1); };
+  const prev = () => { sqSave(); if (o.n != null && audio()) sqPlayStep(o, A.currentTime + .02, 60 / PU_BPM / 4, -1); };
   w.onpointerdown = (e) => { if (e.target === w) w.remove(); }; paint(); document.body.appendChild(w); }
 function sqPlayStep(o, t, sd, i) { if (!o || o.n == null) return; if (o.pr != null && o.pr < 1 && Math.random() > o.pr) return; const r = Math.max(1, o.r || 1), du = sd * (o.l || 1) * .92 / r;
-  for (let j = 0; j < r; j++) syn.note(o.n, t + j * sd / r, du, Math.min(1.4, (o.v || 1) * (j ? .75 : 1)), sqNO(o));
+  for (let j = 0; j < r; j++) play(o.n, t + j * sd / r, du, Math.min(1.4, (o.v || 1) * (j ? .75 : 1)), sqNO(o));
   if (i >= 0) setTimeout(() => { if (!SQ.on) return; const k = kb.querySelector(`[data-n="${o.n - ST.oct}"]`); if (k) { k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), Math.max(90, du * 1000)); } }, Math.max(0, (t - A.currentTime) * 1000)); }
-function sqTick() { if (!SQ.on) return; const sd = 60 / ST.bpm / 4; if (SQ.next < A.currentTime) SQ.next = A.currentTime + .02;
+function sqTick() { if (!SQ.on) return; if (HOST && !HOST.pay()) { $('sqp').click(); return; } const sd = 60 / PU_BPM / 4; if (SQ.next < A.currentTime) SQ.next = A.currentTime + .02;
   while (SQ.next < A.currentTime + .15) { const i = SQ.step % 16, t = SQ.next; sqPlayStep(ST.seq.s[i], t, sd, i);
     setTimeout(() => { if (!SQ.on) return; sts.forEach((e, j) => e.classList.toggle('now', j === i)); }, Math.max(0, (t - A.currentTime) * 1000));
     SQ.next += sd; SQ.step++; }
@@ -538,11 +564,18 @@ $('sqh').onclick = () => { const m = $('msg'); m.innerHTML = 'Toca un cuadro y l
 $('sqb').onclick = () => { ST.sq = !ST.sq; save(); document.body.classList.toggle('sq', !!ST.sq); $('sqb').classList.toggle('on', !!ST.sq); requestAnimationFrame(paintMac); };
 document.body.classList.toggle('sq', !!ST.sq); $('sqb').classList.toggle('on', !!ST.sq); sqPaint();
 /* ---------- arranque: el iPad solo deja sonar después de un toque ---------- */
-$('msg').onclick = () => { audio(); $('msg').hidden = true; syn && syn.note(ST.oct + 12, A.currentTime + .02, .4, .8); };
+$('msg').onclick = () => { audio(); $('msg').hidden = true; play(ST.oct + 12, A.currentTime + .02, .4, .8); };
 document.addEventListener('pointerdown', () => { if (!$('msg').hidden && PU.bank) { audio(); $('msg').hidden = true; } }, true);
 puLoad(() => { PU.bank.forEach(p => { p.v.filter_1_on = 1; for (let k = 1; k <= 3; k++) if (p.v['osc_' + k + '_destination'] != null || k === 2) p.v['osc_' + k + '_destination'] = 0; });   /* todos los osciladores pasan por el filtro 1 */
+  if (HOST && ST.i0 == null) { ST.i0 = 1; let j = HOST.pi(); if (j < 0) j = PU.bank.findIndex(p => p.n === 'Frankie Knuckles Electric Piano'); if (j >= 0) ST.i = j; save(); }   /* en la app empieza con el piano del teclado */
   if (ST.i >= PU.bank.length) ST.i = 0; paint(); if (A) audio(); });
 setTimeout(() => { if (PU.st === 3) $('pn').textContent = 'No se pudieron cargar los sonidos'; }, 4000);
+if (HOST) { $('msg').hidden = true;   /* en la app el audio ya está encendido */
+  const sync = () => { const hb = HOST.bpm(), b2 = hb || ST.bpm; if (Math.abs(b2 - PU_BPM) > .01) { PU_BPM = b2; syn && syn.refresh(); } $('bv').textContent = Math.round(PU_BPM); document.body.classList.toggle('extb', !!hb); };
+  setInterval(sync, 700); sync();
+  $('bd').addEventListener('click', sync); $('bu').addEventListener('click', sync);
+  window.__puChk = () => [A === HOST.ac(), !!syn, syn ? syn.voices.length : -1];
+  window.__puPanic = () => { try { if (SQ.on) $('sqp').click(); panic(); } catch (e) { } }; }
 })();
 </script>
 </body></html>
