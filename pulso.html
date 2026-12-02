@@ -55,6 +55,8 @@ select.chip{appearance:none;-webkit-appearance:none;padding:0 12px;font-weight:8
 .msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#ffd23f;color:#1a1408;font-weight:900;font-size:22px;padding:18px 28px;border-radius:18px;box-shadow:0 10px 40px #000a}
 .msg[hidden]{display:none}
 .inapp .logo{display:none}
+.mac.all{display:grid;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.mac.all .fd{touch-action:pan-x;border-radius:14px}.mac.all .fd .lab{padding:8px 2px}.mac.all .fd .lab b{font-size:12px;overflow-wrap:anywhere}.mac.all .fd .lab span{font-size:15px}.mac.all .fd .num{left:6px;top:6px;padding:1px 6px;font-size:12px}
 .mac.many{gap:8px}.mac.many .fd .lab{padding:10px 3px}.mac.many .fd .lab b{font-size:14px;overflow-wrap:anywhere}.mac.many .fd .lab span{font-size:22px}
 @media (orientation:portrait){.mac.many{gap:5px}.mac.many .fd{border-radius:14px}.mac.many .fd .lab b{font-size:11px}.mac.many .fd .lab span{font-size:16px}.mac.many .fd .num{left:6px;padding:1px 6px}}
 .ktx{display:flex;gap:6px;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none}.ktx::-webkit-scrollbar{display:none}.ktx b{flex:none;font-size:13px;color:#9aa3b8;font-weight:900;margin-right:2px}.ktx>*{flex:none}.ktx select.chip{margin-left:auto}.ktx button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;background:#171b27;border:2px solid #2a3042;font-weight:900;font-size:15px}.ktx button.on{background:#ffd23f;color:#1a1408;border-color:#ffd23f}.ktx select.chip{height:40px}
@@ -406,6 +408,8 @@ const PG = [
 /* la mesa del teclado de la app: los 9 sliders verticales de siempre (Volumen, Graves, Agudos, Resonancia, Eco vel., Eco, Repite, Reverb, Distor.) */
 const KD = { vo: 1.1, hp: 0, lp: .7, q: 0, dt: .28, dw: .5, fb: .45, rv: .5, di: 0 };
 if (HOST) PG.splice(1, 0, ['🎹 Teclado', [['k', 'vo', 'Volumen', '#e9edf5', 0, 1.5], ['k', 'hp', 'Graves', '#ff8a3d', 0, 1], ['k', 'lp', 'Agudos', '#36d6c3', 0, 1], ['k', 'q', 'Resonancia', '#ffd23f', 0, 1], ['k', 'dt', 'Eco vel.', '#7a8cff', .05, 1.6], ['k', 'dw', 'Eco', '#7a8cff', 0, 1.5], ['k', 'fb', 'Repite', '#7a8cff', 0, .86], ['k', 'rv', 'Reverb', '#ff7eb6', 0, 1.6], ['k', 'di', 'Distor.', '#ff5a5a', 0, 1]]]);
+/* 🎛 Completo: todos los faders en una sola página (se desliza de lado para ver más) */
+{ const all = [], seen = new Set(); PG.forEach(q => q[1].forEach(f => { const id = f[0] + ':' + f[1]; if (!seen.has(id)) { seen.add(id); all.push(f[0] === 'k' ? [f[0], f[1], '🎹 ' + f[2]].concat(f.slice(3)) : f); }   /* 🎹 = mesa del teclado de la app */ })); PG.unshift(['🎛 Completo', all]); }
 const kY = () => HOST.Y(), kv = (k) => { const Y = kY(); return Y[k] == null ? KD[k] : Y[k]; };
 ST.eq = ST.eq || [.5, .5, .5]; if (ST.mv == null) ST.mv = .85; ST.ov = ST.ov || {}; if (ST.pg == null) ST.pg = 0; if (ST.sq == null) ST.sq = true;
 if (ST.flt) { for (const k in ST.flt) { const f = ST.flt[k]; ST.ov[k] = Object.assign(ST.ov[k] || {}, f[0] != null ? { filter_1_cutoff: f[0] } : {}, f[1] != null ? { filter_1_resonance: f[1] } : {}); } delete ST.flt; }
@@ -441,16 +445,16 @@ function build() { const xy = ST.mode === 'xy', pg = PG[ST.pg] || PG[0];
   $('tabs').innerHTML = PG.map((q, i) => `<button data-pg="${i}" class="${i === ST.pg && !xy ? 'on' : ''}">${q[0]}</button>`).join('') + `<button id="mode" class="${xy ? 'on' : ''}">✛ Pads XY</button>`;
   $('tabs').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { ST.pg = +b.dataset.pg; ST.mode = 'f'; save(); build(); }); $('mode').onclick = () => { ST.mode = xy ? 'f' : 'xy'; save(); build(); };
   document.body.classList.toggle('mxy', xy); kTabs();
-  if (xy) { FD = []; mac.style.gridTemplateColumns = innerWidth > innerHeight ? 'repeat(3,1fr)' : '1fr';
+  if (xy) { FD = []; mac.classList.remove('all', 'many'); mac.style.gridTemplateColumns = innerWidth > innerHeight ? 'repeat(3,1fr)' : '1fr';
     mac.innerHTML = XYD.map((d, j) => `<div class="xy" style="--c:${d[2]};display:block"><div class="dot"></div><span class="lx"></span><span class="ly"></span></div>`).join('');
     [...mac.children].forEach((x, j) => { const [fx, fy] = XYD[j]; const at = (e) => { const r = x.getBoundingClientRect(); fset(fx, (e.clientX - r.left) / r.width); fset(fy, 1 - (e.clientY - r.top) / r.height); };
       x.onpointerdown = (e) => { e.preventDefault(); if (!audio()) return; x._d = 1; try { x.setPointerCapture(e.pointerId); } catch (er) { } at(e); }; x.onpointermove = (e) => { if (x._d) at(e); }; x.onpointerup = x.onpointercancel = () => { x._d = 0; }; }); }
-  else { FD = pg[1]; mac.style.gridTemplateColumns = `repeat(${FD.length},1fr)`; mac.classList.toggle('many', FD.length > 6);
+  else { mac.scrollLeft = 0; FD = pg[1]; mac.style.gridTemplateColumns = `repeat(${FD.length},1fr)`; mac.classList.toggle('many', FD.length > 6 && FD.length <= 12); mac.classList.toggle('all', FD.length > 12); if (FD.length > 12) mac.style.gridTemplateColumns = `repeat(${FD.length},minmax(76px,1fr))`;
     mac.innerHTML = FD.map((f, i) => `<div class="fd" style="--c:${f[3]}"><div class="fill"></div><div class="cap"></div><span class="num">${f[0] === 'm' ? f[1] + 1 : '•'}</span><div class="lab"><b></b><span>0%</span></div></div>`).join('');
     [...mac.children].forEach((el, i) => { const f = FD[i]; let tap = 0; const at = (e) => { const r = el.getBoundingClientRect(); return 1 - (e.clientY - r.top) / r.height; };
       el.onpointerdown = (e) => { e.preventDefault(); if (f[0] !== 'e' && f[0] !== 'v' && f[0] !== 'k' && !audio()) return; if (f[0] === 'e' || f[0] === 'v' || f[0] === 'k') audio(); try { el.setPointerCapture(e.pointerId); } catch (er) { } el.classList.add('act');
-        const now = performance.now(); if (now - tap < 300) { freset(f); tap = 0; return; } tap = now; fset(f, at(e)); };   /* doble toque: vuelve a como venía */
-      el.onpointermove = (e) => { if (el.classList.contains('act')) fset(f, at(e)); }; el.onpointerup = el.onpointercancel = () => el.classList.remove('act'); }); }
+        const now = performance.now(); if (now - tap < 300) { freset(f); tap = 0; return; } tap = now; el._go = !mac.classList.contains('all'); el._p0 = [e.clientX, e.clientY]; if (el._go) fset(f, at(e)); };   /* en Completo: arrastra hacia arriba/abajo para mover, de lado para ver más faders */   /* doble toque: vuelve a como venía */
+      el.onpointermove = (e) => { if (!el.classList.contains('act')) return; if (!el._go) { const dx = e.clientX - el._p0[0], dy = e.clientY - el._p0[1]; if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx)) el._go = true; else return; } fset(f, at(e)); }; el.onpointerup = el.onpointercancel = () => el.classList.remove('act'); }); }
   labels(); requestAnimationFrame(paintMac); }
 /* en la página Teclado: el ritmo del eco (♩ ♪ … Libre) y el sonido clásico (Suave, Cuadrado, Fuerte, Flauta) */
 function kTabs() { if (!HOST) return; let x = $('ktx'); const on = PG[ST.pg] && PG[ST.pg][0] === '🎹 Teclado' && ST.mode !== 'xy';

@@ -11538,7 +11538,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '240'; let updChk = 0, updBusy = false;
+const BUILD_ID = '241'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -14567,7 +14567,7 @@ const synClassicOpen = openSynth;   /* el teclado de antes, tal cual */
 function puBigBtn(host) { if (!host || host.querySelector('.pubig-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubig-open'; b.textContent = '✨ Teclado nuevo'; b.onclick = () => openSynth(PUH.b); host.appendChild(b); }
 openSynth = function (b) { PUH.b = b; if (!S.syn) S.syn = { lp: .7, hp: 0, dt: .28, dw: .5, rv: .5, w: 'triangle' };
   const m = openModal(`<div class="sheet dsk synw synfull pnat"><div class="shead"><b>🎹 Sintetizador</b><span id="pnk"></span><button class="btn sm pncl" id="pncl">Teclado clásico</button><button class="xbtn" id="syx">✕</button></div>
-    <iframe src="pulso.html?app=1&v=240" title="Teclado Pulso"></iframe></div>`, 'full');
+    <iframe src="pulso.html?app=1&v=241" title="Teclado Pulso"></iframe></div>`, 'full');
   $('#syx', m).onclick = closeModal;
   $('#pncl', m).onclick = () => { closeModal(); setTimeout(() => { synClassicOpen(b); try { const h = document.querySelector('.synw .shead'); puBtn(h, 'teclado'); puBigBtn(h); } catch (e) { } puLoad(() => { puDef3(); puKbdBar(); }); }, 30); };
   synApply(); kbChip($('#pnk', m));
