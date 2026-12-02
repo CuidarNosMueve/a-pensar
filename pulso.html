@@ -21,7 +21,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .chip{height:48px;border-radius:12px;background:#171b27;border:2px solid #2a3042;padding:0 12px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
 .chip.on{background:#ffd23f;color:#1a1408;border-color:#ffd23f}
 .bpm{display:flex;align-items:center;gap:2px}.bpm button{width:34px;height:48px;background:#232838;border-radius:10px;font-weight:900;font-size:18px}.bpm span{min-width:64px;text-align:center;font-weight:900;font-size:15px;line-height:1.05}.bpm span small{display:block;font-size:10px;color:#9aa3b8}
-.mac{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mac{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr) .8fr .8fr;gap:12px}
+.fd.flt{border-style:dashed}.fd.flt .lab span{font-size:22px}
 .fd{position:relative;background:#171b27;border:2px solid #2a3042;border-radius:20px;overflow:hidden;touch-action:none;display:flex;flex-direction:column;justify-content:flex-end}
 .fd .fill{position:absolute;left:0;right:0;bottom:0;top:0;background:linear-gradient(to top,var(--c) 0%,color-mix(in srgb,var(--c) 55%,transparent) 100%);opacity:.9;transform-origin:50% 100%;will-change:transform}
 .fd .cap{position:absolute;top:0;left:8px;right:8px;z-index:1;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff8;will-change:transform}
@@ -30,7 +31,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .fd .num{position:absolute;top:10px;left:12px;z-index:2;font-weight:900;font-size:14px;color:#0e1119;background:var(--c);border-radius:8px;padding:2px 8px}
 .fd.act{border-color:#fff}
 .xy{display:none}
-body.mxy .mac{grid-template-columns:1fr 1fr}body.mxy .fd{display:none}body.mxy .xy{display:block}
+body.mxy .mac{grid-template-columns:1fr 1fr 1fr}body.mxy .fd{display:none}body.mxy .xy{display:block}
 .xy{position:relative;background:#171b27;border:2px solid #2a3042;border-radius:20px;overflow:hidden;touch-action:none;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:25% 25%}
 .xy .dot{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(#fff 0 18%,var(--c) 20% 60%,transparent 62%);box-shadow:0 0 24px var(--c);will-change:transform;left:0;top:0}
 .xy .lx,.xy .ly{position:absolute;font-weight:800;font-size:14px;color:#cfd5e3;pointer-events:none}.xy .lx{bottom:10px;left:50%;transform:translateX(-50%)}.xy .ly{left:10px;top:50%;transform:rotate(-90deg) translateX(50%);transform-origin:0 0}
@@ -50,7 +51,7 @@ body.mxy .mac{grid-template-columns:1fr 1fr}body.mxy .fd{display:none}body.mxy .
 .list .hd{display:flex;align-items:center;gap:10px}.list .hd b{flex:1;font-size:20px}
 .msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#ffd23f;color:#1a1408;font-weight:900;font-size:22px;padding:18px 28px;border-radius:18px;box-shadow:0 10px 40px #000a}
 .msg[hidden]{display:none}
-@media (orientation:portrait){.mac{grid-template-columns:repeat(4,1fr)}.kb{height:min(26vh,260px)}}
+@media (orientation:portrait){.mac{grid-template-columns:repeat(4,1fr) .8fr .8fr;gap:8px}.fd .lab b{font-size:14px}.fd .lab span{font-size:22px}.kb{height:min(26vh,260px)}body.mxy .mac{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}}
 @media (max-width:700px){.logo,.bpm{display:none}}
 </style></head>
 <body>
@@ -350,27 +351,32 @@ function audio() {
   if (!syn && PU.bank) { syn = new PuSynth(A, master, ST.i); restoreMac(); paint(); }
   return syn;
 }
-const COLS = ['#ffd23f', '#36d6c3', '#ff7eb6', '#7a8cff'];
+const COLS = ['#ffd23f', '#36d6c3', '#ff7eb6', '#7a8cff', '#ff8a3d', '#ff8a3d'];
 /* ---------- 4 macros: faders o 2 pads XY ---------- */
-const mac = $('mac'); mac.innerHTML = [0, 1, 2, 3].map(i => `<div class="fd" data-m="${i}" style="--c:${COLS[i]}"><div class="fill"></div><div class="cap"></div><span class="num">${i + 1}</span><div class="lab"><b></b><span>0%</span></div></div>`).join('')
-  + [0, 1].map(j => `<div class="xy" data-xy="${j}" style="--c:${COLS[j * 2]}"><div class="dot"></div><span class="lx"></span><span class="ly"></span></div>`).join('');
+const mac = $('mac'); mac.innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<div class="fd${i > 3 ? ' flt' : ''}" data-m="${i}" style="--c:${COLS[i]}"><div class="fill"></div><div class="cap"></div><span class="num">${i > 3 ? (i === 4 ? 'F' : 'R') : i + 1}</span><div class="lab"><b>${i === 4 ? 'Filtro' : i === 5 ? 'Resonancia' : ''}</b><span>0%</span></div></div>`).join('')
+  + [0, 1, 2].map(j => `<div class="xy" data-xy="${j}" style="--c:${COLS[j * 2]}"><div class="dot"></div><span class="lx"></span><span class="ly"></span></div>`).join('');
+/* filtro 1: corte (8–136, en semitonos) y resonancia (0–1). Valores 0–1 en la pantalla. */
+const FK = [['filter_1_cutoff', 8, 136], ['filter_1_resonance', 0, 1]];
+const fGet = (j) => { if (!syn) return 0; const [k, a, b] = FK[j]; return Math.max(0, Math.min(1, (syn.base(k) - a) / (b - a))); };
+const vGet = (i) => i < 4 ? (syn ? syn.mac[i] : 0) : fGet(i - 4);
+const fHz = () => { const h = puMtof(syn.val('filter_1_cutoff')); return h >= 1000 ? (h / 1000).toFixed(1) + ' kHz' : Math.round(h) + ' Hz'; };
 const fds = [...mac.querySelectorAll('.fd')], xys = [...mac.querySelectorAll('.xy')];
-let pend = null; const setMac = (i, v) => { if (!syn) return; syn.mac[i] = Math.max(0, Math.min(1, v)); if (!pend) pend = requestAnimationFrame(() => { pend = null; syn.refresh(); }); ST.mac[syn.idx] = syn.mac.slice(); clearTimeout(setMac.t); setMac.t = setTimeout(save, 400); paintMac(); };
-function paintMac() { if (!syn) return; fds.forEach((f, i) => { const v = syn.mac[i], h = f.clientHeight; f.querySelector('.fill').style.transform = `scaleY(${v})`; f.querySelector('.cap').style.transform = `translateY(${(1 - v) * (h - 6)}px)`; f.querySelector('.lab span').textContent = Math.round(v * 100) + '%'; });
-  xys.forEach((x, j) => { const r = x.getBoundingClientRect(); x.querySelector('.dot').style.transform = `translate(${syn.mac[j * 2] * r.width}px,${(1 - syn.mac[j * 2 + 1]) * r.height}px)`; }); }
+let pend = null; const setMac = (i, v) => { if (!syn) return; v = Math.max(0, Math.min(1, v)); if (i > 3) { const [k, a, b] = FK[i - 4]; syn.ov[k] = a + v * (b - a); ST.flt = ST.flt || {}; ST.flt[syn.idx] = [syn.ov.filter_1_cutoff, syn.ov.filter_1_resonance]; } else syn.mac[i] = v; if (!pend) pend = requestAnimationFrame(() => { pend = null; syn.refresh(); }); ST.mac[syn.idx] = syn.mac.slice(); clearTimeout(setMac.t); setMac.t = setTimeout(save, 400); paintMac(); };
+function paintMac() { if (!syn) return; fds.forEach((f, i) => { const v = vGet(i), h = f.clientHeight; f.querySelector('.fill').style.transform = `scaleY(${v})`; f.querySelector('.cap').style.transform = `translateY(${(1 - v) * (h - 6)}px)`; f.querySelector('.lab span').textContent = i === 4 ? fHz() : Math.round(v * 100) + '%'; });
+  xys.forEach((x, j) => { const r = x.getBoundingClientRect(); x.querySelector('.dot').style.transform = `translate(${vGet(j * 2) * r.width}px,${(1 - vGet(j * 2 + 1)) * r.height}px)`; }); }
 fds.forEach((f, i) => { let tap = 0;
   const at = (e) => { const r = f.getBoundingClientRect(); return 1 - (e.clientY - r.top) / r.height; };
   f.onpointerdown = (e) => { e.preventDefault(); if (!audio()) return; try { f.setPointerCapture(e.pointerId); } catch (er) { } f.classList.add('act');
-    const now = performance.now(); if (now - tap < 300) { setMac(i, syn.macDef ? syn.macDef[i] : 0); tap = 0; return; } tap = now; setMac(i, at(e)); };   // doble toque: vuelve a como venía el sonido
+    const now = performance.now(); if (now - tap < 300) { if (i > 3) { delete syn.ov[FK[i - 4][0]]; if (ST.flt) delete ST.flt[syn.idx]; syn.refresh(); save(); paintMac(); } else setMac(i, syn.macDef ? syn.macDef[i] : 0); tap = 0; return; } tap = now; setMac(i, at(e)); };   // doble toque: vuelve a como venía el sonido
   f.onpointermove = (e) => { if (f.classList.contains("act")) setMac(i, at(e)); };
   f.onpointerup = f.onpointercancel = () => f.classList.remove('act'); });
 xys.forEach((x, j) => { const at = (e) => { const r = x.getBoundingClientRect(); setMac(j * 2, (e.clientX - r.left) / r.width); setMac(j * 2 + 1, 1 - (e.clientY - r.top) / r.height); };
   x.onpointerdown = (e) => { e.preventDefault(); if (!audio()) return; x._d = 1; try { x.setPointerCapture(e.pointerId); } catch (er) { } at(e); };
   x.onpointermove = (e) => { if (x._d) at(e); }; x.onpointerup = x.onpointercancel = () => { x._d = 0; }; });
-function restoreMac() { if (!syn) return; syn.macDef = syn.mac.slice(); const m = ST.mac[syn.idx]; if (m) { syn.mac = m.slice(); syn.refresh(); } }
+function restoreMac() { if (!syn) return; syn.macDef = syn.mac.slice(); const m = ST.mac[syn.idx]; if (m) syn.mac = m.slice(); const f = ST.flt && ST.flt[syn.idx]; if (f) { if (f[0] != null) syn.ov.filter_1_cutoff = f[0]; if (f[1] != null) syn.ov.filter_1_resonance = f[1]; } syn.refresh(); }
 /* ---------- sonidos ---------- */
 function paint() { if (!PU.bank) return; const p = PU.bank[ST.i]; $('pn').textContent = p.n; $('pc').textContent = (p.c || '') + ' · toca para ver todos';
-  const nm = syn ? syn.p.m : p.m; fds.forEach((f, i) => f.querySelector('.lab b').textContent = nm[i]); xys.forEach((x, j) => { x.querySelector('.lx').textContent = '← ' + nm[j * 2] + ' →'; x.querySelector('.ly').textContent = '← ' + nm[j * 2 + 1] + ' →'; });
+  const nm = syn ? syn.p.m : p.m; fds.forEach((f, i) => f.querySelector('.lab b').textContent = i === 4 ? 'Filtro' : i === 5 ? 'Resonancia' : nm[i]); const nm2 = nm.concat(['Filtro', 'Resonancia']); xys.forEach((x, j) => { x.querySelector('.lx').textContent = '← ' + nm2[j * 2] + ' →'; x.querySelector('.ly').textContent = '← ' + nm2[j * 2 + 1] + ' →'; });
   $('mode').textContent = ST.mode === 'xy' ? '✛ Pads XY' : '🎚 Faders'; document.body.classList.toggle('mxy', ST.mode === 'xy'); requestAnimationFrame(paintMac); }
 function pick(i) { const n = PU.bank.length; ST.i = ((i % n) + n) % n; save(); if (syn) { syn.allOff(); syn.setPreset(ST.i); restoreMac(); } paint(); }
 $('pv').onclick = () => pick(ST.i - 1); $('nx').onclick = () => pick(ST.i + 1);
@@ -408,7 +414,8 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 /* ---------- arranque: el iPad solo deja sonar después de un toque ---------- */
 $('msg').onclick = () => { audio(); $('msg').hidden = true; syn && syn.note(ST.oct + 12, A.currentTime + .02, .4, .8); };
 document.addEventListener('pointerdown', () => { if (!$('msg').hidden && PU.bank) { audio(); $('msg').hidden = true; } }, true);
-puLoad(() => { if (ST.i >= PU.bank.length) ST.i = 0; paint(); if (A) audio(); });
+puLoad(() => { PU.bank.forEach(p => { p.v.filter_1_on = 1; for (let k = 1; k <= 3; k++) if (p.v['osc_' + k + '_destination'] != null) p.v['osc_' + k + '_destination'] = 0; });   /* todos los osciladores pasan por el filtro 1 */
+  if (ST.i >= PU.bank.length) ST.i = 0; paint(); if (A) audio(); });
 setTimeout(() => { if (PU.st === 3) $('pn').textContent = 'No se pudieron cargar los sonidos'; }, 4000);
 })();
 </script>
