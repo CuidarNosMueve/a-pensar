@@ -1965,6 +1965,12 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .dog button.on{background:#ffd23f;border-color:#2b1d16}
 .dnote{align-items:center}.dnote span{min-width:44px;text-align:center;font-weight:900;font-size:16px}
 .dob{display:flex;gap:8px;justify-content:flex-end}
+/* v240: Pulso grande dentro de la app */
+#pubig{position:fixed;inset:0;z-index:99990;background:#0e1119;display:flex;flex-direction:column}
+#pubig .pubh{display:flex;align-items:center;gap:12px;padding:max(6px,env(safe-area-inset-top)) 12px 6px;color:#f3f0e8;font-family:Nunito,system-ui,sans-serif}
+#pubig .pubh small{color:#9aa3b8;font-weight:700}
+#pubig iframe{flex:1;border:0;width:100%;background:#0e1119}
+.synw .shead .pubig-open{position:absolute;right:170px;top:50%;transform:translateY(-50%);background:#7a4fd6;color:#fff}
 
 </style>
 </head>
@@ -11524,7 +11530,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '239'; let updChk = 0, updBusy = false;
+const BUILD_ID = '240'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -14524,7 +14530,13 @@ function puRow(k, dest) { const c = S.pulso && S.pulso[k]; if (!c || !PU.bank ||
     return _dHp(k, i, b, t); }; }
 /* botones para abrir Pulso desde el teclado, la caja de ritmos y el mezclador */
 function puBtn(host, key) { if (!host || host.querySelector('.pubtn-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubtn-open'; b.textContent = '🎛 Pulso'; b.onclick = () => openPulso(key); const x = host.querySelector('.xbtn'); host.insertBefore(b, x || null); }
-{ const _oSy = openSynth; openSynth = function (b) { const r = _oSy.apply(this, arguments); try { puBtn(document.querySelector('.synw .shead'), 'teclado'); } catch (e) { } return r; }; }
+/* v240: el Pulso grande (secuenciador, macros, páginas de faders, candado) se abre dentro de la app, a pantalla completa */
+function puBig() { if (typeof kbTime === 'function' && kbTime() <= 0 && !S.infCoins) { toast('Primero compra tiempo de teclado'); return; }
+  try { document.querySelectorAll('#pubig').forEach(e => e.remove()); } catch (e) { }
+  const o = document.createElement('div'); o.id = 'pubig'; o.innerHTML = '<div class="pubh"><button class="btn sm" id="pubx">✕ Volver</button><b>🎹 Pulso grande</b><small>Secuenciador · macros · efectos · candado de notas</small></div><iframe src="pulso.html?v=240" allow="autoplay" title="Pulso"></iframe>';
+  document.body.appendChild(o); o.querySelector('#pubx').onclick = () => o.remove(); }
+function puBigBtn(host) { if (!host || host.querySelector('.pubig-open')) return; const b = document.createElement('button'); b.className = 'btn sm pubig-open'; b.textContent = '🎹 Pulso grande'; b.onclick = puBig; host.appendChild(b); }
+{ const _oSy = openSynth; openSynth = function (b) { const r = _oSy.apply(this, arguments); try { puBtn(document.querySelector('.synw .shead'), 'teclado'); puBigBtn(document.querySelector('.synw .shead')); } catch (e) { } return r; }; }
 { const _dOp = drumOpen; drumOpen = function (b, el) { const r = _dOp.apply(this, arguments); try { puBtn(document.querySelector('.drumfull .shead'), 'caja'); } catch (e) { } return r; }; }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#puw')) puClose(); });
 
