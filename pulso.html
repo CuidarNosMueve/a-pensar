@@ -51,6 +51,28 @@ body.mxy .mac{grid-template-columns:1fr 1fr 1fr}body.mxy .fd{display:none}body.m
 .list .hd{display:flex;align-items:center;gap:10px}.list .hd b{flex:1;font-size:20px}
 .msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#ffd23f;color:#1a1408;font-weight:900;font-size:22px;padding:18px 28px;border-radius:18px;box-shadow:0 10px 40px #000a}
 .msg[hidden]{display:none}
+/* secuenciador */
+.seq{display:none;flex:none;gap:8px;align-items:stretch}
+body.sq .seq{display:flex}
+.seq .sqc{display:flex;flex-direction:column;gap:6px}
+.seq .sqc button{height:44px;min-width:74px;border-radius:12px;background:#171b27;border:2px solid #2a3042;font-weight:900;font-size:14px}
+.seq .sqc #sqp.on{background:#3fd07a;color:#0e1119;border-color:#3fd07a}
+.steps{flex:1;display:grid;grid-template-columns:repeat(16,1fr);gap:5px;min-width:0}
+.st{position:relative;height:96px;border-radius:10px;background:#171b27;border:2px solid #2a3042;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 2px;font-weight:900;font-size:13px;touch-action:none;overflow:hidden}
+.st:nth-child(4n+1){border-color:#3a4258}
+.st .bar{position:absolute;left:0;right:0;bottom:0;top:0;background:#7a4fd6;opacity:.85;transform-origin:50% 100%}
+.st span{position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.st small{position:relative;z-index:1;font-size:10px;color:#ffd23f}
+.st.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f inset}
+.st.now{background:#ffd23f22;border-color:#fff}.st.now .bar{background:#ffd23f}
+.st.rest span{color:#59627a}
+.sopt{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:center;justify-content:center}
+.sopt>div{background:#171b27;border:2px solid #2a3042;border-radius:18px;padding:14px;width:min(560px,94vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sopt b{font-size:18px}.sopt small{display:block;font-size:12px;color:#9aa3b8;margin-bottom:4px;font-weight:800}
+.sopt .row{display:flex;gap:6px;flex-wrap:wrap}.sopt .row button{flex:1;min-width:64px;height:44px;border-radius:11px;background:#232838;border:2px solid #2a3042;font-weight:800;font-size:14px}
+.sopt .row button.on{background:#ffd23f;color:#1a1408;border-color:#ffd23f}
+.sopt .nt{display:flex;align-items:center;gap:8px}.sopt .nt span{min-width:70px;text-align:center;font-size:20px;font-weight:900}
+@media (orientation:portrait){.steps{grid-template-columns:repeat(8,1fr)}.st{height:64px}}
 @media (orientation:portrait){.mac{grid-template-columns:repeat(4,1fr) .8fr .8fr;gap:8px}.fd .lab b{font-size:14px}.fd .lab span{font-size:22px}.kb{height:min(26vh,260px)}body.mxy .mac{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}}
 @media (max-width:700px){.logo,.bpm{display:none}}
 </style></head>
@@ -58,13 +80,15 @@ body.mxy .mac{grid-template-columns:1fr 1fr 1fr}body.mxy .fd{display:none}body.m
 <div class="top">
   <div class="logo">PULSO</div>
   <div class="pre"><button class="ar" id="pv" aria-label="Sonido anterior">◀</button><button class="nm" id="nm"><b id="pn">Cargando…</b><small id="pc">toca para ver todos los sonidos</small></button><button class="ar" id="nx" aria-label="Sonido siguiente">▶</button></div>
-  <div class="bpm"><button id="bd" aria-label="Menos tempo">−</button><span><b id="bv">110</b><small>BPM eco</small></span><button id="bu" aria-label="Más tempo">+</button></div>
+  <div class="bpm"><button id="bd" aria-label="Menos tempo">−</button><span><b id="bv">110</b><small>BPM</small></span><button id="bu" aria-label="Más tempo">+</button></div>
   <button class="chip" id="mode">🎚 Faders</button>
 </div>
 <div class="mac" id="mac"></div>
+<div class="seq"><div class="sqc"><button id="sqp">▶ Tocar</button><button id="sqx">Ejemplo</button></div><div class="steps" id="steps"></div><div class="sqc"><button id="sqc">Borrar</button><button id="sqh">?</button></div></div>
 <div class="kbar">
   <button class="chip" id="od">◀ Oct</button><span class="chip" id="ol" style="pointer-events:none">Do3</span><button class="chip" id="ou">Oct ▶</button>
   <span class="sp"></span>
+  <button class="chip" id="sqb">▦ Secuencia</button>
   <button class="chip" id="hold" aria-pressed="false">✋ Sostener</button>
   <button class="chip" id="panic">⏹ Silencio</button>
 </div>
@@ -242,22 +266,23 @@ class PuSynth {
   setMacro(i, v) { this.mac[i] = puClamp(v, 0, 1); this.refresh(); }
   setParam(k, v) { this.ov[k] = v; this.refresh(); }
   /* ---------- voces ---------- */
-  note(midi, t, dur, vel) {
+  note(midi, t, dur, vel, opt) {
     const A = this.A; t = Math.max(t || 0, A.currentTime); vel = vel == null ? 1 : vel;
     const poly = Math.max(1, Math.min(6, Math.round(this.base('polyphony')))), mono = poly === 1, gl = this.base('portamento_time');
     let fromF = null; if (mono && this.voices.length) { const last = this.voices[this.voices.length - 1]; fromF = last.f; }
     while (this.voices.length >= poly) this.kill(this.voices[0], t);
-    const v = this.voice(midi, t, vel, mono && gl > -9.9 && fromF ? { f: fromF, s: Math.pow(2, gl) } : null); this.voices.push(v);
+    this._no = opt || null; let v; try { v = this.voice(midi, t, vel, mono && gl > -9.9 && fromF ? { f: fromF, s: Math.pow(2, gl) } : null); } finally { this._no = null; } this.voices.push(v);
     if (dur != null) this.off(v, t + Math.max(.02, dur)); return v;
   }
   voice(midi, t, vel, glide) {
+    const NO = this._no || {}, NOF = NO.fc || 0;
     const A = this.A, V = (k) => this.val(k), B = (k) => this.base(k), nodes = [], start = (n) => { nodes.push(n); n.start(t); return n; };
     const v = { midi, t, f: puMtof(midi), nodes, osc: [[], [], []], lvl: [], filt: [], fband: [], amp: A.createGain(), up: [], off: new Map() };
     const tg = (prm, x) => prm.setTargetAtTime(x + (v.off.get(prm) || 0), A.currentTime, .03);
     v.amp.gain.value = 0; v.amp.connect(this.in);
     // filtros (el 2 va en serie después del 1 cuando está prendido)
     const mkF = (P, tail) => {
-      const model = Math.round(B(P + 'model')), style = Math.round(B(P + 'style')), kt = B(P + 'keytrack'), cut = puClamp(V(P + 'cutoff') + kt * (midi - 60), 8, 136), res = V(P + 'resonance'), drv = V(P + 'drive');
+      const model = Math.round(B(P + 'model')), style = Math.round(B(P + 'style')), kt = B(P + 'keytrack'), cut = puClamp(V(P + 'cutoff') + (kt * (midi - 60) + NOF), 8, 136), res = V(P + 'resonance'), drv = V(P + 'drive');
       if (drv > .05 || model === 1 || model === 2 || model === 4) { const pg = A.createGain(), ws = A.createWaveShaper(), po = A.createGain(); const dg = Math.pow(10, drv / 20) * (model === 1 ? 1.6 : 1); pg.gain.value = dg / 8; ws.curve = puCurve(0); po.gain.value = 1 / Math.max(1, Math.sqrt(dg)); tail.connect(pg); pg.connect(ws); ws.connect(po); tail = po; }
       if (model === 5) {
         const sty = PU_FSTY[Math.min(style, 4)] || PU_FSTY[0], X = V(P + 'formant_x'), Y = V(P + 'formant_y'), fr = V(P + 'formant_resonance'), sp = V(P + 'formant_spread'), tr = V(P + 'formant_transpose');
@@ -274,10 +299,10 @@ class PuSynth {
       }
       if (model === 6) {
         const fbv = (.5 + res * .38), d = A.createDelay(.1), fb = A.createGain(), lp = A.createBiquadFilter(), wet = A.createGain(), sum = A.createGain(); d.delayTime.value = 1 / puMtof(puClamp(cut, 20, 130)); fb.gain.value = fbv * (style % 2 ? -1 : 1); lp.type = 'lowpass'; lp.frequency.value = 7000;
-        wet.gain.value = (1 - fbv) * 1.4; v.up.push(() => { const c2 = puClamp(V(P + 'cutoff') + kt * (midi - 60), 8, 136), f2 = .5 + V(P + 'resonance') * .38; d.delayTime.setTargetAtTime(1 / puMtof(puClamp(c2, 20, 130)), A.currentTime, .03); fb.gain.setTargetAtTime(f2 * (style % 2 ? -1 : 1), A.currentTime, .03); wet.gain.setTargetAtTime((1 - f2) * 1.4, A.currentTime, .03); }); tail.connect(sum); tail.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(sum); sum.gain.value = .55; v.comb = d; return sum;
+        wet.gain.value = (1 - fbv) * 1.4; v.up.push(() => { const c2 = puClamp(V(P + 'cutoff') + (kt * (midi - 60) + NOF), 8, 136), f2 = .5 + V(P + 'resonance') * .38; d.delayTime.setTargetAtTime(1 / puMtof(puClamp(c2, 20, 130)), A.currentTime, .03); fb.gain.setTargetAtTime(f2 * (style % 2 ? -1 : 1), A.currentTime, .03); wet.gain.setTargetAtTime((1 - f2) * 1.4, A.currentTime, .03); }); tail.connect(sum); tail.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(sum); sum.gain.value = .55; v.comb = d; return sum;
       }
       const bl = V(P + 'blend'), type = bl < .5 ? 'lowpass' : bl < 1.5 ? 'bandpass' : 'highpass', n = (style % 2 === 1 || model === 2) ? 2 : 1, Q = .55 + res * res * (model === 2 || model === 4 ? 16 : 11);
-      for (let i = 0; i < n; i++) { const bq = A.createBiquadFilter(); bq.type = type; bq.frequency.value = puClamp(puMtof(cut), 20, 20000); bq.Q.value = i ? Q * .6 + .4 : Q; v.up.push(() => { const c2 = puClamp(V(P + 'cutoff') + kt * (midi - 60), 8, 136), r2 = V(P + 'resonance'), Q2 = .55 + r2 * r2 * (model === 2 || model === 4 ? 16 : 11); bq.frequency.setTargetAtTime(puClamp(puMtof(c2), 20, 20000), A.currentTime, .03); bq.Q.setTargetAtTime(i ? Q2 * .6 + .4 : Q2, A.currentTime, .03); }); tail.connect(bq); tail = bq; if (P === 'filter_1_') v.filt.push(bq); }
+      for (let i = 0; i < n; i++) { const bq = A.createBiquadFilter(); bq.type = type; bq.frequency.value = puClamp(puMtof(cut), 20, 20000); bq.Q.value = i ? Q * .6 + .4 : Q; v.up.push(() => { const c2 = puClamp(V(P + 'cutoff') + (kt * (midi - 60) + NOF), 8, 136), r2 = V(P + 'resonance'), Q2 = .55 + r2 * r2 * (model === 2 || model === 4 ? 16 : 11); bq.frequency.setTargetAtTime(puClamp(puMtof(c2), 20, 20000), A.currentTime, .03); bq.Q.setTargetAtTime(i ? Q2 * .6 + .4 : Q2, A.currentTime, .03); }); tail.connect(bq); tail = bq; if (P === 'filter_1_') v.filt.push(bq); }
       return tail;
     };
     let fx = null;
@@ -298,8 +323,8 @@ class PuSynth {
       if (k === 1) v.up.push(() => { const w2 = puWave(A, shp, Math.round(B('osc_1_distortion_type')), V('osc_1_distortion_amount'), Math.round(B('osc_1_spectral_morph_type')), V('osc_1_spectral_morph_amount')); if (w2 !== v.w1) { v.w1 = w2; v.osc[0].forEach(o => { try { o.setPeriodicWave(w2); } catch (e) { } }); } });
     }
     // envolvente de volumen
-    const q = (x) => Math.pow(Math.max(0, x), 4), at = Math.max(.002, q(V('env_1_attack'))), de = Math.max(.01, q(V('env_1_decay'))), su = V('env_1_sustain'), pk = vel;
-    v.rel = Math.max(.01, q(V('env_1_release')));
+    const q = (x) => Math.pow(Math.max(0, x), 4), at = NO.at != null ? Math.max(.002, NO.at) : Math.max(.002, q(V('env_1_attack'))), de = Math.max(.01, q(V('env_1_decay'))), su = V('env_1_sustain'), pk = vel;
+    v.rel = NO.rl != null ? Math.max(.01, NO.rl) : Math.max(.01, q(V('env_1_release')));
     const g = v.amp.gain; g.setValueAtTime(0, t); g.linearRampToValueAtTime(pk, t + at); g.setTargetAtTime(pk * su, t + at, de / 4); v.env = { t, at, de, su, pk };
     // modulaciones por voz
     const L = this.p.l || [];
@@ -336,6 +361,14 @@ class PuSynth {
   allOff() { const t = this.A.currentTime; this.voices.slice().forEach(v => this.off(v, t)); }
 }
 /* instancias compartidas: 'win' (ventana), 'kbd' (teclado), y las filas de la caja de ritmos */
+function puGet(key, dest, idx) {
+  const A = ac(); if (!A || !PU.bank) return null; let s = PU.inst[key];
+  if (!s || s.A !== A) { s = PU.inst[key] = new PuSynth(A, dest || A.destination, idx || 0); }
+  else if (dest && s.dest !== dest) { try { s.lim.disconnect(); } catch (e) { } s.lim.connect(dest); s.dest = dest; }
+  if (idx != null && s.idx !== idx) s.setPreset(idx);
+  return s;
+}
+window.__pu = { PU, PuSynth, puLoad, puGet, puWave };
 </script>
 <script>
 (() => {
@@ -396,7 +429,7 @@ function buildKb() { const wide = innerWidth > 900, nW = wide ? 17 : 12; let h =
   kb.innerHTML = h + bl.map(([n, w2]) => `<div class="b" data-n="${n}" style="left:calc(${w2 / nW * 100}% - ${100 / nW * .32}%);width:${100 / nW * .64}%"></div>`).join(''); $('ol').textContent = 'Do' + (Math.floor(ST.oct / 12) - 1); }
 const held = {}, hold = { on: false, v: {} };
 const keyAt = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset && t.dataset.n != null && kb.contains(t) ? +t.dataset.n : null; };
-function down(id, n) { if (!audio()) return; if (held[id] && held[id].n === n) return; up(id); const m = ST.oct + n;
+function down(id, n) { if (!audio()) return; if (held[id] && held[id].n === n) return; up(id); const m = ST.oct + n; sqKey(m);
   if (hold.on && hold.v[m]) { syn.off(hold.v[m], A.currentTime); delete hold.v[m]; mark(n, false); held[id] = { n, v: null }; return; }
   const v = syn.note(m, A.currentTime, null, .9); held[id] = { n, v, t: A.currentTime }; mark(n, true); if (hold.on) hold.v[m] = v; }
 function up(id) { const h = held[id]; if (!h) return; delete held[id]; if (!h.v) return; if (hold.on) return; syn.off(h.v, Math.max(A.currentTime, h.t + .08)); mark(h.n, false); }
@@ -411,6 +444,57 @@ $('od').onclick = () => { panic(); ST.oct = Math.max(24, ST.oct - 12); save(); b
 $('ou').onclick = () => { panic(); ST.oct = Math.min(84, ST.oct + 12); save(); buildKb(); };
 addEventListener('resize', () => { buildKb(); paintMac(); }); buildKb();
 document.addEventListener('gesturestart', e => e.preventDefault());
+/* ---------- secuenciador: 16 cuadros. Toca un cuadro y luego una tecla para ponerle esa nota. Deja oprimido un cuadro para sus opciones. ---------- */
+const NN2 = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'], nName = (m) => NN2[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const SQ_EX = () => { const b = 57, mel = [0, null, 3, 7, 10, null, 7, 3, 5, null, 3, 0, -2, null, 0, null], vel = [1.15, 1, .8, .9, 1.05, 1, .8, .7, 1.1, 1, .8, .9, 1, 1, .9, 1], ln = [1.5, 1, 1, 1, 2, 1, 1, 1, 1.5, 1, 1, 1, 2, 1, 3, 1];
+  return mel.map((m, i) => m == null ? { n: null } : { n: b + m, v: vel[i], l: ln[i] }); };   /* melodía de ejemplo (La menor): arpegio que sube y una respuesta que baja */
+if (!ST.seq || !Array.isArray(ST.seq.s)) ST.seq = { s: SQ_EX() };
+const SQ = { on: false, sel: -1, step: 0, next: 0, tm: null };
+const stEl = $('steps'); stEl.innerHTML = Array.from({ length: 16 }, (_, i) => `<div class="st" data-s="${i}"><div class="bar"></div><small></small><span></span></div>`).join('');
+const sts = [...stEl.children];
+function sqPaint() { ST.seq.s.forEach((o, i) => { const e = sts[i], has = o && o.n != null; e.classList.toggle('rest', !has); e.classList.toggle('sel', SQ.sel === i); e.querySelector('span').textContent = has ? nName(o.n) : '·';
+  e.querySelector('.bar').style.transform = `scaleY(${has ? Math.min(1, (o.v || 1) / 1.4) * .85 : 0})`; e.querySelector('small').textContent = has ? ((o.l && o.l !== 1 ? (o.l > 1 ? '━' : '·') : '') + (o.r > 1 ? '×' + o.r : '') + (o.pr != null && o.pr < 1 ? '?' : '') + (o.at != null || o.rl != null ? '∿' : '') + (o.fc ? '◐' : '')) : ''; }); }
+const sqSave = () => { save(); sqPaint(); };
+sts.forEach((e, i) => { let lt = null, fired = false;
+  e.onpointerdown = (ev) => { ev.preventDefault(); fired = false; lt = setTimeout(() => { fired = true; sqOpt(i); }, 450); };
+  e.onpointerup = () => { clearTimeout(lt); if (fired) return; SQ.sel = SQ.sel === i ? -1 : i; sqPaint(); const o = ST.seq.s[i]; if (o.n != null && audio()) syn.note(o.n, A.currentTime + .01, .25, o.v || 1, sqNO(o)); };
+  e.onpointercancel = () => clearTimeout(lt); });
+const sqNO = (o) => ({ at: o.at, rl: o.rl, fc: o.fc || 0 });
+/* la tecla que toques va al cuadro elegido, y se pasa al siguiente */
+function sqKey(m) { if (SQ.sel < 0) return false; const o = ST.seq.s[SQ.sel]; o.n = m; if (o.v == null) o.v = 1; SQ.sel = (SQ.sel + 1) % 16; sqSave(); return true; }
+function sqOpt(i) { const o = ST.seq.s[i], w = document.createElement('div'); w.className = 'sopt';
+  const row = (lab, key, opts, def) => { const cur = o[key] != null ? o[key] : def, near = opts.reduce((m, x) => Math.abs((x[0] ?? -99) - (cur ?? -99)) < Math.abs((m[0] ?? -99) - (cur ?? -99)) ? x : m)[0];
+    return `<div><small>${lab}</small><div class="row">${opts.map(([v, t]) => `<button data-k="${key}" data-v="${v}" class="${v === near ? 'on' : ''}">${t}</button>`).join('')}</div></div>`; };
+  const paint = () => { w.innerHTML = `<div><b>Cuadro ${i + 1}</b>
+    <div><small>Nota</small><div class="nt"><button class="chip" data-n="-12">−8va</button><button class="chip" data-n="-1">−</button><span>${o.n != null ? nName(o.n) : 'silencio'}</span><button class="chip" data-n="1">+</button><button class="chip" data-n="12">+8va</button><button class="chip" data-n="x">🚫 Silencio</button></div></div>
+    ${row('Fuerza', 'v', [[.45, '🔈 Suave'], [.75, 'Media'], [1, 'Normal'], [1.35, '🔊 Fuerte']], 1)}
+    ${row('Largo', 'l', [[.4, 'Picada'], [1, 'Normal'], [2, '2 cuadros'], [4, '4 cuadros']], 1)}
+    ${row('Ataque (cómo empieza)', 'at', [[.003, 'Golpe'], [null, 'Del sonido'], [.12, 'Suave'], [.5, 'Lento']], null)}
+    ${row('Soltar (cómo se apaga)', 'rl', [[.04, 'Seco'], [null, 'Del sonido'], [.6, 'Largo'], [1.8, 'Muy largo']], null)}
+    ${row('Filtro de esta nota', 'fc', [[-24, 'Muy oscuro'], [-12, 'Oscuro'], [0, 'Igual'], [12, 'Brillante'], [24, 'Muy brillante']], 0)}
+    ${row('Repetir dentro del cuadro', 'r', [[1, '1'], [2, '×2'], [3, '×3'], [4, '×4']], 1)}
+    ${row('Cuántas veces suena', 'pr', [[1, 'Siempre'], [.75, '3 de 4'], [.5, 'Mitad'], [.25, 'A veces']], 1)}
+    <div class="row"><button id="so0">↺ Normal</button><button id="so1" style="background:#ffd23f;color:#1a1408">Listo</button></div></div>`;
+    w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const v = b.dataset.v; o[b.dataset.k] = v === 'null' ? null : +v; if (o[b.dataset.k] == null) delete o[b.dataset.k]; prev(); paint(); });
+    w.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (b.dataset.n === 'x') o.n = null; else o.n = Math.max(24, Math.min(100, (o.n != null ? o.n : ST.oct + 12) + +b.dataset.n)); prev(); paint(); });
+    w.querySelector('#so0').onclick = () => { const n = o.n; for (const k in o) delete o[k]; o.n = n; prev(); paint(); }; w.querySelector('#so1').onclick = () => w.remove(); };
+  const prev = () => { sqSave(); if (o.n != null && audio()) sqPlayStep(o, A.currentTime + .02, 60 / ST.bpm / 4, -1); };
+  w.onpointerdown = (e) => { if (e.target === w) w.remove(); }; paint(); document.body.appendChild(w); }
+function sqPlayStep(o, t, sd, i) { if (!o || o.n == null) return; if (o.pr != null && o.pr < 1 && Math.random() > o.pr) return; const r = Math.max(1, o.r || 1), du = sd * (o.l || 1) * .92 / r;
+  for (let j = 0; j < r; j++) syn.note(o.n, t + j * sd / r, du, Math.min(1.4, (o.v || 1) * (j ? .75 : 1)), sqNO(o));
+  if (i >= 0) setTimeout(() => { if (!SQ.on) return; const k = kb.querySelector(`[data-n="${o.n - ST.oct}"]`); if (k) { k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), Math.max(90, du * 1000)); } }, Math.max(0, (t - A.currentTime) * 1000)); }
+function sqTick() { if (!SQ.on) return; const sd = 60 / ST.bpm / 4; if (SQ.next < A.currentTime) SQ.next = A.currentTime + .02;
+  while (SQ.next < A.currentTime + .15) { const i = SQ.step % 16, t = SQ.next; sqPlayStep(ST.seq.s[i], t, sd, i);
+    setTimeout(() => { if (!SQ.on) return; sts.forEach((e, j) => e.classList.toggle('now', j === i)); }, Math.max(0, (t - A.currentTime) * 1000));
+    SQ.next += sd; SQ.step++; }
+  SQ.tm = setTimeout(sqTick, 25); }
+$('sqp').onclick = () => { if (!audio()) return; SQ.on = !SQ.on; $('sqp').classList.toggle('on', SQ.on); $('sqp').textContent = SQ.on ? '■ Parar' : '▶ Tocar';
+  if (SQ.on) { SQ.step = 0; SQ.next = A.currentTime + .05; sqTick(); } else { clearTimeout(SQ.tm); sts.forEach(e => e.classList.remove('now')); } };
+$('sqx').onclick = () => { ST.seq.s = SQ_EX(); SQ.sel = -1; sqSave(); };
+$('sqc').onclick = () => { ST.seq.s = Array.from({ length: 16 }, () => ({ n: null })); SQ.sel = 0; sqSave(); };
+$('sqh').onclick = () => { const m = $('msg'); m.innerHTML = 'Toca un cuadro y luego una tecla: la nota queda ahí.<br>Deja oprimido un cuadro para cambiar fuerza, largo, ataque, filtro…'; m.hidden = false; m.onclick = () => { m.hidden = true; }; };
+$('sqb').onclick = () => { ST.sq = !ST.sq; save(); document.body.classList.toggle('sq', !!ST.sq); $('sqb').classList.toggle('on', !!ST.sq); requestAnimationFrame(paintMac); };
+document.body.classList.toggle('sq', !!ST.sq); $('sqb').classList.toggle('on', !!ST.sq); sqPaint();
 /* ---------- arranque: el iPad solo deja sonar después de un toque ---------- */
 $('msg').onclick = () => { audio(); $('msg').hidden = true; syn && syn.note(ST.oct + 12, A.currentTime + .02, .4, .8); };
 document.addEventListener('pointerdown', () => { if (!$('msg').hidden && PU.bank) { audio(); $('msg').hidden = true; } }, true);
