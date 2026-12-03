@@ -1979,6 +1979,11 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .synw.pnat .shead .pncl{position:absolute;right:66px;top:50%;transform:translateY(-50%)}
 .pnat .kbpay{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99999;box-shadow:0 10px 40px #0008}
 .pnat .shead{background:#0e1119;color:#f3f0e8;border-bottom:2px solid #2a3042}.pnat .shead b{color:#f3f0e8}
+/* v242: signos ❓ en vez de bombillos */
+.qmb{z-index:3;pointer-events:auto;cursor:pointer}
+.qmin{position:absolute;left:-36px;top:-4px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+.qmin.up{top:-60px}.qmin.up svg{transform:rotate(180deg)}
+.qmb:active .qmin{transform:scale(.94)}
 
 </style>
 </head>
@@ -3341,8 +3346,8 @@ const S = (() => {
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } };
 const owned = () => new Set(S.owned);
 const doneSet = (gid) => new Set(S.done[gid] || []);
-const totalDone = () => GAMES.reduce((s, g) => s + doneSet(g.id).size, 0) + (S.bt || []).length;
-const BT_N = 20;
+const totalDone = () => GAMES.reduce((s, g) => s + doneSet(g.id).size, 0);   /* v242: ya no hay bombillos */
+const BT_N = 0;
 const TOTAL_LEVELS = GAMES.length * 50 + BT_N;
 const NS = 'http://www.w3.org/2000/svg';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -3363,7 +3368,7 @@ const MAPS = {
     bounds: [-3600, -3700, SX(14080), 500], spawn: [270, 0],
     solids: [
       { x: -3600, y: 0, w: SX(2240) + 3600, h: 500 }, { x: SX(2360), y: 0, w: PONDX + 3500 - SX(2360), h: 500 }, { x: PONDX + 3860, y: 0, w: SX(14000) - PONDX - 3860, h: 500 },
-      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: SX(2900) + 2550 + 860, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 14000, y: -3400, w: 80, h: 3900 },
+      { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: SX(2900) + 2550 + 860 + 300, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: 14000, y: -3400, w: 80, h: 3900 },
       { x: SX(930) - 50, y: -130, w: 100, h: 130, id: 'tube' },
       { x: SX(1480), y: -2360, w: 60, h: 60, id: 'pasob' }, { x: SX(1610), y: -2360, w: 60, h: 60, id: 'pasob' }, { x: SX(1610), y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: PONDX + 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
@@ -4397,7 +4402,7 @@ function helpPages() {
   return [
     { t: 'Moverse', d: 'Pon el dedo en la palanca y muévelo hacia un lado: poquito para caminar, mucho para correr. El botón rojo es para saltar.', a: `${pup(.75, 120, 6)}${btn(14, 120, 46, '#fbf8f1', 'M15 4 L7 12 L15 20')}${btn(66, 120, 46, '#fbf8f1', 'M9 4 L17 12 L9 20')}${btn(232, 112, 56, '#c0392b', 'M5 15 L12 7 L19 15')}` },
     { t: 'Entrar a los juegos', d: 'Quédate quieto un momento encima del tubo, frente a la puerta, en el cañón o en el barco, y entras solo. Adentro también puedes caminar y saltar sobre las fichas. Para salir, vuelve a la salida.', a: `<rect x="40" y="70" width="60" height="90" fill="#2aa58c"/><rect x="30" y="56" width="80" height="22" rx="5" fill="#2aa58c"/>${pup(.55, 46, -38)}<rect x="160" y="110" width="130" height="44" rx="22" fill="#e2b64e"/><text x="225" y="139" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="18" fill="#5a3d12">Entrar</text>` },
-    { t: 'Lecturas', d: 'A la izquierda de la cuna está la sección de Lecturas. Salta sobre un botón rojo para leer un cuento. Los bombillos son acertijos: salta y tócalos con la cabeza.', a: `<ellipse cx="150" cy="150" rx="60" ry="10" fill="#8a1f28"/><rect x="95" y="128" width="110" height="22" rx="8" fill="#c0392b"/><path d="M128 136 L150 132 L172 136 L172 146 L150 142 L128 146Z" fill="#fbf8f1"/>${pup(.5, 126, 30)}<path d="M150 20 L150 0" stroke="#fff" stroke-width="0"/>` },
+    { t: 'Lecturas', d: 'A la izquierda de la cuna está la sección de Lecturas. Salta sobre un botón rojo para leer un cuento. Los signos ❓ explican cosas: tócalos con el dedo. También te puedes parar encima de ellos.', a: `<ellipse cx="150" cy="150" rx="60" ry="10" fill="#8a1f28"/><rect x="95" y="128" width="110" height="22" rx="8" fill="#c0392b"/><path d="M128 136 L150 132 L172 136 L172 146 L150 142 L128 146Z" fill="#fbf8f1"/>${pup(.5, 126, 30)}<path d="M150 20 L150 0" stroke="#fff" stroke-width="0"/>` },
     { t: 'Premios y tienda', d: 'Al ganar eliges sorpresa o monedas. En la Tienda compras ropa, mascotas, armas y más. Lo que te alcanza brilla.', a: `<g transform="translate(20 40) scale(1.1)">${itemIcon('corona')}</g><g transform="translate(140 60)"><circle cx="30" cy="30" r="30" fill="#b98a30"/><circle cx="30" cy="30" r="23" fill="#e2b64e"/></g><g transform="translate(200 40) scale(.9)">${itemIcon('perro')}</g>` },
     { t: 'Cosas para saltar', d: 'Por el camino hay cosas fijas: pintura, tomates, un botón rojo, un ventilador, un trampolín y una caja TNT. Salta encima y mira qué le pasa a la pantalla.', a: `<g transform="translate(0 40)">${PROPS.slice(0, 4).map((p, i) => `<g transform="translate(${20 + i * 70 - p.x} ${110})">${propSVG(p)}</g>`).join('')}</g>` },
     { t: 'Para entrar', d: 'Para entrar a cada juego hay un reto ahí mismo: hundirse en el tubo, buscar la llave en las materas, dispararse con el cañón, remar, enfocar el telescopio, inflar el globo, saltar al hueco cuando se abre la tapa…', a: `<rect x="110" y="40" width="80" height="120" fill="#2aa58c"/><rect x="96" y="24" width="108" height="30" rx="6" fill="#2aa58c"/>` },
@@ -4444,7 +4449,7 @@ function openPin() {
   });
 }
 function spentOwned() { const o = owned(); return ITEMS.filter(i => o.has(i.id)).reduce((s, i) => s + i.p, 0); }
-function fairCoins(total) { total += (S.bt || []).length; return Math.max(0, Math.round(TOTAL_PRICE * total / TOTAL_LEVELS) - spentOwned()); }
+function fairCoins(total) { return Math.max(0, Math.round(TOTAL_PRICE * total / TOTAL_LEVELS) - spentOwned()); }
 const INF_COINS = 99999;
 /* plata infinita: siempre vuelve a llenarse */
 setInterval(() => { try { if (S.infCoins && S.coins < INF_COINS) { S.coins = INF_COINS; save(); updateHUD(); } } catch (e) { } }, 400);
@@ -4458,14 +4463,13 @@ function openParents() {
     <div class="prow all"><span class="pn">Todos los juegos</span><button class="btn ghost sm" id="a0">Poner en 0</button><button class="btn ghost sm" id="a50">Completar todo</button></div>
     <div class="pcoins"><div><span class="pn">Monedas</span><small id="pt"></small></div><button class="stp" id="cm">−10</button><b id="pcn"></b><button class="stp" id="cp">+10</button><label class="chk"><input type="checkbox" id="pauto" checked> según niveles</label></div>
     <div class="prow all"><span class="pn">Este iPad es de: <b>${esc(S.names[S.dev] || '—')}</b></span><button class="btn ghost sm" id="chdev">Cambiar</button></div>
-    <div class="prow all"><span class="pn">Bombillos apagados sin jugar: ${(S.btOff || []).length}</span><button class="btn ghost sm" id="relight">Volver a encenderlos</button></div>
     <div class="prow all pperk"><span class="pn">Permisos especiales</span><button class="btn ghost sm${S.infCoins ? ' on' : ''}" id="pinf" aria-pressed="${!!S.infCoins}">${S.infCoins ? '♾ Plata infinita: SÍ' : '♾ Plata infinita: no'}</button><button class="btn ghost sm${S.jet ? ' on' : ''}" id="pjet" aria-pressed="${!!S.jet}">${S.jet ? '🚀 Jetpack: SÍ' : '🚀 Jetpack: no'}</button></div>
     <div class="wbtns"><button class="btn ghost" id="qc">Cancelar</button><button class="btn" id="qs">Guardar</button></div></div>`, 'center');
   $('#chdev', m).onclick = () => { S.dev = null; save(); closeModal(); openDevice(false); };
   /* v237: permisos que da papá con su clave (este panel ya la pide). Se aplican al instante, sin tocar Guardar. */
   $('#pinf', m).onclick = (e) => { S.infCoins = !S.infCoins; if (S.infCoins) { S.coinsBak = S.coins; S.coins = INF_COINS; } else { S.coins = S.coinsBak != null ? S.coinsBak : S.coins; delete S.coinsBak; } coins = S.coins; auto = false; save(); updateHUD(); e.target.classList.toggle('on', S.infCoins); e.target.textContent = S.infCoins ? '♾ Plata infinita: SÍ' : '♾ Plata infinita: no'; paint(); toast(S.infCoins ? '♾ Plata infinita activada' : 'Plata normal otra vez'); };
   $('#pjet', m).onclick = (e) => { S.jet = !S.jet; save(); e.target.classList.toggle('on', S.jet); e.target.textContent = S.jet ? '🚀 Jetpack: SÍ' : '🚀 Jetpack: no'; toast(S.jet ? '🚀 Jetpack: en el aire, deja oprimido saltar para volar' : 'Jetpack apagado'); };
-  $('#relight', m).onclick = () => { S.btOff = []; save(); toast('Bombillos encendidos otra vez'); sfx.ok(); if (MAP === 'world') buildWorld(); };
+  { const _rl = $('#relight', m); if (_rl) _rl.onclick = () => { S.btOff = []; save(); toast('Bombillos encendidos otra vez'); sfx.ok(); if (MAP === 'world') buildWorld(); }; }
   const paint = () => {
     if (auto) coins = fairCoins(tot());
     m.querySelectorAll('.prow[data-g]').forEach(r => { const id = r.dataset.g; r.querySelector('input').value = lv[id]; r.querySelector('.pv').textContent = lv[id]; });
@@ -5152,6 +5156,52 @@ function btPick(i) {
   const k = band.length ? band[Math.floor(Math.random() * band.length)] : free[free.length - 1];
   S.btMap[i] = k; save(); return k;
 }
+
+/* ===== v242: los bombillos ahora son signos ❓ =====
+   Uno se puede parar encima, tocarlos con el personaje no hace nada,
+   y al tocarlos con el dedo explican algo (para qué sirve cada tipo de ejercicio, según la investigación). */
+const QM_TXT = [
+  ['Patrones', 'Encontrar la parte que se repite (rojo-azul-rojo-azul…) es la base del álgebra. Los niños que son buenos con patrones después les va mejor en matemáticas. En Secuencias, busca primero la regla y después la respuesta.'],
+  ['Girar en la mente', 'Imaginar una figura girada (como en el Tangram o en "¿Cuál es la misma?") entrena el pensamiento espacial. En un estudio con niños de 8 años, practicar esto mejoró también la geometría y problemas como 4 + __ = 7.'],
+  ['Planear antes de mover', 'En el laberinto y en los juegos de mover piezas, piensa 2 o 3 pasos antes de tocar. Los juegos de planear y combinar reglas fueron los que más mejoraron el razonamiento en niños de 7 a 10 años.'],
+  ['Programar', 'Programar es partir un problema en pedacitos, poner los pasos en orden, probar y arreglar el error. Por eso entrena tanto la resolución de problemas.'],
+  ['Equivocarse sirve', 'Cuando fallas, lee la explicación: aprender con retroalimentación es lo que hace que el ejercicio funcione. Practicar sin saber si acertaste casi no ayuda.'],
+  ['Lo difícil entrena', 'Si un ejercicio ya te sale fácil, sube de nivel. El cerebro mejora cuando el reto crece poquito a poco.'],
+  ['Fracciones', 'Un cuarto (1/4) es más grande que un octavo (1/8): mientras más partes, más pequeño cada pedazo. Ubicar fracciones en una recta te ayuda a entender qué tan grandes son.'],
+  ['Pistas y deducción', 'En Deducción cada pista elimina opciones. Tacha lo que no puede ser y lo que queda es la respuesta.'],
+  ['Analogías', '"Perro es a cachorro como gato es a…" Para resolverlas busca la relación entre los dos primeros y aplícala al tercero.'],
+  ['Poquito cada día', 'Es mejor jugar un rato corto todos los días que mucho tiempo un solo día. El cerebro guarda lo aprendido mientras duermes.'],
+  ['Dilo en voz alta', 'Cuando resuelvas algo, explica cómo lo hiciste. Contar la estrategia ayuda a usarla otra vez en otros problemas.'],
+];
+const qmSVG = () => `<svg viewBox="0 0 72 66" width="72" height="66"><rect x="3" y="5" width="66" height="58" rx="12" fill="#b8860b"/><rect x="3" y="2" width="66" height="56" rx="12" fill="#ffd23f" stroke="#7a5a12" stroke-width="3"/>
+  <circle cx="12" cy="11" r="2.6" fill="#7a5a12"/><circle cx="60" cy="11" r="2.6" fill="#7a5a12"/><circle cx="12" cy="49" r="2.6" fill="#7a5a12"/><circle cx="60" cy="49" r="2.6" fill="#7a5a12"/>
+  <text x="36" y="45" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="40" fill="#fff" stroke="#7a5a12" stroke-width="3" paint-order="stroke">?</text></svg>`;
+/* el bloque queda a 140 px sobre el piso que tiene debajo: el salto normal llega a ~188 px, así que uno se puede subir.
+   Algunos se corren un poco para no quedar pegados a letreros o botones (regla de 40 px). */
+/* posiciones revisadas con la regla de 40 px (tools_check/layout.js): 140–170 px sobre el piso que tienen debajo */
+const QM_FIX = [[2116, -270], [4191, -280], [5930, -140], [6068, -140], [12586, -140], [-500, -2440], [-3075, -270], [-600, -290], [9890.5, -630], [9618.5, -1030]];
+const QM_POS = BT_SPOTS.map((p, i) => p.up ? { x: p.x, top: p.y + 86 } : QM_FIX[i] ? { x: QM_FIX[i][0], top: QM_FIX[i][1] } : { x: p.x, top: p.y - 150 });
+const QM_TOP = (p) => QM_POS[BT_SPOTS.indexOf(p)].top;
+/* bloques sólidos de un solo sentido: se atraviesan desde abajo y uno se puede parar encima */
+BT_SPOTS.forEach((p, i) => { if (!p.up) MAPS.world.solids.push({ x: QM_POS[i].x - 36, y: QM_POS[i].top, w: 72, h: 22, oneway: true, qm: i }); });
+function qmShow(i) {
+  const t = QM_TXT[i % QM_TXT.length]; if (modalOpen()) return; snd('pop', .6, 1.3);
+  const m = openModal(`<div class="sheet qmw" style="align-items:center;max-width:480px"><div class="shead"><b>❓ ${t[0]}</b></div>
+    <div style="display:flex;justify-content:center">${qmSVG()}</div><p class="pinfo" style="text-align:center;font-size:19px;line-height:1.45">${t[1]}</p>
+    <div class="wbtns"><button class="btn" id="qmok">Entendido</button></div></div>`, 'center');
+  $('#qmok', m).onclick = () => { sfx.tap(); closeModal(); };
+}
+btMount = function () {
+  BT_SPOTS.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'spr btb qmb tap'; d.id = 'btb' + i;
+    d.style.transform = `translate(${QM_POS[i].x}px, ${QM_POS[i].top}px)`;
+    d.innerHTML = `<div class="qmin${p.up ? ' up' : ''}">${qmSVG()}</div>`;
+    d.onpointerdown = (ev) => { ev.preventDefault(); ev.stopPropagation(); qmShow(i); };
+    elWorld.appendChild(d);
+  });
+};
+btTrigger = function () { };          /* el personaje no los activa */
+btDwellFrame = function () { try { btDwEnd(); } catch (e) { } };
 
 /* ===== Minijuegos para entrar a cada actividad ===== */
 const MG_INFO = {
@@ -6170,7 +6220,7 @@ function dailyWin() {
 }
 function dailyInfo() {
   dailyCheck();
-  const m = openModal(`<div class="wbox" style="max-width:520px"><h2>Reto del día</h2><p class="dmsg">Gana <b>${DAILY_GOAL} niveles nuevos</b> hoy (ejercicios o bombillos) y abre el cofre.</p>
+  const m = openModal(`<div class="wbox" style="max-width:520px"><h2>Reto del día</h2><p class="dmsg">Gana <b>${DAILY_GOAL} niveles nuevos</b> hoy (ejercicios) y abre el cofre.</p>
     <p class="pinfo" style="text-align:center">Premio de hoy: <b>${dailyPrize()} monedas</b><br>Días seguidos: <b>${S.daily.streak}</b> · cada día seguido el cofre trae 10 monedas más.</p>
     <div class="wbtns">${S.daily.n >= DAILY_GOAL && !S.daily.got ? '<button class="btn" id="ab">Abrir cofre</button>' : ''}<button class="btn ghost" id="ok">Cerrar</button></div></div>`, 'center');
   $('#ok', m).onclick = closeModal; const a = $('#ab', m); if (a) a.onclick = openChest;
@@ -7251,7 +7301,7 @@ worldStaticSVG = function () {
     ${Array.from({ length: 5 }, (_, i) => `<path d="M${-3500 + i * 200} -560 Q${-3460 + i * 200} -900 ${-3520 + i * 200} -1200 Q${-3580 + i * 200} -1500 ${-3480 + i * 200} -1800" stroke="#5b2a6e" stroke-width="10" fill="none" opacity=".6"/>`).join('')}`);
   o.push(`<rect x="-3560" y="-540" width="1020" height="8" fill="#9aa3ad"/><rect x="-3560" y="-500" width="1020" height="10" fill="#9aa3ad"/>`);
   // pasarela
-  o.push(shd(`<rect x="-2550" y="-2300" width="${SX(2900) + 2550 + 860}" height="40" rx="12" fill="#6b5a4a"/><rect x="-2550" y="-2300" width="${SX(2900) + 2550 + 860}" height="12" rx="6" fill="#9c8a76"/>${Array.from({ length: Math.floor((SX(2900) + 2550 + 860) / 100) }, (_, i) => `<rect x="${-2530 + i * 100}" y="-2290" width="6" height="26" fill="#4b3f35"/>`).join('')}`));
+  o.push(shd(`<rect x="-2550" y="-2300" width="${SX(2900) + 2550 + 860 + 300}" height="40" rx="12" fill="#6b5a4a"/><rect x="-2550" y="-2300" width="${SX(2900) + 2550 + 860 + 300}" height="12" rx="6" fill="#9c8a76"/>${Array.from({ length: Math.floor((SX(2900) + 2550 + 860 + 300) / 100) }, (_, i) => `<rect x="${-2530 + i * 100}" y="-2290" width="6" height="26" fill="#4b3f35"/>`).join('')}`));
   o.push(`<g filter="url(#stk)" transform="translate(${SXD(2390)} 0)"><rect x="2240" y="-2470" width="300" height="80" rx="20" fill="#1a1216"/><text x="2390" y="-2423" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="26" fill="#f2c14e">ZONA OSCURA</text><path d="M2390 -2390 V-2300" stroke="#1a1216" stroke-width="8"/></g>`);
   o.push(`<g filter="url(#stk)" transform="translate(${SXD(2745)} 0)"><rect x="2620" y="-2670" width="250" height="70" rx="18" fill="#fff"/><text x="2745" y="-2627" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="22" fill="#3a2a1e">← Gran Garabato</text></g>`);
   return [b + o.join(''), f];
@@ -7404,7 +7454,7 @@ function w3Triggers(g) {
   if (!S.glassBroken && g === GLASS && Math.abs(P.x - BOSS_SPOT.x) < 170) { dwell('bossfinal', () => monsterEnter('final')); return; }
   // interruptores
   SWITCHES.forEach(([x, y], i) => { if (Math.abs(P.x - x) < 50 && Math.abs(P.y - y) < 20) setAction(S.lightsOff ? 'Prender la luz' : 'Apagar la luz', lightToggle); });
-  if (MAP === 'world' && typeof COMPUTERS !== 'undefined') COMPUTERS.forEach((c) => { const x = c.x + (c.b.id === 'pueblo' ? 610 : 370), y = c.y + 120; if (Math.abs(P.x - x) < 70 && Math.abs(P.y - y) < 140) setAction(S.party ? 'Apagar fiesta' : 'Prender fiesta', () => partyToggle()); });
+  if (MAP === 'world' && typeof COMPUTERS !== 'undefined') COMPUTERS.forEach((c) => { const x = c.x + 610, y = c.y + 120; if (Math.abs(P.x - x) < 70 && Math.abs(P.y - y) < 140) setAction(S.party ? 'Apagar fiesta' : 'Prender fiesta', () => partyToggle()); });
 }
 
 /* ---------- mapa ---------- */
@@ -7419,16 +7469,16 @@ function openMap() {
   const solids = MAPS.world.solids.filter(s => !s.prop && s.w > 20).map(s => `<rect x="${X(s.x)}" y="${Y(s.y)}" width="${Math.max(2, s.w * sc).toFixed(1)}" height="${Math.max(2, Math.min(s.h, 60) * sc).toFixed(1)}" fill="${s.id === 'glass' ? '#bfe3f2' : s.plat ? '#c9bfae' : '#e8dcc6'}" rx="2"/>`).join('');
   const acts = ACTS.map(a => { const g = GAMES[a.g], d = (S.done[g.id] || []).length; return `<g transform="translate(${spot(a.x, a.y - 30, 26, 34)})"><circle r="10" fill="${d >= 50 ? '#3f9a4a' : '#2f7cf6'}" stroke="#2b1d16" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${a.g + 1}</text><text y="-15" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2a1e">${d}/50</text></g>`; }).join('');
   const gates = GATES.map(g => `<g transform="translate(${spot(g.x, g.y - 30, 20, 30)}) translate(0 10)"><path d="M-7 0 L-9 -10 L-4 -20 L4 -20 L9 -10 L7 0Z" fill="${S.mb[g.id] ? '#3f9a4a' : '#e5483a'}" stroke="#2b1d16" stroke-width="1.5"/><text y="-24" text-anchor="middle" font-size="8" font-weight="900" fill="${S.mb[g.id] ? '#3f9a4a' : '#c0392b'}">${S.mb[g.id] ? '✓' : '⚔'}</text></g>`).join('');
-  const bulbs = BT_SPOTS.map((b, i) => `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="3.5" fill="${btIsOff(i) ? '#c9bfae' : '#f2c14e'}" stroke="#2b1d16" stroke-width="1"/>`).join('');
+  const bulbs = BT_SPOTS.map((b, i) => `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="3.5" fill="#ffd23f" stroke="#2b1d16" stroke-width="1"/>`).join('');
   const cps = CPS.map((c, i) => `<g class="mcp ${canTravel ? 'go' : ''}" data-cp="${i}" transform="translate(${spot(c.x + 20, c.y - 30, 16, 22)}) translate(-6 9) scale(1 ${c.up ? -1 : 1})"><path d="M0 0 V-18 L12 -13 L0 -8" fill="${i <= S.cp ? '#3f9a4a' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="1.5"/>${canTravel ? '<circle cy="-10" r="14" fill="transparent"/>' : ''}</g>`).join('');
   const me = `<g transform="translate(${X(P.x)} ${Y(P.y)})"><circle r="9" fill="#e5483a" stroke="#fff" stroke-width="3"/><text y="-13" text-anchor="middle" font-size="10" font-weight="900" fill="#c0392b">Tú</text></g>`;
-  const missG = BORDER.filter(b => !S.mb[b]).length, missB = BT_SPOTS.filter((b, i) => !btIsOff(i)).length, lv = totalDone();
+  const missG = BORDER.filter(b => !S.mb[b]).length, missB = 0, lv = totalDone();
   const m = openModal(`<div class="sheet mapw"><div class="shead"><b>Mapa del mundo de papel</b><button class="xbtn" id="mx" aria-label="Cerrar">✕</button></div>
     <div class="mapbox"><svg viewBox="-10 -10 ${W + 20} ${(H + 20).toFixed(0)}"><rect x="${X(DARK.x0)}" y="${Y(DARK.y0)}" width="${((DARK.x1 - DARK.x0) * sc).toFixed(1)}" height="${((DARK.y1 - DARK.y0) * sc).toFixed(1)}" fill="#1a1216" opacity=".25" rx="6"/><rect x="${X(3500)}" y="${Y(10)}" width="${(360 * sc).toFixed(1)}" height="${(60 * sc).toFixed(1)}" fill="#5fb3dc"/>${solids}
       <g transform="translate(${X(BOSS_SPOT.x)} ${Y(BOSS_SPOT.y - 60)})"><circle r="14" fill="#3b1d4e" stroke="#2b1d16" stroke-width="2"/><text y="-18" text-anchor="middle" font-size="9" font-weight="900" fill="#5b2a6e">Gran Garabato${S.fWins ? ' ×' + S.fWins : ''}</text></g>
       ${S.linterna ? '' : `<text x="${X(LAMP.x)}" y="${Y(LAMP.y - 20)}" text-anchor="middle" font-size="14">🔦</text>`}${bulbs}${acts}${gates}${cps}${me}</svg></div>
     <div class="maplegend"><span><i style="background:#2f7cf6"></i>Juegos (niveles ganados)</span><span><i style="background:#e5483a"></i>Jefe por vencer</span><span><i style="background:#3f9a4a"></i>Jefe vencido</span><span><i style="background:#f2c14e;border-radius:50%"></i>Bombillo encendido</span><span><i style="background:#1a1216;opacity:.4"></i>Zona oscura</span></div>
-    <p class="pinfo">Te faltan <b>${missG}</b> jefes, <b>${missB}</b> bombillos y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}${canTravel ? '<b>Toca una bandera para viajar a ese punto.</b>' : 'Vence al Gran Garabato y podrás viajar a cualquier bandera desde aquí.'}</p></div>`, 'center');
+    <p class="pinfo">Te faltan <b>${missG}</b> jefes y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}${canTravel ? '<b>Toca una bandera para viajar a ese punto.</b>' : 'Vence al Gran Garabato y podrás viajar a cualquier bandera desde aquí.'}</p></div>`, 'center');
   $('#mx', m).onclick = closeModal;
   if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
 }
@@ -8064,8 +8114,10 @@ function boardsMount() {
     boardCanvas(b.id); setTimeout(() => boardThumb(b.id), 300);
   });
 }
-const PC_X = { inicio: SX(8350), pueblo: 920, puerto: SX(6400), pasarela: SX(2900) + 380 };
+const PC_X = { inicio: SX(8350), pueblo: 920, puerto: SX(6400) - 262, pasarela: SX(2900) + 380 };   /* v242: la del puerto se corre a la izquierda para no tocar el trampolín */
 const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
+/* v242: la mesa más cercana al jugador (todas tienen lo mismo) */
+function pcNear(maxD) { let best = null, bd = 1e9; COMPUTERS.forEach(c => { const d = Math.abs(P.x - (c.x + 120)) + Math.abs(P.y - (c.y + 212)) * 2; if (d < bd) { bd = d; best = c; } }); if (maxD && best && Math.abs(P.x - best.x) > maxD) return null; return best; }
 function pcMount() {
   const pads = [0, 1, 2, 3].map(i => `<rect x="${-34 + i * 18}" y="84" width="14" height="12" rx="3" fill="${['#e5483a', '#f2c14e', '#3f9a4a', '#2f7cf6'][i]}"/><rect x="${-34 + i * 18}" y="98" width="14" height="12" rx="3" fill="${['#ff7eb6', '#9b59b6', '#f2862e', '#5fb3dc'][i]}"/>`).join('');
   const drum = `<g transform="translate(40 0)"><rect x="-44" y="52" width="88" height="60" rx="11" fill="#3a2f55" stroke="#2b1d16" stroke-width="5"/><rect x="-34" y="58" width="68" height="20" rx="5" fill="#f3d23c" stroke="#2b1d16" stroke-width="3"/><text x="0" y="74" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#3a2f55">RITMOS</text>${pads}<circle cx="52" cy="46" r="7" fill="#9aa3ad" stroke="#2b1d16" stroke-width="3"/></g>`;
@@ -8080,7 +8132,7 @@ function pcMount() {
   /* v190: mezclador a la derecha del teclado; la cámara de Luz Sonora va al lado, en un trípode */
   const mixr = `<g transform="translate(345 0)"><rect x="-58" y="58" width="116" height="56" rx="10" fill="#1f2a44" stroke="#2b1d16" stroke-width="5"/><circle cx="-32" cy="84" r="17" fill="#11151f" stroke="#2b1d16" stroke-width="3"/><circle cx="-32" cy="84" r="6" fill="#f2862e"/><circle cx="32" cy="84" r="17" fill="#11151f" stroke="#2b1d16" stroke-width="3"/><circle cx="32" cy="84" r="6" fill="#2f7cf6"/><rect x="-10" y="100" width="20" height="6" rx="3" fill="#5a6a8a"/><rect x="-4" y="97" width="8" height="12" rx="2" fill="#ffd23f" stroke="#2b1d16" stroke-width="2"/><rect x="-5" y="66" width="4" height="26" rx="2" fill="#3f9a4a"/><rect x="1" y="72" width="4" height="20" rx="2" fill="#f2c14e"/><text x="0" y="52" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#2b1d16">MEZCLA</text></g>`;
   const camT = `<g transform="translate(490 0)"><path d="M0 100 L-26 209 M0 100 L26 209 M0 100 L0 209" stroke="#2b1d16" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M0 100 L-26 209 M0 100 L26 209 M0 100 L0 209" stroke="#4a3a30" stroke-width="4" stroke-linecap="round" fill="none"/></g>` + cam.replace('translate(345 0)', 'translate(490 0)');
-  COMPUTERS.forEach(c => { const big = c.b.id === 'pueblo'; elWorld.insertAdjacentHTML('beforeend', big ? `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 815 214" width="815" height="214" style="left:-290px;top:0">${tableL}${comp}${drum}${keyb}${mixr}${camT}</svg></div>` : `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`); });
+  COMPUTERS.forEach(c => { const big = true;   /* v242: todas las mesas tienen computador, caja de ritmos, teclado, mezclador y cámara */ elWorld.insertAdjacentHTML('beforeend', big ? `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 815 214" width="815" height="214" style="left:-290px;top:0">${tableL}${comp}${drum}${keyb}${mixr}${camT}</svg></div>` : `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`); });
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') { pcMount(); partyMount(); partyLayer(); } };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => !b.nosign && Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
@@ -8395,7 +8447,7 @@ function partyMount() {
   COMPUTERS.forEach((c, i) => {
     const d = document.createElement('div');
     d.className = 'spr tap pswitch'; d.id = 'psw' + i;
-    d.style.transform = `translate(${c.x + (c.b.id === 'pueblo' ? 610 : 370)}px, ${c.y + 120}px)`;
+    d.style.transform = `translate(${c.x + 610}px, ${c.y + 120}px)`;
     d.innerHTML = partySwitchSVG(!!S.party);
     d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); partyToggle(); };
     elWorld.appendChild(d);
@@ -9365,12 +9417,12 @@ function coinsFrame() {
     const c = WCOINS[i]; if (wcGot(i)) continue;
     if (Math.abs(P.x - c.x) < 46 && Math.abs((P.y - 56) - c.y) < 62) {
       S.wc = (S.wc || []).concat([i]); save();
-      S.coins = (S.coins || 0) + 1; hud();
+      S.coins = (S.coins || 0) + 1; updateHUD();
       const e = $('#wc' + i); if (e) { e.classList.add('got'); setTimeout(() => e.remove(), 420); }
       snd('coin', .5, 1) || tone(1180, .09, 'triangle', .07);
       wcT = P.t;
       const left = WCOINS.filter((_, j) => !wcGot(j)).length;
-      if (!left) { toast('🏆 ¡Cogiste todas las monedas de papel!'); S.coins += 10; hud(); }
+      if (!left) { toast('🏆 ¡Cogiste todas las monedas de papel!'); S.coins += 10; updateHUD(); }
       else if (c.k === 2) toast('✨ ¡Esa solo se cogía volando! +1');
     }
   }
@@ -11538,7 +11590,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '241'; let updChk = 0, updBusy = false;
+const BUILD_ID = '242'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -12859,7 +12911,7 @@ addEventListener('message', (ev) => {
   }
 });
 /* cámara de la mesa del inicio */
-{ const _w3L = w3Triggers; w3Triggers = function (g) { _w3L(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground || EXT.on) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 445 && dx < 545 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Luz Sonora 📷', () => extOpen('luz')); } catch (e) { } }; }
+{ const _w3L = w3Triggers; w3Triggers = function (g) { _w3L(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground || EXT.on) return; const c = pcNear(); if (!c) return; const dx = P.x - c.x; if (dx > 445 && dx < 545 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Luz Sonora 📷', () => extOpen('luz')); } catch (e) { } }; }
 /* Sonificador en el computador: un solo ícono entre los juegos */
 { const _ppE = pcPage; pcPage = function (pg) {
     _ppE(pg);
@@ -14074,9 +14126,9 @@ function openMixer() {
   }; loop();
 }
 /* en el mundo: el mezclador está a la derecha del teclado de la mesa grande */
-{ const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
+{ const _w3M = w3Triggers; w3Triggers = function (g) { _w3M(g); try { if (MAP !== 'world' || P.grav < 0 || !P.ground) return; const c = pcNear(); if (!c) return; const dx = P.x - c.x; if (dx > 275 && dx <= 440 && P.y > c.y && P.y - c.y < 720 && !actionFn) setAction('Mezclador 🎧', () => openMixer()); } catch (e) { } }; }
 /* la mezcla sigue sonando mientras estés cerca de la mesa; si te vas lejos, se apaga */
-setInterval(() => { try { if (!mxAny()) return; const c = COMPUTERS.find(x => x.b.id === 'pueblo'); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
+setInterval(() => { try { if (!mxAny()) return; const c = pcNear(1100); if (MAP !== 'world' || !c || Math.abs(P.x - c.x) > 1100 || (typeof ARCADE !== 'undefined' && ARCADE.on)) mxStopAll(); else if (MUS.g && MUS.g.gain.value > .01) MUS.g.gain.setTargetAtTime(0, MX.A.currentTime, .2); } catch (e) { } }, 800);
 window.__mx = { mxCueExport, mxCueSet, mxCueReset, mxPosNow, mxScrWave, mxWave, mxLoopB, mxAlignBar, mxExStart, mxTutOk, mxScrRel, mxScrSpin, MX_SP, MX_BANKS, mxPadHit, mxPadsDraw, mxStretchJob, mxLoop, mxEcho, mxBrake, mxPad, mxRecToggle, mxScrOn, mxScrMove, mxScrOff, MX, MX_TR, MX_EX, mxExStart, mxExList, openMixer, mxPlay, mxLoad, mxSetBpm, mxSync, mxCue, mxSlice, mxDrum, mxStopAll, mxTick };
 
 /* ===== v197: PULSO web. Versión para el iPad del sinte Pulso (fork de Vital, GPLv3) que lee sus presets .vital.
