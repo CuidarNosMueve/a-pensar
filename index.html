@@ -2141,6 +2141,33 @@ body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ea
 .rcpl{height:8px;border-radius:4px;background:#2f7cf6;margin:1px 0}
 .rcintro{max-width:min(860px,94vw)}.rcintro .rcmain{padding:12px}.rcintro .rcgrid{width:min(320px,42vw)}
 .rcit{margin:0;font:800 17px/1.4 Nunito,system-ui;color:#3a2a1e;min-height:120px}.rcit small{display:block;font:400 13px "Archivo Black";color:#c0392b;margin-bottom:4px}
+/* v250: actividades nuevas */
+.rbkid .rccar{width:86%;height:86%;transition:transform .2s}
+.gr,.rg,.rh2{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.grtop{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+.grcol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grlb{font:400 14px "Archivo Black";color:#fbf8f1;letter-spacing:.04em}
+.grorig{width:clamp(120px,22vw,170px);height:clamp(120px,22vw,170px);display:grid;place-items:center;padding:8px}
+.grspin{width:100%;height:100%;transition:transform 2.4s ease-in-out}.grsvg{width:100%;height:100%;display:block}
+.grq{margin:0;font:800 clamp(15px,2.2vw,19px)/1.4 Nunito,system-ui;color:#fbf8f1;text-align:center;max-width:640px}.grq small{font-size:.86em;opacity:.85}
+.gropts{flex-wrap:wrap;justify-content:center}.gropts .opt{width:clamp(96px,17vw,140px);height:clamp(96px,17vw,140px);padding:8px;display:grid;place-items:center}
+.gropts .opt.wrong{opacity:.45}
+.grmsg{margin:0;min-height:24px;font:900 17px Nunito,system-ui;color:#9ff0c8;text-align:center}.grmsg.bad{color:#ffb4a8}
+.rgrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.rgbox{background:#fffdf7;border:4px solid #2b1d16;border-radius:16px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.rgbox>div{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
+.rgbox.si{box-shadow:inset 0 0 0 4px #bfe8cf}.rgbox.no{box-shadow:inset 0 0 0 4px #f6c4bc}
+.rglb{font:400 14px "Archivo Black"}.rgbox.si .rglb{color:#1f8a5b}.rgbox.no .rglb{color:#c0392b}
+.rgfig{width:clamp(48px,8.4vw,74px);height:clamp(48px,8.4vw,74px);display:block}
+.rg .gropts .opt .rgfig{width:86%;height:86%}
+.rhwrap{padding-right:34px}
+.rhb{position:relative;width:min(430px,78vw,52vh);aspect-ratio:1;background:#6b6f7a;border:5px solid #2b1d16;border-radius:16px;touch-action:none}
+.rhc{position:absolute;width:16.666%;height:16.666%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);border-radius:4px}
+.rhlane{position:absolute;left:0;right:0;top:33.333%;height:16.666%;background:linear-gradient(90deg,rgba(255,226,122,.5) 50%,transparent 50%) left center/9% 5px repeat-x;opacity:.55;pointer-events:none}
+.rhexit{position:absolute;right:-33px;top:calc(33.333% + 3px);width:28px;height:calc(16.666% - 6px);background:#3f9a4a;border:4px solid #2b1d16;border-left:0;border-radius:0 12px 12px 0;display:grid;place-items:center;color:#fff;font:400 22px "Archivo Black"}
+.rhv{position:absolute;padding:3px;box-sizing:border-box;cursor:grab;touch-action:none;transition:left .25s,top .25s;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));z-index:1}
+.rhv.drag{transition:none;z-index:3}.rhv svg{width:100%;height:100%;display:block;pointer-events:none}
+.rhsteps{margin:0;padding:0 0 0 22px;font:800 15px/1.5 Nunito,system-ui;color:#fbf8f1;max-width:520px}.rhsteps:empty{display:none}
 
 </style>
 </head>
@@ -2815,7 +2842,7 @@ const GAMES = [
   { id: 'tan', name: 'Tangram', gen: genTangram, tip: 'Arrastra las piezas · toca para girar' },
   { id: 'eq', name: 'Acertijos', gen: genRiddle, tip: '¿Cuánto vale?' },
   { id: 'ded', name: 'Deducción', gen: genDeduc, tip: 'Usa las pistas' },
-  { id: 'rob', name: 'El Robot', gen: genRobot, tip: 'Lee las flechas: ¿cuál falta para llegar a la estrella?' },
+  { id: 'rob', name: 'El Robot', gen: genRobot, tip: 'Rodo gira hacia cada flecha y avanza un cuadro: ¿cuál falta para llegar a la estrella?' },
   { id: 'prog', name: 'Programar', gen: (...a) => genProg(...a), tip: 'Arma el programa con los botones y dale Ejecutar' },
 ];
 /* ============ 12. JUEGO DE LA VIDA (v244) ============
@@ -5376,7 +5403,7 @@ const QM_TXT = [
   ['Programar', 'Programar es partir un problema en pedacitos, poner los pasos en orden, probar y arreglar el error. Por eso entrena tanto la resolución de problemas.'],
   ['Equivocarse sirve', 'Cuando fallas, lee la explicación: aprender con retroalimentación es lo que hace que el ejercicio funcione. Practicar sin saber si acertaste casi no ayuda.'],
   ['Lo difícil entrena', 'Si un ejercicio ya te sale fácil, sube de nivel. El cerebro mejora cuando el reto crece poquito a poco.'],
-  ['Fracciones', 'Un cuarto (1/4) es más grande que un octavo (1/8): mientras más partes, más pequeño cada pedazo. Ubicar fracciones en una recta te ayuda a entender qué tan grandes son.'],
+  ['Descubrir la regla', 'En "Descubre la regla" nadie te dice qué buscar: compara lo que tienen en común los SÍ y qué les falta a los NO. Encontrar una regla escondida con ejemplos se llama razonar por inducción, y es lo que hacen los científicos.'],
   ['Pistas y deducción', 'En Deducción cada pista elimina opciones. Tacha lo que no puede ser y lo que queda es la respuesta.'],
   ['Analogías', '"Perro es a cachorro como gato es a…" Para resolverlas busca la relación entre los dos primeros y aplícala al tercero.'],
   ['Poquito cada día', 'Es mejor jugar un rato corto todos los días que mucho tiempo un solo día. El cerebro guarda lo aprendido mientras duermes.'],
@@ -9359,9 +9386,10 @@ RENDER.rob = function (stage, P, win) {
     return `<div class="rbc ${w ? 'wall' : ''} ${m ? 'mk' : ''}">${g ? '⭐' : ''}</div>`;
   }).join('');
   stage.innerHTML = `<div class="rb">
-    <div class="rbgrid" id="rbgrid" style="--n:${P.n}">${cellHTML()}<div class="rbkid" id="rbkid">🤖</div></div>
+    <div class="rbgrid" id="rbgrid" style="--n:${P.n}">${cellHTML()}<div class="rbkid" id="rbkid">${typeof RC_CAR !== 'undefined' ? RC_CAR : '🤖'}</div></div>
     <div class="rbprog">${P.prog.map((m, i) => i === P.miss ? `<span class="rbs q" id="rbq">?</span>` : `<span class="rbs">${ROB_ICO[m]}</span>`).join('')}</div>
     <div class="rbopts" id="rbopts"></div></div>`;
+  const turn = (d) => { const k = $('#rbkid', stage), c = k && k.firstElementChild; if (!c) return; const a = d[0] > 0 ? 90 : d[0] < 0 ? 270 : d[1] > 0 ? 180 : 0, cur = k._rot || 0, df = ((a - cur) % 360 + 540) % 360 - 180; k._rot = cur + df; c.style.transform = `rotate(${k._rot}deg)`; };
   const place = (x, y, anim) => { const k = $('#rbkid', stage); if (!k) return; k.style.width = k.style.height = (100 / P.n) + '%'; k.style.left = (x * 100 / P.n) + '%'; k.style.top = (y * 100 / P.n) + '%'; if (anim) { k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); } };
   place(P.start[0], P.start[1]);
   const run = (prog, done) => {
@@ -9369,7 +9397,7 @@ RENDER.rob = function (stage, P, win) {
     const st = () => {
       if (!stage.isConnected) return;
       if (i >= prog.length) return done && done([x, y]);
-      const d = ROB_D[prog[i++]];
+      const d = ROB_D[prog[i++]]; turn(d);
       const nx = x + d[0], ny = y + d[1];
       if (nx >= 0 && ny >= 0 && nx < P.n && ny < P.n && !P.walls.some(w => w[0] === nx && w[1] === ny)) { x = nx; y = ny; place(x, y, true); snd('tap', .2, 1.3) || tone(600, .05, 'sine', .05); }
       setTimeout(st, 340);
@@ -11809,7 +11837,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '249'; let updChk = 0, updBusy = false;
+const BUILD_ID = '250'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15672,6 +15700,132 @@ function mzDoors() { if (!elWorld) return; ['mar', 'cielo'].forEach(m => { const
 try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') mzDoors(); } catch (e) { }
 window.__mz = { enter: mzEnter, leave: mzLeave };
 
+/* ===== v250: renovación de actividades con lo investigado =====
+   · Diferencias  → «¿Cuál es la misma, girada?» (rotación mental)
+   · Clasificación → «Descubre la regla» (razonamiento inductivo: nadie dice la regla)
+   · ¿Cuál no va? → «Hora pico» (Rush Hour: planear varios pasos)
+   Se conservan los identificadores (diff, clas, odd) para no mover el mundo ni los jefes. */
+const NV_K = '#14142a';
+
+/* ---------- 1. ¿Cuál es la misma, girada? ---------- */
+const GR_norm = (p) => { const mr = Math.min(...p.map(q => q[0])), mc = Math.min(...p.map(q => q[1])); return p.map(([r, c]) => [r - mr, c - mc]); };
+const GR_key = (p) => GR_norm(p).map(q => q.join(',')).sort().join(';');
+const GR_rot = (p) => p.map(([r, c]) => [c, -r]), GR_mir = (p) => p.map(([r, c]) => [r, -c]);
+const GR_rotN = (p, n) => { for (let i = 0; i < n; i++) p = GR_rot(p); return p; };
+const GR_conn = (p) => { const S0 = new Set(p.map(q => q.join(','))), seen = new Set([p[0].join(',')]), st = [p[0]]; while (st.length) { const [r, c] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const k = (r + a) + ',' + (c + b); if (S0.has(k) && !seen.has(k)) { seen.add(k); st.push([r + a, c + b]); } }); } return seen.size === p.length; };
+function GR_shape(k, R) { for (let t = 0; t < 200; t++) { const p = [[0, 0]], has = new Set(['0,0']); let g = 0;
+    while (p.length < k && g++ < 80) { const [r, c] = R.pick(p), [a, b] = R.pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), q = [r + a, c + b]; if (has.has(q.join(','))) continue; const all = p.concat([q]), rs = all.map(x => x[0]), cs = all.map(x => x[1]); if (Math.max(...rs) - Math.min(...rs) > 3 || Math.max(...cs) - Math.min(...cs) > 3) continue; p.push(q); has.add(q.join(',')); }
+    if (p.length < k) continue; const rk = [0, 1, 2, 3].map(n => GR_key(GR_rotN(p, n))), mk = [0, 1, 2, 3].map(n => GR_key(GR_rotN(GR_mir(p), n)));
+    if (new Set(rk).size === 4 && !mk.some(x => rk.includes(x))) return p; }
+  return [[0, 1], [0, 2], [1, 0], [1, 1], [2, 1], [3, 1]].slice(0, Math.max(5, k)); }
+function genGirada(L, R) { const k = L <= 8 ? 4 : L <= 20 ? 5 : L <= 35 ? 6 : 7, dot = L <= 15, nopt = L <= 35 ? 4 : 5;
+  for (let t = 0; t < 40; t++) { const cells = GR_shape(k, R), rk = [0, 1, 2, 3].map(n => GR_key(GR_rotN(cells, n))), q = L <= 6 ? 1 : 1 + R.int(3);
+    const opts = [{ p: GR_rotN(cells, q), ok: 1 }]; const mirs = R.shuffle([0, 1, 2, 3]).map(n => ({ p: GR_rotN(GR_mir(cells), n), kind: 'espejo' }));
+    const nears = []; if (L >= 26) for (let i = 0; i < 30 && nears.length < 2; i++) { const j = 1 + R.int(cells.length - 1), rest = cells.filter((_, x) => x !== j), [r, c] = R.pick(rest), [a, b] = R.pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nq = [r + a, c + b];
+        if (rest.some(x => x[0] === nq[0] && x[1] === nq[1]) || (nq[0] === cells[j][0] && nq[1] === cells[j][1])) continue; const np = rest.slice(0, j).concat([nq], rest.slice(j)); if (!GR_conn(np)) continue; const kk = GR_key(np); if ([0, 1, 2, 3].some(n => rk.includes(GR_key(GR_rotN(np, n))))) continue; if (nears.some(x => x.k === kk)) continue; nears.push({ p: GR_rotN(np, R.int(4)), kind: 'cerca', k: kk }); }
+    const wrong = L >= 26 ? mirs.slice(0, nopt - 1 - Math.min(nears.length, nopt - 3)).concat(nears.slice(0, nopt - 3)) : mirs.slice(0, nopt - 1);
+    wrong.slice(0, nopt - 1).forEach(w => opts.push(w)); if (opts.length < nopt) continue; if (new Set(opts.map(o => GR_key(o.p))).size < nopt) continue;
+    const sh = R.shuffle(opts); return { cells, opts: sh, correct: sh.findIndex(o => o.ok), dot, q }; }
+  const cells = [[0, 1], [0, 2], [1, 0], [1, 1], [2, 1], [3, 1]], sh = [{ p: GR_rot(cells), ok: 1 }, { p: GR_mir(cells), kind: 'espejo' }, { p: GR_rot(GR_mir(cells)), kind: 'espejo' }, { p: GR_rotN(GR_mir(cells), 2), kind: 'espejo' }]; return { cells, opts: sh, correct: 0, dot: true, q: 1 }; }
+const GR_svg = (pts, dot, col = '#2f7cf6') => { const p = GR_norm(pts), w = Math.max(...p.map(q => q[1])) + 1, h = Math.max(...p.map(q => q[0])) + 1, u = 88 / Math.max(w, h, 3.2), ox = (100 - w * u) / 2, oy = (100 - h * u) / 2;
+  return `<svg viewBox="0 0 100 100" class="grsvg">${p.map(([r, c], i) => `<rect x="${(ox + c * u).toFixed(1)}" y="${(oy + r * u).toFixed(1)}" width="${u.toFixed(1)}" height="${u.toFixed(1)}" rx="${(u * .14).toFixed(1)}" fill="${i === 0 && dot ? '#e5483a' : col}" stroke="${NV_K}" stroke-width="3"/>`).join('')}</svg>`; };
+
+/* ---------- 2. Descubre la regla ---------- */
+const RG_SH = { tri: '<polygon points="32,8 58,54 6,54"/>', sq: '<rect x="10" y="10" width="44" height="44" rx="4"/>', ci: '<circle cx="32" cy="32" r="24"/>', st: '<polygon points="32,5 39,24 59,24 43,37 49,57 32,45 15,57 21,37 5,24 25,24"/>', pe: '<polygon points="32,6 58,25 48,56 16,56 6,25"/>', hx: '<polygon points="18,8 46,8 60,32 46,56 18,56 4,32"/>', ov: '<ellipse cx="32" cy="32" rx="26" ry="17"/>' };
+const RG_SN = { tri: 'un triángulo', sq: 'un cuadrado', ci: 'un círculo', st: 'una estrella', pe: 'un pentágono', hx: 'un hexágono', ov: 'un óvalo' };
+const RG_CORN = { tri: true, sq: true, st: true, pe: true, hx: true, ci: false, ov: false };
+const RG_COL = { r: ['#e5483a', 'roja'], b: ['#2f7cf6', 'azul'], g: ['#3f9a4a', 'verde'], y: ['#f2c14e', 'amarilla'] };
+const RG_fig = (it) => `<svg class="rgfig" viewBox="0 0 64 64"><g fill="${RG_COL[it.col][0]}" stroke="${NV_K}" stroke-width="${it.big ? 3 : 4.6}" stroke-linejoin="round" transform="translate(32 32) scale(${it.big ? 1 : .6}) translate(-32 -32)">${RG_SH[it.k]}</g></svg>`;
+const RG_ALL = []; Object.keys(RG_SH).forEach(k => Object.keys(RG_COL).forEach(col => [true, false].forEach(big => RG_ALL.push({ k, col, big }))));
+const RG_p = (p, it) => { const v = p.t === 'col' ? it.col === p.v : p.t === 'shape' ? it.k === p.v : p.t === 'corn' ? RG_CORN[it.k] === p.v : it.big === p.v; return p.neg ? !v : v; };
+const RG_test = (rule, it) => rule.op === 'or' ? rule.parts.some(p => RG_p(p, it)) : rule.parts.every(p => RG_p(p, it));
+const RG_txt = (p, flip) => { const neg = !!p.neg !== !!flip; if (p.t === 'col') return (neg ? 'no es ' : 'es ') + RG_COL[p.v][1]; if (p.t === 'shape') return (neg ? 'no es ' : 'es ') + RG_SN[p.v]; if (p.t === 'corn') return (p.v !== neg) ? 'tiene esquinas' : 'no tiene esquinas'; return (p.v !== neg) ? 'es grande' : 'es pequeña'; };
+const RG_rule = (rule) => rule.parts.map(p => RG_txt(p)).join(rule.op === 'or' ? ' <b>O</b> ' : ' <b>Y</b> ');
+function genRegla(L, R) { const col = () => ({ t: 'col', v: R.pick(['r', 'b', 'g', 'y']) }), shp = () => ({ t: 'shape', v: R.pick(Object.keys(RG_SH)) }), corn = () => ({ t: 'corn', v: R() < .6 }), big = () => ({ t: 'big', v: R() < .5 });
+  for (let t = 0; t < 60; t++) { let rule;
+    if (L <= 10) rule = { op: 'and', parts: [L <= 5 || R() < .5 ? col() : shp()] };
+    else if (L <= 20) rule = { op: 'and', parts: [L >= 16 && R() < .35 ? { ...col(), neg: true } : R() < .55 ? corn() : big()] };
+    else if (L <= 35) rule = { op: 'and', parts: R.pick([[col(), corn()], [col(), big()], [corn(), big()], [col(), corn()]]) };
+    else { const r = R.int(L >= 44 ? 4 : 3); if (r === 0) { const cs = R.sample(['r', 'b', 'g', 'y'], 2); rule = { op: 'or', parts: cs.map(v => ({ t: 'col', v })) }; } else if (r === 1) rule = { op: 'and', parts: [{ ...col(), neg: true }, R() < .5 ? corn() : big()] }; else if (r === 2) rule = { op: 'or', parts: [col(), R() < .5 ? { t: 'corn', v: false } : shp()] }; else rule = { op: 'and', parts: [col(), corn(), big()] }; }
+    const sat = R.shuffle(RG_ALL.filter(it => RG_test(rule, it))), uns = R.shuffle(RG_ALL.filter(it => !RG_test(rule, it))); if (sat.length < 6 || uns.length < 8) continue;
+    const pickDiv = (pool, n) => { const out = [], rest = pool.slice(); while (out.length < n && rest.length) { let bi = 0, bs = -1; rest.forEach((it, i) => { const s = (out.some(o => o.k === it.k) ? 0 : 2) + (out.some(o => o.col === it.col) ? 0 : 1) + (out.some(o => o.big === it.big) ? 0 : 1); if (s > bs) { bs = s; bi = i; } }); out.push(rest.splice(bi, 1)[0]); } return out; };
+    const yes = pickDiv(sat, 4), fails = (it) => rule.parts.filter(p => !RG_p(p, it)).length, near = rule.op === 'and' && rule.parts.length > 1 ? uns.filter(it => fails(it) === 1) : uns;
+    const no = []; if (rule.op === 'and' && rule.parts.length > 1) rule.parts.forEach(p => { const c = near.find(it => !RG_p(p, it) && !no.includes(it)); if (c) no.push(c); }); pickDiv(near.filter(it => !no.includes(it)).concat(uns.filter(it => !near.includes(it))), 4).forEach(it => { if (no.length < 4 && !no.includes(it)) no.push(it); }); if (no.length < 4) continue;
+    const good = sat.find(it => !yes.includes(it)), bad = pickDiv(near.filter(it => !no.includes(it)).concat(uns.filter(it => !no.includes(it) && !near.includes(it))).slice(0, 12), 3); if (!good || bad.length < 3) continue;
+    const why = (it) => rule.op === 'or' ? 'No cumple ninguna de las dos: ' + rule.parts.map(p => RG_txt(p, true)).join(' y ') + '.' : 'Falla porque ' + rule.parts.filter(p => !RG_p(p, it)).map(p => RG_txt(p, true)).join(' y ') + '.';
+    const opts = R.shuffle([{ it: good, ok: 1 }].concat(bad.map(it => ({ it, why: why(it) })))); return { rule, yes, no: R.shuffle(no), opts, correct: opts.findIndex(o => o.ok), np: rule.parts.length }; }
+  const rule = { op: 'and', parts: [{ t: 'col', v: 'r' }] }, f = (k, col, big) => ({ k, col, big }); const opts = [{ it: f('hx', 'r', true), ok: 1 }, { it: f('st', 'b', true), why: 'Falla porque no es roja.' }, { it: f('ci', 'g', false), why: 'Falla porque no es roja.' }, { it: f('sq', 'y', true), why: 'Falla porque no es roja.' }];
+  return { rule, yes: [f('tri', 'r', true), f('sq', 'r', false), f('st', 'r', true), f('ov', 'r', false)], no: [f('tri', 'b', true), f('ci', 'g', true), f('sq', 'y', false), f('ov', 'b', false)], opts, correct: 0, np: 1 }; }
+
+/* ---------- 3. Hora pico (Rush Hour) ---------- */
+const RH_COLS = [['#2f7cf6', 'azul', 'azul'], ['#3f9a4a', 'verde', 'verde'], ['#f29e4c', 'naranja', 'naranja'], ['#9b59b6', 'morado', 'morada'], ['#2aa58c', 'verde agua', 'verde agua'], ['#ff7eb6', 'rosado', 'rosada'], ['#8d6e63', 'café', 'café'], ['#5fb3dc', 'celeste', 'celeste'], ['#9aa3ad', 'gris', 'gris'], ['#f4efe6', 'blanco', 'blanca'], ['#3a3560', 'oscuro', 'oscura']];
+const RH_TY = { car: ['el carro', 0], pickup: ['la camioneta', 1], van: ['la furgoneta', 1], taxi: ['el taxi', 0], bus: ['el bus', 0], truck: ['el camión', 0] };
+const rhVeh = (type, l, col, h) => { const L = l * 50 - 6, K = NV_K, S = `stroke="${K}" stroke-width="2.5" stroke-linejoin="round"`, gl = '#bfe6ff', dk = 'rgba(0,0,0,.22)';
+  const wheels = (xs) => xs.map(x => `<rect x="${x}" y="1" width="12" height="6" rx="2.5" fill="${K}"/><rect x="${x}" y="37" width="12" height="6" rx="2.5" fill="${K}"/>`).join('');
+  const lights = `<rect x="${L - 5}" y="8" width="4" height="7" rx="2" fill="#fff6a8" stroke="${K}" stroke-width="1.2"/><rect x="${L - 5}" y="29" width="4" height="7" rx="2" fill="#fff6a8" stroke="${K}" stroke-width="1.2"/><rect x="1" y="8" width="3.5" height="7" rx="1.5" fill="#c0392b"/><rect x="1" y="29" width="3.5" height="7" rx="1.5" fill="#c0392b"/>`;
+  const mirrors = (x) => `<rect x="${x}" y="1.5" width="5" height="4" rx="1.5" fill="${col}" ${S}/><rect x="${x}" y="38.5" width="5" height="4" rx="1.5" fill="${col}" ${S}/>`; let g = '';
+  if (type === 'car' || type === 'taxi' || type === 'red') { g = wheels([12, L - 26]) + mirrors(L - 38) + `<rect x="2" y="5" width="${L - 4}" height="34" rx="12" fill="${col}" ${S}/><path d="M${L - 34} 9 Q${L - 24} 22 ${L - 34} 35 L${L - 44} 32 V12Z" fill="${gl}" ${S}/><path d="M22 10 Q15 22 22 34 L30 31 V13Z" fill="${gl}" ${S}/><rect x="30" y="11" width="${L - 74}" height="22" rx="4" fill="${dk}"/>` + lights;
+    if (type === 'taxi') g += `<rect x="${L / 2 - 10}" y="15" width="16" height="14" rx="3" fill="${K}"/><text x="${L / 2 - 2}" y="25.5" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="7" fill="#ffd23f">TAXI</text>`; else if (type === 'red') g += `<path d="M6 19 H${L - 44} M6 25 H${L - 44}" stroke="#fff" stroke-width="3" opacity=".9"/>`; }
+  else if (type === 'pickup') g = wheels([10, L - 26]) + mirrors(L - 38) + `<rect x="2" y="5" width="${L - 4}" height="34" rx="8" fill="${col}" ${S}/><rect x="6" y="9" width="${L - 52}" height="26" rx="3" fill="#6b4a2b" ${S}/><path d="M12 9 V35 M20 9 V35 M28 9 V35 M36 9 V35" stroke="${K}" stroke-width="1.2" opacity=".5"/><path d="M${L - 30} 9 Q${L - 22} 22 ${L - 30} 35 L${L - 40} 33 V11Z" fill="${gl}" ${S}/><rect x="${L - 46}" y="10" width="8" height="24" rx="3" fill="${dk}"/>` + lights;
+  else if (type === 'van') g = wheels([10, L - 26]) + mirrors(L - 30) + `<rect x="2" y="4" width="${L - 4}" height="36" rx="8" fill="${col}" ${S}/><path d="M${L - 22} 8 Q${L - 14} 22 ${L - 22} 36 L${L - 30} 35 V9Z" fill="${gl}" ${S}/><rect x="8" y="9" width="${L - 46}" height="26" rx="4" fill="#fff" fill-opacity=".28" ${S}/><path d="M${8 + (L - 46) / 2} 9 V35" stroke="${K}" stroke-width="1.5"/>` + lights;
+  else if (type === 'truck') g = wheels([10, 28, L - 28]) + mirrors(L - 34) + `<rect x="2" y="3" width="${L - 44}" height="38" rx="4" fill="#f4efe6" ${S}/>${Array.from({ length: Math.floor((L - 52) / 14) }, (_, i) => `<path d="M${12 + i * 14} 3 V41" stroke="${K}" stroke-width="1.2" opacity=".35"/>`).join('')}<rect x="8" y="16" width="${L - 58}" height="12" rx="3" fill="${col}" opacity=".85"/><rect x="${L - 44}" y="14" width="6" height="16" fill="${K}"/><rect x="${L - 39}" y="5" width="37" height="34" rx="8" fill="${col}" ${S}/><path d="M${L - 16} 9 Q${L - 9} 22 ${L - 16} 35 L${L - 24} 34 V10Z" fill="${gl}" ${S}/><rect x="${L - 35}" y="11" width="9" height="22" rx="3" fill="${dk}"/>` + lights;
+  else g = wheels([16, L - 34]) + mirrors(L - 16) + `<rect x="2" y="3" width="${L - 4}" height="38" rx="9" fill="${col}" ${S}/><path d="M${L - 16} 7 Q${L - 9} 22 ${L - 16} 37 L${L - 23} 36 V8Z" fill="${gl}" ${S}/><rect x="6" y="9" width="6" height="26" rx="3" fill="${gl}" ${S}/>${Array.from({ length: Math.floor((L - 50) / 16) }, (_, i) => `<rect x="${18 + i * 16}" y="6" width="11" height="5" rx="2" fill="${gl}" stroke="${K}" stroke-width="1.2"/><rect x="${18 + i * 16}" y="33" width="11" height="5" rx="2" fill="${gl}" stroke="${K}" stroke-width="1.2"/>`).join('')}<rect x="20" y="14" width="${L - 52}" height="16" rx="5" fill="#fff" fill-opacity=".3" stroke="${K}" stroke-width="1.5"/><text x="${L - 40}" y="25" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="8" fill="#fff">BUS</text>` + lights;
+  return h ? `<svg viewBox="0 0 ${L} 44" preserveAspectRatio="none">${g}</svg>` : `<svg viewBox="0 0 44 ${L}" preserveAspectRatio="none"><g transform="translate(44 0) rotate(90)">${g}</g></svg>`; };
+/* cars: [fijo, h, l] · estado: posición variable de cada uno */
+const rhOcc = (cars, s, skip) => { const g = new Uint8Array(36); for (let i = 0; i < cars.length; i++) { if (i === skip) continue; const [f, h, l] = cars[i]; for (let k = 0; k < l; k++) g[h ? f * 6 + s[i] + k : (s[i] + k) * 6 + f] = 1; } return g; };
+const rhRange = (cars, s, i) => { const [f, h, l] = cars[i], g = rhOcc(cars, s, i); let lo = s[i], hi = s[i]; while (lo - 1 >= 0 && !g[h ? f * 6 + lo - 1 : (lo - 1) * 6 + f]) lo--; while (hi + l <= 5 && !g[h ? f * 6 + hi + l : (hi + l) * 6 + f]) hi++; return [lo, hi]; };
+const rhKey = (s) => String.fromCharCode(...s.map(v => 48 + v));
+const rhNext = (cars, s, fn) => { for (let i = 0; i < cars.length; i++) { const [lo, hi] = rhRange(cars, s, i); for (let v = lo; v <= hi; v++) if (v !== s[i]) { const ns = s.slice(); ns[i] = v; fn(ns, i, v - s[i]); } } };
+function rhSolve(cars, s0) { const prev = new Map([[rhKey(s0), null]]), q = [s0]; let qi = 0; while (qi < q.length && prev.size < 60000) { const s = q[qi++]; if (s[0] === 4) { const path = []; let k = rhKey(s); while (prev.get(k)) { const [pk, mv] = prev.get(k); path.unshift(mv); k = pk; } return path; } rhNext(cars, s, (ns, i, d) => { const k2 = rhKey(ns); if (!prev.has(k2)) { prev.set(k2, [rhKey(s), [i, d]]); q.push(ns); } }); } return null; }
+function genRush(L, R) { const target = Math.min(13, 1 + Math.floor((L - 1) / 4)), nv = Math.min(11, 4 + Math.floor(L / 5)), t0 = Date.now(); let best = null;
+  for (let tr = 0; tr < 14 && Date.now() - t0 < 320; tr++) { const cars = [[2, 1, 2]], s = [R.int(3)], grid = new Uint8Array(36); grid[12 + s[0]] = grid[13 + s[0]] = 1; let g = 0;
+    while (cars.length < nv && g++ < 200) { const h = R() < .5 ? 1 : 0, l = R() < .28 ? 3 : 2, f = R.int(6), p = R.int(7 - l); if (h && f === 2) continue; let ok = true; for (let k = 0; k < l; k++) if (grid[h ? f * 6 + p + k : (p + k) * 6 + f]) ok = false; if (!ok) continue; for (let k = 0; k < l; k++) grid[h ? f * 6 + p + k : (p + k) * 6 + f] = 1; cars.push([f, h, l]); s.push(p); }
+    /* recorre todo lo alcanzable y mide a cuántos movimientos está cada posición de la salida */
+    const seen = new Map([[rhKey(s), s]]), q = [s]; let qi = 0; while (qi < q.length && seen.size < 9000) rhNext(cars, q[qi++], (ns) => { const k = rhKey(ns); if (!seen.has(k)) { seen.set(k, ns); q.push(ns); } });
+    const dist = new Map(), dq = []; seen.forEach((st, k) => { if (st[0] === 4) { dist.set(k, 0); dq.push(st); } }); if (!dq.length) continue; qi = 0; while (qi < dq.length) { const st = dq[qi++], d = dist.get(rhKey(st)); rhNext(cars, st, (ns) => { const k = rhKey(ns); if (seen.has(k) && !dist.has(k)) { dist.set(k, d + 1); dq.push(ns); } }); }
+    let pick = null, pd = -1; const cand = []; dist.forEach((d, k) => { if (d === target) cand.push(k); if (d <= target && d > pd) { pd = d; pick = k; } }); if (cand.length) { pick = R.pick(cand); pd = target; }
+    if (pick && (!best || pd > best.min)) best = { cars, st: seen.get(pick).slice(), min: pd }; if (best && best.min === target) break; }
+  if (!best || best.min < 1) best = { cars: [[2, 1, 2], [3, 0, 3]], st: [0, 1], min: 2 };
+  { const pth = rhSolve(best.cars, best.st.slice()); if (pth && pth.length) best.min = pth.length; }
+  const cols = R.shuffle(RH_COLS), look = best.cars.map(([f, h, l], i) => i === 0 ? { ty: 'red', col: '#e5483a', name: 'el carro rojo' } : (() => { const ty = l === 3 ? R.pick(['truck', 'bus']) : R.pick(['car', 'pickup', 'van', 'car', 'taxi']), c = ty === 'taxi' ? ['#f2c14e', 'amarillo', 'amarilla'] : cols[(i - 1) % cols.length]; return { ty, col: c[0], name: RH_TY[ty][0] + (ty === 'taxi' ? '' : ' ' + c[1 + RH_TY[ty][1]]) }; })());
+  /* dos taxis iguales confunden: solo uno */ let taxi = false; look.forEach((v, i) => { if (v.ty === 'taxi') { if (taxi) { const c = cols[(i + 3) % cols.length]; v.ty = 'car'; v.col = c[0]; v.name = 'el carro ' + c[1]; } taxi = true; } });
+  return { cars: best.cars, st: best.st, min: best.min, look }; }
+
+/* ---------- pantallas ---------- */
+RENDER.diff = function (stage, P, win) { stage.innerHTML = `<div class="gr"><div class="grtop"><div class="grcol"><span class="grlb">Original</span><div class="card grorig"><div id="grO" class="grspin">${GR_svg(P.cells, P.dot)}</div></div></div><p class="grq">Una de las de abajo es <b>la misma figura, solo girada</b>.<br>Las otras están volteadas como en un espejo${P.opts.some(o => o.kind === 'cerca') ? ' o tienen un cuadro cambiado' : ''}.</p></div>
+    <div class="opts gropts">${P.opts.map((o, i) => `<button class="card opt" data-i="${i}" aria-label="Opción ${i + 1}">${GR_svg(o.p, P.dot)}</button>`).join('')}</div><p class="grmsg" id="grm"></p></div>`;
+  stage.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (b.disabled) return; const o = P.opts[+b.dataset.i], m = $('#grm', stage); if (o.ok) { b.classList.add('right'); stage.querySelectorAll('.opt').forEach(x => x.disabled = true); m.className = 'grmsg'; m.textContent = '¡Esa es! Solo está girada.'; win(); }
+      else { b.classList.add('wrong'); b.disabled = true; shake(b); m.className = 'grmsg bad'; m.textContent = o.kind === 'cerca' ? 'Esa tiene un cuadro en otro lugar. Cuenta los cuadros de cada brazo.' : 'Esa está volteada como en un espejo: por más que la gires no queda igual.'; sfx.bad(); } }); };
+RENDER.clas = function (stage, P, win) { stage.innerHTML = `<div class="rg"><p class="grq">Hay una <b>regla secreta</b>${P.np > 1 ? ` (tiene ${P.np} partes)` : ''}. Mira los ejemplos y descubre cuál de las 4 de abajo la cumple.</p>
+    <div class="rgrow"><div class="rgbox si"><span class="rglb">✓ SÍ cumplen</span><div>${P.yes.map(RG_fig).join('')}</div></div><div class="rgbox no"><span class="rglb">✗ NO cumplen</span><div>${P.no.map(RG_fig).join('')}</div></div></div>
+    <div class="opts gropts">${P.opts.map((o, i) => `<button class="card opt" data-i="${i}" aria-label="Opción ${i + 1}">${RG_fig(o.it)}</button>`).join('')}</div><p class="grmsg" id="grm"></p></div>`;
+  stage.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (b.disabled) return; const o = P.opts[+b.dataset.i], m = $('#grm', stage); if (o.ok) { b.classList.add('right'); stage.querySelectorAll('.opt').forEach(x => x.disabled = true); m.className = 'grmsg'; m.innerHTML = '¡Descubriste la regla! Era: ' + RG_rule(P.rule) + '.'; win(); }
+      else { b.classList.add('wrong'); b.disabled = true; shake(b); m.className = 'grmsg bad'; m.textContent = 'Esa no. Compara otra vez los SÍ con los NO.'; sfx.bad(); } }); };
+RENDER.odd = function (stage, P, win) { const cars = P.cars; let st, moves = 0, done = false, anim = false; const els = [];
+  stage.innerHTML = `<div class="rh2"><p class="grq">Saca el <b>carro rojo</b> por la salida verde. Los vehículos solo van hacia adelante y hacia atrás.<br><small>Piensa primero: ¿quién estorba al rojo? ¿y quién estorba a ese?</small></p><div class="rhwrap"><div class="rhb" id="rhb"><div class="rhlane"></div><div class="rhexit">›</div></div></div>
+    <p class="grmsg" id="grm"></p><div class="pgbtns" style="justify-content:center"><button class="btn ghost sm" id="rhre">↺ Empezar de nuevo</button></div><ol class="rhsteps" id="rhs"></ol></div>`;
+  const board = $('#rhb', stage), m = $('#grm', stage), U = () => board.getBoundingClientRect().width / 6;
+  for (let i = 0; i < 36; i++) board.insertAdjacentHTML('beforeend', `<i class="rhc" style="left:${(i % 6) * 100 / 6}%;top:${Math.floor(i / 6) * 100 / 6}%"></i>`);
+  cars.forEach(([f, h, l], i) => { const e = document.createElement('div'); e.className = 'rhv'; e.style.width = (h ? l : 1) * 100 / 6 + '%'; e.style.height = (h ? 1 : l) * 100 / 6 + '%'; e.innerHTML = rhVeh(P.look[i].ty, l, P.look[i].col, h); board.appendChild(e); els.push(e); });
+  const place = () => cars.forEach(([f, h], i) => { els[i].style.left = (h ? st[i] : f) * 100 / 6 + '%'; els[i].style.top = (h ? f : st[i]) * 100 / 6 + '%'; });
+  const say = () => { m.className = 'grmsg'; m.textContent = `Movimientos: ${moves} · se puede en ${P.min}`; };
+  const reset = () => { st = P.st.slice(); moves = 0; done = false; place(); say(); };
+  const out = (demo) => { done = true; els[0].style.left = '108%'; if (demo) return; m.className = 'grmsg'; m.textContent = moves <= P.min ? `¡Salió en ${moves}, lo mínimo posible!` : `¡Salió! Lo hiciste en ${moves}; se puede en ${P.min}.`; setTimeout(() => win(), 600); };
+  cars.forEach(([f, h], i) => { const e = els[i]; let sx, sy, p0, rg, on = false;
+    e.onpointerdown = (ev) => { if (done || anim || stage.dataset.np) return; ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) { } on = true; e.classList.add('drag'); sx = ev.clientX; sy = ev.clientY; p0 = st[i]; rg = rhRange(cars, st, i); };
+    e.onpointermove = (ev) => { if (!on) return; const v = Math.max(rg[0], Math.min(rg[1], p0 + (h ? ev.clientX - sx : ev.clientY - sy) / U())); if (h) e.style.left = v * 100 / 6 + '%'; else e.style.top = v * 100 / 6 + '%'; };
+    const up = (ev) => { if (!on) return; on = false; e.classList.remove('drag'); const v = Math.max(rg[0], Math.min(rg[1], p0 + Math.round((h ? ev.clientX - sx : ev.clientY - sy) / U()))); if (v !== p0) { st[i] = v; moves++; snd('tap', .25, 1.1) || tone(420, .05, 'sine', .05); say(); } place(); if (i === 0 && st[0] === 4) out(false); };
+    e.onpointerup = up; e.onpointercancel = up; });
+  $('#rhre', stage).onclick = () => { if (anim) return; reset(); };
+  stage.__rhSolve = () => { st = P.st.slice(); moves = 0; done = false; place(); const path = rhSolve(cars, st.slice()) || [], list = $('#rhs', stage); list.innerHTML = ''; anim = true; m.textContent = 'Mira la solución más corta, paso a paso:'; let k = 0;
+    const step = () => { if (!stage.isConnected) return; if (k >= path.length) { anim = false; out(true); return; } const [i, d] = path[k++], h = cars[i][1]; st[i] += d; place(); list.insertAdjacentHTML('beforeend', `<li>Mueve ${P.look[i].name} ${Math.abs(d)} ${Math.abs(d) > 1 ? 'cuadros' : 'cuadro'} ${h ? (d > 0 ? 'a la derecha' : 'a la izquierda') : (d > 0 ? 'hacia abajo' : 'hacia arriba')}.</li>`); setTimeout(step, 1000); }; setTimeout(step, 500); };
+  reset(); };
+{ const set = (id, o) => { const g = GAMES.find(g => g.id === id); if (g) Object.assign(g, o); };
+  set('diff', { name: 'Figura girada', gen: genGirada, tip: 'Gira la figura en tu mente: ¿cuál es la misma?' });
+  set('clas', { name: 'Descubre la regla', gen: genRegla, tip: 'Mira los ejemplos y descubre la regla secreta' });
+  set('odd', { name: 'Hora pico', gen: genRush, tip: 'Mueve los vehículos para sacar el carro rojo' });
+  try { BINFO.odd.name = 'El Rey del Trancón'; BINFO.diff.name = 'Camaleón Giratorio'; BINFO.clas.lesson = 'Descubre la regla: apunta al color correcto.'; } catch (e) { } }
+
 /* ===== v249: Programar = Rodo, el carro robot visto desde arriba =====
    Avanzar siempre es hacia donde miran sus luces. El programa es una LISTA que se arma arrastrando fichas.
    Rodo trabaja: siembra, arregla aparatos y construye. 🔁 Repetir y ❓ Si… llevan otras fichas adentro. */
@@ -15831,9 +15985,7 @@ window.__rc = { intro: progIntro, sim: rcSim };
 const NP_WHY = {
   seq: 'Mira cómo cambia la fila de una ficha a la siguiente: algo se repite (color, forma) o va creciendo de a poquitos. Di el patrón en voz alta —«rojo, azul, rojo, azul…»— y sigue contando hasta el hueco. La ficha que faltaba es la que quedó en verde.',
   ana: 'Mira qué le pasó a la primera figura para volverse la segunda: ¿cambió de color?, ¿se agrandó?, ¿giró? A la tercera figura le tiene que pasar exactamente lo mismo. Por eso la respuesta es la verde.',
-  odd: 'Busca qué tienen en común casi todas (color, forma, número de partes, hacia dónde miran). La que quedó en verde es la única que no cumple eso: por eso no va.',
   maze: 'Truco: empieza por la meta y devuélvete con el dedo hasta la entrada. En cada cruce descarta los caminos que terminan en pared. Si te encierras, regresa al último cruce y prueba el otro lado.',
-  diff: 'Compara por pedazos: primero el cielo, luego el centro, luego el piso. En cada pedazo mira un dibujo a la vez en los dos cuadros. Los círculos marcan las diferencias que faltaban.',
   tan: 'Empieza por las piezas grandes: solo caben en un lugar. Gira cada pieza hasta que su punta coincida con una esquina de la sombra. Las pequeñas llenan los huecos que quedan.',
   rob: 'Sigue las flechas una por una con el dedo, sin saltarte ninguna. Si hay pared, el robot no se mueve en ese paso. La respuesta quedó en verde.',
   prog: 'Primero camina la ruta con el dedo y di cada paso en voz alta: «avanza, avanza, gira…». Después pon las fichas en ese mismo orden. Si un pedazo se repite, mételo en el bloque que repite.',
@@ -15845,10 +15997,10 @@ function npReveal(id, stage, P) { const q = (s) => stage.querySelector(s), qa = 
   const opt = (i) => { const b = q(`.opt[data-i="${i}"]`); if (b) b.classList.add('right'); };
   if (id === 'seq') { opt(P.correct); const s = q('#slot'); if (s) { s.className = 'card cell pop'; s.innerHTML = itemSVG(P.items[P.miss]); } }
   else if (id === 'ana') { opt(P.correct); const s = q('#slot'); if (s) { s.className = 'card cell pop'; s.innerHTML = itemSVG(P.opts[P.correct]); } }
-  else if (id === 'odd') { const b = q(`.pick[data-i="${P.odd}"]`); if (b) b.classList.add('right'); }
-  else if (id === 'clas') { const ans = P.items.map(it => ruleTest(P.rule, it)); qa('.pick').forEach(b => { b.classList.remove('sel', 'wrong'); if (ans[+b.dataset.i]) b.classList.add('right'); else b.style.opacity = .35; });
-    why = 'La regla era: ' + npClasText(P.rule) + '. Revisa cada ficha y pregúntate: ¿cumple TODA la regla? Las que sí cumplen quedaron en verde (' + ans.filter(Boolean).length + ' de ' + ans.length + '); las apagadas fallan en algo.'; }
-  else if (id === 'diff') { qa('.marks').forEach(m => P.diffs.forEach(d => { if (d.found) return; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', d.x); c.setAttribute('cy', d.y); c.setAttribute('r', d.r); c.setAttribute('class', 'ring'); m.appendChild(c); })); }
+  else if (id === 'odd') { if (stage.__rhSolve) stage.__rhSolve(); why = 'El truco es pensar al revés: ¿qué vehículo le tapa la salida al rojo? ¿Y qué no deja mover a ese? Se mueve primero el último de la cadena. Mira la solución más corta (' + P.min + (P.min === 1 ? ' movimiento' : ' movimientos') + ') arriba, paso a paso.'; }
+  else if (id === 'clas') { opt(P.correct); why = 'La regla secreta era: la figura ' + RG_rule(P.rule) + '. Todas las de SÍ la cumplen completa y a cada una de las de NO le falla algo. La verde es la única de abajo que la cumple.' + ' Para descubrirla: mira qué tienen TODAS las de SÍ (¿color?, ¿esquinas?, ¿tamaño?) y revisa que ninguna de NO lo tenga todo.'; }
+  else if (id === 'diff') { opt(P.correct); const o = q('#grO'); if (o) { const a = P.q * 90; o.style.transform = 'rotate(0deg)'; setTimeout(() => o.style.transform = `rotate(${a}deg)`, 400); setTimeout(() => o.style.transform = 'rotate(0deg)', 3600); }
+    why = 'Mira la original: está girando ' + ['', 'un cuarto de vuelta', 'media vuelta', 'tres cuartos de vuelta'][P.q] + ' hasta quedar igual a la verde. ' + (P.dot ? 'Fíjate en el cuadro rojo: al girar siempre queda pegado al mismo lado de la figura. ' : 'Escoge una punta de la figura y síguela con el dedo mientras gira. ') + 'Las otras están volteadas como un panqueque (en espejo)' + (P.opts.some(o => o.kind === 'cerca') ? ' o tienen un cuadro corrido' : '') + ': por más que las gires, nunca quedan iguales.'; }
   else if (id === 'eq') { opt(P.opts.indexOf(P.ans)); const s = q('#slot'); if (s) { s.classList.add('pop'); s.textContent = P.ans; } const ic = (s) => '<span class="npi">' + itemSVG({ k: s, s: .85 }) + '</span>';
     why = P.type === 'bal' ? `La primera balanza dice que 1 ${ic(P.syms[0])} pesa lo mismo que ${P.k1} ${ic(P.syms[1])}. La segunda dice que cada ${ic(P.syms[1])} pesa ${P.k2} ${ic(P.syms[2])}. Entonces son ${P.k1} grupos de ${P.k2}: ${P.k1} × ${P.k2} = <b>${P.ans}</b>.`
       : `Empieza por la fila más fácil: la que tiene un solo dibujo (o el mismo repetido) te dice cuánto vale. Cambia ese dibujo por su número en las otras filas y descubre los demás. Al final, en la última fila da <b>${P.ans}</b>.`; }
