@@ -2112,6 +2112,35 @@ body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ea
 .stage.npdone{pointer-events:none}.stage.npdone .right{outline:5px solid #2aa58c;outline-offset:2px}
 .nph{font:800 15px Nunito,system-ui;color:#6b5646;margin:0 16px 10px}
 .mic .aln{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font:400 15px "Archivo Black"}
+/* v249: Rodo, el carro robot */
+.rc{background:#fffdf7;border:4px solid #2b1d16;border-radius:18px;padding:10px 12px;max-width:min(1020px,96vw);margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.rchint{margin:0;background:#fff3c4;border:2px solid #2b1d16;border-radius:12px;padding:7px 12px;font:800 15px/1.35 Nunito,system-ui;color:#3a2a1e}
+.rcmain{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.rcleft{display:flex;flex-direction:column;gap:6px;align-items:center}
+.rcgrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(400px,50vw,56vh);aspect-ratio:1;background:#bfe3a8;border:5px solid #2b1d16;border-radius:14px;overflow:hidden;flex:none}
+.rcc{border:1px solid rgba(43,29,22,.16);display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 8px,transparent 8px 16px)}
+.rcc svg{width:84%;height:84%}
+.rckid{position:absolute;display:grid;place-items:center;transition:left .32s ease,top .32s ease;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.rckid .rccar{width:88%;height:88%;transition:transform .3s ease}
+.rcnote{margin:0;font:800 13px Nunito,system-ui;color:#6b5646;max-width:min(400px,50vw);text-align:center}
+.rcside{display:flex;flex-direction:column;gap:8px;width:min(400px,90vw)}
+.rcpal{display:flex;flex-wrap:wrap;gap:6px}
+.rcp,.rcb{display:flex;align-items:center;gap:8px;background:#fffdf7;border:3px solid #2b1d16;border-radius:12px;padding:4px 8px 4px 4px;font:900 14px Nunito,system-ui;color:#2b1d16;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:44px;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.rcp.glow{animation:rcglow .8s ease-in-out infinite alternate}@keyframes rcglow{to{box-shadow:0 0 0 6px #ffd23f}}
+.rci{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;font-size:19px;flex:none}.rci svg{width:26px;height:26px}
+.rcprog{background:#fbf3df;border:3px dashed #b9a98f;border-radius:14px;padding:8px}
+.rcph0{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font:400 15px "Archivo Black";color:#3a2a1e}.rcph0 small{font:900 13px Nunito,system-ui;color:#6b5646}.rcph0 small.full{color:#c0392b}
+.rcl{display:flex;flex-direction:column;gap:5px;min-height:52px}#rcroot{max-height:min(42vh,360px);overflow-y:auto;padding:2px 2px 26px}
+.rcb{position:relative}.rcb.cont{flex-direction:column;align-items:stretch;gap:5px;padding:4px;border-color:var(--c);background:#fff}
+.rch{display:flex;align-items:center;gap:8px}.rcl.in{margin-left:22px;padding:5px;border-left:6px solid var(--c);background:#f3ead6;border-radius:0 10px 10px 0;min-height:48px}
+.rcx{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#efe6d6;color:#6b5646;font-size:13px;flex:none}
+.rcn{width:38px;height:34px;border-radius:9px;background:#e5483a;color:#fff;font:400 17px "Archivo Black";border:2px solid #2b1d16}
+.rcempty{font:800 13px Nunito,system-ui;color:#a89b8a;font-style:normal;padding:6px}
+.rcb.run{box-shadow:0 0 0 5px #ffd23f;background:#fff8d6}
+.rcghost{position:fixed;z-index:200;pointer-events:none;opacity:.92;transform:rotate(-3deg);box-shadow:0 10px 18px rgba(0,0,0,.3)}
+.rcpl{height:8px;border-radius:4px;background:#2f7cf6;margin:1px 0}
+.rcintro{max-width:min(860px,94vw)}.rcintro .rcmain{padding:12px}.rcintro .rcgrid{width:min(320px,42vw)}
+.rcit{margin:0;font:800 17px/1.4 Nunito,system-ui;color:#3a2a1e;min-height:120px}.rcit small{display:block;font:400 13px "Archivo Black";color:#c0392b;margin-bottom:4px}
 
 </style>
 </head>
@@ -11780,7 +11809,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '248'; let updChk = 0, updBusy = false;
+const BUILD_ID = '249'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15643,6 +15672,160 @@ function mzDoors() { if (!elWorld) return; ['mar', 'cielo'].forEach(m => { const
 try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') mzDoors(); } catch (e) { }
 window.__mz = { enter: mzEnter, leave: mzLeave };
 
+/* ===== v249: Programar = Rodo, el carro robot visto desde arriba =====
+   Avanzar siempre es hacia donde miran sus luces. El programa es una LISTA que se arma arrastrando fichas.
+   Rodo trabaja: siembra, arregla aparatos y construye. 🔁 Repetir y ❓ Si… llevan otras fichas adentro. */
+const RC_D = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // arriba, derecha, abajo, izquierda
+const RC_K = '#14142a', RC_S = `stroke="${RC_K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const RC_CAR = `<svg viewBox="0 0 100 100" class="rccar"><rect x="11" y="18" width="14" height="24" rx="5" fill="${RC_K}"/><rect x="75" y="18" width="14" height="24" rx="5" fill="${RC_K}"/><rect x="11" y="60" width="14" height="24" rx="5" fill="${RC_K}"/><rect x="75" y="60" width="14" height="24" rx="5" fill="${RC_K}"/><path d="M13 24 h10 M13 30 h10 M13 36 h10 M77 24 h10 M77 30 h10 M77 36 h10 M13 66 h10 M13 72 h10 M13 78 h10 M77 66 h10 M77 72 h10 M77 78 h10" stroke="#6f6a8c" stroke-width="2"/><rect x="22" y="12" width="56" height="78" rx="15" fill="#2aa58c" ${RC_S}/><rect x="28" y="6" width="44" height="11" rx="5" fill="#c9d2da" ${RC_S}/><circle cx="36" cy="12" r="5.5" fill="#ffe27a" stroke="${RC_K}" stroke-width="2.5"/><circle cx="64" cy="12" r="5.5" fill="#ffe27a" stroke="${RC_K}" stroke-width="2.5"/><rect x="30" y="25" width="40" height="20" rx="8" fill="#14142a"/><circle cx="41" cy="35" r="5.5" fill="#fff"/><circle cx="59" cy="35" r="5.5" fill="#fff"/><circle cx="41" cy="33.5" r="2.4" fill="#2f7cf6"/><circle cx="59" cy="33.5" r="2.4" fill="#2f7cf6"/><path d="M50 51 L62 66 H55 V78 H45 V66 H38Z" fill="#fff" stroke="${RC_K}" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="82" width="12" height="5" rx="2" fill="#e5483a"/><rect x="58" y="82" width="12" height="5" rx="2" fill="#e5483a"/></svg>`;
+const RC_TILE = {
+  soil: `<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="12" fill="#8a5a2b" ${RC_S}/><path d="M18 30 q16 -10 32 0 t32 0 M18 50 q16 -10 32 0 t32 0 M18 70 q16 -10 32 0 t32 0" stroke="#5e3b1a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  soil1: `<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="12" fill="#8a5a2b" ${RC_S}/><path d="M18 74 q16 -10 32 0 t32 0" stroke="#5e3b1a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 78 V44" stroke="#2e7d32" stroke-width="7" stroke-linecap="round"/><path d="M50 50 Q24 48 22 24 Q46 24 50 50Z M50 44 Q76 42 78 18 Q54 18 50 44Z" fill="#57c27f" ${RC_S}/></svg>`,
+  broken: `<svg viewBox="0 0 100 100"><path d="M34 14 L50 26 L66 12" stroke="${RC_K}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="12" y="26" width="76" height="56" rx="10" fill="#9aa3ad" ${RC_S}/><rect x="20" y="34" width="46" height="40" rx="6" fill="#3a3560" ${RC_S}/><path d="M46 36 L36 52 L48 54 L38 72" stroke="#ffd23f" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="77" cy="44" r="4" fill="${RC_K}"/><circle cx="77" cy="60" r="4" fill="#e5483a"/><path d="M24 90 h16 M60 90 h16" stroke="${RC_K}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  broken1: `<svg viewBox="0 0 100 100"><path d="M34 14 L50 26 L66 12" stroke="${RC_K}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="12" y="26" width="76" height="56" rx="10" fill="#f29e4c" ${RC_S}/><rect x="20" y="34" width="46" height="40" rx="6" fill="#bfe6ff" ${RC_S}/><circle cx="35" cy="48" r="3.5" fill="${RC_K}"/><circle cx="51" cy="48" r="3.5" fill="${RC_K}"/><path d="M32 58 q11 10 22 0" stroke="${RC_K}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="77" cy="44" r="4" fill="${RC_K}"/><circle cx="77" cy="60" r="4" fill="#3fd66b"/><path d="M24 90 h16 M60 90 h16" stroke="${RC_K}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  site: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="8" fill="#f3e6c8" stroke="${RC_K}" stroke-width="4" stroke-dasharray="9 8"/><rect x="24" y="60" width="26" height="14" rx="2" fill="#c0563a" ${RC_S}/><rect x="50" y="60" width="26" height="14" rx="2" fill="#c0563a" ${RC_S}/><rect x="37" y="46" width="26" height="14" rx="2" fill="#d96c4c" ${RC_S}/></svg>`,
+  site1: `<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="6" fill="#c0563a" ${RC_S}/><path d="M8 29 H92 M8 50 H92 M8 71 H92 M36 8 V29 M64 8 V29 M22 29 V50 M50 29 V50 M78 29 V50 M36 50 V71 M64 50 V71 M22 71 V92 M50 71 V92 M78 71 V92" stroke="#f3d9c4" stroke-width="4"/></svg>`,
+  wall: `<svg viewBox="0 0 100 100"><path d="M12 78 Q6 46 28 30 Q40 10 62 20 Q90 26 90 56 Q96 80 76 86 Q40 94 12 78Z" fill="#8a8fa0" ${RC_S}/><path d="M30 44 Q44 30 60 36 M26 62 Q34 56 44 60" stroke="#c7cbd6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  star: `<svg viewBox="0 0 100 100"><path d="M50 10 L61 37 L90 39 L67 58 L75 87 L50 71 L25 87 L33 58 L10 39 L39 37Z" fill="#ffd23f" ${RC_S}/></svg>`,
+};
+const RC_ACT = { soil: 'P', broken: 'X', site: 'B' };
+const RC_CMD = {
+  F: { n: 'Avanzar', i: '<svg viewBox="0 0 40 40"><path d="M20 5 L33 21 H25 V35 H15 V21 H7Z" fill="#fff" stroke="#14142a" stroke-width="3" stroke-linejoin="round"/></svg>', c: '#2f7cf6' },
+  L: { n: 'Girar a la izquierda', i: '<svg viewBox="0 0 40 40"><path d="M30 32 V20 Q30 12 20 12 H14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M16 3 L4 12 L16 21Z" fill="#fff"/></svg>', c: '#7a4fd6' },
+  R: { n: 'Girar a la derecha', i: '<svg viewBox="0 0 40 40"><path d="M10 32 V20 Q10 12 20 12 H26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M24 3 L36 12 L24 21Z" fill="#fff"/></svg>', c: '#7a4fd6' },
+  P: { n: 'Sembrar', i: '🌱', c: '#3f9a4a' }, X: { n: 'Arreglar', i: '🔧', c: '#f29e4c' }, B: { n: 'Construir', i: '🧱', c: '#c0563a' },
+  REP: { n: 'Repetir', i: '🔁', c: '#e5483a' },
+  IFsoil: { n: 'Si hay tierra aquí', i: '❓', c: '#14142a', q: 'soil' }, IFbroken: { n: 'Si hay un aparato dañado aquí', i: '❓', c: '#14142a', q: 'broken' }, IFsite: { n: 'Si hay una obra aquí', i: '❓', c: '#14142a', q: 'site' }, IFwall: { n: 'Si hay roca adelante', i: '❓', c: '#14142a', q: 'wall' },
+};
+const rcCont = (c) => c === 'REP' || c.slice(0, 2) === 'IF';
+const rcCount = (a) => a.reduce((s, b) => s + 1 + (b.body ? rcCount(b.body) : 0), 0);
+const rcB = (c, x) => typeof x === 'number' ? { c, n: x, body: [] } : { c };
+const rcRep = (n, body) => ({ c: 'REP', n, body }); const rcIf = (q, body) => ({ c: 'IF' + q, body });
+const rcSeq = (s) => s.split('').map(c => ({ c }));
+/* simulador puro: devuelve {ok, why} */
+function rcSim(Pz, prog) { const st = { x: Pz.start[0], y: Pz.start[1], d: Pz.dir }, done = new Set(); let steps = 0, err = null;
+  const blocked = (x, y) => x < 0 || y < 0 || x >= Pz.n || y >= Pz.n || Pz.walls.some(w => w[0] === x && w[1] === y);
+  const task = (t) => Pz.items.findIndex((q, i) => q.x === st.x && q.y === st.y && !done.has(i) && (!t || q.t === t) && q.t !== 'star');
+  const run = (arr) => { for (const b of arr) { if (err || steps++ > 400) return; if (b.c === 'REP') { for (let i = 0; i < b.n && !err; i++) run(b.body); } else if (b.c.slice(0, 2) === 'IF') { const q = b.c.slice(2); const ok = q === 'wall' ? blocked(st.x + RC_D[st.d][0], st.y + RC_D[st.d][1]) : task(q) >= 0; if (ok) run(b.body); }
+      else if (b.c === 'L') st.d = (st.d + 3) % 4; else if (b.c === 'R') st.d = (st.d + 1) % 4; else if (b.c === 'F') { const nx = st.x + RC_D[st.d][0], ny = st.y + RC_D[st.d][1]; if (blocked(nx, ny)) err = 'choque'; else { st.x = nx; st.y = ny; } }
+      else { const t = Object.keys(RC_ACT).find(k => RC_ACT[k] === b.c), i = task(t); if (i < 0) err = 'nada'; else done.add(i); } } };
+  run(prog); const star = Pz.items.find(q => q.t === 'star'); const left = Pz.items.filter((q, i) => q.t !== 'star' && !done.has(i)).length;
+  return { ok: !err && !left && (!star || (st.x === star.x && st.y === star.y)), err, left }; }
+genProg = function (L, R) { const ACTN = { soil: 'Siembra', broken: 'Arregla', site: 'Construye' };
+  const fin = (o) => { o.max = rcCount(o.sol) + (o.slack == null ? 2 : o.slack); return rcSim(o, o.sol).ok ? o : null; };
+  for (let tr = 0; tr < 80; tr++) { let o = null;
+    if (L <= 2) { const n = 4, r = R.int(n), k = 2 + R.int(2); o = { n, walls: [], start: [0, r], dir: 1, items: [{ x: k, y: r, t: 'star' }], sol: rcSeq('F'.repeat(k)), goal: 'Lleva a Rodo hasta la estrella', cmds: ['F'] }; }
+    else if (L <= 22) { const n = L <= 10 ? 5 : 6, nseg = L <= 5 ? 2 : 2 + R.int(2), tasks = L >= 11, pool = L < 17 ? ['soil'] : ['soil', 'broken', 'site'];
+      let x = R.int(n), y = R.int(n), d = R.int(4); const start = [x, y], d0 = d, seen = new Set([x + ',' + y]), sol = [], items = []; let bad = false;
+      for (let s = 0; s < nseg && !bad; s++) { if (s) { const t = R.int(2) ? 'R' : 'L'; d = (d + (t === 'R' ? 1 : 3)) % 4; sol.push({ c: t }); } const len = 1 + R.int(L <= 5 ? 2 : 3);
+        for (let k = 0; k < len; k++) { x += RC_D[d][0]; y += RC_D[d][1]; if (x < 0 || y < 0 || x >= n || y >= n || seen.has(x + ',' + y)) { bad = true; break; } seen.add(x + ',' + y); sol.push({ c: 'F' }); }
+        if (!bad && tasks) { const t = R.pick(pool); items.push({ x, y, t }); sol.push({ c: RC_ACT[t] }); } }
+      if (bad) continue; if (!tasks) items.push({ x, y, t: 'star' });
+      const walls = []; if (L >= 8) for (let i = 0; i < Math.min(5, 1 + Math.floor(L / 5)); i++) { const w = [R.int(n), R.int(n)]; if (!seen.has(w[0] + ',' + w[1]) && !walls.some(q => q[0] === w[0] && q[1] === w[1])) walls.push(w); }
+      const ts = [...new Set(items.map(i => i.t))];
+      o = { n, walls, start, dir: d0, items, sol, cmds: ['F', 'L', 'R'].concat(ts.filter(t => t !== 'star').map(t => RC_ACT[t])), goal: !tasks ? 'Lleva a Rodo hasta la estrella' : ts.length > 1 ? 'Haz todos los trabajos del mapa' : { soil: 'Siembra en toda la tierra', broken: 'Arregla todos los aparatos', site: 'Construye en todas las obras' }[ts[0]] }; }
+    else if (L <= 32) { const n = 6, t1 = ['soil', 'site', 'broken'][L % 3], k1 = Math.min(5, 3 + (L >= 25 ? 1 : 0) + (L >= 29 ? 1 : 0)), two = L >= 27, k2 = 2 + R.int(2), turn = R.int(2) ? 'R' : 'L';
+      const r = two ? (turn === 'R' ? R.int(n - k2) : k2 + R.int(n - k2)) : R.int(n), t2 = L >= 30 ? R.pick(['soil', 'site', 'broken'].filter(t => t !== t1)) : t1, items = [];
+      for (let i = 1; i <= k1; i++) items.push({ x: i, y: r, t: t1 }); const sol = [rcRep(k1, [{ c: 'F' }, { c: RC_ACT[t1] }])];
+      if (two) { for (let i = 1; i <= k2; i++) items.push({ x: k1, y: r + (turn === 'R' ? i : -i), t: t2 }); sol.push({ c: turn }, rcRep(k2, [{ c: 'F' }, { c: RC_ACT[t2] }])); }
+      const ts = [...new Set([t1, t2])];
+      o = { n, walls: [], start: [0, r], dir: 1, items, sol, slack: 1, cmds: ['F', 'L', 'R'].concat(ts.map(t => RC_ACT[t]), ['REP']), hint: L === 23 ? '🔁 Repetir lleva otras fichas adentro: arrastra Avanzar y la otra orden DENTRO del bloque rojo, y toca el número para cambiar cuántas veces.' : '',
+        goal: ts.length > 1 ? 'Haz todos los trabajos con pocas fichas: usa 🔁 Repetir' : { soil: 'Siembra todo el campo usando 🔁 Repetir', broken: 'Arregla toda la fila de aparatos usando 🔁 Repetir', site: 'Construye todo el muro usando 🔁 Repetir' }[t1] }; }
+    else if (L <= 42) { const n = 6, r = R.int(n), dual = L >= 38, pool = dual ? R.sample(['soil', 'broken', 'site'], 2) : [['soil', 'broken', 'site'][L % 3]], items = [];
+      for (let i = 1; i <= 5; i++) if (R() < .62) items.push({ x: i, y: r, t: R.pick(pool) });
+      const ts = [...new Set(items.map(i => i.t))]; if (items.length < 3 || items.length > 4 || ts.length !== pool.length) continue;
+      o = { n, walls: [], start: [0, r], dir: 1, items, sol: [rcRep(5, [{ c: 'F' }].concat(pool.map(t => rcIf(t, [{ c: RC_ACT[t] }]))))], slack: 1, cmds: ['F', 'L', 'R'].concat(pool.map(t => RC_ACT[t]), ['REP'], pool.map(t => 'IF' + t)),
+        hint: L === 33 ? '❓ Si… es una pregunta: Rodo mira el cuadro donde está parado y solo hace lo de adentro cuando la respuesta es SÍ. Así no se equivoca en los cuadros vacíos.' : '', goal: 'No caben tantas fichas: repite «Avanzar» y usa ❓ Si… para trabajar solo donde toca' }; }
+    else { const n = 6, k = 2 + R.int(2), a = R.int(n - k), b = R.int(n - k), t = ['soil', 'site', 'broken'][L % 3], cond = L >= 47, items = [], cells = [];
+      let x = a, y = b, d = 1; for (let s = 0; s < 4; s++) { for (let i = 0; i < k; i++) { x += RC_D[d][0]; y += RC_D[d][1]; cells.push([x, y]); } d = (d + 1) % 4; }
+      cells.forEach(([cx, cy]) => { if (!cond || R() < .6) items.push({ x: cx, y: cy, t }); }); if (items.length < 4) continue;
+      o = { n, walls: [], start: [a, b], dir: 1, items, sol: [rcRep(4, [rcRep(k, [{ c: 'F' }, cond ? rcIf(t, [{ c: RC_ACT[t] }]) : { c: RC_ACT[t] }]), { c: 'R' }])], slack: 1, cmds: ['F', 'L', 'R', RC_ACT[t], 'REP'].concat(cond ? ['IF' + t] : []),
+        hint: L === 43 ? 'Un 🔁 Repetir puede ir DENTRO de otro: el de adentro recorre un lado y el de afuera repite los 4 lados del cuadrado.' : '', goal: 'Rodo le da la vuelta al cuadrado: un 🔁 dentro de otro 🔁' }; }
+    o = o && fin(o); if (o) return o; }
+  return fin({ n: 4, walls: [], start: [0, 0], dir: 1, items: [{ x: 2, y: 0, t: 'star' }], sol: rcSeq('FF'), goal: 'Lleva a Rodo hasta la estrella', cmds: ['F'] }); };
+{ const g = GAMES.find(g => g.id === 'prog'); if (g) g.tip = 'Arrastra las fichas a la lista y dale ▶. Avanzar es hacia donde miran las luces de Rodo.'; }
+
+let RC_UID = 1;
+RENDER.prog = function (stage, P, win) { let prog = [], running = false, timer = null; const done = new Set(), st = { x: P.start[0], y: P.start[1], d: P.dir, rot: P.dir * 90 };
+  const uid = (b) => { if (!b.id) b.id = 'b' + (RC_UID++); if (b.body) b.body.forEach(uid); return b; };
+  const lbl = (c) => `<span class="rci" style="background:${RC_CMD[c].c}">${RC_CMD[c].i}</span><span class="rct">${RC_CMD[c].n}</span>`;
+  stage.innerHTML = `<div class="rc"><p class="pggoal">🎯 ${P.goal}</p>${P.hint ? `<p class="rchint">${P.hint}</p>` : ''}
+    <div class="rcmain"><div class="rcleft"><div class="rcgrid" id="rcgrid" style="--n:${P.n}"></div><p class="rcnote">Las luces amarillas son el frente de Rodo. <b>Avanzar</b> = hacia las luces.</p></div>
+    <div class="rcside"><div class="rcpal" id="rcpal">${P.cmds.map(c => `<div class="rcp${rcCont(c) ? ' cont' : ''}" data-c="${c}">${lbl(c)}</div>`).join('')}</div>
+      <div class="rcprog"><div class="rcph0"><b>Programa de Rodo</b><small id="rccnt"></small></div><div class="rcl" id="rcroot"></div></div>
+      <div class="pgbtns"><button class="btn" id="rcrun">▶ Ejecutar</button><button class="btn ghost" id="rcclr">Borrar todo</button></div><p class="pgmsg" id="rcmsg"></p></div></div></div>`;
+  const grid = $('#rcgrid', stage), root = $('#rcroot', stage);
+  const msg = (t, bad) => { const e = $('#rcmsg', stage); if (e) { e.innerHTML = t; e.className = 'pgmsg' + (bad ? ' bad' : ''); } };
+  const drawGrid = () => { grid.innerHTML = Array.from({ length: P.n * P.n }, (_, i) => { const x = i % P.n, y = Math.floor(i / P.n), w = P.walls.some(q => q[0] === x && q[1] === y), k = P.items.findIndex(q => q.x === x && q.y === y), it = P.items[k];
+      return `<div class="rcc">${w ? RC_TILE.wall : it ? RC_TILE[it.t + (done.has(k) ? '1' : '')] : ''}</div>`; }).join('') + `<div class="rckid" id="rckid">${RC_CAR}</div>`; place(true); };
+  const place = (now) => { const k = $('#rckid', stage); if (!k) return; if (now) k.style.transition = 'none'; k.style.width = k.style.height = (100 / P.n) + '%'; k.style.left = (st.x * 100 / P.n) + '%'; k.style.top = (st.y * 100 / P.n) + '%'; k.firstChild.style.transform = `rotate(${st.rot}deg)`; if (now) { void k.offsetWidth; k.style.transition = ''; } };
+  const html = (arr, depth) => arr.map(b => rcCont(b.c) ? `<div class="rcb cont" data-id="${b.id}" style="--c:${RC_CMD[b.c].c}"><div class="rch">${lbl(b.c)}${b.c === 'REP' ? `<button class="rcn" data-n="${b.id}">${b.n}</button><span class="rct">veces</span>` : ''}<button class="rcx" data-x="${b.id}" aria-label="Quitar">✕</button></div><div class="rcl in" data-own="${b.id}" data-depth="${depth + 1}">${html(b.body, depth + 1) || '<i class="rcempty">arrastra fichas aquí adentro</i>'}</div></div>`
+    : `<div class="rcb" data-id="${b.id}">${lbl(b.c)}<button class="rcx" data-x="${b.id}" aria-label="Quitar">✕</button></div>`).join('');
+  const find = (id, arr = prog) => { for (let i = 0; i < arr.length; i++) { if (arr[i].id === id) return { arr, i, b: arr[i] }; if (arr[i].body) { const r = find(id, arr[i].body); if (r) return r; } } return null; };
+  const draw = () => { root.dataset.depth = 0; root.innerHTML = html(prog, 0) || '<i class="rcempty">Arrastra aquí las fichas de arriba, una debajo de otra</i>'; const n = rcCount(prog); $('#rccnt', stage).textContent = `${n} de ${P.max} fichas`; $('#rccnt', stage).className = n >= P.max ? 'full' : '';
+    root.querySelectorAll('.rcx').forEach(b => { b.onpointerdown = (e) => e.stopPropagation(); b.onclick = () => { if (running) return; const f = find(b.dataset.x); if (f) { f.arr.splice(f.i, 1); sfx.tap(); draw(); } }; });
+    root.querySelectorAll('.rcn').forEach(b => { b.onpointerdown = (e) => e.stopPropagation(); b.onclick = () => { if (running) return; const f = find(b.dataset.n); if (f) { f.b.n = f.b.n >= 6 ? 2 : f.b.n + 1; sfx.tap(); draw(); } }; });
+    root.querySelectorAll('.rcb').forEach(e => drag(e, null)); };
+  /* ---- arrastrar: de la paleta a la lista, dentro de la lista, y adentro de 🔁 / ❓ ---- */
+  const listAt = (x, y, isCont) => { const els = document.elementsFromPoint(x, y); for (const e of els) { if (e.classList && e.classList.contains('rcl') && stage.contains(e)) { if (isCont && +e.dataset.depth >= 2) continue; return e; } } const r = root.getBoundingClientRect(); return (x > r.left - 30 && x < r.right + 30 && y > r.top - 40 && y < r.bottom + 70) ? root : null; };
+  const idxAt = (list, y) => { let i = 0; for (const ch of list.children) { if (!ch.classList.contains('rcb')) continue; const r = ch.getBoundingClientRect(); if (y > r.top + r.height / 2) i++; } return i; };
+  function drag(el, palC) { el.onpointerdown = (ev) => { if (running || stage.dataset.np) return; if (ev.target.closest('.rcx,.rcn')) return; ev.preventDefault(); ev.stopPropagation(); const sx = ev.clientX, sy = ev.clientY; let ghost = null, blk = null, ph = null, tgt = null, moved = false;
+      const begin = () => { moved = true; if (palC) blk = uid(palC === 'REP' ? { c: 'REP', n: 3, body: [] } : rcCont(palC) ? { c: palC, body: [] } : { c: palC }); else { const f = find(el.dataset.id); if (!f) return; blk = f.b; f.arr.splice(f.i, 1); }
+        const r = el.getBoundingClientRect(); ghost = el.cloneNode(true); ghost.classList.add('rcghost'); ghost.style.width = r.width + 'px'; document.body.appendChild(ghost); if (!palC) draw(); ph = document.createElement('div'); ph.className = 'rcpl'; };
+      const mv = (e) => { if (!moved) { if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return; begin(); if (!blk) return; } ghost.style.left = (e.clientX - 30) + 'px'; ghost.style.top = (e.clientY - 22) + 'px';
+        const list = listAt(e.clientX, e.clientY, rcCont(blk.c)); ph.remove(); tgt = null; if (list) { const i = idxAt(list, e.clientY); const kids = [...list.children].filter(c => c.classList.contains('rcb')); list.insertBefore(ph, kids[i] || null); tgt = { own: list.dataset.own || null, i }; } };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (ghost) ghost.remove(); if (ph) ph.remove();
+        if (!moved) { if (palC) { if (rcCount(prog) + 1 > P.max) { msg('No caben más fichas. Usa 🔁 Repetir para gastar menos.', 1); sfx.bad(); return; } prog.push(uid(palC === 'REP' ? { c: 'REP', n: 3, body: [] } : rcCont(palC) ? { c: palC, body: [] } : { c: palC })); sfx.tap(); draw(); } return; }
+        if (!blk) return; if (tgt) { if (palC && rcCount(prog) + 1 > P.max) { msg('No caben más fichas. Usa 🔁 Repetir para gastar menos.', 1); sfx.bad(); draw(); return; } const arr = tgt.own ? (find(tgt.own) || { b: { body: prog } }).b.body : prog; arr.splice(Math.min(tgt.i, arr.length), 0, blk); sfx.tap(); msg(''); }
+        else if (!palC) { toast('Ficha quitada'); } draw(); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }; }
+  stage.querySelectorAll('.rcp').forEach(e => drag(e, e.dataset.c));
+  /* ---- ejecutar paso a paso, iluminando la ficha que corre ---- */
+  const blocked = (x, y) => x < 0 || y < 0 || x >= P.n || y >= P.n || P.walls.some(w => w[0] === x && w[1] === y);
+  const task = (t) => P.items.findIndex((q, i) => q.x === st.x && q.y === st.y && !done.has(i) && q.t !== 'star' && (!t || q.t === t));
+  function* exec(arr) { for (const b of arr) { if (b.c === 'REP') { for (let i = 0; i < b.n; i++) { yield { b, note: `Vuelta ${i + 1} de ${b.n}` }; yield* exec(b.body); } } else if (b.c.slice(0, 2) === 'IF') { const q = b.c.slice(2), ok = q === 'wall' ? blocked(st.x + RC_D[st.d][0], st.y + RC_D[st.d][1]) : task(q) >= 0; yield { b, note: ok ? 'Sí → hace lo de adentro' : 'No → se lo salta' }; if (ok) yield* exec(b.body); } else yield { b, act: 1 }; } }
+  const reset = () => { st.x = P.start[0]; st.y = P.start[1]; st.d = P.dir; st.rot = P.dir * 90; done.clear(); drawGrid(); };
+  const hi = (id) => { root.querySelectorAll('.run').forEach(e => e.classList.remove('run')); const e = id && root.querySelector(`[data-id="${id}"]`); if (e) { e.classList.add('run'); e.scrollIntoView({ block: 'nearest' }); } };
+  const run = (demo) => { if (running) return; if (!prog.length) { msg('Primero arrastra fichas a la lista', 1); return; } running = true; reset(); msg('Rodo está siguiendo tu lista…'); const it = exec(prog); let n = 0;
+    const stop = (t, bad) => { running = false; hi(null); msg(t, bad); if (bad) sfx.bad(); };
+    const step = () => { if (!stage.isConnected) { running = false; return; } const r = it.next(); if (r.done || n++ > 400) { const star = P.items.find(q => q.t === 'star'), left = P.items.filter((q, i) => q.t !== 'star' && !done.has(i)).length;
+          if (!left && (!star || (st.x === star.x && st.y === star.y))) { running = false; hi(null); if (demo) { msg('Así queda el programa. Mira qué ficha hizo cada cosa.'); return; } msg('¡Lo lograste! 🎉'); snd('win', .6); setTimeout(() => win(), 500); } else stop(star ? 'Rodo no terminó sobre la estrella. Cambia la lista y prueba otra vez.' : `Faltaron ${left} ${left === 1 ? 'trabajo' : 'trabajos'}. Cambia la lista y prueba otra vez.`, 1); return; }
+      const { b, act, note } = r.value; hi(b.id); if (!act) { msg(`${RC_CMD[b.c].i} ${RC_CMD[b.c].n}: ${note}`); timer = setTimeout(step, 420); return; }
+      if (b.c === 'L') { st.d = (st.d + 3) % 4; st.rot -= 90; } else if (b.c === 'R') { st.d = (st.d + 1) % 4; st.rot += 90; }
+      else if (b.c === 'F') { const nx = st.x + RC_D[st.d][0], ny = st.y + RC_D[st.d][1]; if (blocked(nx, ny)) return stop('¡Rodo se chocó! Hacia donde miran sus luces no hay camino.', 1); st.x = nx; st.y = ny; snd('tap', .2, 1.2) || tone(520, .05, 'sine', .05); }
+      else { const t = Object.keys(RC_ACT).find(k => RC_ACT[k] === b.c), i = task(t); if (i < 0) return stop(`Aquí no hay nada para «${RC_CMD[b.c].n}». Rodo debe estar parado encima.`, 1); done.add(i); snd('coin', .4, 1.3) || tone(880, .09); const x0 = st.x, y0 = st.y, r0 = st.rot; drawGrid(); st.x = x0; st.y = y0; st.rot = r0; }
+      place(); timer = setTimeout(step, 430); };
+    timer = setTimeout(step, 300); };
+  $('#rcrun', stage).onclick = () => run(false);
+  $('#rcclr', stage).onclick = () => { if (running) return; prog = []; draw(); msg(''); reset(); };
+  stage.__rcSolve = () => { clearTimeout(timer); running = false; prog = JSON.parse(JSON.stringify(P.sol)).map(b => { delete b.id; return b; }); const strip = (a) => a.forEach(b => { delete b.id; if (b.body) strip(b.body); }); strip(prog); prog.forEach(uid); draw(); run(true); };
+  drawGrid(); draw(); msg('');
+};
+
+/* ---------- abrebocas: conocer a Rodo manejándolo paso a paso ---------- */
+function progIntro(done) { const n = 4, st = { x: 0, y: 1, d: 1, rot: 90 }; let k = 0, planted = false; const soil = [2, 2];
+  const STEPS = [
+    { t: 'Este es <b>Rodo</b>, un carro robot visto <b>desde arriba</b>. Tiene cuatro ruedas, y las <b>luces amarillas</b> son su frente. Toca <b>Avanzar</b>.', want: 'F', after: 'Rodo avanzó un cuadro hacia donde miran sus luces.' },
+    { t: 'Ahora toca <b>Girar a la derecha</b>. Fíjate: girar <b>no lo mueve</b> de cuadro, solo cambia hacia dónde mira.', want: 'R', after: 'Ahora las luces miran hacia abajo.' },
+    { t: 'Toca <b>Avanzar</b> otra vez. ¿Hacia dónde crees que va a ir?', want: 'F', after: '¡Fue hacia abajo! La orden es la misma, pero Rodo siempre avanza hacia sus luces.' },
+    { t: 'Rodo también trabaja. La tierra está a su izquierda… desde donde él mira. Toca <b>Girar a la izquierda</b>.', want: 'L', after: 'Su izquierda no siempre es tu izquierda: depende de hacia dónde mira Rodo.' },
+    { t: 'Toca <b>Avanzar</b> para pararte sobre la tierra.', want: 'F', after: 'Rodo quedó encima de la tierra.' },
+    { t: 'Ahora sí: toca <b>Sembrar</b>. Rodo trabaja en el cuadro donde está parado.', want: 'P', after: '🌱 ¡Sembrado! Rodo también arregla aparatos 🔧 y construye 🧱.' },
+  ];
+  const m = openModal(`<div class="sheet rcintro"><div class="shead"><b>Conoce a Rodo</b><button class="xbtn" id="rix" aria-label="Cerrar">✕</button></div>
+    <div class="rcmain"><div class="rcgrid" id="rig" style="--n:${n}"></div><div class="rcside"><p class="rcit" id="rit"></p><div class="rcpal" id="rip">${['F', 'L', 'R', 'P'].map(c => `<button class="rcp" data-c="${c}"><span class="rci" style="background:${RC_CMD[c].c}">${RC_CMD[c].i}</span><span class="rct">${RC_CMD[c].n}</span></button>`).join('')}</div><p class="pgmsg" id="rim"></p><div class="pgbtns" id="rib"></div></div></div></div>`, 'center');
+  const g = $('#rig', m); const paint = () => { g.innerHTML = Array.from({ length: n * n }, (_, i) => { const x = i % n, y = Math.floor(i / n); return `<div class="rcc">${x === soil[0] && y === soil[1] ? RC_TILE[planted ? 'soil1' : 'soil'] : ''}</div>`; }).join('') + `<div class="rckid" id="rik" style="width:${100 / n}%;height:${100 / n}%;left:${st.x * 100 / n}%;top:${st.y * 100 / n}%">${RC_CAR}</div>`; $('#rik', m).firstChild.style.transform = `rotate(${st.rot}deg)`; };
+  const mv = () => { const e = $('#rik', m); e.style.left = (st.x * 100 / n) + '%'; e.style.top = (st.y * 100 / n) + '%'; e.firstChild.style.transform = `rotate(${st.rot}deg)`; };
+  const show = () => { if (k >= STEPS.length) { $('#rit', m).innerHTML = 'En los ejercicios no manejas a Rodo con botones: le dejas una <b>lista de órdenes</b>. Arrastra las fichas a la lista, una debajo de otra, y dale <b>▶ Ejecutar</b>. Rodo las hace en orden, de arriba hacia abajo. Más adelante hay fichas que llevan otras adentro: <b>🔁 Repetir</b> y <b>❓ Si…</b>'; $('#rip', m).style.display = 'none'; $('#rim', m).textContent = '';
+      $('#rib', m).innerHTML = '<button class="btn" id="rigo">¡A programar!</button>'; $('#rigo', m).onclick = () => { S.progIntro = 1; save(); closeModal(); done(false); }; return; }
+    $('#rit', m).innerHTML = `<small>Paso ${k + 1} de ${STEPS.length}</small>${STEPS[k].t}`; m.querySelectorAll('#rip .rcp').forEach(b => b.classList.toggle('glow', b.dataset.c === STEPS[k].want)); };
+  m.querySelectorAll('#rip .rcp').forEach(b => b.onclick = () => { if (k >= STEPS.length) return; const s = STEPS[k], c = b.dataset.c, im = $('#rim', m); if (c !== s.want) { sfx.bad(); im.className = 'pgmsg bad'; im.textContent = 'Esa no. Toca la ficha que brilla: ' + RC_CMD[s.want].n + '.'; return; }
+      if (c === 'F') { st.x += RC_D[st.d][0]; st.y += RC_D[st.d][1]; } else if (c === 'R') { st.d = (st.d + 1) % 4; st.rot += 90; } else if (c === 'L') { st.d = (st.d + 3) % 4; st.rot -= 90; } else if (c === 'P') { planted = true; paint(); }
+      mv(); sfx.good(); im.className = 'pgmsg'; im.textContent = s.after; k++; setTimeout(show, 1500); m.querySelectorAll('#rip .rcp').forEach(x => x.classList.remove('glow')); });
+  $('#rix', m).onclick = () => { closeModal(); done(true); }; paint(); show(); }
+{ const PROG_GI = GAMES.findIndex(g => g.id === 'prog'); const _oa = openActivity; openActivity = function (gi, upside, onClose) { if (gi === PROG_GI && !S.progIntro) { try { if (!S.actSeen) S.actSeen = {}; S.actSeen.prog = 1; save(); } catch (e) { } return progIntro((back) => { if (back) { onClose && onClose(); } else _oa.call(this, gi, upside, onClose); }); } return _oa.apply(this, arguments); }; }
+window.__rc = { intro: progIntro, sim: rcSim };
+
 /* ===== v247: «No puedo» en todas las actividades (explica la respuesta y el porqué, sin premio y sin subir de nivel),
    lista de actividades en el Menú y, para Leandro, un ejercicio al azar de cada actividad ===== */
 const NP_WHY = {
@@ -15672,6 +15855,7 @@ function npReveal(id, stage, P) { const q = (s) => stage.querySelector(s), qa = 
   else if (id === 'ded') { if (P.grid) { const yes = `<svg class="x" viewBox="0 0 100 100"><path d="M18 54 L42 78 L84 26" fill="none" stroke="#2aa58c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`; qa('.gcell').forEach(b => { b.innerHTML = +b.dataset.j === P.sol[+b.dataset.i] ? yes : ''; });
       why = 'Empieza por las pistas con ✓: esas ya te dan una pareja segura. Después usa las pistas con ✗ para tachar. Cuando a un niño solo le queda una cosa posible, ¡esa es! La tabla muestra cómo queda.'; }
     else why = 'Empieza por la pista que dice un puesto exacto. Después acomoda los que van «juntos» y revisa que ninguna pista se rompa. El orden correcto es: ' + P.sol.map(i => '<span class="npi">' + itemSVG({ k: 'boat', c: BOATC[i], f: BOATC[i] }) + '</span>').join(' → ') + '.'; }
+  else if (id === 'prog' && stage.__rcSolve) { stage.__rcSolve(); why = 'Mira la lista ya armada y cómo Rodo la sigue de arriba hacia abajo: la ficha que brilla es la que está haciendo. Acuérdate: Avanzar es hacia sus luces, y para trabajar tiene que estar parado encima.' + (P.sol.some(b => b.body) ? ' Las fichas de adentro del bloque se repiten juntas.' : ''); }
   else if (id === 'rob') { opt(P.correct); if (P.kind === 'falta') { const s = q('#rbq'); if (s) { s.innerHTML = ROB_ICO[P.prog[P.miss]]; s.classList.remove('q'); } } }
   return why; }
 function npGo(id, stage, P, lv) { if (!actCtx || stage.dataset.np) return; stage.dataset.np = 1; actCtx.playing = false; sfx.tap(); let why = ''; try { why = npReveal(id, stage, P); } catch (e) { why = NP_WHY[id] || ''; }
