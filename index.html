@@ -7645,13 +7645,13 @@ function w3Triggers(g) {
 function openMap() {
   const [x0, y0, x1, y1] = MAPS.world.bounds, W = 1000, sc = W / (x1 - x0), H = (y1 - y0) * sc;
   const X = (x) => ((x - x0) * sc).toFixed(1), Y = (y) => ((y - y0) * sc).toFixed(1);
-  const canTravel = true, cpSeen = new Set([0, S.cp].concat(S.cpSeen || [])), cpOk = (i) => S.fWins > 0 || cpSeen.has(i);   /* v244: se puede viajar a cualquier bandera por la que ya pasaste */
+  const canTravel = true, cpSeen = new Set([0, S.cp].concat(S.cpSeen || [])), cpOk = (i) => S.char === 'c' || S.fWins > 0 || cpSeen.has(i);   /* v244: se puede viajar a cualquier bandera por la que ya pasaste */
   // los marcadores no se montan: cada uno busca el hueco libre más cercano
   const used = [], OFF = [[0, 0], [20, 0], [-20, 0], [0, -24], [20, -24], [-20, -24], [40, 0], [-40, 0], [0, 24], [20, 24], [-20, 24], [40, -24], [-40, -24], [60, 0], [-60, 0], [0, -48], [20, -48], [-20, -48]];
   const spot = (x, y, w = 20, h = 22) => { const bx = +X(x), by = +Y(y); let o = OFF.find(([dx, dy]) => !used.some(u => Math.abs(u[0] - bx - dx) < (u[2] + w) / 2 && Math.abs(u[1] - by - dy) < (u[3] + h) / 2)) || [0, 0]; used.push([bx + o[0], by + o[1], w, h]); return `${(bx + o[0]).toFixed(1)} ${(by + o[1]).toFixed(1)}`; };
   used.push([+X(P.x), +Y(P.y) - 6, 22, 30]);
   const solids = MAPS.world.solids.filter(s => !s.prop && s.w > 20).map(s => `<rect x="${X(s.x)}" y="${Y(s.y)}" width="${Math.max(2, s.w * sc).toFixed(1)}" height="${Math.max(2, Math.min(s.h, 60) * sc).toFixed(1)}" fill="${s.id === 'glass' ? '#bfe3f2' : s.plat ? '#c9bfae' : '#e8dcc6'}" rx="2"/>`).join('');
-  const acts = ACTS.map(a => { const g = GAMES[a.g], d = (S.done[g.id] || []).length; return `<g class="mact" data-ag="${a.g}" style="cursor:pointer" transform="translate(${spot(a.x, a.y - 30, 26, 34)})"><circle r="16" fill="transparent"/><circle r="10" fill="${d >= 50 ? '#3f9a4a' : (S.actSeen || {})[g.id] || g.id === 'vida' ? '#2f7cf6' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${gNum(a.g)}</text><text y="-15" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2a1e">${d}/50</text></g>`; }).join('');
+  const acts = ACTS.map(a => { const g = GAMES[a.g], d = (S.done[g.id] || []).length; return `<g class="mact" data-ag="${a.g}" style="cursor:pointer" transform="translate(${spot(a.x, a.y - 30, 26, 34)})"><circle r="16" fill="transparent"/><circle r="10" fill="${d >= 50 ? '#3f9a4a' : (S.actSeen || {})[g.id] || g.id === 'vida' || S.char === 'c' ? '#2f7cf6' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${gNum(a.g)}</text><text y="-15" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2a1e">${d}/50</text></g>`; }).join('');
   const gates = GATES.map(g => `<g transform="translate(${spot(g.x, g.y - 30, 20, 30)}) translate(0 10)"><path d="M-7 0 L-9 -10 L-4 -20 L4 -20 L9 -10 L7 0Z" fill="${S.mb[g.id] ? '#3f9a4a' : '#e5483a'}" stroke="#2b1d16" stroke-width="1.5"/><text y="-24" text-anchor="middle" font-size="8" font-weight="900" fill="${S.mb[g.id] ? '#3f9a4a' : '#c0392b'}">${S.mb[g.id] ? '✓' : '⚔'}</text></g>`).join('');
   const bulbs = BT_SPOTS.map((b, i) => `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="3.5" fill="#ffd23f" stroke="#2b1d16" stroke-width="1"/>`).join('');
   const cps = CPS.map((c, i) => `<g class="mcp ${canTravel ? 'go' : ''}" data-cp="${i}" transform="translate(${spot(c.x + 20, c.y - 30, 16, 22)}) translate(-6 9) scale(1 ${c.up ? -1 : 1})"><path d="M0 0 V-18 L12 -13 L0 -8" fill="${cpOk(i) ? '#3f9a4a' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="1.5"/>${canTravel ? '<circle cy="-10" r="14" fill="transparent"/>' : ''}</g>`).join('');
@@ -7664,8 +7664,8 @@ function openMap() {
     <div class="maplegend"><span><i style="background:#2f7cf6"></i>Juegos (niveles ganados)</span><span><i style="background:#e5483a"></i>Jefe por vencer</span><span><i style="background:#3f9a4a"></i>Jefe vencido</span><span><i style="background:#f2c14e;border-radius:50%"></i>Signo ❓</span><span><i style="background:#1a1216;opacity:.4"></i>Zona oscura</span></div>
     <p class="pinfo">Te faltan <b>${missG}</b> jefes y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}<b>Toca una bandera verde para viajar allá</b> (las grises son las que todavía no has pasado). Toca el número azul de una actividad que ya conoces para jugarla desde aquí.</p></div>`, 'center');
   $('#mx', m).onclick = closeModal;
-  m.querySelectorAll('.mact').forEach(e => e.onclick = () => { const gi = +e.dataset.ag, g = GAMES[gi]; if (!(S.actSeen || {})[g.id] && g.id !== 'vida') { toast('Primero llega caminando a ' + g.name); return; } closeModal(); openActivity(gi, false); });
-  if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { if (!cpOk(+e.dataset.cp)) { toast('Todavía no has pasado por esa bandera'); return; } const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
+  m.querySelectorAll('.mact').forEach(e => e.onclick = () => { const gi = +e.dataset.ag, g = GAMES[gi]; if (S.char !== 'c' && !(S.actSeen || {})[g.id] && g.id !== 'vida') { toast('Primero llega caminando a ' + g.name); return; } closeModal(); openActivity(gi, false); });
+  if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { if (!cpOk(+e.dataset.cp)) { toast('Todavía no has pasado por esa bandera'); return; } const c = CPS[+e.dataset.cp]; closeModal(); setTimeout(() => { P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vx = 0; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); }, 90); });
 }
 
 /* ---------- el vidrio estalla ---------- */
@@ -11780,7 +11780,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '247'; let updChk = 0, updBusy = false;
+const BUILD_ID = '248'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15401,7 +15401,7 @@ try { if (typeof elWorld !== 'undefined' && elWorld) vidaMount(); } catch (e) { 
 function actListOpen() { let o = $('#actlist'); if (o) o.remove(); o = document.createElement('div'); o.id = 'actlist'; const seen = S.actSeen || {};
   const L = GAMES.map((g, gi) => ({ g, gi, n: gNum(gi) })).sort((a, b) => a.n - b.n);
   o.innerHTML = `<div class="rbtop"><div class="rbtt"><b>Actividades</b><small>Toca una para jugarla desde aquí. Las grises se abren cuando llegues caminando a ellas.</small></div><button class="xbtn" id="alx" aria-label="Cerrar">✕</button></div>
-    <div class="algrid">${L.map(({ g, gi, n }) => { const ok = seen[g.id] || g.id === 'vida', d = doneSet(g.id).size; return `<button class="alc${ok ? '' : ' lock'}" data-gi="${gi}"><span class="aln" style="background:${PLAT_COL[gi % 6]}">${n}</span><b>${g.name}</b><small>${ok ? d + ' de 50' : '🔒 Aún no la conoces'}</small><i style="width:${d * 2}%"></i></button>`; }).join('')}</div>`;
+    <div class="algrid">${L.map(({ g, gi, n }) => { const ok = seen[g.id] || g.id === 'vida' || S.char === 'c', d = doneSet(g.id).size; return `<button class="alc${ok ? '' : ' lock'}" data-gi="${gi}"><span class="aln" style="background:${PLAT_COL[gi % 6]}">${n}</span><b>${g.name}</b><small>${ok ? d + ' de 50' : '🔒 Aún no la conoces'}</small><i style="width:${d * 2}%"></i></button>`; }).join('')}</div>`;
   document.body.appendChild(o); $('#alx', o).onclick = () => o.remove();
   o.querySelectorAll('.alc').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { toast('Primero llega caminando a esa actividad'); return; } const gi = +b.dataset.gi; o.remove(); try { pcClose(); } catch (e) { } setTimeout(() => openActivity(gi, false), 80); }); }
 window.__vida = { acts: actListOpen, intro: vidaIntro, sand: vidaSandbox, open: vidaOpen };
@@ -15694,9 +15694,23 @@ function npPreview() { actCtx = null; const L = GAMES.map((g, gi) => ({ g, gi, n
 { const _ca = closeActivity; closeActivity = function () { const pv = actCtx && actCtx.preview; _ca.apply(this, arguments); if (pv) npPreview(); }; }
 { const _om = openMenu; openMenu = function () { _om.apply(this, arguments); try { const l = $('.sheet.menu .mlist'); if (!l || $('#m20')) return;
     const it = (id, c, e, t, sub) => `<button class="mitem" id="${id}"><span class="mic"><span class="aln" style="background:${c}">${e}</span></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
-    l.insertAdjacentHTML('afterbegin', it('m20', '#7a4fd6', '★', 'Actividades', 'Elige cuál jugar sin caminar hasta ella') + (S.char === 'c' ? it('m21', '#3a2a1e', '?', 'Ver un ejercicio de cada actividad', 'Uno al azar por actividad · solo para Leandro') : ''));
+    l.insertAdjacentHTML('afterbegin', it('m20', '#7a4fd6', '★', 'Actividades', 'Elige cuál jugar sin caminar hasta ella') + (S.char === 'c' ? it('m21', '#3a2a1e', '?', 'Ver un ejercicio de cada actividad', 'Uno al azar por actividad · solo para Leandro') + it('m22', '#2aa58c', '➜', 'Viajar a cualquier lugar', 'Actividades, banderas, arrecife y cielo · solo para Leandro') : ''));
+    if ($('#m22')) $('#m22').onclick = () => npTravel();
     $('#m20').onclick = () => { closeModal(); actListOpen(); }; if ($('#m21')) $('#m21').onclick = () => npPreview(); } catch (e) { } }; }
 window.__np = { preview: npPreview };
+
+/* ---------- v248: Leandro viaja a cualquier parte desde el menú ---------- */
+function npJump(x, y, up) { closeModal(); const go = () => { P.grav = up ? -1 : 1; P.x = x; P.y = y + (up ? 10 : -10); P.vx = 0; P.vy = 0; camX = P.x; camY = P.y; try { snd('magic', .6); } catch (e) { } toast('¡Viajaste!'); };
+  if (MAP !== 'world') { const h = $('#mzhud'); if (h) h.remove(); document.body.classList.remove('in-mar', 'in-cielo'); goMap('world', [x, y - 10]); setTimeout(go, 300); } else setTimeout(go, 90); }
+function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" data-k="${k}"><span class="mic"><span class="aln" style="background:${c}">${e}</span></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
+  const A = ACTS.map((a, i) => ({ a, i, n: gNum(a.g) })).sort((p, q) => p.n - q.n);
+  const m = openModal(`<div class="sheet menu"><div class="shead"><b>Viajar a cualquier lugar</b><button class="xbtn" id="npc" aria-label="Cerrar">✕</button></div><div class="mlist">
+    ${it('mar', '#1f6fa8', '≈', 'Arrecife de Papel', 'La zona acuática')}${it('cielo', '#4a8fe0', '✈', 'Cielo de Cometas', 'La zona del avión')}
+    ${A.map(({ a, i, n }) => it('a' + i, PLAT_COL[a.g % 6], n, GAMES[a.g].name, 'Ir a la entrada de la actividad')).join('')}
+    ${CPS.map((c, i) => it('c' + i, '#3f9a4a', '⚑', 'Bandera ' + (i + 1), c.up ? 'En el techo, de cabeza' : c.y < -400 ? 'En lo alto' : 'En el piso')).join('')}
+  </div></div>`, 'center'); $('#npc', m).onclick = () => closeModal();
+  m.querySelectorAll('.mitem').forEach(b => b.onclick = () => { sfx.tap(); const k = b.dataset.k; if (k === 'mar' || k === 'cielo') { closeModal(); if (MAP !== 'world') { const h = $('#mzhud'); if (h) h.remove(); } setTimeout(() => goMap(k, MAPS[k].spawn), 60); return; }
+    if (k[0] === 'a') { const a = ACTS[+k.slice(1)]; npJump(a.x, a.y, !!a.upside); } else { const c = CPS[+k.slice(1)]; npJump(c.x, c.y, !!c.up); } }); }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
