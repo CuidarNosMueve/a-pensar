@@ -2168,6 +2168,16 @@ body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ea
 .rhv{position:absolute;padding:3px;box-sizing:border-box;cursor:grab;touch-action:none;transition:left .25s,top .25s;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));z-index:1}
 .rhv.drag{transition:none;z-index:3}.rhv svg{width:100%;height:100%;display:block;pointer-events:none}
 .rhsteps{margin:0;padding:0 0 0 22px;font:800 15px/1.5 Nunito,system-ui;color:#fbf8f1;max-width:520px}.rhsteps:empty{display:none}
+/* v251: mesas vacías y ofertas */
+.dktag.of{animation:dkof .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes dkof{to{transform:scale(1.08) rotate(-2deg)}}
+.dkbuy{max-width:min(460px,92vw)}.dkb{padding:14px 18px 18px;text-align:center}
+.dkp{margin:6px 0;font:400 30px "Archivo Black";color:#2b1d16}.dkp s{font-size:20px;color:#a89b8a;margin-right:8px}.dkp b{color:#c0392b}
+.dkof{margin:0;display:inline-block;background:#ffd23f;border:3px solid #2b1d16;border-radius:12px;padding:4px 12px;font:400 16px "Archivo Black";color:#c0392b}
+.dkh{margin:8px 0;font:800 16px/1.4 Nunito,system-ui;color:#3a2a1e}
+#dkoff{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translateX(-50%);z-index:35;display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffd23f;border:4px solid #2b1d16;border-radius:20px;padding:10px 22px;box-shadow:0 7px 0 rgba(0,0,0,.2);animation:dkin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dkin{from{transform:translateX(-50%) translateY(-60px) scale(.6);opacity:0}}
+.dko1{font:400 20px "Archivo Black";color:#c0392b}.dko2{font:900 19px Nunito,system-ui;color:#2b1d16}.dko2 s{color:#8a6f55}.dko2 b{font-family:"Archivo Black";color:#c0392b;font-size:22px}.dko3{font:800 14px Nunito,system-ui;color:#5e4a3a}
+body.modal #dkoff,body.arcade #dkoff{display:none}
 
 </style>
 </head>
@@ -8377,7 +8387,7 @@ function pcMount() {
   /* v190: mezclador a la derecha del teclado; la cámara de Luz Sonora va al lado, en un trípode */
   const mixr = `<g transform="translate(345 0)"><rect x="-58" y="58" width="116" height="56" rx="10" fill="#1f2a44" stroke="#2b1d16" stroke-width="5"/><circle cx="-32" cy="84" r="17" fill="#11151f" stroke="#2b1d16" stroke-width="3"/><circle cx="-32" cy="84" r="6" fill="#f2862e"/><circle cx="32" cy="84" r="17" fill="#11151f" stroke="#2b1d16" stroke-width="3"/><circle cx="32" cy="84" r="6" fill="#2f7cf6"/><rect x="-10" y="100" width="20" height="6" rx="3" fill="#5a6a8a"/><rect x="-4" y="97" width="8" height="12" rx="2" fill="#ffd23f" stroke="#2b1d16" stroke-width="2"/><rect x="-5" y="66" width="4" height="26" rx="2" fill="#3f9a4a"/><rect x="1" y="72" width="4" height="20" rx="2" fill="#f2c14e"/><text x="0" y="52" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#2b1d16">MEZCLA</text></g>`;
   const camT = `<g transform="translate(490 0)"><path d="M0 100 L-26 209 M0 100 L26 209 M0 100 L0 209" stroke="#2b1d16" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M0 100 L-26 209 M0 100 L26 209 M0 100 L0 209" stroke="#4a3a30" stroke-width="4" stroke-linecap="round" fill="none"/></g>` + cam.replace('translate(345 0)', 'translate(490 0)');
-  COMPUTERS.forEach(c => { const big = true;   /* v242: todas las mesas tienen computador, caja de ritmos, teclado, mezclador y cámara */ elWorld.insertAdjacentHTML('beforeend', big ? `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 815 214" width="815" height="214" style="left:-290px;top:0">${tableL}${comp}${drum}${keyb}${mixr}${camT}</svg></div>` : `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`); });
+  COMPUTERS.forEach(c => { const big = true;   /* v242: todas las mesas tienen computador, caja de ritmos, teclado, mezclador y cámara */ elWorld.insertAdjacentHTML('beforeend', big ? `<div class="spr pcS" data-b="${c.b.id}" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 815 214" width="815" height="214" style="left:-290px;top:0">${tableL}<g data-dk="pc">${comp}</g><g data-dk="drum">${drum}</g><g data-dk="key">${keyb}</g><g data-dk="mix">${mixr}</g><g data-dk="cam">${camT}</g></svg></div>` : `<div class="spr pcS" style="transform:translate(${c.x}px, ${c.y}px)"><svg viewBox="-290 0 580 214" width="580" height="214" style="left:-290px;top:0">${table}${comp}${drum}${keyb}</svg></div>`); });
 }
 const _bwB = buildWorld; buildWorld = function () { _bwB(); boardsMount(); if (MAP === 'world') { pcMount(); partyMount(); partyLayer(); } };
 function boardNear() { if (MAP !== 'world' || P.grav < 0) return null; return BOARDS.find(b => !b.nosign && Math.abs(P.x - b.x) < 110 && P.y > b.y && P.y - b.y < 700 && P.ground) || null; }
@@ -11837,7 +11847,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '250'; let updChk = 0, updBusy = false;
+const BUILD_ID = '251'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15825,6 +15835,38 @@ RENDER.odd = function (stage, P, win) { const cars = P.cars; let st, moves = 0, 
   set('clas', { name: 'Descubre la regla', gen: genRegla, tip: 'Mira los ejemplos y descubre la regla secreta' });
   set('odd', { name: 'Hora pico', gen: genRush, tip: 'Mueve los vehículos para sacar el carro rojo' });
   try { BINFO.odd.name = 'El Rey del Trancón'; BINFO.diff.name = 'Camaleón Giratorio'; BINFO.clas.lesson = 'Descubre la regla: apunta al color correcto.'; } catch (e) { } }
+
+/* ===== v251: las mesas empiezan vacías. Cada aparato tiene un precio alto, pero llegan OFERTAS que lo bajan muchísimo por unos minutos ===== */
+const DK = { pc: { n: 'Computador', e: '💻', x: -130, full: 400, off: 8, lab: 'Computador 💻' }, drum: { n: 'Caja de ritmos', e: '🥁', x: 40, full: 300, off: 6, lab: 'Caja de ritmos 🥁' }, key: { n: 'Teclado', e: '🎹', x: 190, full: 350, off: 7, lab: 'Teclado 🎹' }, mix: { n: 'Mezclador', e: '🎧', x: 345, full: 450, off: 9, lab: 'Mezclador 🎧' }, cam: { n: 'Cámara Luz Sonora', e: '📷', x: 490, full: 250, off: 5, lab: 'Luz Sonora 📷' } };
+const DK_IDS = Object.keys(DK), DK_MIN = 5 * 60 * 1000;
+function dkSt() { if (!S.dk) { const all = () => ({ pc: 1, drum: 1, key: 1, mix: 1, cam: 1 }); S.dk = (S.tut || Object.keys(S.done || {}).some(k => (S.done[k] || []).length)) ? { inicio: all(), pueblo: all() } : {}; S.dkOf = {}; S.dkT = 0; S.dkNext = 12; S.dkN = 0; }
+  if (!S.dkOf) S.dkOf = {}; return S.dk; }
+const dkHas = (b, d) => { const s = dkSt(); return !!(s[b] && s[b][d]); };
+const dkOffer = (d) => { dkSt(); return (S.dkOf[d] || 0) > Date.now(); };
+const dkPrice = (d) => dkOffer(d) ? (S.dkFree === d ? 0 : DK[d].off) : DK[d].full;
+const dkMissing = (d) => BOARDS.some(b => !dkHas(b.id, d));
+function dkPaint() { if (typeof elWorld === 'undefined' || !elWorld) return; elWorld.querySelectorAll('.pcS[data-b]').forEach(el => { const b = el.dataset.b; el.querySelectorAll('[data-dk]').forEach(g => { const d = g.dataset.dk, has = dkHas(b, d), of = dkOffer(d), key = has ? 'has' : of ? 'of' + dkPrice(d) : 'no'; if (g.dataset.s === key) return; if (!g._orig) g._orig = g.innerHTML; g.dataset.s = key;
+      if (has) { g.innerHTML = g._orig; return; } const D = DK[d], p = dkPrice(d), cam = d === 'cam';
+      g.innerHTML = `<g transform="translate(${D.x} 0)">${cam ? `<path d="M0 209 V112" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/><path d="M0 209 V112" stroke="#9c6a3c" stroke-width="3" stroke-linecap="round"/>` : `<rect x="-48" y="70" width="96" height="40" rx="9" fill="#fff" fill-opacity=".25" stroke="#2b1d16" stroke-width="3" stroke-dasharray="8 6" opacity=".6"/>`}
+        <g transform="translate(0 ${cam ? 78 : 56})" class="${of ? 'dktag of' : 'dktag'}"><rect x="-50" y="-30" width="100" height="56" rx="10" fill="${of ? '#ffd23f' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-9" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="${of ? '#c0392b' : '#6b5646'}">${of ? '¡OFERTA!' : D.n.split(' ')[0].toUpperCase()}</text><text x="0" y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="${of ? 22 : 19}" fill="#2b1d16">${p === 0 ? 'GRATIS' : '🪙 ' + p}</text></g></g>`; }); }); }
+function dkBuy(b, d) { const D = DK[d], of = dkOffer(d), p = dkPrice(d), can = S.coins >= p, left = of ? Math.max(1, Math.ceil(((S.dkOf[d] || 0) - Date.now()) / 60000)) : 0;
+  const m = openModal(`<div class="sheet dkbuy"><div class="shead"><b>${D.e} ${D.n}</b><button class="xbtn" id="dkx" aria-label="Cerrar">✕</button></div><div class="dkb">
+    ${of ? `<p class="dkof">📢 ¡OFERTA LOCA! Te quedan ${left} min</p><p class="dkp"><s>🪙 ${D.full}</s> <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></p>` : `<p class="dkp"><b>🪙 ${D.full}</b></p><p class="dkh">Es carísimo… pero cada rato llegan <b>ofertas</b> que bajan el precio a casi nada. Sigue jugando y pon atención a los avisos 📢.</p>`}
+    <p class="dkh">Tienes 🪙 ${S.coins}. ${can ? 'Se pone en esta mesa y queda para siempre.' : 'Te faltan 🪙 ' + (p - S.coins) + (of ? '. Gana monedas en una actividad, ¡rápido!' : '.')}</p>
+    <div class="wbtns"><button class="btn ghost" id="dkn">Ahora no</button>${can ? `<button class="btn" id="dky">Comprar</button>` : ''}</div></div></div>`, 'center');
+  $('#dkx', m).onclick = $('#dkn', m).onclick = () => closeModal();
+  if (can) $('#dky', m).onclick = () => { const s = dkSt(); if (!s[b]) s[b] = {}; s[b][d] = 1; S.coins -= p; if (S.dkFree === d) S.dkFree = null; save(); updateHUD(); closeModal(); dkPaint(); sfx.ok(); toast(`${D.e} ¡${D.n} en la mesa! Acércate y úsalo.`); }; }
+{ const LAB = {}; DK_IDS.forEach(d => LAB[DK[d].lab] = d); const _sa = setAction; setAction = function (label, fn) { const d = label && LAB[label]; if (d && MAP === 'world') { const c = pcNear(); if (c && !dkHas(c.b.id, d)) { const p = dkPrice(d); return _sa(`Comprar ${DK[d].n} · ${p === 0 ? 'GRATIS' : '🪙 ' + p}`, () => dkBuy(c.b.id, d)); } } return _sa(label, fn); }; }
+function dkAnnounce(d) { const D = DK[d], p = dkPrice(d); let o = $('#dkoff'); if (o) o.remove(); o = document.createElement('button'); o.id = 'dkoff'; o.innerHTML = `<span class="dko1">📢 ¡OFERTA LOCA!</span><span class="dko2">${D.e} ${D.n}: <s>🪙 ${D.full}</s> → <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></span><span class="dko3">Solo por 5 minutos · en cualquier mesa</span>`; document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 9000); try { snd('magic', .5) || tone(988, .12, 'triangle', .08); } catch (e) { } }
+function dkTick() { try { if (typeof MAP === 'undefined' || MAP !== 'world' || !S.char || modalOpen() || document.hidden) return; dkSt(); S.dkT = (S.dkT || 0) + 1;
+    const exp = DK_IDS.some(d => S.dkOf[d] && S.dkOf[d] <= Date.now()); if (exp) { DK_IDS.forEach(d => { if (S.dkOf[d] && S.dkOf[d] <= Date.now()) { delete S.dkOf[d]; if (S.dkFree === d) S.dkFree = null; } }); dkPaint(); }
+    if (S.dkT >= (S.dkNext || 12)) { const cand = DK_IDS.filter(d => dkMissing(d) && !dkOffer(d)); S.dkNext = S.dkT + 50; if (cand.length) { const d = cand[(S.dkN || 0) % cand.length]; if (!S.dkN && d === 'pc') S.dkFree = 'pc'; S.dkN = (S.dkN || 0) + 1; S.dkOf[d] = Date.now() + DK_MIN; dkPaint(); dkAnnounce(d); } save(); }
+    else if (S.dkT % 10 === 0) save(); } catch (e) { } }
+setInterval(dkTick, 1000);
+{ const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { if (MAP === 'world') dkPaint(); } catch (e) { console.warn(e); } }; }
+{ const _el = extraLeft; extraLeft = function () { let n = 0; try { BOARDS.forEach(b => DK_IDS.forEach(d => { if (!dkHas(b.id, d)) n += DK[d].off; })); } catch (e) { } return _el() + n; }; }
+try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') dkPaint(); } catch (e) { }
+window.__dk = { st: dkSt, paint: dkPaint, tick: dkTick, buy: dkBuy };
 
 /* ===== v249: Programar = Rodo, el carro robot visto desde arriba =====
    Avanzar siempre es hacia donde miran sus luces. El programa es una LISTA que se arma arrastrando fichas.
