@@ -2104,6 +2104,14 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 #mzhud b{font-family:"Archivo Black"}#mzhud button{min-height:40px;padding:0 14px;border-radius:16px;background:#c0392b;color:#fff;font:400 15px "Archivo Black"}
 body.modal #mzhud,body.arcade #mzhud{display:none}
 body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ease-in-out infinite}@keyframes mzswim{50%{transform:rotate(7deg) translateY(-5px)}}
+/* v247: No puedo */
+.npbtn{display:block;margin:10px auto 0}
+.npbox{margin:12px auto 6px;max-width:720px;background:#fff8e6;border:3px solid #2b1d16;border-radius:20px;padding:14px 18px;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.npbox b{font:400 19px "Archivo Black";color:#3a2a1e}.npbox p{font:800 17px/1.45 Nunito,system-ui;color:#3a2a1e;margin:8px 0}.npbox small{display:block;font:800 14px Nunito,system-ui;color:#8a6f55;margin-bottom:10px}
+.npi{display:inline-block;width:30px;height:30px;vertical-align:-8px}.npi svg{width:100%;height:100%}
+.stage.npdone{pointer-events:none}.stage.npdone .right{outline:5px solid #2aa58c;outline-offset:2px}
+.nph{font:800 15px Nunito,system-ui;color:#6b5646;margin:0 16px 10px}
+.mic .aln{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font:400 15px "Archivo Black"}
 
 </style>
 </head>
@@ -11772,7 +11780,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '246'; let updChk = 0, updBusy = false;
+const BUILD_ID = '247'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15634,6 +15642,61 @@ function mzDoors() { if (!elWorld) return; ['mar', 'cielo'].forEach(m => { const
 { const _w3 = w3Triggers; w3Triggers = function (g) { _w3(g); try { if (g && P.grav > 0 && !actionFn) for (const m of ['mar', 'cielo']) if (Math.abs(P.x - MAPX[m].door()) < 80 && Math.abs(P.y) < 30) setAction(m === 'mar' ? 'Bucear en el arrecife' : 'Volar en el avión', () => mzEnter(m)); } catch (e) { } }; }
 try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') mzDoors(); } catch (e) { }
 window.__mz = { enter: mzEnter, leave: mzLeave };
+
+/* ===== v247: «No puedo» en todas las actividades (explica la respuesta y el porqué, sin premio y sin subir de nivel),
+   lista de actividades en el Menú y, para Leandro, un ejercicio al azar de cada actividad ===== */
+const NP_WHY = {
+  seq: 'Mira cómo cambia la fila de una ficha a la siguiente: algo se repite (color, forma) o va creciendo de a poquitos. Di el patrón en voz alta —«rojo, azul, rojo, azul…»— y sigue contando hasta el hueco. La ficha que faltaba es la que quedó en verde.',
+  ana: 'Mira qué le pasó a la primera figura para volverse la segunda: ¿cambió de color?, ¿se agrandó?, ¿giró? A la tercera figura le tiene que pasar exactamente lo mismo. Por eso la respuesta es la verde.',
+  odd: 'Busca qué tienen en común casi todas (color, forma, número de partes, hacia dónde miran). La que quedó en verde es la única que no cumple eso: por eso no va.',
+  maze: 'Truco: empieza por la meta y devuélvete con el dedo hasta la entrada. En cada cruce descarta los caminos que terminan en pared. Si te encierras, regresa al último cruce y prueba el otro lado.',
+  diff: 'Compara por pedazos: primero el cielo, luego el centro, luego el piso. En cada pedazo mira un dibujo a la vez en los dos cuadros. Los círculos marcan las diferencias que faltaban.',
+  tan: 'Empieza por las piezas grandes: solo caben en un lugar. Gira cada pieza hasta que su punta coincida con una esquina de la sombra. Las pequeñas llenan los huecos que quedan.',
+  rob: 'Sigue las flechas una por una con el dedo, sin saltarte ninguna. Si hay pared, el robot no se mueve en ese paso. La respuesta quedó en verde.',
+  prog: 'Primero camina la ruta con el dedo y di cada paso en voz alta: «avanza, avanza, gira…». Después pon las fichas en ese mismo orden. Si un pedazo se repite, mételo en el bloque que repite.',
+};
+function npClasText(r) { const col = (v) => `<svg viewBox="0 0 100 100" width="26" height="26" style="vertical-align:-6px"><circle cx="50" cy="50" r="40" fill="${v}" stroke="#2b1d16" stroke-width="8"/></svg>`;
+  switch (r.t) { case 'color': return 'ser de este color ' + col(r.v); case 'shape': return 'tener esta forma <span class="npi">' + itemSVG({ k: r.v, c: '#6b4a2b', h: true, s: .8 }) + '</span>'; case 'big': return 'ser GRANDE'; case 'float': return 'flotar en el agua'; case 'sink': return 'hundirse en el agua';
+    case 'and': return npClasText(r.a) + ' <b>y además</b> ' + npClasText(r.b); case 'not': return '<b>NO</b> ' + npClasText(r.a); } return ''; }
+function npReveal(id, stage, P) { const q = (s) => stage.querySelector(s), qa = (s) => [...stage.querySelectorAll(s)]; let why = NP_WHY[id] || '';
+  const opt = (i) => { const b = q(`.opt[data-i="${i}"]`); if (b) b.classList.add('right'); };
+  if (id === 'seq') { opt(P.correct); const s = q('#slot'); if (s) { s.className = 'card cell pop'; s.innerHTML = itemSVG(P.items[P.miss]); } }
+  else if (id === 'ana') { opt(P.correct); const s = q('#slot'); if (s) { s.className = 'card cell pop'; s.innerHTML = itemSVG(P.opts[P.correct]); } }
+  else if (id === 'odd') { const b = q(`.pick[data-i="${P.odd}"]`); if (b) b.classList.add('right'); }
+  else if (id === 'clas') { const ans = P.items.map(it => ruleTest(P.rule, it)); qa('.pick').forEach(b => { b.classList.remove('sel', 'wrong'); if (ans[+b.dataset.i]) b.classList.add('right'); else b.style.opacity = .35; });
+    why = 'La regla era: ' + npClasText(P.rule) + '. Revisa cada ficha y pregúntate: ¿cumple TODA la regla? Las que sí cumplen quedaron en verde (' + ans.filter(Boolean).length + ' de ' + ans.length + '); las apagadas fallan en algo.'; }
+  else if (id === 'diff') { qa('.marks').forEach(m => P.diffs.forEach(d => { if (d.found) return; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', d.x); c.setAttribute('cy', d.y); c.setAttribute('r', d.r); c.setAttribute('class', 'ring'); m.appendChild(c); })); }
+  else if (id === 'eq') { opt(P.opts.indexOf(P.ans)); const s = q('#slot'); if (s) { s.classList.add('pop'); s.textContent = P.ans; } const ic = (s) => '<span class="npi">' + itemSVG({ k: s, s: .85 }) + '</span>';
+    why = P.type === 'bal' ? `La primera balanza dice que 1 ${ic(P.syms[0])} pesa lo mismo que ${P.k1} ${ic(P.syms[1])}. La segunda dice que cada ${ic(P.syms[1])} pesa ${P.k2} ${ic(P.syms[2])}. Entonces son ${P.k1} grupos de ${P.k2}: ${P.k1} × ${P.k2} = <b>${P.ans}</b>.`
+      : `Empieza por la fila más fácil: la que tiene un solo dibujo (o el mismo repetido) te dice cuánto vale. Cambia ese dibujo por su número en las otras filas y descubre los demás. Al final, en la última fila da <b>${P.ans}</b>.`; }
+  else if (id === 'ded') { if (P.grid) { const yes = `<svg class="x" viewBox="0 0 100 100"><path d="M18 54 L42 78 L84 26" fill="none" stroke="#2aa58c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`; qa('.gcell').forEach(b => { b.innerHTML = +b.dataset.j === P.sol[+b.dataset.i] ? yes : ''; });
+      why = 'Empieza por las pistas con ✓: esas ya te dan una pareja segura. Después usa las pistas con ✗ para tachar. Cuando a un niño solo le queda una cosa posible, ¡esa es! La tabla muestra cómo queda.'; }
+    else why = 'Empieza por la pista que dice un puesto exacto. Después acomoda los que van «juntos» y revisa que ninguna pista se rompa. El orden correcto es: ' + P.sol.map(i => '<span class="npi">' + itemSVG({ k: 'boat', c: BOATC[i], f: BOATC[i] }) + '</span>').join(' → ') + '.'; }
+  else if (id === 'rob') { opt(P.correct); if (P.kind === 'falta') { const s = q('#rbq'); if (s) { s.innerHTML = ROB_ICO[P.prog[P.miss]]; s.classList.remove('q'); } } }
+  return why; }
+function npGo(id, stage, P, lv) { if (!actCtx || stage.dataset.np) return; stage.dataset.np = 1; actCtx.playing = false; sfx.tap(); let why = ''; try { why = npReveal(id, stage, P); } catch (e) { why = NP_WHY[id] || ''; }
+  stage.classList.add('npdone'); const d = document.createElement('div'); d.className = 'npbox';
+  d.innerHTML = `<b>🤷 No pasa nada, así se aprende.</b><p>${why}</p><small>Este ejercicio no da monedas ni sube de nivel. Con uno nuevo sí.</small><div class="wbtns"><button class="btn ghost" id="npx">Salir</button><button class="btn" id="npn">Probar con otro ejercicio</button></div>`;
+  stage.parentNode.insertBefore(d, stage.nextSibling); const b = $('#npbtn'); if (b) b.remove(); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  S.np = (S.np || 0) + 1; save();
+  $('#npn', d).onclick = () => { sfx.tap(); if (actCtx) playLevel(actCtx.preview ? 1 + Math.floor(Math.random() * 50) : lv, 0); };
+  $('#npx', d).onclick = () => { sfx.tap(); if (actCtx && actCtx.preview) npPreview(); else closeActivity(); }; }
+Object.keys(RENDER).forEach(id => { if (id === 'vida') return; const _r = RENDER[id]; RENDER[id] = function (stage, P, win, lv) { _r.call(RENDER, stage, P, win, lv);
+    try { const old = $('#npbtn'); if (old) old.remove(); const b = document.createElement('button'); b.id = 'npbtn'; b.className = 'btn ghost sm npbtn'; b.textContent = '🤷 No puedo'; b.onclick = () => npGo(id, stage, P, lv); stage.parentNode.insertBefore(b, stage.nextSibling); } catch (e) { } }; });
+
+/* ---------- Leandro: un ejercicio al azar de cada actividad (sin premios) ---------- */
+function npPreview() { actCtx = null; const L = GAMES.map((g, gi) => ({ g, gi, n: gNum(gi) })).sort((a, b) => a.n - b.n);
+  const m = openModal(`<div class="sheet menu"><div class="shead"><b>Un ejercicio de cada actividad</b><button class="xbtn" id="npc" aria-label="Cerrar">✕</button></div><p class="nph">Toca una actividad y sale un ejercicio de un nivel al azar. Es solo para mirar: no da monedas ni cambia los niveles.</p><div class="mlist">${L.map(({ g, gi, n }) => `<button class="mitem" data-gi="${gi}"><span class="mic"><span class="aln" style="background:${PLAT_COL[gi % 6]}">${n}</span></span><span><b>${g.name}</b><small>${g.tip}</small></span><span class="chev">›</span></button>`).join('')}</div></div>`, 'center');
+  $('#npc', m).onclick = () => closeModal();
+  m.querySelectorAll('.mitem').forEach(b => b.onclick = () => { sfx.tap(); actCtx = { gi: +b.dataset.gi, upside: false, preview: true }; playLevel(1 + Math.floor(Math.random() * 50), 0); }); }
+{ const _rw = rewardModal; rewardModal = function (gi, lv) { if (actCtx && actCtx.preview) { sfx.ok(); const m = openModal(`<div class="wbox" id="rw"><div class="eureka">${tiles('¡BIEN!')}</div><p class="dmsg">${GAMES[gi].name} · nivel ${lv}<br>Era una muestra: no da premio.</p><div class="wbtns"><button class="btn ghost" id="npl">Volver a la lista</button><button class="btn" id="npo">Otro al azar</button></div></div>`, 'center'); $('#npl', m).onclick = () => npPreview(); $('#npo', m).onclick = () => playLevel(1 + Math.floor(Math.random() * 50), 0); return; } return _rw.apply(this, arguments); }; }
+{ const _lg = showLevelGrid; showLevelGrid = function () { if (actCtx && actCtx.preview) return npPreview(); return _lg.apply(this, arguments); }; }
+{ const _ca = closeActivity; closeActivity = function () { const pv = actCtx && actCtx.preview; _ca.apply(this, arguments); if (pv) npPreview(); }; }
+{ const _om = openMenu; openMenu = function () { _om.apply(this, arguments); try { const l = $('.sheet.menu .mlist'); if (!l || $('#m20')) return;
+    const it = (id, c, e, t, sub) => `<button class="mitem" id="${id}"><span class="mic"><span class="aln" style="background:${c}">${e}</span></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
+    l.insertAdjacentHTML('afterbegin', it('m20', '#7a4fd6', '★', 'Actividades', 'Elige cuál jugar sin caminar hasta ella') + (S.char === 'c' ? it('m21', '#3a2a1e', '?', 'Ver un ejercicio de cada actividad', 'Uno al azar por actividad · solo para Leandro') : ''));
+    $('#m20').onclick = () => { closeModal(); actListOpen(); }; if ($('#m21')) $('#m21').onclick = () => npPreview(); } catch (e) { } }; }
+window.__np = { preview: npPreview };
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
