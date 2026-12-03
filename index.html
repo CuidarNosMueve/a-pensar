@@ -2084,6 +2084,26 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .zhand{animation:rbsp 1.6s steps(12) infinite;transform-origin:0 -24px}
 .zworm{animation:zworm .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes zworm{to{transform:scaleY(.6) scaleX(1.12)}}
 .zsq{animation:zsq .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes zsq{to{transform:scaleY(.88) scaleX(1.08)}}
+/* v246: Arrecife de Papel y Cielo de Cometas */
+.mzdoor{z-index:2;cursor:pointer}
+.mzent{z-index:3;pointer-events:none}.mzpick{z-index:2;pointer-events:none}
+.mzpick svg{animation:mzbob 1.8s ease-in-out infinite}.mzpick.got{transition:transform .35s,opacity .35s;opacity:0}.mzpick.got svg{animation:none;transform:scale(1.8)}
+@keyframes mzbob{50%{transform:translateY(-8px)}}
+.mzpulse{animation:mzpulse 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes mzpulse{50%{transform:scale(1.1,.86)}}
+.mztent{animation:mztent 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes mztent{50%{transform:scaleY(.72) skewX(6deg)}}
+.mzpuff{transition:transform .25s;transform-box:fill-box;transform-origin:center}.mzent.puffed .mzpuff{transform:scale(1.5)}
+.mzclaw{animation:mzclaw .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes mzclaw{to{transform:scaleX(1.12)}}
+.mzeel{animation:zworm .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.mztail{animation:mztail .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 50%}@keyframes mztail{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.mzbolt{animation:rbgl .7s steps(2) infinite}
+.mzprop{animation:mzprop .09s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes mzprop{50%{transform:scaleY(.25)}}
+.mzbub i{display:block;width:var(--s);height:var(--s);border-radius:50%;border:2.5px solid #e9fbff;background:rgba(233,251,255,.25);animation:mzrise 9s linear infinite;animation-delay:var(--d)}
+@keyframes mzrise{from{transform:translate(0,0);opacity:.9}50%{transform:translate(18px,-650px)}to{transform:translate(-10px,-1300px);opacity:0}}
+.mzplane{z-index:6;pointer-events:none}
+#mzhud{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 92px);transform:translateX(-50%);z-index:30;display:flex;gap:12px;align-items:center;background:#fffdf7;border:3px solid #2b1d16;border-radius:22px;padding:6px 8px 6px 16px;font:900 16px Nunito,system-ui;color:#3a2a1e;box-shadow:0 6px 0 rgba(0,0,0,.15);white-space:nowrap}
+#mzhud b{font-family:"Archivo Black"}#mzhud button{min-height:40px;padding:0 14px;border-radius:16px;background:#c0392b;color:#fff;font:400 15px "Archivo Black"}
+body.modal #mzhud,body.arcade #mzhud{display:none}
+body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ease-in-out infinite}@keyframes mzswim{50%{transform:rotate(7deg) translateY(-5px)}}
 
 </style>
 </head>
@@ -3690,7 +3710,7 @@ function liveSVG(x, y, w, h, inner, cls = '') { return `<svg class="lsvg ${cls}"
 function buildWorld() {
   const M = MAPS[MAP], [x0, y0, x1, y1] = M.bounds;
   const pad = 200;
-  const st = MAP === 'world' ? worldStaticSVG() : [deskStaticSVG(), ''];
+  const st = MAP === 'world' ? worldStaticSVG() : (typeof MAPX !== 'undefined' && MAPX[MAP]) ? MAPX[MAP].svg() : [deskStaticSVG(), ''];   /* v246: mapas propios (mar, cielo) */
   tilesFree(TL); tilesFree(TF);
   TL = makeTiles(st[0], x0 - pad, y0 - pad, x1 + pad, y1 + pad, 'tb'); TF = st[1] ? makeTiles(st[1], x0 - pad, y0 - pad, x1 + pad, y1 + pad, 'tf') : null;
   let live = '';
@@ -3743,6 +3763,7 @@ function physics(dt) {
   else if (keys.j && (P.dj || 0) < (has(2) ? 1 : 0) + (has(8) ? 1 : 0)) { P.dj = (P.dj || 0) + 1; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
   keys.j = false;
   P.vy += G * P.grav * dt;
+  if (typeof MAPX !== 'undefined' && MAPX[MAP]) MAPX[MAP].phys(dt);
   { const gl = has(9) && keys.jh && !P.ground && P.vy * P.grav > 0; if (gl && P.vy * P.grav > 230) P.vy = 230 * P.grav; if (elPlayer) elPlayer.classList.toggle('glide', !!gl); }
   /* v237: jetpack (permiso de papá): mantener saltar en el aire empuja hacia arriba */
   { const jt = !!S.jet && keys.jh && !P.ground && !P.wet; if (jt) { P.vy -= 2700 * P.grav * dt; if (P.vy * P.grav < -640) P.vy = -640 * P.grav; if (Math.random() < .5) puff(P.x - P.face * 14, P.y + 6 * P.grav); } if (elPlayer) elPlayer.classList.toggle('jet', jt); }
@@ -3991,6 +4012,7 @@ function triggers0() {
   if (P.lock || modalOpen()) { actionFn = null; return; }
   actionFn = null;
   const g = P.ground, b = box();
+  if (typeof MAPX !== 'undefined' && MAPX[MAP]) { MAPX[MAP].trig(g); return; }
   if (MAP === 'desk') {
     if (g && g.id === 'back') dwell('back', () => goMap('world', [SX(5695), 0]));
     if (g && g.app === 7) dwell('app7', () => openArcade('puerto'));
@@ -4075,7 +4097,7 @@ function goMap(m, pos) {
   P.noDwell = m === 'world' ? 'desk' : null;
   MAP = m; P.x = pos[0]; P.y = pos[1]; P.vy = 0; P.grav = 1; buildWorld(); camX = P.x; camY = P.y;
   FX.redraw();
-  toast(m === 'desk' ? 'Este es un escritorio de mentira: aquí también puedes romper y ensuciar' : '¡De vuelta!');
+  toast(m === 'desk' ? 'Este es un escritorio de mentira: aquí también puedes romper y ensuciar' : (typeof MAPX !== 'undefined' && MAPX[m]) ? MAPX[m].hi : '¡De vuelta!');
 }
 
 /* ---------- recordar dónde está el jugador (al actualizar o reabrir) ---------- */
@@ -11750,7 +11772,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '245'; let updChk = 0, updBusy = false;
+const BUILD_ID = '246'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15468,6 +15490,150 @@ const ZBG = {
     const band = (x0, w, id) => o.push(`<g class="zbg" transform="translate(${x0} 0)" opacity=".8"><rect x="0" y="-700" width="${w}" height="2" fill="none"/>${ZBG[id](w)}</g>`);
     band(SX(460) - 1010, 1010, 'vida'); Object.keys(ZONE_P).forEach(id => band(ZB(id) + 20, ZONE_W - 40, id));
     return [o.join('') + b, f]; }; }
+
+/* ===== v246: dos mapas propios — el Arrecife de Papel (zona acuática) y el Cielo de Cometas (zona del avión) =====
+   Se entra por una escotilla (zona del Laberinto) y por un hangar (zona de Analogías). Allá no se pierden corazones:
+   si un bicho te toca, te empuja y pierdes un instante. Las perlas y los aros dan monedas una vez al día. */
+const MZK = '#14142a', MZL = `stroke="${MZK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const MAR_W = 5600, MAR_H = 1400, CIE_W = 7200, CIE_H = 1300;
+const MAR_ROCK = [[620, -430, 190, 430], [1250, -1400, 210, 600], [1720, -280, 430, 280], [2450, -860, 170, 860], [3080, -1400, 230, 780], [3560, -250, 520, 250], [4380, -1400, 190, 520], [4660, -540, 210, 540]];
+MAPS.mar = { bounds: [0, -MAR_H, MAR_W, 160], spawn: [220, -900], plates: [],
+  solids: [{ x: -200, y: 0, w: MAR_W + 400, h: 400 }, { x: -200, y: -MAR_H - 200, w: 200, h: MAR_H + 400 }, { x: MAR_W, y: -MAR_H - 200, w: 200, h: MAR_H + 400 }, { x: -200, y: -MAR_H - 60, w: MAR_W + 400, h: 250 }, ...MAR_ROCK.map(([x, y, w, h]) => ({ x, y, w, h, id: 'roca' }))] };
+MAPS.cielo = { bounds: [0, -CIE_H, CIE_W, 160], spawn: [260, -40], plates: [],
+  solids: [{ x: -200, y: 0, w: CIE_W + 400, h: 400 }, { x: -200, y: -CIE_H - 200, w: 200, h: CIE_H + 400 }, { x: CIE_W, y: -CIE_H - 200, w: 200, h: CIE_H + 400 }, { x: -200, y: -CIE_H - 60, w: CIE_W + 400, h: 250 }] };
+const mzDay = () => new Date().toDateString();
+function mzSt(m) { if (!S.zmap) S.zmap = {}; const d = mzDay(); if (!S.zmap[m] || S.zmap[m].d !== d) S.zmap[m] = { d, got: [], prize: 0 }; return S.zmap[m]; }
+const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- dibujos ---------- */
+const MZ_ART = {
+  medusa: { w: 54, h: 70, s: `<g class="mzpulse"><path d="M-27 -30 Q-27 -66 0 -66 Q27 -66 27 -30 Q18 -24 9 -30 Q0 -24 -9 -30 Q-18 -24 -27 -30Z" fill="#ff9ecb" fill-opacity=".85" ${MZL}/><path d="M-12 -52 Q0 -60 12 -52" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g><g class="mztent"><path d="M-18 -28 q-6 14 0 28 M-6 -28 q6 16 0 30 M6 -28 q-6 16 0 30 M18 -28 q6 14 0 28" stroke="#e86aa8" stroke-width="4" fill="none" stroke-linecap="round"/></g><circle cx="-8" cy="-42" r="4" fill="#fff"/><circle cx="8" cy="-42" r="4" fill="#fff"/><circle cx="-7" cy="-41" r="2" fill="#111"/><circle cx="9" cy="-41" r="2" fill="#111"/>` },
+  globo: { w: 60, h: 56, s: `<g class="mzpuff"><path d="${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `M${(c * 24).toFixed(1)} ${(-28 + s * 24).toFixed(1)} L${(c * 34).toFixed(1)} ${(-28 + s * 34).toFixed(1)}`; }).join(' ')}" stroke="${MZK}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-28" r="25" fill="#ffd23f" ${MZL}/><path d="M-22 -18 Q0 -2 22 -18 Q0 -8 -22 -18Z" fill="#fff6c9"/></g><path d="M-24 -28 L-40 -40 L-38 -16Z" fill="#f29e4c" ${MZL}/><circle cx="8" cy="-34" r="7" fill="#fff" stroke="${MZK}" stroke-width="2"/><circle cx="10" cy="-33" r="3.2" fill="#111"/><path d="M14 -20 q6 2 8 -3" stroke="${MZK}" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  cangrejo: { w: 62, h: 40, s: `<g class="mzclaw"><path d="M-24 -22 Q-40 -34 -34 -46" stroke="${MZK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-24 -22 Q-40 -34 -34 -46" stroke="#e5483a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-42 -52 q8 -10 16 0 l-8 6Z" fill="#e5483a" ${MZL}/><path d="M24 -22 Q40 -34 34 -46" stroke="${MZK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M24 -22 Q40 -34 34 -46" stroke="#e5483a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M42 -52 q-8 -10 -16 0 l8 6Z" fill="#e5483a" ${MZL}/></g><path d="M-20 -6 l-10 8 M-10 -4 l-6 8 M20 -6 l10 8 M10 -4 l6 8" stroke="${MZK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="-18" rx="26" ry="16" fill="#e5483a" ${MZL}/><path d="M-8 -32 v-8 M8 -32 v-8" stroke="${MZK}" stroke-width="3"/><circle cx="-8" cy="-42" r="5" fill="#fff" stroke="${MZK}" stroke-width="2"/><circle cx="8" cy="-42" r="5" fill="#fff" stroke="${MZK}" stroke-width="2"/><circle cx="-7" cy="-42" r="2.2" fill="#111"/><circle cx="9" cy="-42" r="2.2" fill="#111"/><path d="M-8 -14 q8 6 16 0" stroke="${MZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+  anguila: { w: 110, h: 30, s: `<g class="mzeel"><path d="M-54 -14 Q-36 -30 -18 -14 Q0 2 18 -14 Q30 -24 44 -16" fill="none" stroke="${MZK}" stroke-width="20" stroke-linecap="round"/><path d="M-54 -14 Q-36 -30 -18 -14 Q0 2 18 -14 Q30 -24 44 -16" fill="none" stroke="#3f6fb5" stroke-width="14" stroke-linecap="round"/><path d="M-54 -14 Q-36 -30 -18 -14 Q0 2 18 -14 Q30 -24 44 -16" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/></g><circle cx="44" cy="-20" r="4" fill="#fff"/><circle cx="45" cy="-20" r="2" fill="#111"/><path d="M36 -10 l8 3 l-7 3" fill="#fff" stroke="${MZK}" stroke-width="1.5"/>` },
+  tiburon: { w: 170, h: 80, s: `<g class="mztail"><path d="M-70 -40 L-104 -74 L-92 -40 L-104 -8Z" fill="#6d8aa6" ${MZL}/></g><path d="M-74 -40 Q-30 -82 40 -66 Q84 -56 90 -38 Q70 -12 10 -10 Q-40 -8 -74 -40Z" fill="#8fa9c2" ${MZL}/><path d="M-60 -34 Q-10 -14 60 -22 Q30 -8 -10 -10 Q-40 -12 -60 -34Z" fill="#f4f8fb"/><path d="M-6 -70 L10 -104 L28 -68Z" fill="#6d8aa6" ${MZL}/><path d="M-10 -14 L-4 8 L18 -12Z" fill="#6d8aa6" ${MZL}/><path d="M46 -30 Q64 -22 84 -34" stroke="${MZK}" stroke-width="3" fill="none"/><path d="M50 -29 l4 7 l4 -6 l4 7 l4 -7 l4 6 l4 -7" fill="#fff" stroke="${MZK}" stroke-width="1.5"/><circle cx="54" cy="-50" r="6" fill="#fff" stroke="${MZK}" stroke-width="2"/><circle cx="56" cy="-49" r="2.8" fill="#111"/><path d="M46 -60 L62 -55" stroke="${MZK}" stroke-width="3.5" stroke-linecap="round"/><path d="M18 -44 v14 M26 -45 v14 M34 -45 v13" stroke="${MZK}" stroke-width="2.5" stroke-linecap="round"/>` },
+  caballito: { w: 36, h: 64, s: `<path d="M-4 -58 Q14 -62 12 -44 Q10 -34 2 -34 Q14 -22 6 -8 Q0 2 -8 -4 Q-14 -10 -6 -14 Q0 -16 -2 -24 Q-14 -30 -12 -46 Q-12 -56 -4 -58Z" fill="#f29e4c" ${MZL}/><path d="M12 -48 L24 -46 L12 -42Z" fill="#f29e4c" ${MZL}/><path d="M-10 -52 l-8 -6 M-12 -44 l-9 -2 M-10 -36 l-8 2" stroke="${MZK}" stroke-width="3" stroke-linecap="round"/><circle cx="3" cy="-50" r="4" fill="#fff" stroke="${MZK}" stroke-width="1.5"/><circle cx="4" cy="-50" r="1.8" fill="#111"/>` },
+  gaviota: { w: 76, h: 40, s: `<g class="zflap"><path d="M-4 -24 Q-26 -52 -40 -30 Q-22 -32 -8 -16Z" fill="#fff" ${MZL}/><path d="M4 -24 Q26 -52 40 -30 Q22 -32 8 -16Z" fill="#fff" ${MZL}/></g><ellipse cx="0" cy="-18" rx="18" ry="11" fill="#fff" ${MZL}/><path d="M16 -20 L32 -16 L16 -12Z" fill="#f29e4c" ${MZL}/><circle cx="8" cy="-22" r="3" fill="#111"/><path d="M2 -27 L12 -25" stroke="${MZK}" stroke-width="2.5" stroke-linecap="round"/>` },
+  nubarron: { w: 150, h: 90, s: `<g class="mzbolt"><path d="M-6 -22 L-22 8 L-6 4 L-14 34 L14 -6 L0 -2 L10 -22Z" fill="#ffd23f" ${MZL}/></g><path d="M-70 -30 Q-80 -62 -46 -64 Q-40 -92 -6 -86 Q14 -104 40 -84 Q74 -84 70 -52 Q84 -30 56 -24 H-52 Q-66 -22 -70 -30Z" fill="#6f6a8c" ${MZL}/><path d="M-52 -40 Q-40 -30 -20 -34" stroke="#57527a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-14" cy="-56" r="7" fill="#fff"/><circle cx="18" cy="-56" r="7" fill="#fff"/><circle cx="-12" cy="-54" r="3.2" fill="#111"/><circle cx="20" cy="-54" r="3.2" fill="#111"/><path d="M-24 -68 L-6 -62 M30 -68 L12 -62" stroke="${MZK}" stroke-width="4" stroke-linecap="round"/><path d="M-8 -40 q10 -8 20 0" stroke="${MZK}" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  cometa: { w: 60, h: 80, s: `<path d="M0 -80 L28 -44 L0 -8 L-28 -44Z" fill="#e5483a" ${MZL}/><path d="M0 -80 V-8 M-28 -44 H28" stroke="${MZK}" stroke-width="2.5"/><path d="M0 -80 L28 -44 L0 -44Z" fill="#ffd23f"/><g class="mztent"><path d="M0 -8 q-10 12 0 22 q10 10 0 22" stroke="${MZK}" stroke-width="3" fill="none"/><path d="M-6 8 l12 4 M-6 26 l12 4" stroke="#2f7cf6" stroke-width="5" stroke-linecap="round"/></g><circle cx="-8" cy="-48" r="4.5" fill="#fff" stroke="${MZK}" stroke-width="1.5"/><circle cx="8" cy="-48" r="4.5" fill="#fff" stroke="${MZK}" stroke-width="1.5"/><circle cx="-7" cy="-47" r="2" fill="#111"/><circle cx="9" cy="-47" r="2" fill="#111"/><path d="M-6 -36 q6 5 12 0" stroke="${MZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+};
+const MZ_PLANE = `<svg viewBox="-110 -70 220 120" width="220" height="120" style="left:-110px;top:-98px;overflow:visible"><g class="mzprop"><ellipse cx="96" cy="-6" rx="5" ry="34" fill="#c9d2da" opacity=".8" ${MZL}/></g><path d="M-92 -8 L-104 -44 L-78 -44 L-58 -14Z" fill="#c0392b" ${MZL}/><path d="M-96 -6 Q-60 -34 20 -30 Q80 -28 92 -6 Q80 16 20 18 Q-60 20 -96 -6Z" fill="#e5483a" ${MZL}/><path d="M-70 6 Q0 22 78 8 Q40 20 0 20 Q-40 20 -70 6Z" fill="#c0392b"/><path d="M-30 -2 L-58 34 L26 34 L40 -2Z" fill="#ffd23f" ${MZL}/><path d="M-14 -30 Q8 -58 40 -30Z" fill="#bfe6ff" fill-opacity=".55" ${MZL}/><circle cx="92" cy="-6" r="8" fill="#ffd23f" ${MZL}/><circle cx="-20" cy="34" r="11" fill="#3a2a1e" ${MZL}/><circle cx="-20" cy="34" r="4" fill="#c9d2da"/><path d="M-20 18 V28" stroke="${MZK}" stroke-width="4"/><text x="-52" y="4" font-family="Archivo Black,Arial Black" font-size="15" fill="#fff">LA-1</text></svg>`;
+const mzEnt = (k, sz) => { const a = MZ_ART[k]; return `<svg viewBox="-100 -110 200 130" width="${200 * (sz || 1)}" height="${130 * (sz || 1)}" style="left:${-100 * (sz || 1)}px;top:${-110 * (sz || 1)}px;overflow:visible">${a.s}</svg>`; };
+
+/* ---------- paisaje del Arrecife ---------- */
+function marSVG() { const W = MAR_W, H = MAR_H, o = [];
+  o.push(`<defs><linearGradient id="marg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3f0"/><stop offset=".35" stop-color="#3fb6d8"/><stop offset=".75" stop-color="#1f6fa8"/><stop offset="1" stop-color="#153e75"/></linearGradient><linearGradient id="marr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2b0"/><stop offset="1" stop-color="#d9b877"/></linearGradient></defs>`);
+  o.push(`<rect x="-260" y="${-H - 260}" width="${W + 520}" height="${H + 700}" fill="url(#marg)"/>`);
+  for (let i = 0; i < 16; i++) { const x = 120 + i * 370 + rnd(i) * 120, w = 70 + rnd(i, 2) * 90; o.push(`<path d="M${x} ${-H - 60} L${x + w} ${-H - 60} L${x + w - 260} ${-H + 1050} L${x - 330} ${-H + 1050}Z" fill="url(#marr)"/>`); }
+  o.push(`<path d="M-260 ${-H - 60} ${Array.from({ length: Math.ceil(W / 120) + 5 }, (_, i) => `q30 ${i % 2 ? -18 : 18} 60 0 t60 0`).join(' ')} V${-H - 260} H-260Z" fill="#e9fbff" opacity=".8"/>`);
+  /* montes lejanos, cardumen y barco hundido */
+  o.push(`<path d="M-260 0 ${Array.from({ length: 14 }, (_, i) => `Q${-60 + i * 440} ${-520 - rnd(i, 3) * 380} ${180 + i * 440} ${-120 - rnd(i, 4) * 120}`).join(' ')} L${W + 260} 0Z" fill="#1a5a94" opacity=".45"/>`);
+  o.push(`<path d="M-260 0 ${Array.from({ length: 20 }, (_, i) => `Q${-140 + i * 310} ${-260 - rnd(i, 5) * 240} ${20 + i * 310} ${-60 - rnd(i, 6) * 80}`).join(' ')} L${W + 260} 0Z" fill="#174a80" opacity=".5"/>`);
+  for (let i = 0; i < 46; i++) { const x = 200 + rnd(i, 7) * (W - 400), y = -H + 220 + rnd(i, 8) * 700, s = .6 + rnd(i, 9) * .7, d = rnd(i, 10) > .5 ? 1 : -1; o.push(`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(s * d).toFixed(2)} ${s.toFixed(2)})" opacity=".42"><path d="M-16 0 Q0 -10 14 0 Q0 10 -16 0Z M-16 0 L-26 -8 L-26 8Z" fill="#e9fbff"/></g>`); }
+  o.push(`<g transform="translate(2760 0)" opacity=".92"><path d="M-240 0 Q-250 -150 -150 -200 L210 -170 Q290 -110 250 0Z" fill="#6b4a2b" ${MZL}/><path d="M-222 -60 L246 -40 M-234 -110 L262 -84" stroke="#4a3320" stroke-width="5"/><path d="M-60 -196 L-110 -520" stroke="#4a3320" stroke-width="14" stroke-linecap="round"/><path d="M-104 -500 Q20 -460 -40 -330 Q-90 -360 -84 -420Z" fill="#fbf1de" opacity=".7" ${MZL}/><circle cx="-130" cy="-120" r="22" fill="#143a66" ${MZL}/><circle cx="-30" cy="-112" r="22" fill="#143a66" ${MZL}/><circle cx="80" cy="-104" r="22" fill="#143a66" ${MZL}/><path d="M150 -168 L210 -300 L250 -160" fill="#4a3320" ${MZL}/></g>`);
+  /* rocas (son las paredes) con coral encima */
+  const CC = ['#ff7eb6', '#ff9e4c', '#ffd23f', '#c79be0', '#7fe0c6', '#e5483a'];
+  MAR_ROCK.forEach(([x, y, w, h], k) => { const top = y > -H + 10;
+    o.push(`<path d="M${x} ${y + h} L${x} ${y + 30} Q${x} ${y} ${x + 30} ${y} L${x + w - 30} ${y} Q${x + w} ${y} ${x + w} ${y + 30} L${x + w} ${y + h}Z" fill="#4d6a8a" ${MZL}/><path d="M${x + 14} ${y + h - 10} L${x + 14} ${y + 40} Q${x + 14} ${y + 14} ${x + 40} ${y + 14} L${x + w * .55} ${y + 14} L${x + w * .4} ${y + h - 10}Z" fill="#6585a6" opacity=".8"/>${Array.from({ length: Math.floor(h / 120) }, (_, i) => `<ellipse cx="${x + 30 + rnd(k * 9 + i) * (w - 60)}" cy="${y + 70 + i * 120}" rx="${14 + rnd(i, k) * 14}" ry="9" fill="#3b5674" opacity=".7"/>`).join('')}`);
+    if (top) for (let i = 0; i < Math.floor(w / 62); i++) { const cx = x + 34 + i * 62, c = CC[(k + i) % 6], t = (k + i) % 3;
+      o.push(t === 0 ? `<g transform="translate(${cx} ${y})"><path d="M0 0 V-46 M0 -20 Q-18 -26 -18 -48 M0 -28 Q18 -34 18 -58 M0 -46 Q-8 -58 -6 -70" stroke="${MZK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M0 0 V-46 M0 -20 Q-18 -26 -18 -48 M0 -28 Q18 -34 18 -58 M0 -46 Q-8 -58 -6 -70" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/></g>`
+        : t === 1 ? `<g transform="translate(${cx} ${y})"><path d="M-24 0 Q-30 -40 0 -44 Q30 -40 24 0Z" fill="${c}" ${MZL}/><path d="M-12 -8 q4 -20 12 -24 M6 -6 q2 -16 10 -22" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></g>`
+          : `<g transform="translate(${cx} ${y})">${[-14, 0, 14].map((dx, j) => `<path d="M${dx} 0 Q${dx - 8} ${-30 - j * 10} ${dx + 4} ${-56 - j * 8}" stroke="${MZK}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M${dx} 0 Q${dx - 8} ${-30 - j * 10} ${dx + 4} ${-56 - j * 8}" stroke="#3fae6a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`); } });
+  /* arena, conchas, estrellas y algas del fondo */
+  o.push(`<path d="M-260 0 ${Array.from({ length: Math.ceil(W / 260) + 3 }, (_, i) => `q65 ${i % 2 ? -14 : -26} 130 0 t130 0`).join(' ')} V400 H-260Z" fill="url(#mars)" ${MZL}/>`);
+  for (let i = 0; i < 70; i++) { const x = 40 + rnd(i, 11) * (W - 80), t = i % 5; if (MAR_ROCK.some(([rx, ry, rw, rh]) => ry + rh >= 0 && x > rx - 50 && x < rx + rw + 50)) continue;
+    o.push(t === 0 ? `<path d="M${x} -6 l6 -16 l6 16 l16 2 l-12 10 l4 16 l-14 -9 l-14 9 l4 -16 l-12 -10Z" fill="#ff9e4c" ${MZL}/>` : t === 1 ? `<path d="M${x - 16} -4 Q${x} -34 ${x + 16} -4Z" fill="#ffd9e8" ${MZL}/><path d="M${x} -4 V-22 M${x - 8} -4 L${x - 5} -19 M${x + 8} -4 L${x + 5} -19" stroke="${MZK}" stroke-width="2"/>`
+      : t === 2 ? `<g transform="translate(${x} -2)">${[0, 1, 2].map(j => `<path d="M${j * 12 - 12} 0 Q${j * 12 - 26} ${-50 - j * 24} ${j * 12 - 6} ${-96 - j * 30}" stroke="${MZK}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${j * 12 - 12} 0 Q${j * 12 - 26} ${-50 - j * 24} ${j * 12 - 6} ${-96 - j * 30}" stroke="${j % 2 ? '#2e9c5c' : '#57c27f'}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}</g>`
+        : t === 3 ? `<ellipse cx="${x}" cy="-8" rx="${16 + rnd(i) * 16}" ry="10" fill="#b99a66" ${MZL}/>` : `<circle cx="${x}" cy="-9" r="8" fill="#fff" ${MZL}/><circle cx="${x + 16}" cy="-6" r="5" fill="#fff" ${MZL}/>`); }
+  /* cofre y burbuja de salida */
+  o.push(`<g transform="translate(${W - 260} 0)"><rect x="-64" y="-66" width="128" height="62" rx="6" fill="#8a5a2b" ${MZL}/><path d="M-64 -66 Q-64 -116 0 -116 Q64 -116 64 -66Z" fill="#a8733c" ${MZL}/><path d="M-64 -66 H64 M-30 -112 V-6 M30 -112 V-6" stroke="#e2b64e" stroke-width="7"/><rect x="-13" y="-80" width="26" height="30" rx="5" fill="#e2b64e" ${MZL}/><circle cx="0" cy="-66" r="5" fill="${MZK}"/><circle cx="-40" cy="-124" r="9" fill="#ffd23f" ${MZL}/><circle cx="-14" cy="-134" r="9" fill="#ffd23f" ${MZL}/><circle cx="18" cy="-130" r="9" fill="#ffd23f" ${MZL}/><circle cx="42" cy="-122" r="7" fill="#fff" ${MZL}/></g>`);
+  o.push(`<g transform="translate(220 0)"><rect x="-70" y="-14" width="140" height="14" rx="6" fill="#c9d2da" ${MZL}/><circle cx="0" cy="-110" r="86" fill="#e9fbff" fill-opacity=".28" ${MZL}/><path d="M-50 -150 Q-20 -182 20 -176" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/><text x="0" y="-216" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="26" fill="#fff" stroke="${MZK}" stroke-width="5" paint-order="stroke">SALIDA</text></g>`);
+  return [o.join(''), '']; }
+/* ---------- paisaje del Cielo ---------- */
+function cieloSVG() { const W = CIE_W, H = CIE_H, o = [];
+  const cloud = (x, y, s, c = '#fff', op = 1) => `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" opacity="${op}"><path d="M-90 20 Q-120 -10 -80 -26 Q-74 -64 -30 -56 Q-4 -88 34 -62 Q80 -70 84 -28 Q116 -8 84 20Z" fill="${c}"/></g>`;
+  o.push(`<defs><linearGradient id="cieg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fe0"/><stop offset=".55" stop-color="#9fd3f5"/><stop offset=".85" stop-color="#ffe9c7"/><stop offset="1" stop-color="#ffd0b0"/></linearGradient><radialGradient id="cies"><stop offset="0" stop-color="#fff7c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>`);
+  o.push(`<rect x="-260" y="${-H - 260}" width="${W + 520}" height="${H + 700}" fill="url(#cieg)"/><circle cx="${W * .62}" cy="${-H + 260}" r="330" fill="url(#cies)"/><circle cx="${W * .62}" cy="${-H + 260}" r="96" fill="#fff3b0"/>`);
+  o.push(`<g opacity=".55" fill="none" stroke-width="26">${['#e5483a', '#f29e4c', '#ffd23f', '#3f9a4a', '#2f7cf6', '#7a4fd6'].map((c, i) => `<path d="M1300 0 A${1100 - i * 26} ${900 - i * 26} 0 0 1 ${3500 - i * 52 + i * 26 * 2} 0" stroke="${c}" transform="translate(${i * 26} 0)"/>`).join('')}</g>`);
+  o.push(`<path d="M-260 0 ${Array.from({ length: 12 }, (_, i) => `L${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${240 + i * 680} 0`).join(' ')}Z" fill="#8fb0d6" opacity=".55"/><path d="M-260 0 ${Array.from({ length: 12 }, (_, i) => `L${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${-30 + i * 680} ${-230 - rnd(i, 21) * 250} L${-150 + i * 680} ${-250 - rnd(i, 21) * 260}Z M${240 + i * 680} 0`).join(' ')}" fill="#fff" opacity=".7"/>`);
+  for (let i = 0; i < 44; i++) o.push(cloud(rnd(i, 22) * W, -H + 120 + rnd(i, 23) * (H - 420), .7 + rnd(i, 24) * 1.5, '#fff', .5 + rnd(i, 25) * .35));
+  for (let i = 0; i < 9; i++) { const x = 500 + i * 760 + rnd(i, 26) * 200, y = -H + 180 + rnd(i, 27) * 500, c = ['#e5483a', '#ffd23f', '#2aa58c', '#7a4fd6'][i % 4]; o.push(`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(-20 + rnd(i, 28) * 40).toFixed(0)})" opacity=".8"><path d="M0 -40 L24 0 L0 40 L-24 0Z" fill="${c}" ${MZL}/><path d="M0 40 q-12 24 4 44 q12 18 -4 40" stroke="${MZK}" stroke-width="3" fill="none"/></g>`); }
+  /* pistas y hangar */
+  const strip = (x, t) => `<g transform="translate(${x} 0)"><rect x="-240" y="-22" width="480" height="26" rx="6" fill="#57527a" ${MZL}/><path d="M-210 -9 H210" stroke="#fff" stroke-width="5" stroke-dasharray="34 26"/><path d="M-250 -60 V-22 M-250 -60 l42 10 l-42 12" fill="#f29e4c" stroke="${MZK}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-250" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="28" fill="#fff" stroke="${MZK}" stroke-width="5" paint-order="stroke">${t}</text></g>`;
+  o.push(strip(300, 'SALIDA') + strip(W - 360, 'META'));
+  o.push(`<g transform="translate(${W - 150} 0)"><path d="M-110 0 V-120 Q-110 -200 0 -200 Q110 -200 110 -120 V0Z" fill="#c9d2da" ${MZL}/><path d="M-80 0 V-110 Q-80 -166 0 -166 Q80 -166 80 -110 V0Z" fill="#3a3560" ${MZL}/><circle cx="0" cy="-70" r="34" fill="#ffd23f" ${MZL}/><path d="M-14 -70 l10 12 l20 -24" stroke="${MZK}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  /* piso de nubes */
+  o.push(`<path d="M-260 400 V-10 ${Array.from({ length: Math.ceil(W / 150) + 4 }, (_, i) => `q38 ${-28 - (i % 3) * 12} 75 0 t75 0`).join(' ')} V400Z" fill="#fff" ${MZL}/><path d="M-260 400 V34 ${Array.from({ length: Math.ceil(W / 190) + 4 }, (_, i) => `q48 ${-20 - (i % 2) * 10} 95 0 t95 0`).join(' ')} V400Z" fill="#e6effa"/>`);
+  return [o.join(''), '']; }
+
+/* ---------- lo que se mueve ---------- */
+const MZ = { ents: [], pick: [], el: null, hitT: 0, t: 0, plane: null };
+function mzPick(m) { const L = [];
+  if (m === 'mar') { for (let i = 0; i < 26; i++) { const x = 520 + i * 186, y = -260 - 520 * (.5 + .5 * Math.sin(i * .9)) - (i % 4) * 30; L.push({ x, y }); } L.forEach(p => { MAR_ROCK.forEach(([rx, ry, rw, rh]) => { if (p.x > rx - 40 && p.x < rx + rw + 40 && p.y > ry - 40 && p.y < ry + rh + 40) p.y = ry > -MAR_H + 10 ? ry - 110 : ry + rh + 110; }); }); }
+  else for (let i = 0; i < 20; i++) L.push({ x: 900 + i * 290, y: -330 - 360 * (.5 + .5 * Math.sin(i * .75)) - (i % 3) * 60 });
+  return L; }
+function mzDef(m) { const E = [];
+  if (m === 'mar') { [[980, -700], [1560, -420], [2250, -980], [2800, -620], [3380, -330], [4130, -900], [5000, -760]].forEach(([x, y], i) => E.push({ k: 'medusa', x, y, by: y, ph: i * 1.3, amp: 170 }));
+    [[1000, 1600, -1040], [2700, 3050, -1080], [3400, 4300, -640]].forEach(([a, b, y], i) => E.push({ k: 'globo', x: a, x0: a, x1: b, y, by: y, dir: 1, sp: 70, ph: i }));
+    [[900, 1200], [2180, 2420], [4120, 4620], [4900, 5200]].forEach(([a, b]) => E.push({ k: 'cangrejo', x: a, x0: a, x1: b, y: -4, dir: 1, sp: 95 }));
+    [[1480, 2400, -560], [3340, 4360, -1150]].forEach(([a, b, y], i) => E.push({ k: 'anguila', x: a, x0: a, x1: b, y, dir: 1, sp: 0, ph: i * 2, dart: 1 }));
+    E.push({ k: 'tiburon', x: 2300, x0: 1900, x1: 4300, y: -1180, by: -1180, dir: 1, sp: 120, big: 1 });
+    E.push({ k: 'caballito', x: 420, y: -520, by: -520, ph: 0, amp: 40, pal: 1 }, { k: 'caballito', x: 470, y: -480, by: -480, ph: .6, amp: 40, pal: 1 }); }
+  else { [[1200, -420], [1900, -820], [2700, -300], [3400, -700], [4100, -980], [4800, -380], [5500, -760], [6100, -480]].forEach(([x, y], i) => E.push({ k: 'nubarron', x, y, by: y, ph: i, amp: 46, big: 1 }));
+    [[900, 2400, -640], [2200, 3900, -1080], [3600, 5200, -520], [4800, 6500, -900], [1400, 3000, -220]].forEach(([a, b, y], i) => E.push({ k: 'gaviota', x: a, x0: a, x1: b, y, by: y, dir: 1, sp: 150 + i * 14, ph: i, amp: 34, bob: 1 }));
+    [[1600, -560], [3050, -940], [4450, -660], [5850, -940]].forEach(([x, y], i) => E.push({ k: 'cometa', x, y, by: y, ph: i * 1.7, amp: 120 })); }
+  return E; }
+function mzMount() { const m = MAP; MZ.ents = []; MZ.pick = []; MZ.plane = null; if (!MAPX[m] || !elWorld) return; const st = mzSt(m);
+  const L = document.createElement('div'); L.id = 'mzL'; elWorld.insertBefore(L, elPlayer); MZ.el = L;
+  mzPick(m).forEach((p, i) => { if (st.got.indexOf(i) >= 0) return; const d = document.createElement('div'); d.className = 'spr mzpick ' + m; d.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    d.innerHTML = m === 'mar' ? `<svg viewBox="-30 -30 60 60" width="60" height="60" style="left:-30px;top:-30px"><path d="M-22 4 Q-24 -18 0 -20 Q24 -18 22 4Z" fill="#ffd9e8" ${MZL}/><path d="M-22 4 Q0 22 22 4Z" fill="#f6b8cf" ${MZL}/><circle cx="0" cy="2" r="9" fill="#fff" ${MZL}/><circle cx="-3" cy="-1" r="3" fill="#e9fbff"/></svg>`
+      : `<svg viewBox="-50 -50 100 100" width="100" height="100" style="left:-50px;top:-50px"><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="${MZK}" stroke-width="13"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 14"/></svg>`;
+    L.appendChild(d); MZ.pick.push({ i, x: p.x, y: p.y, el: d }); });
+  mzDef(m).forEach(e => { const d = document.createElement('div'); d.className = 'spr mzent mz-' + e.k; d.innerHTML = mzEnt(e.k, e.k === 'tiburon' ? 1.25 : 1); L.appendChild(d); e.el = d; e.t = (e.ph || 0); MZ.ents.push(e); });
+  if (m === 'mar') for (let i = 0; i < 26; i++) { const d = document.createElement('div'); d.className = 'spr mzbub'; d.style.cssText = `transform:translate(${(200 + rnd(i, 31) * (MAR_W - 400)).toFixed(0)}px, ${(-40 - rnd(i, 32) * 200).toFixed(0)}px);--d:${(rnd(i, 33) * -9).toFixed(1)}s;--s:${(8 + rnd(i, 34) * 16).toFixed(0)}px`; d.innerHTML = '<i></i>'; L.appendChild(d); }
+  if (m === 'cielo') { const d = document.createElement('div'); d.className = 'spr mzplane'; d.innerHTML = MZ_PLANE; elWorld.appendChild(d); MZ.plane = d; }
+  mzHud(); }
+function mzHud() { let h = $('#mzhud'); const m = MAP; if (!MAPX[m]) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'mzhud'; document.body.appendChild(h); }
+  const st = mzSt(m), n = mzPick(m).length; h.innerHTML = `<b>${MAPX[m].name}</b><span>${m === 'mar' ? '🦪 Perlas' : '⭕ Aros'} ${st.got.length}/${n}</span>${st.prize ? '<span>🏆 Premio de hoy: listo</span>' : ''}<button id="mzout">Salir</button>`;
+  $('#mzout', h).onclick = () => mzLeave(); }
+function mzLeave() { const m = MAP; if (!MAPX[m]) return; const x = MAPX[m].door(); goMap('world', [x - 150, 0]); const h = $('#mzhud'); if (h) h.remove(); document.body.classList.remove('in-mar', 'in-cielo'); }
+function mzBump(e) { if (MZ.t < MZ.hitT) return; MZ.hitT = MZ.t + 1.1; const kx = Math.sign(P.x - e.x) || 1; MZ.kx = kx; MZ.kT = MZ.t + .32; P.vy = -260; setMood(P, 'sad', 1.2); tone(180, .18, 'square', .06); elPlayer.classList.add('blink'); setTimeout(() => elPlayer && elPlayer.classList.remove('blink'), 1000); }
+function mzFrame(dt) { const m = MAP; if (!MAPX[m] || !MZ.el || !MZ.el.isConnected || modalOpen()) return; MZ.t += dt; if (MZ.t < MZ.kT) { P.x = clampN(P.x + MZ.kx * 620 * dt, 60, MAPS[m].bounds[2] - 60); P.vx = 0; } const t = MZ.t, st = mzSt(m), pb = box(), px = P.x, py = P.y - P.h / 2;
+  for (const p of MZ.pick) { if (p.done) continue; if (Math.abs(px - p.x) < (m === 'mar' ? 56 : 48) && Math.abs(py - p.y) < (m === 'mar' ? 66 : 70)) { p.done = 1; p.el.classList.add('got'); setTimeout(() => p.el.remove(), 400); st.got.push(p.i); S.coins++; save(); updateHUD(); mzHud(); snd('coin', .5, 1 + st.got.length * .02) || tone(1180, .09, 'triangle', .07);
+      if (st.got.length === mzPick(m).length) { S.coins += 10; save(); updateHUD(); toast(m === 'mar' ? '🦪 ¡Todas las perlas! +10 monedas' : '⭕ ¡Todos los aros! +10 monedas'); } } }
+  for (const e of MZ.ents) { e.t += dt; const A = MZ_ART[e.k];
+    if (e.k === 'anguila') { const c = e.t % 5; if (c < 1.3) { e.x += e.dir * 760 * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; e.t = 1.3; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; e.t = 1.3; } } }
+    else if (e.x0 != null) { let sp = e.sp; if (e.k === 'tiburon' && Math.abs(py - e.y) < 260 && Math.abs(px - e.x) < 620) { sp = 230; e.dir = Math.sign(px - e.x) || e.dir; } e.x += e.dir * sp * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } }
+    if (e.amp && e.by != null) e.y = e.by + Math.sin(t * (e.k === 'medusa' ? .9 : e.k === 'cometa' ? .7 : 1.6) + e.ph) * e.amp;
+    if (e.pal) { e.x += Math.sin(t * .5 + e.ph) * 14 * dt; e.dir = Math.sin(t * .5 + e.ph) > 0 ? 1 : -1; }
+    const near = e.k === 'globo' && Math.hypot(px - e.x, py - (e.y - 28)) < 260; if (e.k === 'globo') e.el.classList.toggle('puffed', near);
+    if (Math.abs(e.x - camX) < VW / Z + 300) e.el.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) scale(${e.dir === -1 ? -1 : 1}, 1)`;
+    if (!e.pal) { const k = (near ? 1.5 : 1) * (e.big ? 1.2 : 1), bw = A.w * k * .8, bh = A.h * k * .8; if (hit(pb, { x: e.x - bw / 2, y: e.y - bh - (A.h * k - bh) / 2, w: bw, h: bh })) mzBump(e); } }
+  if (MZ.plane) { const tilt = clampN(P.vy / 14, -24, 24) * (P.face || 1); MZ.plane.style.transform = `translate(${P.x.toFixed(1)}px, ${P.y.toFixed(1)}px) scale(${P.face < 0 ? -1 : 1}, 1) rotate(${tilt.toFixed(1)}deg)`; }
+}
+var MAPX = {
+  mar: { name: 'Arrecife de Papel', hi: '🤿 Mantén oprimido SALTAR para nadar hacia arriba. Busca las perlas y el cofre.', svg: marSVG, door: () => ZB('maze') + 2040,
+    phys(dt) { P.vy -= G * .74 * dt; if (keys.jh) P.vy -= 1500 * dt; P.vy = clampN(P.vy, -400, 250); P.dj = 0; },
+    trig(g) { if (Math.abs(P.x - 220) < 90 && P.y > -230) setAction('Salir a la superficie', mzLeave);
+      if (Math.abs(P.x - (MAR_W - 260)) < 120 && P.y > -220) { const st = mzSt('mar'); if (!st.prize) setAction('Abrir el cofre', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡El tesoro del arrecife! +20 monedas. Mañana se vuelve a llenar.'); }); } } },
+  cielo: { name: 'Cielo de Cometas', hi: '✈️ Mantén oprimido SALTAR para subir y suelta para bajar. Pasa por los aros y aterriza en la META.', svg: cieloSVG, door: () => ZB('ana') + 1900,
+    phys(dt) { P.vy -= G * .8 * dt; if (keys.jh) P.vy -= 2000 * dt; P.vy = clampN(P.vy, -540, 330); P.dj = 0; if (!P.ground && Math.abs(P.vx) > 20) P.vx *= 1 + dt * .5; P.vx = clampN(P.vx, -760, 760); },
+    trig(g) { if (g && Math.abs(P.x - 300) < 240) setAction('Bajar del avión', mzLeave);
+      if (g && Math.abs(P.x - (CIE_W - 360)) < 260) { const st = mzSt('cielo'); if (!st.prize) setAction('Recoger el premio', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡Aterrizaje perfecto! +20 monedas. Mañana hay premio otra vez.'); }); else setAction('Bajar del avión', mzLeave); } } },
+};
+{ const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { document.body.classList.toggle('in-mar', MAP === 'mar'); document.body.classList.toggle('in-cielo', MAP === 'cielo'); mzMount(); mzHud(); if (MAP === 'world') mzDoors(); } catch (e) { console.warn(e); } }; }
+{ let last = performance.now(); const loop = (nw) => { const dt = Math.min(.05, (nw - last) / 1000); last = nw; try { if (!document.hidden) mzFrame(dt); } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+
+/* ---------- las dos entradas en el mundo ---------- */
+const MZ_DOOR = {
+  mar: `<svg viewBox="-100 -210 200 210" width="200" height="210" style="left:-100px;top:-210px"><rect x="-86" y="-12" width="172" height="12" rx="5" fill="#3a2a1e"/><path d="M-70 -10 V-110 Q-70 -180 0 -180 Q70 -180 70 -110 V-10Z" fill="#2f7cb8" ${MZL}/><path d="M-70 -70 q18 -14 35 0 t35 0 t35 0 t35 0 V-10 H-70Z" fill="#1f5f96"/><circle cx="0" cy="-108" r="40" fill="#bfe6ff" ${MZL}/><circle cx="0" cy="-108" r="29" fill="#3fb6d8" ${MZL}/><path d="M-14 -104 Q0 -116 14 -104 Q0 -94 -14 -104Z M-14 -104 L-22 -111 L-22 -97Z" fill="#ff9e4c" stroke="${MZK}" stroke-width="2"/><circle cx="-30" cy="-150" r="5" fill="#e9fbff"/><circle cx="34" cy="-60" r="6" fill="#e9fbff"/><rect x="-58" y="-208" width="116" height="30" rx="10" fill="#fffdf7" ${MZL}/><text x="0" y="-187" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="15" fill="#1f5f96">ARRECIFE</text></svg>`,
+  cielo: `<svg viewBox="-100 -210 200 210" width="200" height="210" style="left:-100px;top:-210px"><rect x="-90" y="-12" width="180" height="12" rx="5" fill="#57527a"/><path d="M-76 -10 V-96 Q-76 -168 0 -168 Q76 -168 76 -96 V-10Z" fill="#c9d2da" ${MZL}/><path d="M-54 -10 V-90 Q-54 -138 0 -138 Q54 -138 54 -90 V-10Z" fill="#9fd3f5" ${MZL}/><g transform="translate(0 -62) scale(.42)"><path d="M-96 -6 Q-60 -34 20 -30 Q80 -28 92 -6 Q80 16 20 18 Q-60 20 -96 -6Z" fill="#e5483a" stroke="${MZK}" stroke-width="7"/><path d="M-30 -2 L-58 34 L26 34 L40 -2Z" fill="#ffd23f" stroke="${MZK}" stroke-width="7"/><path d="M-92 -8 L-104 -44 L-78 -44 L-58 -14Z" fill="#c0392b" stroke="${MZK}" stroke-width="7"/></g><path d="M82 -150 V-10" stroke="${MZK}" stroke-width="5"/><path d="M82 -150 l-40 10 l40 12Z" fill="#f29e4c" ${MZL}/><rect x="-52" y="-208" width="104" height="30" rx="10" fill="#fffdf7" ${MZL}/><text x="0" y="-187" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="15" fill="#3a3560">AVIÓN</text></svg>` };
+function mzEnter(m) { if (modalOpen() || P.lock) return; goMap(m, MAPS[m].spawn); }
+function mzDoors() { if (!elWorld) return; ['mar', 'cielo'].forEach(m => { const old = $('#mzd-' + m); if (old) old.remove(); const x = MAPX[m].door(), d = document.createElement('div'); d.className = 'spr tap mzdoor'; d.id = 'mzd-' + m; d.style.transform = `translate(${x}px, 0px)`; d.innerHTML = MZ_DOOR[m];
+    d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); if (Math.abs(P.x - x) < 420 && P.y > -200) mzEnter(m); else toast('Acércate para entrar'); }; elWorld.appendChild(d); }); }
+{ const _w3 = w3Triggers; w3Triggers = function (g) { _w3(g); try { if (g && P.grav > 0 && !actionFn) for (const m of ['mar', 'cielo']) if (Math.abs(P.x - MAPX[m].door()) < 80 && Math.abs(P.y) < 30) setAction(m === 'mar' ? 'Bucear en el arrecife' : 'Volar en el avión', () => mzEnter(m)); } catch (e) { } }; }
+try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') mzDoors(); } catch (e) { }
+window.__mz = { enter: mzEnter, leave: mzLeave };
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
