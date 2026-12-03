@@ -2078,6 +2078,12 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .alc b{font:400 19px "Archivo Black";align-self:end}.alc small{font-weight:800;color:#6b5646;align-self:start}
 .alc i{position:absolute;left:0;bottom:0;height:7px;background:#3f9a4a}.alc.lock{opacity:.55}
 .vstage [hidden],.vintro [hidden]{display:none!important}
+/* v245: malos de cada zona */
+.zflap{animation:zflap .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes zflap{to{transform:scaleY(.55)}}
+.zspin{animation:rbsp 2.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.zhand{animation:rbsp 1.6s steps(12) infinite;transform-origin:0 -24px}
+.zworm{animation:zworm .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes zworm{to{transform:scaleY(.6) scaleX(1.12)}}
+.zsq{animation:zsq .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes zsq{to{transform:scaleY(.88) scaleX(1.08)}}
 
 </style>
 </head>
@@ -3499,8 +3505,11 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 /* ---------- mapas ---------- */
 /* ===== ESPACIADO: puntos donde se insertó espacio horizontal (x, píxeles). SX(x) = posición nueva.
    REGLA: toda coordenada x nueva del mundo principal pasa por SX() y luego se corre tools_check/layout.js (build2.py lo hace solo). ===== */
-const SPREAD = [[460, 1950],   /* v244: +800 para la zona del Juego de la Vida */ [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 133], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 151], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 41], [2903, 27], [3391, 222], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 17], [4378, 108], [4470, 220]];
+const SPREAD = [[460, 1950],   /* v244: +800 para la zona del Juego de la Vida */ [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 2433], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 2451], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 2341], [2903, 27], [3391, 2522], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 2317], [4378, 108], [4470, 220]];
+/* v245: en cada zona de piso se abrió un bloque de 2300 px (mesa propia + terreno para sus malos). ZB(p) = donde empieza ese bloque. */
+const ZONE_P = { seq: 1369, clas: 2120, ana: 2794, odd: 3391, maze: 4277 }, ZONE_W = 2300;
 function SX(x) { let d = 0; for (const [p, v] of SPREAD) if (x >= p) d += v; return x + d; }
+const ZB = (id) => SX(ZONE_P[id]) - ZONE_W;
 const SXD = (x) => SX(x) - x, PONDX = SXD(3680);
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
 const MAPS = {
@@ -5690,14 +5699,16 @@ const ENEMY_DEF = [
 let EN = [], FINAL = null;
 function enemiesMount() {
   EN = ENEMY_DEF.map(([t, x0, x1, y, up], i) => { const d = SXD((x0 + x1) / 2); return [t, x0 + d, x1 + d, y, up]; }).map(([t, x0, x1, y, up], i) => ({ t, x0, x1, y, by: y, up: !!up, x: (x0 + x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null, hp: t === 'pieza' ? 2 : 1, vy: 0, tt: i * .37 }));
+  /* v245: malos propios de cada zona (posición absoluta; a = dibujo, t = cómo se mueve); los hermanos siguen a su líder */
+  (typeof ENEMY_ZONE === 'function' ? ENEMY_ZONE() : []).forEach((z, k) => { const i = EN.length; EN.push({ t: z.b, a: z.a, x0: z.x0, x1: z.x1, y: z.y, by: z.y, up: !!z.up, x: (z.x0 + z.x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null, hp: z.hp || 1, vy: 0, tt: i * .37, sp0: z.sp, lead: z.lead != null ? EN[i + z.lead] : null, off: z.off || 0, amp: z.amp }); });
   if (!S.seenE) S.seenE = {};
   const L = document.createElement('div'); L.id = 'enL'; elWorld.appendChild(L);
-  EN.forEach(e => { e.el = document.createElement('div'); e.el.className = 'spr en en-' + e.t; e.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="120" height="90" style="left:-60px;top:-80px">${EART[e.t].s}</svg>`; L.appendChild(e.el); });
+  EN.forEach(e => { e.el = document.createElement('div'); e.el.className = 'spr en en-' + e.t + (e.a ? ' ena-' + e.a : ''); e.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="120" height="90" style="left:-60px;top:-80px;overflow:visible">${EART[e.a || e.t].s}</svg>`; L.appendChild(e.el); });
   CPS.forEach((c, i) => { const d = document.createElement('div'); d.className = 'spr cp' + (i <= S.cp ? ' on' : ''); d.id = 'cp' + i; d.style.transform = `translate(${c.x}px, ${c.y}px) scale(1, ${c.up ? -1 : 1})`; d.innerHTML = `<svg viewBox="0 0 60 130" width="60" height="130" style="left:-8px;top:-130px"><rect x="4" y="0" width="7" height="130" rx="3" fill="#8a7a68"/><path class="cpf" d="M11 6 L56 20 L11 34Z"/><circle cx="7.5" cy="4" r="6" fill="#e2b64e"/></svg>`; L.appendChild(d); });
   if (false) { FINAL = { x: 3150, y: -3100, hp: 10, max: 10, vx: 0, t: 0, inv: 0, drops: [] }; const d = document.createElement('div'); d.className = 'spr boss final'; d.innerHTML = `<div class="bname">El Gran Garabato</div><div class="bhp"><i></i></div><svg viewBox="-130 -280 260 290" width="260" height="290" style="left:-130px;top:-280px">${finalArt()}</svg>`; L.appendChild(d); FINAL.el = d; } else FINAL = null;
   heartsUI();
 }
-function ebox(e) { const a = EART[e.t]; return e.up ? { x: e.x - a.w / 2, y: e.y, w: a.w, h: a.h } : { x: e.x - a.w / 2, y: e.y - a.h, w: a.w, h: a.h }; }
+function ebox(e) { const a = EART[e.a || e.t]; return e.up ? { x: e.x - a.w / 2, y: e.y, w: a.w, h: a.h } : { x: e.x - a.w / 2, y: e.y - a.h, w: a.w, h: a.h }; }
 function stompOrHurt(bb, top, kill, kx) {
   const b = box(); if (!hit(b, bb)) return;
   const falling = P.vy * P.grav > 0;
@@ -5711,11 +5722,12 @@ function enemiesFrame(dt) {
   for (const e of EN) {
     if (!e.alive) { if (e.back && t > e.back) { e.alive = true; e.el.style.display = ''; } continue; }
     if (e.stoneT > t) { e.el.classList.add('stone'); if (hit(box(), ebox(e)) && P.vy * P.grav > 0) { killEnemy(e); snd('crack', .5, 1.3); puff(e.x, e.y - 20); P.vy = -JUMP * .6 * P.grav; } continue; } else if (e.stoneT) { e.stoneT = 0; e.el.classList.remove('stone'); }
-    const sp = { bolita: 150, tijereta: 110, punto: 90, cubo: 60, pincho: 55, espejo: 0, pieza: 130, chispa: 90, camaleon: 50 }[e.t] ?? 70;
+    const sp = e.sp0 || ({ bolita: 150, tijereta: 110, punto: 90, cubo: 60, pincho: 55, espejo: 0, pieza: 130, chispa: 90, camaleon: 50 }[e.t] ?? 70);
     e.tt += dt;
     if (e.t === 'espejo') { e.x -= (P.vx || 0) * dt * .9; e.dir = (P.vx || 0) > 0 ? -1 : 1; e.x = clampN(e.x, e.x0, e.x1); }
     else if (e.t !== 'pez') { e.x += e.dir * sp * dt; if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } }
-    if (e.t === 'tijereta' || e.t === 'chispa') e.y = e.by + Math.sin(t * 2.5 + e.ph) * 40 * (e.up ? -1 : 1);
+    if (e.lead) { const Ld = e.lead; e.x = Ld.x - Ld.dir * e.off; e.dir = Ld.dir; if (!Ld.alive && !e.solo) { e.solo = 1; e.lead = null; e.x0 = Ld.x0; e.x1 = Ld.x1; } }
+    if (e.t === 'tijereta' || e.t === 'chispa') e.y = e.by + Math.sin(t * 2.5 + e.ph) * (e.amp || 40) * (e.up ? -1 : 1);
     if (e.t === 'pieza') { const ty = (Math.abs(P.x - e.x) < 300 && Math.abs(P.y - e.by) < 400) ? P.y - 40 : e.by; e.y += (ty - e.y) * dt * 1.5; }
     if (e.t === 'punto') { e.vy += 1800 * dt; e.y += e.vy * dt; if (e.y >= e.by) { e.y = e.by; e.vy = -(500 + (e.ph % 3) * 120); } }
     if (e.t === 'pez') { const ph = (e.tt % 3.2); if (ph < 1.4) { const p = ph / 1.4; e.y = e.by - Math.sin(p * Math.PI) * 330; e.dir = p < .5 ? -1 : 1; } else e.y = e.by + 60; }
@@ -5725,10 +5737,10 @@ function enemiesFrame(dt) {
     e.el.style.opacity = e.t === 'camaleon' ? (vis ? 1 : .12) : '';
     const far = Math.abs(e.x - camX) > VW / Z;
     if (!far) {
-      if (!S.seenE[e.t] && P.t > (enemiesFrame.tip || 0) && Math.abs(e.x - P.x) < 380 && Math.abs(e.y - P.y) < 260 && e.up === (P.grav < 0)) { S.seenE[e.t] = 1; enemiesFrame.tip = P.t + 4; save(); toast(ETIPS[e.t]); }
+      const ek = e.a || e.t; if (!S.seenE[ek] && ETIPS[ek] && P.t > (enemiesFrame.tip || 0) && Math.abs(e.x - P.x) < 380 && Math.abs(e.y - P.y) < 260 && e.up === (P.grav < 0)) { S.seenE[ek] = 1; enemiesFrame.tip = P.t + 4; save(); toast(ETIPS[ek]); }
       e.el.style.transform = `translate(${e.x}px, ${e.y}px) scale(${-e.dir}, ${e.up ? -1 : 1})`;
       const inWater = e.t === 'pez' && e.y > e.by + 20;
-      if (vis && !inWater && e.up === (P.grav < 0)) { if (NOSTOMP[e.t]) { if (hit(box(), ebox(e))) hurt(Math.sign(P.x - e.x)); } else stompOrHurt(ebox(e), e.up ? e.y + EART[e.t].h : e.y - EART[e.t].h, () => dmgEnemy(e), Math.sign(P.x - e.x)); }
+      if (vis && !inWater && e.up === (P.grav < 0)) { if (NOSTOMP[e.t]) { if (hit(box(), ebox(e))) hurt(Math.sign(P.x - e.x)); } else stompOrHurt(ebox(e), e.up ? e.y + EART[e.a || e.t].h : e.y - EART[e.a || e.t].h, () => dmgEnemy(e), Math.sign(P.x - e.x)); }
       for (const s of SHOTS) if (vis && !s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { if (s.tool !== 'fire') s.dead = true; s.tool === 'minican' || s.tool === 'fire' ? killEnemy(e) : dmgEnemy(e); }
     }
   }
@@ -7425,7 +7437,7 @@ const DARK = { x0: -2560, x1: SX(2150), y0: -2950, y1: -1900 };
 const LAMP = { x: SX(900), y: -2300 };
 let CAMOVR = null, W3I = { on: 0 };
 const GATES = [
-  { id: 'seq', x: SX(1447), y: 0 }, { id: 'clas', x: SX(2160), y: 0 }, { id: 'ana', x: SX(2855), y: 0 }, { id: 'odd', x: SX(3990), y: 0 }, { id: 'maze', x: SX(4420), y: 0 },
+  { id: 'seq', x: SX(1447), y: 0 }, { id: 'clas', x: SX(2160), y: 0 }, { id: 'ana', x: SX(2855), y: 0 }, { id: 'odd', x: SX(3391) - 240, y: 0 }, { id: 'maze', x: SX(4420), y: 0 },
   { id: 'diff', x: SX(5275), y: -1000 }, { id: 'tan', x: SX(5310), y: -2200 }, { id: 'eq', x: SX(5035), y: -2650 }, { id: 'ded', x: SX(4360), y: -3100, up: true },
 ];
 const SWITCHES = [[-330, 0], [-3510, 0], [SX(3885), 0]];
@@ -8237,6 +8249,9 @@ const BOARDS = [
   { id: 'pueblo', name: 'Mesa de música', x: 920, y: -210, root: 62, bpm: 112, nosign: true },
   { id: 'puerto', name: 'Tablero del puerto', x: SX(3400), y: -210, root: 57, bpm: 104 },
   { id: 'pasarela', name: 'Tablero de la pasarela', x: SX(2100), y: -2510, root: 55, bpm: 120 },
+  /* v245: una mesa por zona */
+  ...[['seq', 'Secuencias', 64, 100], ['clas', 'Clasificación', 59, 108], ['ana', 'Analogías', 65, 92], ['odd', '¿Cuál no va?', 62, 116], ['maze', 'Laberinto', 57, 98]].map(([id, n, root, bpm]) => ({ id: 'z_' + id, name: 'Mesa de ' + n, x: ZB(id) + 600, y: -210, root, bpm, nosign: true })),
+  { id: 'z_rob', name: 'Mesa de El Robot', x: SX(2120) - 2300 + 700, y: -2510, root: 60, bpm: 124, nosign: true },
 ];
 const BW = 640, BH = 400;
 const BRD = { cv: {}, open: null, saveT: 0 };
@@ -8258,7 +8273,8 @@ function boardsMount() {
   });
 }
 const PC_X = { inicio: SX(8350), pueblo: 920, puerto: SX(6400) - 262, pasarela: SX(2900) + 380 };   /* v242: la del puerto se corre a la izquierda para no tocar el trampolín */
-const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.id === 'pasarela' ? -2300 : 0) - 212, b }));
+BOARDS.forEach(b => { if (b.id.indexOf('z_') === 0) PC_X[b.id] = b.x; });
+const COMPUTERS = BOARDS.map(b => ({ x: PC_X[b.id], y: (b.y < -1000 ? -2300 : 0) - 212, b }));
 /* v242: la mesa más cercana al jugador (todas tienen lo mismo) */
 function pcNear(maxD) { let best = null, bd = 1e9; COMPUTERS.forEach(c => { const d = Math.abs(P.x - (c.x + 120)) + Math.abs(P.y - (c.y + 212)) * 2; if (d < bd) { bd = d; best = c; } }); if (maxD && best && Math.abs(P.x - best.x) > maxD) return null; return best; }
 function pcMount() {
@@ -11734,7 +11750,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '244'; let updChk = 0, updBusy = false;
+const BUILD_ID = '245'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15359,6 +15375,99 @@ function actListOpen() { let o = $('#actlist'); if (o) o.remove(); o = document.
   document.body.appendChild(o); $('#alx', o).onclick = () => o.remove();
   o.querySelectorAll('.alc').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { toast('Primero llega caminando a esa actividad'); return; } const gi = +b.dataset.gi; o.remove(); try { pcClose(); } catch (e) { } setTimeout(() => openActivity(gi, false), 80); }); }
 window.__vida = { acts: actListOpen, intro: vidaIntro, sand: vidaSandbox, open: vidaOpen };
+
+/* ===== v245: cada zona con su propio paisaje y sus propios malos, todos parientes del jefe de la zona ===== */
+const ZK = '#14142a', ZL = `stroke="${ZK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const zEyes = (x1, x2, y, r = 6) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="#fff" stroke="${ZK}" stroke-width="1.5"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#fff" stroke="${ZK}" stroke-width="1.5"/><circle cx="${x1 + 1.5}" cy="${y + 1}" r="${r * .45}" fill="#111"/><circle cx="${x2 + 1.5}" cy="${y + 1}" r="${r * .45}" fill="#111"/>`;
+const zBrow = (x1, x2, y) => `<path d="M${x1 - 7} ${y - 3} L${x1 + 5} ${y + 2} M${x2 + 7} ${y - 3} L${x2 - 5} ${y + 2}" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/>`;
+Object.assign(EART, {
+  /* Juego de la Vida: la familia de los cuadritos */
+  celula: { w: 40, h: 40, s: `<g class="zsq"><rect x="-20" y="-40" width="40" height="40" rx="7" fill="#8ff0e0" ${ZL}/><rect x="-13" y="-33" width="9" height="9" rx="2" fill="#fff" opacity=".7"/>${zEyes(-7, 8, -20, 5.5)}<path d="M-6 -9 h12" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/></g>` },
+  planeadorcito: { w: 62, h: 46, s: `<g class="zflap">${[[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]].map(([r, c], i) => `<rect x="${-27 + c * 18}" y="${-52 + r * 17}" width="16" height="15" rx="3" fill="${i === 1 ? '#ffd23f' : '#ff7eb6'}" ${ZL}/>`).join('')}</g>${zEyes(-2, 14, -11, 4)}` },
+  /* Secuencias: los sobrinos de Tic-Tac, el reloj */
+  engranaje: { w: 48, h: 48, s: `<g class="roll"><path d="${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `M${(c * 16).toFixed(1)} ${(-24 + s * 16).toFixed(1)} L${(c * 26).toFixed(1)} ${(-24 + s * 26).toFixed(1)}`; }).join(' ')}" stroke="#8a6a2a" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="-24" r="18" fill="#e2b64e" ${ZL}/><circle cx="0" cy="-24" r="6" fill="#8a6a2a" ${ZL}/></g>${zEyes(-7, 7, -28, 4.5)}` },
+  despertador: { w: 44, h: 50, s: `<circle cx="-15" cy="-46" r="8" fill="#e5483a" ${ZL}/><circle cx="15" cy="-46" r="8" fill="#e5483a" ${ZL}/><path d="M-12 -6 L-18 2 M12 -6 L18 2" stroke="${ZK}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-24" r="21" fill="#fbf8f1" ${ZL}/><circle cx="0" cy="-24" r="16" fill="#fff" stroke="#c0392b" stroke-width="2"/><g class="zhand"><path d="M0 -24 L0 -36" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/></g><path d="M0 -24 L8 -20" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>${zEyes(-7, 7, -27, 3.5)}` },
+  cucu: { w: 54, h: 40, s: `<g class="zflap"><path d="M-8 -30 L-34 -46 L-26 -24Z" fill="#c58f57" ${ZL}/></g><ellipse cx="0" cy="-22" rx="20" ry="15" fill="#e0b07a" ${ZL}/><path d="M18 -24 L34 -20 L18 -15Z" fill="#f29e4c" ${ZL}/><path d="M-18 -18 L-34 -10 L-18 -12Z" fill="#c58f57" ${ZL}/><circle cx="8" cy="-26" r="5" fill="#fff" stroke="${ZK}" stroke-width="1.5"/><circle cx="9.5" cy="-25" r="2.3" fill="#111"/><path d="M2 -33 L12 -30" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/>` },
+  /* Clasificación: lo que se escapó de la Cajonera Gruñona */
+  gaveta: { w: 54, h: 44, s: `<rect x="-27" y="-44" width="54" height="40" rx="5" fill="#c58f57" ${ZL}/><rect x="-21" y="-38" width="42" height="28" rx="3" fill="#d9a875" ${ZL}/><circle cx="0" cy="-14" r="4" fill="#e2b64e" ${ZL}/><rect x="-22" y="-6" width="10" height="6" rx="2" fill="${ZK}"/><rect x="12" y="-6" width="10" height="6" rx="2" fill="${ZK}"/>${zEyes(-8, 8, -29, 5)}${zBrow(-8, 8, -37)}` },
+  calcetin: { w: 40, h: 52, s: `<path d="M-12 -52 H10 V-22 Q22 -18 22 -8 Q22 0 10 0 H-6 Q-16 0 -14 -12 Z" fill="#5fb3dc" ${ZL}/><path d="M-12 -44 H10 M-12 -36 H10" stroke="#fff" stroke-width="4"/><path d="M8 -4 Q18 -4 20 -10" stroke="#e5483a" stroke-width="5" fill="none" stroke-linecap="round"/>${zEyes(-5, 5, -27, 4.5)}` },
+  polilla: { w: 58, h: 40, s: `<g class="zflap"><path d="M-4 -24 Q-30 -50 -34 -22 Q-30 -6 -4 -18Z" fill="#d9cdb6" ${ZL}/><path d="M4 -24 Q30 -50 34 -22 Q30 -6 4 -18Z" fill="#d9cdb6" ${ZL}/><circle cx="-22" cy="-26" r="4" fill="#8a7a68"/><circle cx="22" cy="-26" r="4" fill="#8a7a68"/></g><ellipse cx="0" cy="-20" rx="7" ry="14" fill="#8a7a68" ${ZL}/><path d="M-3 -34 Q-8 -44 -12 -42 M3 -34 Q8 -44 12 -42" stroke="${ZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${zEyes(-3, 3, -26, 2.6)}` },
+  /* Analogías: los hermanos gemelos de Espejón (siempre juntos) y sus destellos */
+  gemA: { w: 42, h: 54, s: `<path d="M-18 0 V-34 Q-18 -54 0 -54 Q18 -54 18 -34 V0Z" fill="#cfe8f4" ${ZL}/><path d="M-10 -44 L-2 -20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="-20" y="-6" width="40" height="8" rx="3" fill="#e2b64e" ${ZL}/>${zEyes(-4, 9, -30, 4.5)}<path d="M-2 -17 q5 4 10 0" stroke="${ZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 -54 q-8 -10 -14 -4" stroke="#e5483a" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+  gemB: { w: 42, h: 54, s: `<path d="M-18 0 V-34 Q-18 -54 0 -54 Q18 -54 18 -34 V0Z" fill="#f4d9cf" ${ZL}/><path d="M10 -44 L2 -20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="-20" y="-6" width="40" height="8" rx="3" fill="#e2b64e" ${ZL}/>${zEyes(-4, 9, -30, 4.5)}<path d="M-2 -17 q5 4 10 0" stroke="${ZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 -54 q8 -10 14 -4" stroke="#2f7cf6" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+  destello: { w: 44, h: 44, s: `<g class="zspin"><polygon points="0,-46 6,-28 24,-22 6,-16 0,2 -6,-16 -24,-22 -6,-28" fill="#fff" ${ZL}/><polygon points="0,-36 3,-25 14,-22 3,-19 0,-8 -3,-19 -14,-22 -3,-25" fill="#bfe6ff"/></g>${zEyes(-4, 5, -23, 3)}`, nostomp: 1 },
+  /* ¿Cuál no va?: la corte del Rey Intruso */
+  naipe: { w: 40, h: 56, s: `<rect x="-19" y="-56" width="38" height="50" rx="5" fill="#fbf8f1" ${ZL}/><path d="M-8 -6 V2 M8 -6 V2" stroke="${ZK}" stroke-width="4" stroke-linecap="round"/><path d="M0 -24 q-9 -9 -9 -15 q0 -6 5 -6 q3 0 4 3 q1 -3 4 -3 q5 0 5 6 q0 6 -9 15Z" fill="#e5483a"/><text x="-13" y="-44" font-size="10" font-weight="900" fill="#e5483a" font-family="Nunito">A</text>${zEyes(-6, 6, -40, 3.6)}` },
+  bufon: { w: 44, h: 50, s: `<path d="M-18 -30 L-30 -50 L-6 -40Z" fill="#e5483a" ${ZL}/><path d="M18 -30 L30 -50 L6 -40Z" fill="#2f7cf6" ${ZL}/><circle cx="-30" cy="-51" r="4" fill="#ffd23f" ${ZL}/><circle cx="30" cy="-51" r="4" fill="#ffd23f" ${ZL}/><circle cx="0" cy="-22" r="20" fill="#fbf1de" ${ZL}/>${zEyes(-7, 7, -26, 4.5)}<path d="M-9 -13 q9 9 18 0" fill="#c0392b" ${ZL}/><circle cx="0" cy="-19" r="3.5" fill="#e5483a"/>` },
+  coronita: { w: 52, h: 40, s: `<g class="zflap"><path d="M-20 -18 Q-40 -34 -38 -12Z" fill="#fff" ${ZL}/><path d="M20 -18 Q40 -34 38 -12Z" fill="#fff" ${ZL}/></g><path d="M-20 -8 L-22 -34 L-10 -22 L0 -40 L10 -22 L22 -34 L20 -8Z" fill="#e2b64e" ${ZL}/><circle cx="0" cy="-40" r="4" fill="#e5483a" ${ZL}/><circle cx="-22" cy="-34" r="3" fill="#2f7cf6" ${ZL}/><circle cx="22" cy="-34" r="3" fill="#3f9a4a" ${ZL}/>${zEyes(-6, 6, -16, 3.6)}` },
+  /* Laberinto: los parientes del Topo */
+  topito: { w: 50, h: 40, s: `<path d="M-26 0 Q-30 -36 0 -40 Q30 -36 26 0Z" fill="#6b4a2b" ${ZL}/><ellipse cx="14" cy="-14" rx="12" ry="9" fill="#e0b07a" ${ZL}/><circle cx="24" cy="-16" r="4" fill="#ff7eb6" ${ZL}/><path d="M-22 -2 l-8 4 M-14 0 l-6 6 M20 0 l8 4" stroke="#fbf1de" stroke-width="4" stroke-linecap="round"/><circle cx="2" cy="-26" r="3" fill="#111"/><circle cx="14" cy="-28" r="3" fill="#111"/><path d="M-4 -40 q4 -8 10 -2" stroke="#3f9a4a" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+  lombriz: { w: 60, h: 26, s: `<g class="zworm"><path d="M-28 -8 Q-18 -26 -8 -8 Q2 10 12 -8 Q18 -18 26 -12" fill="none" stroke="${ZK}" stroke-width="16" stroke-linecap="round"/><path d="M-28 -8 Q-18 -26 -8 -8 Q2 10 12 -8 Q18 -18 26 -12" fill="none" stroke="#ff9eb5" stroke-width="10" stroke-linecap="round"/></g><circle cx="24" cy="-16" r="2.6" fill="#111"/><circle cx="29" cy="-13" r="2.6" fill="#111"/>` },
+  libelula: { w: 60, h: 34, s: `<g class="zflap"><ellipse cx="-4" cy="-30" rx="18" ry="6" fill="#bfe6ff" opacity=".85" ${ZL}/><ellipse cx="8" cy="-30" rx="18" ry="6" fill="#d6f1f6" opacity=".85" ${ZL}/></g><path d="M-30 -18 H10" stroke="${ZK}" stroke-width="9" stroke-linecap="round"/><path d="M-30 -18 H10" stroke="#2aa58c" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4"/><circle cx="18" cy="-18" r="9" fill="#2aa58c" ${ZL}/><circle cx="21" cy="-21" r="4" fill="#fff"/><circle cx="22" cy="-20" r="2" fill="#111"/>` },
+});
+Object.assign(ETIPS, {
+  celula: 'Célula saltarina: es un cuadrito vivo. Salta encima cuando esté abajo',
+  planeadorcito: 'Planeador: vuela en diagonal como en el Juego de la Vida. Tírale algo o salta encima',
+  engranaje: 'Engranaje rodante: es sobrino de Tic-Tac. Sáltalo o písalo',
+  despertador: 'Despertador saltarín: brinca a su ritmo. Písalo cuando caiga',
+  cucu: 'Pájaro cucú: sale volando del reloj. Tírale algo',
+  gaveta: 'Gaveta gruñona: se escapó de la Cajonera. Písala en la cabeza',
+  calcetin: 'Calcetín sin pareja: salta buscando a su hermano',
+  polilla: 'Polilla: vive en la ropa guardada. Tírale algo',
+  gemA: 'Lis y Sil, los gemelos espejo: siempre van juntos. Si vences a uno, el otro sigue solo',
+  destello: 'Destello: es luz de espejo y quema. ¡No lo pises! Tírale algo',
+  naipe: 'Naipe guardia: cuida al Rey Intruso. Písalo',
+  bufon: 'Bufón saltarín: se ríe de todo. Písalo cuando caiga',
+  coronita: 'Coronita voladora: se le cayó al Rey. Tírale algo',
+  topito: 'Topito: primo del Topo Laberíntico. Písalo',
+  lombriz: 'Lombriz: es la merienda del Topo y corre rapidísimo',
+  libelula: 'Libélula del estanque: vuela bajito sobre el agua',
+});
+const ZONE_FOES = {
+  seq: [['bolita', 'engranaje'], ['punto', 'despertador'], ['tijereta', 'cucu']],
+  clas: [['cubo', 'gaveta'], ['punto', 'calcetin'], ['tijereta', 'polilla']],
+  ana: [['borron', 'gemA'], ['borron', 'gemB'], ['chispa', 'destello']],
+  odd: [['borron', 'naipe'], ['punto', 'bufon'], ['tijereta', 'coronita']],
+  maze: [['cubo', 'topito'], ['bolita', 'lombriz'], ['tijereta', 'libelula']],
+};
+function ENEMY_ZONE() {
+  const L = [], V0 = SX(460) - 160;
+  /* zona del Juego de la Vida: entre el portal y el letrero de Secuencias */
+  L.push({ b: 'punto', a: 'celula', x0: SX(460) - 120, x1: SX(460) + 140, y: 0 }, { b: 'tijereta', a: 'planeadorcito', x0: SX(460) - 760, x1: SX(460) - 120, y: -420, amp: 70 });
+  Object.keys(ZONE_FOES).forEach(id => { const B = ZB(id), F = ZONE_FOES[id], p0 = B + 1340, p1 = B + 1780;
+    F.forEach(([b, a], k) => {
+      if (b === 'tijereta' || b === 'chispa') L.push({ b, a, x0: B + 360, x1: B + 1260, y: -400 - (k % 2) * 30, amp: 50 });
+      else if (a === 'gemB') L.push({ b, a, x0: p0, x1: p1, y: 0, lead: -1, off: 52 });
+      else L.push({ b, a, x0: a === 'gemA' ? p0 + 60 : p0 + (k ? 130 : 0), x1: p1 - (k ? 0 : 130), y: 0, sp: a === 'lombriz' ? 190 : a === 'gemA' ? 80 : undefined });
+    }); });
+  return L;
+}
+
+/* ---------- paisaje propio de cada zona (va detrás de todo, como un mural) ---------- */
+const ZBG = {
+  vida: (w) => { let s = ''; const P = ['#8ff0e0', '#ffd23f', '#ff7eb6']; for (let c = 0; c < Math.floor(w / 46); c++) for (let r = 0; r < 9; r++) { const on = ((c * 7 + r * 13 + (c * r) % 5) % 11) < 2; s += `<rect x="${c * 46 + 4}" y="${-470 + r * 46}" width="38" height="38" rx="7" fill="${on ? P[(c + r) % 3] : '#ffffff'}" opacity="${on ? .5 : .16}"/>`; } return s; },
+  seq: (w) => { let s = ''; for (let i = 0; i < Math.floor(w / 380); i++) { const x = 190 + i * 380, R = 96 + (i % 3) * 22, y = -330 - (i % 2) * 70;
+      s += `<rect x="${x - 14}" y="${y}" width="28" height="${-y}" fill="#cdbfe0" opacity=".5"/><circle cx="${x}" cy="${y}" r="${R}" fill="#f4eee2" stroke="#b9a7d6" stroke-width="10" opacity=".75"/>${Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<circle cx="${(x + Math.cos(a) * (R - 18)).toFixed(0)}" cy="${(y + Math.sin(a) * (R - 18)).toFixed(0)}" r="${k % 3 ? 3 : 6}" fill="#b9a7d6"/>`; }).join('')}
+        <path d="M${x} ${y} L${x} ${y - R * .62} M${x} ${y} L${x + R * .42} ${y + R * .2}" stroke="#8a78b0" stroke-width="8" stroke-linecap="round" opacity=".8"/><circle cx="${x}" cy="${y}" r="9" fill="#8a78b0"/>
+        <path d="M${x + 150} -120 L${x + 150} -40" stroke="#b9a7d6" stroke-width="6"/><circle cx="${x + 150}" cy="-30" r="22" fill="#e2c98a" opacity=".7"/>`; } return s; },
+  clas: (w) => { let s = ''; const C = ['#e9c9a8', '#c9dfe9', '#e9c9d6', '#d6e9c9']; for (let i = 0; i < Math.floor(w / 330); i++) { const x = 40 + i * 330, h = 300 + (i % 3) * 70;
+      s += `<rect x="${x}" y="${-h}" width="250" height="${h}" rx="10" fill="#d9c3a6" opacity=".55"/>${Array.from({ length: Math.floor(h / 78) }, (_, k) => `<rect x="${x + 14}" y="${-h + 14 + k * 78}" width="222" height="62" rx="8" fill="${C[(i + k) % 4]}" opacity=".75"/><circle cx="${x + 125}" cy="${-h + 45 + k * 78}" r="8" fill="#b08d63" opacity=".8"/>`).join('')}`; }
+    s += `<path d="M0 -560 Q${w / 2} -500 ${w} -560" stroke="#b9a7d6" stroke-width="5" fill="none" opacity=".7"/>${Array.from({ length: Math.floor(w / 150) }, (_, k) => { const x = 60 + k * 150, y = -556 + Math.sin(k / (w / 150) * Math.PI) * 54; return `<path d="M${x} ${y} v56 q0 16 18 16 h10 v-22 h-12 v-50Z" fill="${['#5fb3dc', '#e5483a', '#e2b64e', '#3f9a4a'][k % 4]}" opacity=".55"/>`; }).join('')}`; return s; },
+  ana: (w) => { let s = ''; for (let i = 0; i < Math.floor(w / 300); i++) { const x = 150 + i * 300, h = 330 + (i % 2) * 90;
+      s += `<path d="M${x - 86} -10 V${-h + 80} Q${x - 86} ${-h} ${x} ${-h} Q${x + 86} ${-h} ${x + 86} ${-h + 80} V-10Z" fill="#e2c98a" opacity=".7"/><path d="M${x - 70} -24 V${-h + 84} Q${x - 70} ${-h + 16} ${x} ${-h + 16} Q${x + 70} ${-h + 16} ${x + 70} ${-h + 84} V-24Z" fill="#d6ecf6" opacity=".85"/>
+        <path d="M${x - 44} ${-h + 70} L${x - 8} ${-h + 190} M${x - 14} ${-h + 60} L${x + 6} ${-h + 120}" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/>`; } return s; },
+  odd: (w) => { let s = `<rect x="0" y="-360" width="${w}" height="360" fill="#cfc3dc" opacity=".45"/>`; for (let i = 0; i < Math.floor(w / 92); i++) s += `<rect x="${i * 92}" y="-404" width="52" height="46" fill="#cfc3dc" opacity=".45"/>`;
+    for (let i = 0; i < Math.floor(w / 420); i++) { const x = 210 + i * 420, c = ['#c0392b', '#2b4a63'][i % 2];
+      s += `<rect x="${x - 70}" y="-560" width="140" height="560" fill="#bfb2d0" opacity=".5"/><path d="M${x - 90} -560 L${x} -660 L${x + 90} -560Z" fill="${c}" opacity=".55"/><path d="M${x - 46} -330 V-90 L${x} -130 L${x + 46} -90 V-330Z" fill="${c}" opacity=".6"/>
+        <path d="M${x} -200 q-18 -18 -18 -30 q0 -12 10 -12 q6 0 8 6 q2 -6 8 -6 q10 0 10 12 q0 12 -18 30Z" fill="#fbf1de" opacity=".85"/><path d="M${x - 22} -470 V-520 Q${x} -548 ${x + 22} -520 V-470Z" fill="#6b5a86" opacity=".6"/>`; } return s; },
+  maze: (w) => { let s = `<path d="M0 0 ${Array.from({ length: Math.ceil(w / 300) + 1 }, (_, i) => `Q${i * 300 + 150} ${-260 - (i % 3) * 60} ${(i + 1) * 300} 0`).join(' ')} Z" fill="#b9d9a6" opacity=".6"/>`;
+    for (let i = 0; i < Math.floor(w / 260); i++) { const x = 130 + i * 260; s += `<ellipse cx="${x}" cy="-18" rx="52" ry="18" fill="#6b4a2b" opacity=".55"/><path d="M${x - 60} -20 Q${x} -92 ${x + 60} -20Z" fill="#8a6a45" opacity=".6"/>`; }
+    for (let i = 0; i < Math.floor(w / 520); i++) { const x = 200 + i * 520; s += `<path d="M${x} -330 h200 v130 h-140 v-70 h80" fill="none" stroke="#3f8a4a" stroke-width="22" stroke-linejoin="round" opacity=".45"/>`; } return s; },
+};
+{ const _ws = worldStaticSVG; worldStaticSVG = function () { const [b, f] = _ws(); const o = [];
+    const band = (x0, w, id) => o.push(`<g class="zbg" transform="translate(${x0} 0)" opacity=".8"><rect x="0" y="-700" width="${w}" height="2" fill="none"/>${ZBG[id](w)}</g>`);
+    band(SX(460) - 1010, 1010, 'vida'); Object.keys(ZONE_P).forEach(id => band(ZB(id) + 20, ZONE_W - 40, id));
+    return [o.join('') + b, f]; }; }
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
