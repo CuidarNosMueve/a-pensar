@@ -2040,6 +2040,44 @@ body.covered #world,body.covered #para,body.covered #party{visibility:hidden}
 .rbform{display:flex;gap:8px;flex:none}.rbform input{flex:1;min-width:0;min-height:50px;border-radius:16px;border:3px solid #3a2a1e;padding:0 14px;font-family:inherit;font-weight:800;font-size:18px;background:#fff;color:#3a2a1e}
 @media (orientation:portrait){.rbbody{flex-direction:column}.rbcat{width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}.rbcard{min-width:210px}.rbtt small{display:none}}
 @media (max-width:900px){#rbdbg{font-size:0;padding:0 10px}#rbdbg::before{content:'🧠';font-size:20px}}
+/* v244: Juego de la Vida */
+.vstage{gap:10px!important}
+.vgrid{display:grid;gap:3px;background:#b9ad9a;border:4px solid #2b1d16;border-radius:12px;padding:3px;box-shadow:var(--sh)}
+.vgrid i{display:block;background:#fbf8f1;border-radius:4px;position:relative;font-style:normal}
+.vgrid i.on{background:#2b1d16}.vgrid i.born{background:#3f9a4a;animation:vpop .45s}.vgrid i.die{background:#f2b8b0}.vgrid i.mt{background:#e9e2d4}
+.vgrid i.hl{box-shadow:inset 0 0 0 4px #ffd23f}.vgrid i.nb{box-shadow:inset 0 0 0 4px #2f7cf6}.vgrid i.wrong{box-shadow:inset 0 0 0 4px #e5483a}
+.vgrid i.glow{animation:vglow .8s ease-in-out infinite}.vgrid i.glow.on{animation:none}
+.vgrid i b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Nunito,system-ui;color:#fff}.vgrid i.die b{color:#8a2f1f}
+.vgrid.draw i{cursor:pointer}
+@keyframes vpop{from{transform:scale(.3)}}@keyframes vglow{0%,100%{background:#fbf8f1}50%{background:#ffd23f}}
+.vrules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(760px,96%);font:800 14px/1.3 Nunito,system-ui;color:#3a2a1e}
+.vrules div{background:#fbf8f1;border-radius:10px;padding:7px 8px;text-align:center;box-shadow:2px 4px 8px rgba(26,14,4,.4)}
+.vsq{display:inline-block;width:13px;height:13px;border-radius:3px;border:2px solid #2b1d16;background:#fff;margin-right:5px;vertical-align:-2px}.vsq.on{background:#2b1d16}
+.vrow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vcol{display:flex;flex-direction:column;align-items:center;gap:5px}.vcol small{font:900 14px Nunito,system-ui;color:#f3e6cf;max-width:360px;text-align:center}
+.varr{font:900 34px "Archivo Black";color:#f3e6cf}
+.vq{font:900 19px Nunito,system-ui;color:#fbf1de;margin:0;text-align:center}
+.vmsg{font:800 17px/1.35 Nunito,system-ui;color:#fbf1de;margin:0;text-align:center;max-width:760px;min-height:24px}.vmsg.good{color:#9be7a4}.vmsg.bad{color:#ffb4a8}.vmsg small{opacity:.8}
+.vbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.vexp{background:#fff7dd;color:#3a2a1e;border:3px dashed #e2b64e;border-radius:14px;padding:12px 14px;font:700 16px/1.45 Nunito,system-ui;max-width:780px}.vexp .vcol small{color:#6b5646}.vexp .vrow{margin-top:10px}.vexp[hidden]{display:none}
+.vagain{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fbf8f1;color:#3a2a1e;border-radius:14px;padding:12px 16px;font:800 16px Nunito,system-ui;text-align:center;max-width:620px}.vagain p{margin:0}
+.act:has(.vstage){overflow-y:auto}
+.vintro{align-items:center;gap:12px}.vintro .tip{transform:none;text-align:center;line-height:1.35}.vihost{display:grid;place-items:center}
+#vsand{position:fixed;inset:0;z-index:58;background:radial-gradient(ellipse at 50% 0,#5a4030,#24170f 75%);display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 12px;font-family:Nunito,system-ui,sans-serif;color:#3a2a1e}
+#vsand .xbtn{position:static}
+.vsbody{flex:1;min-height:0;display:flex;gap:14px;align-items:flex-start;justify-content:center}
+.vside{width:270px;flex:none;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;max-height:100%;overflow-y:auto}.vside small{width:100%;color:#f3e6cf;font-weight:900}.vside .vrules{grid-template-columns:1fr;width:100%}
+.vspd{width:100%;display:flex;flex-direction:column;color:#f3e6cf;font-weight:900;gap:2px}.vspd input{width:100%;height:36px}
+@media (orientation:portrait){.vsbody{flex-direction:column;align-items:center}.vside{width:100%}.vside .vrules{grid-template-columns:repeat(3,1fr)}}
+.vportal{z-index:2;cursor:pointer}.vpcells rect{animation:vpc 2.2s steps(1) infinite}@keyframes vpc{0%,60%{opacity:1}61%,100%{opacity:.12}}
+#actlist{position:fixed;inset:0;z-index:58;background:radial-gradient(ellipse at 50% 0,#5a4030,#24170f 75%);display:flex;flex-direction:column;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 12px;font-family:Nunito,system-ui,sans-serif;color:#3a2a1e}
+#actlist .xbtn{position:static}
+.algrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;overflow-y:auto;padding:4px}
+.alc{position:relative;display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-items:center;text-align:left;background:#fbf8f1;border-radius:18px;padding:12px 14px 16px;min-height:84px;box-shadow:3px 6px 10px rgba(26,14,4,.45);font-family:inherit;color:inherit;cursor:pointer;overflow:hidden}
+.alc .aln{grid-row:1/3;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:400 24px "Archivo Black";color:#fff}
+.alc b{font:400 19px "Archivo Black";align-self:end}.alc small{font-weight:800;color:#6b5646;align-self:start}
+.alc i{position:absolute;left:0;bottom:0;height:7px;background:#3f9a4a}.alc.lock{opacity:.55}
+.vstage [hidden],.vintro [hidden]{display:none!important}
 
 </style>
 </head>
@@ -2717,6 +2755,52 @@ const GAMES = [
   { id: 'rob', name: 'El Robot', gen: genRobot, tip: 'Lee las flechas: ¿cuál falta para llegar a la estrella?' },
   { id: 'prog', name: 'Programar', gen: (...a) => genProg(...a), tip: 'Arma el programa con los botones y dale Ejecutar' },
 ];
+/* ============ 12. JUEGO DE LA VIDA (v244) ============
+   Niveles, de lo más sencillo a lo más complejo:
+    1–10  cuadro por cuadro: ¿nace?, ¿sigue vivo?, ¿muere? (se cuentan los vecinos juntos)
+   11–18  dibujar el siguiente paso de figuras conocidas, partiendo de una copia
+   19–24  dibujarlo desde una cuadrícula vacía
+   25–32  el planeador: se ven los pasos anteriores y se dibuja el que sigue
+   33–40  dos pasos adelante
+   41–50  figuras al azar, uno y dos pasos */
+function lifeStep(g) { const n = g.length, m = g[0].length, o = g.map(r => r.slice()), cnt = g.map(r => r.map(() => 0));
+  for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) { let k = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < m && g[rr][cc]) k++; } cnt[r][c] = k; o[r][c] = g[r][c] ? (k === 2 || k === 3 ? 1 : 0) : (k === 3 ? 1 : 0); }
+  return { g: o, cnt }; }
+const LIFE_PAT = {
+  bloque: ['##', '##'], parpadeador: ['###'], tina: ['.#.', '#.#', '.#.'], bote: ['##.', '#.#', '.#.'], colmena: ['.##.', '#..#', '.##.'], sapo: ['.###', '###.'],
+  planeador: ['.#.', '..#', '###'], ele: ['#.', '##'], te: ['###', '.#.'], linea4: ['####'], ese: ['.##', '##.'], cruz: ['.#.', '###', '.#.'], escalera: ['#..', '.#.', '..#'], uve: ['#.#', '.#.'] };
+const LIFE_NAME = { bloque: 'el bloque', parpadeador: 'el parpadeador', tina: 'la tina', bote: 'el bote', colmena: 'la colmena', sapo: 'el sapo', planeador: 'el planeador', ele: 'la ele', te: 'la te', linea4: 'la línea', ese: 'la ese', cruz: 'la cruz', escalera: 'la escalera', uve: 'la uve' };
+function lifePlace(name, N, R, phase) {
+  let c = []; LIFE_PAT[name].forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') c.push([r, q]); }));
+  const k = R.int(4); for (let i = 0; i < k; i++) c = c.map(([r, q]) => [q, -r]); if (R() < .5) c = c.map(([r, q]) => [r, -q]);
+  const mr = Math.min(...c.map(p => p[0])), mq = Math.min(...c.map(p => p[1])), h = Math.max(...c.map(p => p[0])) - mr + 1, w = Math.max(...c.map(p => p[1])) - mq + 1;
+  let g = Array.from({ length: N }, () => Array(N).fill(0)); const or = Math.floor((N - h) / 2), oq = Math.floor((N - w) / 2);
+  c.forEach(([r, q]) => { g[r - mr + or][q - mq + oq] = 1; });
+  for (let i = 0; i < (phase || 0); i++) g = lifeStep(g).g; return g; }
+function genVida(L, R) {
+  const pk = (a) => a[R.int(a.length)], same = (a, b) => a.every((r, i) => r.every((v, j) => v === b[i][j])), alive = (g) => g.reduce((s, r) => s + r.reduce((x, y) => x + y, 0), 0);
+  const cells = (now, n) => { const { cnt, g: nx } = lifeStep(now), A = [], B = [], C = []; now.forEach((r, i) => r.forEach((v, j) => { if (v) A.push([i, j]); else if (cnt[i][j] === 3) B.push([i, j]); else if (cnt[i][j] === 2 || cnt[i][j] === 4) C.push([i, j]); }));
+    const o = []; const a = R.shuffle(A), b = R.shuffle(B), c = R.shuffle(C); while (o.length < n && (a.length || b.length || c.length)) { if (a.length) o.push(a.pop()); if (o.length < n && b.length) o.push(b.pop()); if (o.length < n && c.length && o.length % 3 === 2) o.push(c.pop()); else if (!a.length && !b.length && c.length) o.push(c.pop()); } return R.shuffle(o.slice(0, n)); };
+  if (L <= 10) { const name = L <= 3 ? pk(['parpadeador', 'ele', 'bloque']) : L <= 6 ? pk(['te', 'tina', 'uve', 'escalera', 'ese']) : pk(['sapo', 'cruz', 'planeador', 'bote', 'linea4']);
+    const N = L <= 6 ? 5 : 6, now = lifePlace(name, N, R, L > 6 ? R.int(2) : 0); return { mode: 'cell', N, now, order: cells(now, L <= 3 ? 3 : L <= 6 ? 5 : 7), name }; }
+  let name, N, now, steps = 1, start = 'copy', hist = null;
+  for (let t = 0; t < 60; t++) {
+    if (L <= 14) { name = pk(L <= 12 ? ['parpadeador', 'ele', 'bloque'] : ['tina', 'uve', 'escalera', 'te']); N = 5; now = lifePlace(name, N, R, 0); }
+    else if (L <= 18) { name = pk(['bote', 'colmena', 'sapo', 'te', 'cruz', 'ese']); N = 6; now = lifePlace(name, N, R, R.int(2)); }
+    else if (L <= 24) { name = pk(L <= 21 ? ['parpadeador', 'ele', 'te', 'uve'] : ['linea4', 'ese', 'cruz', 'sapo']); N = L <= 21 ? 5 : 6; now = lifePlace(name, N, R, L > 21 ? R.int(2) : 0); start = 'empty'; }
+    else if (L <= 32) { name = 'planeador'; N = 7; const ph = R.int(4); const g0 = lifePlace(name, N, R, ph), g1 = lifeStep(g0).g; now = lifeStep(g1).g; hist = [g0, g1]; start = L <= 28 ? 'copy' : 'empty'; }
+    else if (L <= 40) { name = pk(L <= 36 ? ['te', 'ele', 'linea4', 'uve'] : ['cruz', 'sapo', 'planeador', 'ese']); N = L <= 36 ? 6 : 7; now = lifePlace(name, N, R, R.int(2)); steps = 2; }
+    else { name = null; N = 7; now = Array.from({ length: N }, () => Array(N).fill(0)); const k = L <= 45 ? 5 + R.int(2) : 6 + R.int(3), bw = L <= 45 ? 3 : 4; let n = 0, guard = 0;
+      while (n < k && guard++ < 200) { const r = 2 + R.int(3), q = Math.floor((N - bw) / 2) + R.int(bw); if (!now[r][q]) { now[r][q] = 1; n++; } } start = 'empty'; steps = L <= 45 ? 1 : 2; }
+    let nx = now; for (let i = 0; i < steps; i++) nx = lifeStep(nx).g;
+    const still = same(nx, now), trick = still && (L === 11 || L === 15 || name === 'bloque' || name === 'tina' || name === 'bote' || name === 'colmena');
+    if (alive(nx) >= 2 && (!still || trick)) break;
+  }
+  return { mode: 'draw', N, now, steps, start, hist, name };
+}
+GAMES.push({ id: 'vida', name: 'Juego de la Vida', gen: genVida, tip: 'Cada cuadro mira a sus 8 vecinos' });
+/* el Juego de la Vida es la actividad 1 en el mapa; las demás se corren un número (los datos guardados no cambian) */
+const gNum = (n) => GAMES[n] && GAMES[n].id === 'vida' ? 1 : n + 2;
 const seedFor = (gi, L) => 7919 * (gi + 1) + 104729 * L;
 
 if (false) module.exports = { GAMES, rng, seedFor, genRobot, robSim, drawItem, itemKey, ruleTest, inPoly, tgOrient, TG_CANON, perms, solveCount };
@@ -3415,7 +3499,7 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 /* ---------- mapas ---------- */
 /* ===== ESPACIADO: puntos donde se insertó espacio horizontal (x, píxeles). SX(x) = posición nueva.
    REGLA: toda coordenada x nueva del mundo principal pasa por SX() y luego se corre tools_check/layout.js (build2.py lo hace solo). ===== */
-const SPREAD = [[460, 1150], [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 133], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 151], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 41], [2903, 27], [3391, 222], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 17], [4378, 108], [4470, 220]];
+const SPREAD = [[460, 1950],   /* v244: +800 para la zona del Juego de la Vida */ [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 133], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 151], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 41], [2903, 27], [3391, 222], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 17], [4378, 108], [4470, 220]];
 function SX(x) { let d = 0; for (const [p, v] of SPREAD) if (x >= p) d += v; return x + d; }
 const SXD = (x) => SX(x) - x, PONDX = SXD(3680);
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
@@ -3468,7 +3552,7 @@ const shd = (s, dx = 6, dy = 10) => `<g class="shd" transform="translate(${dx} $
 const signSVG = (x, y, n, name, up = false, small = false) => {
   const d = doneSet(GAMES[n].id).size, c = PLAT_COL[n % 6];
   const s = `<g transform="translate(${x} ${y}) ${up ? 'rotate(180)' : ''}${small ? ' scale(.75) translate(0 170)' : ''}" filter="url(#stk)">${small ? '' : '<rect x="-3" y="-174" width="6" height="174" rx="3" fill="#b9ad9a"/>'}<g transform="translate(0 -70)">
-    <rect x="-92" y="-176" width="184" height="76" rx="18" fill="#fff"/><rect x="-82" y="-166" width="40" height="40" rx="11" fill="${c}"/><text x="-62" y="-138" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="22" fill="#fff">${n + 1}</text>
+    <rect x="-92" y="-176" width="184" height="76" rx="18" fill="#fff"/><rect x="-82" y="-166" width="40" height="40" rx="11" fill="${c}"/><text x="-62" y="-138" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="22" fill="#fff">${gNum(n)}</text>
     <text x="-34" y="-142" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="${name.length > 11 ? 15 : 17}" fill="#3a2a1e">${name}</text>
     <rect x="-34" y="-132" width="114" height="8" rx="4" fill="#ece4d6"/><rect x="-34" y="-132" width="${Math.max(4, 114 * d / 50)}" height="8" rx="4" fill="${c}"/>
     <text x="80" y="-110" text-anchor="end" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="13" fill="#8a7a68">${d} de 50</text></g></g>`;
@@ -3538,6 +3622,7 @@ function worldStaticSVG() {
   // carteles
   const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3300, 0, 3], [3460, 0, 4], [4895, -860, 5, false, 1], [4840, -1900, 6, false, 1], [4905, -2350, 7, false, 1], [4100, -3100, 8, true], [1890, -2300, 9], [2560, -2300, 10]];
   for (const [x, y, n, up, sm] of signs) o.push(signSVG(SX(x), y, n, GAMES[n].name, up, !!sm));
+  { const vi = GAMES.findIndex(g => g.id === 'vida'); if (vi >= 0) o.push(signSVG(SX(460) - 530, 0, vi, 'Juego de la Vida')); }
   o.push(`<g filter="url(#stk)" transform="translate(${SXD(5700)} 0)"><rect x="5635" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="5700" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
   for (const [x, y, up] of M.plates) o.push(plateSVG(x, y, up));
   o.push(propsSVG());
@@ -5235,8 +5320,9 @@ const qmSVG = () => `<svg viewBox="0 0 72 66" width="72" height="66"><rect x="3"
 /* el bloque queda a 140 px sobre el piso que tiene debajo: el salto normal llega a ~188 px, así que uno se puede subir.
    Algunos se corren un poco para no quedar pegados a letreros o botones (regla de 40 px). */
 /* posiciones revisadas con la regla de 40 px (tools_check/layout.js): 140–170 px sobre el piso que tienen debajo */
-const QM_FIX = [[2116, -270], [4191, -280], [5930, -140], [6068, -140], [12586, -140], [-500, -2440], [-3075, -270], [-600, -290], [9890.5, -630], [9618.5, -1030]];
-const QM_POS = BT_SPOTS.map((p, i) => p.up ? { x: p.x, top: p.y + 86 } : QM_FIX[i] ? { x: QM_FIX[i][0], top: QM_FIX[i][1] } : { x: p.x, top: p.y - 150 });
+/* [corrimiento en x respecto a su sitio, altura]: así se mueven con el mapa cuando se agranda */
+const QM_FIX = [[20, -270], [-60, -280], [0, -140], [-450, -140], [0, -140], [0, -2440], [0, -270], [1400, -290], [0, -630], [-200, -1030]];
+const QM_POS = BT_SPOTS.map((p, i) => p.up ? { x: p.x, top: p.y + 86 } : QM_FIX[i] ? { x: p.x + QM_FIX[i][0], top: QM_FIX[i][1] } : { x: p.x, top: p.y - 150 });
 const QM_TOP = (p) => QM_POS[BT_SPOTS.indexOf(p)].top;
 /* bloques sólidos de un solo sentido: se atraviesan desde abajo y uno se puede parar encima */
 BT_SPOTS.forEach((p, i) => { if (!p.up) MAPS.world.solids.push({ x: QM_POS[i].x - 36, y: QM_POS[i].top, w: 72, h: 22, oneway: true, qm: i }); });
@@ -7517,26 +7603,27 @@ function w3Triggers(g) {
 function openMap() {
   const [x0, y0, x1, y1] = MAPS.world.bounds, W = 1000, sc = W / (x1 - x0), H = (y1 - y0) * sc;
   const X = (x) => ((x - x0) * sc).toFixed(1), Y = (y) => ((y - y0) * sc).toFixed(1);
-  const canTravel = S.fWins > 0;
+  const canTravel = true, cpSeen = new Set([0, S.cp].concat(S.cpSeen || [])), cpOk = (i) => S.fWins > 0 || cpSeen.has(i);   /* v244: se puede viajar a cualquier bandera por la que ya pasaste */
   // los marcadores no se montan: cada uno busca el hueco libre más cercano
   const used = [], OFF = [[0, 0], [20, 0], [-20, 0], [0, -24], [20, -24], [-20, -24], [40, 0], [-40, 0], [0, 24], [20, 24], [-20, 24], [40, -24], [-40, -24], [60, 0], [-60, 0], [0, -48], [20, -48], [-20, -48]];
   const spot = (x, y, w = 20, h = 22) => { const bx = +X(x), by = +Y(y); let o = OFF.find(([dx, dy]) => !used.some(u => Math.abs(u[0] - bx - dx) < (u[2] + w) / 2 && Math.abs(u[1] - by - dy) < (u[3] + h) / 2)) || [0, 0]; used.push([bx + o[0], by + o[1], w, h]); return `${(bx + o[0]).toFixed(1)} ${(by + o[1]).toFixed(1)}`; };
   used.push([+X(P.x), +Y(P.y) - 6, 22, 30]);
   const solids = MAPS.world.solids.filter(s => !s.prop && s.w > 20).map(s => `<rect x="${X(s.x)}" y="${Y(s.y)}" width="${Math.max(2, s.w * sc).toFixed(1)}" height="${Math.max(2, Math.min(s.h, 60) * sc).toFixed(1)}" fill="${s.id === 'glass' ? '#bfe3f2' : s.plat ? '#c9bfae' : '#e8dcc6'}" rx="2"/>`).join('');
-  const acts = ACTS.map(a => { const g = GAMES[a.g], d = (S.done[g.id] || []).length; return `<g transform="translate(${spot(a.x, a.y - 30, 26, 34)})"><circle r="10" fill="${d >= 50 ? '#3f9a4a' : '#2f7cf6'}" stroke="#2b1d16" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${a.g + 1}</text><text y="-15" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2a1e">${d}/50</text></g>`; }).join('');
+  const acts = ACTS.map(a => { const g = GAMES[a.g], d = (S.done[g.id] || []).length; return `<g class="mact" data-ag="${a.g}" style="cursor:pointer" transform="translate(${spot(a.x, a.y - 30, 26, 34)})"><circle r="16" fill="transparent"/><circle r="10" fill="${d >= 50 ? '#3f9a4a' : (S.actSeen || {})[g.id] || g.id === 'vida' ? '#2f7cf6' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${gNum(a.g)}</text><text y="-15" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2a1e">${d}/50</text></g>`; }).join('');
   const gates = GATES.map(g => `<g transform="translate(${spot(g.x, g.y - 30, 20, 30)}) translate(0 10)"><path d="M-7 0 L-9 -10 L-4 -20 L4 -20 L9 -10 L7 0Z" fill="${S.mb[g.id] ? '#3f9a4a' : '#e5483a'}" stroke="#2b1d16" stroke-width="1.5"/><text y="-24" text-anchor="middle" font-size="8" font-weight="900" fill="${S.mb[g.id] ? '#3f9a4a' : '#c0392b'}">${S.mb[g.id] ? '✓' : '⚔'}</text></g>`).join('');
   const bulbs = BT_SPOTS.map((b, i) => `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="3.5" fill="#ffd23f" stroke="#2b1d16" stroke-width="1"/>`).join('');
-  const cps = CPS.map((c, i) => `<g class="mcp ${canTravel ? 'go' : ''}" data-cp="${i}" transform="translate(${spot(c.x + 20, c.y - 30, 16, 22)}) translate(-6 9) scale(1 ${c.up ? -1 : 1})"><path d="M0 0 V-18 L12 -13 L0 -8" fill="${i <= S.cp ? '#3f9a4a' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="1.5"/>${canTravel ? '<circle cy="-10" r="14" fill="transparent"/>' : ''}</g>`).join('');
+  const cps = CPS.map((c, i) => `<g class="mcp ${canTravel ? 'go' : ''}" data-cp="${i}" transform="translate(${spot(c.x + 20, c.y - 30, 16, 22)}) translate(-6 9) scale(1 ${c.up ? -1 : 1})"><path d="M0 0 V-18 L12 -13 L0 -8" fill="${cpOk(i) ? '#3f9a4a' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="1.5"/>${canTravel ? '<circle cy="-10" r="14" fill="transparent"/>' : ''}</g>`).join('');
   const me = `<g transform="translate(${X(P.x)} ${Y(P.y)})"><circle r="9" fill="#e5483a" stroke="#fff" stroke-width="3"/><text y="-13" text-anchor="middle" font-size="10" font-weight="900" fill="#c0392b">Tú</text></g>`;
   const missG = BORDER.filter(b => !S.mb[b]).length, missB = 0, lv = totalDone();
   const m = openModal(`<div class="sheet mapw"><div class="shead"><b>Mapa del mundo de papel</b><button class="xbtn" id="mx" aria-label="Cerrar">✕</button></div>
     <div class="mapbox"><svg viewBox="-10 -10 ${W + 20} ${(H + 20).toFixed(0)}"><rect x="${X(DARK.x0)}" y="${Y(DARK.y0)}" width="${((DARK.x1 - DARK.x0) * sc).toFixed(1)}" height="${((DARK.y1 - DARK.y0) * sc).toFixed(1)}" fill="#1a1216" opacity=".25" rx="6"/><rect x="${X(3500)}" y="${Y(10)}" width="${(360 * sc).toFixed(1)}" height="${(60 * sc).toFixed(1)}" fill="#5fb3dc"/>${solids}
       <g transform="translate(${X(BOSS_SPOT.x)} ${Y(BOSS_SPOT.y - 60)})"><circle r="14" fill="#3b1d4e" stroke="#2b1d16" stroke-width="2"/><text y="-18" text-anchor="middle" font-size="9" font-weight="900" fill="#5b2a6e">Gran Garabato${S.fWins ? ' ×' + S.fWins : ''}</text></g>
       ${S.linterna ? '' : `<text x="${X(LAMP.x)}" y="${Y(LAMP.y - 20)}" text-anchor="middle" font-size="14">🔦</text>`}${bulbs}${acts}${gates}${cps}${me}</svg></div>
-    <div class="maplegend"><span><i style="background:#2f7cf6"></i>Juegos (niveles ganados)</span><span><i style="background:#e5483a"></i>Jefe por vencer</span><span><i style="background:#3f9a4a"></i>Jefe vencido</span><span><i style="background:#f2c14e;border-radius:50%"></i>Bombillo encendido</span><span><i style="background:#1a1216;opacity:.4"></i>Zona oscura</span></div>
-    <p class="pinfo">Te faltan <b>${missG}</b> jefes y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}${canTravel ? '<b>Toca una bandera para viajar a ese punto.</b>' : 'Vence al Gran Garabato y podrás viajar a cualquier bandera desde aquí.'}</p></div>`, 'center');
+    <div class="maplegend"><span><i style="background:#2f7cf6"></i>Juegos (niveles ganados)</span><span><i style="background:#e5483a"></i>Jefe por vencer</span><span><i style="background:#3f9a4a"></i>Jefe vencido</span><span><i style="background:#f2c14e;border-radius:50%"></i>Signo ❓</span><span><i style="background:#1a1216;opacity:.4"></i>Zona oscura</span></div>
+    <p class="pinfo">Te faltan <b>${missG}</b> jefes y <b>${TOTAL_LEVELS - lv}</b> niveles. ${S.linterna ? '' : 'Busca la linterna en la zona oscura. '}<b>Toca una bandera verde para viajar allá</b> (las grises son las que todavía no has pasado). Toca el número azul de una actividad que ya conoces para jugarla desde aquí.</p></div>`, 'center');
   $('#mx', m).onclick = closeModal;
-  if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
+  m.querySelectorAll('.mact').forEach(e => e.onclick = () => { const gi = +e.dataset.ag, g = GAMES[gi]; if (!(S.actSeen || {})[g.id] && g.id !== 'vida') { toast('Primero llega caminando a ' + g.name); return; } closeModal(); openActivity(gi, false); });
+  if (canTravel) m.querySelectorAll('[data-cp]').forEach(e => e.onclick = () => { if (!cpOk(+e.dataset.cp)) { toast('Todavía no has pasado por esa bandera'); return; } const c = CPS[+e.dataset.cp]; closeModal(); P.x = c.x; P.y = c.y - (c.up ? -10 : 10); P.grav = c.up ? -1 : 1; P.vy = 0; camX = P.x; camY = P.y; snd('magic', .6); toast('¡Viajaste!'); });
 }
 
 /* ---------- el vidrio estalla ---------- */
@@ -8493,6 +8580,7 @@ function partyLive() { return !!S.party && !document.body.classList.contains('mo
 const PARTY_COL = { perc: '#ff8a00', syn: '#39ff6a', bass: '#b84dff', kick: '#ff2a55', hat: '#00e5ff', snare: '#ffd400', bass2: '#00ffb3', syn2: '#ff4fd8' };
 function partySwitchSVG(on) {
   return `<svg viewBox="-34 -54 68 68" width="68" height="68" style="left:-34px;top:-54px;overflow:visible">
+    <rect x="-5" y="8" width="10" height="84" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/><rect x="-16" y="86" width="32" height="7" rx="3" fill="#6b5a4a" stroke="#2b1d16" stroke-width="3"/><rect x="-30" y="10" width="60" height="17" rx="6" fill="#fffdf7" stroke="#2b1d16" stroke-width="3"/>
     <rect x="-26" y="-46" width="52" height="56" rx="10" fill="#fffdf7" stroke="#2b1d16" stroke-width="4"/>
     <rect x="-16" y="${on ? -40 : -16}" width="32" height="26" rx="7" fill="${on ? '#ffd23f' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="4"/>
     ${on ? '<g><circle cx="-18" cy="-52" r="5" fill="#e5483a"/><circle cx="0" cy="-58" r="5" fill="#3f9a4a"/><circle cx="18" cy="-52" r="5" fill="#2f7cf6"/></g>' : ''}
@@ -11646,7 +11734,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '243'; let updChk = 0, updBusy = false;
+const BUILD_ID = '244'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -11929,7 +12017,7 @@ function pcClick() {
   const [act, a1, a2] = t.dataset.act.split(':');
   if (act === 'home') pcPage('home');
   else if (act === 'off') pcClose();
-  else if (act === 'open') { if (a1 === 'digi') { openDigiPaint(); return; } if (a1 === 'robots') { rbShopOpen(); return; } pcPage(a1); }
+  else if (act === 'open') { if (a1 === 'digi') { openDigiPaint(); return; } if (a1 === 'robots') { rbShopOpen(); return; } if (a1 === 'vida') { vidaSandbox(); return; } if (a1 === 'acts') { actListOpen(); return; } pcPage(a1); }
   else if (act === 'play') { if (S.arc[a1] <= 0) { toast('Se acabó tu tiempo de computador'); return; } pcClose(true); arcStart(a1, +a2); return; }
   else if (act === 'buy') { if (S.coins < ARC_PRICE) { toast(`Te faltan ${ARC_PRICE - S.coins} monedas`); sfx.bad(); return; } S.coins -= ARC_PRICE; S.arc[a1] += ARC_MS; save(); updateHUD(); sfx.ok(); pcPage(a1); }
   else if (act === 'level') { pcClose(true); ARCADE.on = true; arcLevel(); return; }
@@ -11997,6 +12085,8 @@ const pcFolderOf = (id) => PC_3D.indexOf(id) >= 0 ? 'f3d' : 'f2d';
         box.innerHTML = `<div class="pcdesk">${Object.keys(PC_FOLD).map(k => `<div class="pcico pcfold" data-act="open:${k}" style="--c:${PC_FOLD[k].c}"><div class="pcicoi">${pcFolderSVG(PC_FOLD[k])}</div><b>${PC_FOLD[k].name}</b><small>${PC_FOLD[k].ids().length} juegos</small></div>`).join('')}
           <div class="pcico" data-act="open:digi" style="--c:#f2862e"><div class="pcicoi">${PC_APPS().find(a => a.id === 'digi').ico}</div><b>Dibujo digital</b></div>
           <div class="pcico" data-act="open:robots" style="--c:#2aa58c"><div class="pcicoi">${RB_ICO}</div><b>Robots Tornillo</b></div>
+          <div class="pcico" data-act="open:acts" style="--c:#2f7cf6"><div class="pcicoi"><svg viewBox="0 0 100 100"><rect x="12" y="14" width="76" height="72" rx="12" fill="#fbf8f1" stroke="#2b1d16" stroke-width="4"/>${[0, 1, 2].map(i => `<rect x="22" y="${26 + i * 19}" width="14" height="12" rx="4" fill="${['#2aa58c', '#2f7cf6', '#e2b64e'][i]}"/><rect x="42" y="${29 + i * 19}" width="36" height="6" rx="3" fill="#b9ad9a"/>`).join('')}</svg></div><b>Actividades</b></div>
+          <div class="pcico" data-act="open:vida" style="--c:#1b1416"><div class="pcicoi"><svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="12" fill="#1b1416" stroke="#2b1d16" stroke-width="4"/>${[[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]].map(([r, c]) => `<rect x="${24 + c * 18}" y="${24 + r * 18}" width="15" height="15" rx="3" fill="#8ff0e0"/>`).join('')}</svg></div><b>Juego de la Vida</b></div>
           ${PC_DAPPS.map(([n, e]) => `<div class="pcico" data-act="app:${n}" style="--c:${DESK_APPS[n][1]}"><div class="pcicoi">${pcAppIco(n, e)}</div><b>${DESK_APPS[n][0]}</b></div>`).join('')}</div>`;
       } else {
         const f = PC_FOLD[pg]; $('#pcpath').textContent = 'Escritorio › ' + f.name;
@@ -14888,7 +14978,7 @@ const RB = {
   mas: { n: 'Tuerca', t: 'Robo-Mascota', p: 250, c: '#f29e4c', d: 'Un perrito robot: te sigue a todas partes y hace trucos.', w: 'Espera quieto junto a Escudo.' },
 };
 const RB_IDS = ['nin', 'asp', 'dj', 'gua', 'mas'];
-const RB_HOME = { nin: [160, -206], asp: [300, 0], dj: [1037, -268], gua: [2280, 0], mas: [2432, 0] };
+const RB_HOME = { nin: [160, -206], asp: [300, 0], dj: [1037, -268], gua: [SX(930) + 154, 0], mas: [SX(930) + 306, 0] };   /* junto al tubo de Secuencias: se mueven con el mapa */
 if (!S.rb) S.rb = { own: {}, fol: {}, vac: { d: '', n: 0 }, disc: 0, dj: 1 };
 const rbOwn = (id) => !!(S.rb.own && S.rb.own[id]);
 const rbKid = () => ({ a: 'Luc', b: 'Alex', c: 'Leandro' })[S.char] || 'amigo';
@@ -15115,7 +15205,7 @@ function rbFrame(dt) {
       if (r.id === 'gua' && t > r.cool && typeof EN !== 'undefined') for (const e of EN) { if (e.alive && Math.abs(e.x - r.x) < 150 && Math.abs(e.y - r.y) < 130) { try { dmgEnemy(e); puff(e.x, e.y - 20); } catch (er) { } r.cool = t + 1.1; rbSay('gua', rbPick(RB_V.gua.work), 1800); r.el.classList.remove('hit'); void r.el.offsetWidth; r.el.classList.add('hit'); break; } }
       if (r.id === 'mas' && t > r.next) { r.next = t + 40 + Math.random() * 50; rbSay('mas', rbPick(RB_V.mas.idle.concat(RB_V.mas.hi))); }
       continue; }
-    if (r.id === 'asp') { r.x += r.dir * 62 * dt; if (r.x > 2470) r.dir = -1; else if (r.x < 60) r.dir = 1; r.f = r.dir; rbPlace(r);
+    if (r.id === 'asp') { r.x += r.dir * 62 * dt; if (r.x > SX(460) - 40) r.dir = -1; else if (r.x < 60) r.dir = 1; r.f = r.dir; rbPlace(r);
       if (t > r.next && !modalOpen()) { r.next = t + 45 + Math.random() * 35; const day = new Date().toDateString(); if (S.rb.vac.d !== day) S.rb.vac = { d: day, n: 0 };
         if (S.rb.vac.n < 20) { S.rb.vac.n++; S.coins++; save(); updateHUD(); snd('coin', .4, 1) || tone(1180, .09, 'triangle', .06); rbSay('asp', rbPick(RB_V.asp.work)); } else if (!r.full) { r.full = 1; rbSay('asp', RB_V.asp.done[0], 4000); } } }
     if (r.id === 'nin') { const cry = BABY.state === 'cry' || BABY.state === 'chaos';
@@ -15132,6 +15222,143 @@ function rbFrame(dt) {
 { let last = performance.now(); const loop = (nw) => { const dt = Math.min(.05, (nw - last) / 1000); last = nw; try { if (!document.hidden && !window.__devOpen && !document.getElementById('rbshop')) rbFrame(dt); } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 try { if (typeof elWorld !== 'undefined' && elWorld) rbMount(); } catch (e) { }
 window.__rb = { think: rbThink, nlu: rbNLU, open: rbShopOpen };
+
+/* ===== v244: Juego de la Vida — actividad 1, introducción guiada y juego libre en el computador ===== */
+const VIDA_GI = GAMES.findIndex(g => g.id === 'vida');
+const vGridHTML = (g, size, cls = '') => `<div class="vgrid ${cls}" style="grid-template-columns:repeat(${g[0].length},${size}px)">${g.map((r, ri) => r.map((v, ci) => `<i data-r="${ri}" data-c="${ci}" class="${v ? 'on' : ''}" style="width:${size}px;height:${size}px"></i>`).join('')).join('')}</div>`;
+const vCell = (el, r, c) => el.querySelector(`i[data-r="${r}"][data-c="${c}"]`);
+function vPaint(el, g) { el.querySelectorAll('i').forEach(i => { const v = g[+i.dataset.r] && g[+i.dataset.r][+i.dataset.c]; i.className = v ? 'on' : ''; i.innerHTML = ''; }); }
+function vChange(el, a, b, cnt) { el.querySelectorAll('i').forEach(i => { const r = +i.dataset.r, c = +i.dataset.c, x = a[r][c], y = b[r][c]; i.className = y && !x ? 'born' : x && !y ? 'die' : y ? 'on' : ''; i.innerHTML = x !== y ? `<b>${cnt[r][c]}</b>` : ''; }); }
+const vMark = (el, r, c, k) => { const i = vCell(el, r, c); if (i) i.classList.add(k); };
+const V_RULES = `<div class="vrules"><div><span class="vsq on"></span>Vivo con <b>2 o 3</b> vecinos<br><b>sigue vivo</b></div><div><span class="vsq"></span>Vacío con <b>3</b> vecinos exactos<br><b>nace</b></div><div>En cualquier otro caso<br><b>muere</b> o sigue vacío</div></div>`;
+const vSize = (N, two, nh) => { const w = Math.min(innerWidth, 1180), h = innerHeight, cols = (two ? 2 : 1) + (nh || 0) * .56; const byW = (w - 70 - cols * 30) / cols / N - 3, byH = (h - 430) / N - 3; return Math.max(26, Math.min(54, Math.floor(Math.min(byW, byH)))); };
+function vNeigh(g, r0, c0) { const L = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && g[r0 + dr] && g[r0 + dr][c0 + dc]) L.push([r0 + dr, c0 + dc]); return L; }
+function vWhy(now, r0, c0) { const n = vNeigh(now, r0, c0).length, a = now[r0][c0], s = n === 1 ? '' : 's';
+  return a ? (n === 2 || n === 3 ? `Tiene ${n} vecinos vivos: <b>sigue vivo</b> (necesita 2 o 3).` : `Tiene ${n} vecino${s} vivo${s}: <b>muere</b> ${n < 2 ? 'de soledad' : 'de apretado'}.`)
+    : (n === 3 ? 'Tiene exactamente 3 vecinos vivos: <b>nace</b>.' : `Tiene ${n} vecino${s} vivo${s}; para nacer necesita exactamente 3: <b>sigue vacío</b>.`); }
+function vAnim(el, g0, n, ms) { let g = g0, k = 0; clearInterval(el._t); vPaint(el, g); el._t = setInterval(() => { if (!el.isConnected) return clearInterval(el._t); g = lifeStep(g).g; vPaint(el, g); if (++k >= n) clearInterval(el._t); }, ms || 190); }
+/* al terminar sin ganar: no hay premio ni se avanza; se ofrece otro ejercicio del mismo nivel */
+function vAgain(stage, lv, msg) { actCtx.playing = false; const d = document.createElement('div'); d.className = 'vagain'; d.innerHTML = `<p>${msg}</p><button class="btn" id="vag">Probar con otro ↻</button>`; stage.appendChild(d); $('#vag', d).onclick = () => { sfx.tap(); playLevel(lv, (actCtx.variant || 0) + 1); }; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+RENDER.vida = function (stage, P, win, lv) {
+  const now = P.now, N = P.N; stage.classList.add('vstage');
+  if (P.mode === 'cell') {
+    const res = lifeStep(now), nxt = res.g, sz = vSize(N, true), order = P.order; let k = 0, failed = false;
+    stage.innerHTML = `${V_RULES}<div class="vrow"><div class="vcol"><small>Ahora</small>${vGridHTML(now, sz)}</div><div class="varr">→</div><div class="vcol"><small>Siguiente paso</small>${vGridHTML(now.map(r => r.map(() => 0)), sz)}</div></div>
+      <p class="vq" id="vq"></p><div class="vbtns" id="vb"></div><p class="vmsg" id="vm"></p><div class="vbtns"><button class="btn ghost sm" id="vno">🤷 No puedo</button></div>`;
+    const [gEl, rEl] = stage.querySelectorAll('.vgrid'), m = $('#vm', stage), B = $('#vb', stage);
+    const show = (r0, c0) => { vNeigh(now, r0, c0).forEach(([r, q]) => vMark(gEl, r, q, 'nb')); const i = vCell(rEl, r0, c0); i.className = nxt[r0][c0] ? (now[r0][c0] ? 'on' : 'born') : (now[r0][c0] ? 'die' : 'mt'); };
+    const nextBtn = () => { B.innerHTML = `<button class="btn sm" id="vnx">${k + 1 < order.length ? 'Siguiente cuadro →' : 'Ver el resultado →'}</button>`; $('#vnx', B).onclick = () => { sfx.tap(); k++; m.innerHTML = ''; ask(); }; };
+    const finish = () => { $('#vq', stage).innerHTML = 'Así queda el siguiente paso completo:'; B.innerHTML = ''; $('#vno', stage).hidden = true; vPaint(rEl, nxt); vChange(rEl, now, nxt, res.cnt); setTimeout(() => vAnim(gEl, now, 16, 220), 1200);
+      if (failed) vAgain(stage, lv, 'Te equivocaste o pediste ayuda en algún cuadro. Mira cómo se mueve y prueba con otra figura.'); else setTimeout(win, 2600); };
+    const ask = () => { gEl.querySelectorAll('i').forEach(i => i.classList.remove('hl', 'nb')); if (k >= order.length) return finish(); const [r0, c0] = order[k], a = now[r0][c0]; vMark(gEl, r0, c0, 'hl'); vMark(rEl, r0, c0, 'hl');
+      $('#vq', stage).innerHTML = `Cuadro ${k + 1} de ${order.length}: el amarillo está <b>${a ? 'vivo' : 'vacío'}</b>. En el siguiente paso…`;
+      B.innerHTML = a ? '<button class="btn" data-v="1">Sigue vivo</button><button class="btn" data-v="0">Muere</button>' : '<button class="btn" data-v="1">Nace</button><button class="btn" data-v="0">Sigue vacío</button>';
+      B.querySelectorAll('button').forEach(b => b.onclick = () => { const good = +b.dataset.v === nxt[r0][c0]; if (good) sfx.good(); else { sfx.bad(); failed = true; shake(b); }
+        m.className = 'vmsg ' + (good ? 'good' : 'bad'); m.innerHTML = (good ? '¡Bien! ' : 'No. ') + vWhy(now, r0, c0) + ' <small>(sus vecinos vivos están en azul)</small>'; vCell(rEl, r0, c0).classList.remove('hl'); show(r0, c0); nextBtn(); }); };
+    $('#vno', stage).onclick = () => { if (k >= order.length) return; const [r0, c0] = order[k]; failed = true; m.className = 'vmsg'; m.innerHTML = vWhy(now, r0, c0) + ' <small>(sus vecinos vivos están en azul)</small>'; vCell(rEl, r0, c0).classList.remove('hl'); show(r0, c0); nextBtn(); };
+    ask(); return;
+  }
+  /* dibujar el resultado */
+  let nxt = now, mid = null, cnt = null; for (let i = 0; i < P.steps; i++) { const r = lifeStep(nxt); if (i === 0 && P.steps === 2) mid = r.g; cnt = r.cnt; nxt = r.g; }
+  const prev = P.steps === 2 ? mid : now, hist = P.hist || [], sz = vSize(N, true, hist.length), szH = Math.max(14, Math.round(sz * .5));
+  const user = P.start === 'copy' ? now.map(r => r.slice()) : now.map(r => r.map(() => 0)); let tries = 0, over = false;
+  const lbl = hist.length ? `Paso ${hist.length + 1}` : 'Ahora', goal = P.steps === 2 ? 'Dibuja cómo queda <b>dos pasos</b> después' : hist.length ? `Dibuja el paso ${hist.length + 2}` : 'Dibuja el siguiente paso';
+  stage.innerHTML = `${V_RULES}<div class="vrow">${hist.map((g, i) => `<div class="vcol vh"><small>Paso ${i + 1}</small>${vGridHTML(g, szH)}</div>`).join('')}<div class="vcol"><small>${lbl}</small>${vGridHTML(now, sz)}</div><div class="varr">→</div>
+    <div class="vcol"><small>${goal} · toca para pintar o borrar</small>${vGridHTML(user, sz, 'draw')}</div></div><p class="vmsg" id="vm">${P.start === 'copy' ? 'Empiezas con una copia: cambia solo lo que cambia.' : 'Empiezas con la cuadrícula vacía.'}</p>
+    <div class="vbtns"><button class="btn" id="vok">Comprobar ✓</button><button class="btn ghost sm" id="vcl">Borrar todo</button><button class="btn ghost sm" id="vno">🤷 No puedo</button></div><div class="vexp" id="vx" hidden></div>`;
+  const G = stage.querySelectorAll('.vgrid'), nEl = G[hist.length], dd = G[hist.length + 1], m = $('#vm', stage);
+  dd.querySelectorAll('i').forEach(i => i.onclick = () => { if (over) return; const r = +i.dataset.r, c = +i.dataset.c; user[r][c] ^= 1; i.className = user[r][c] ? 'on' : ''; snd('click', .25, user[r][c] ? 1.5 : 1.1); });
+  $('#vcl', stage).onclick = () => { if (over) return; user.forEach(r => r.fill(0)); vPaint(dd, user); };
+  const explain = () => { over = true; const x = $('#vx', stage); x.hidden = false; $('#vok', stage).hidden = true; $('#vcl', stage).hidden = true; $('#vno', stage).hidden = true;
+    x.innerHTML = `<b>Así queda${P.name ? ' ' + LIFE_NAME[P.name] : ''}:</b> en verde los que <b>nacen</b> (vacíos con 3 vecinos), en rosado los que <b>mueren</b> (vivos con menos de 2 o más de 3). El número es cuántos vecinos vivos tenía.
+      <div class="vrow">${P.steps === 2 ? `<div class="vcol"><small>Primer paso</small>${vGridHTML(now, szH + 8)}</div><div class="varr">→</div>` : ''}<div class="vcol"><small>${P.steps === 2 ? 'Segundo paso' : 'Respuesta'}</small>${vGridHTML(prev, P.steps === 2 ? szH + 8 : sz)}</div><div class="vcol"><small>Míralo moverse</small>${vGridHTML(now, szH + 8)}</div></div>`;
+    const X = x.querySelectorAll('.vgrid'); if (P.steps === 2) { const r1 = lifeStep(now); setTimeout(() => vChange(X[0], now, r1.g, r1.cnt), 400); setTimeout(() => vChange(X[1], prev, nxt, cnt), 900); } else setTimeout(() => vChange(X[0], prev, nxt, cnt), 400);
+    setTimeout(() => vAnim(X[X.length - 1], hist[0] || now, 28, 180), 1500); x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  $('#vok', stage).onclick = () => { if (over) return; let bad = 0; dd.querySelectorAll('i').forEach(i => { const r = +i.dataset.r, c = +i.dataset.c, w = user[r][c] !== nxt[r][c]; i.classList.toggle('wrong', w); bad += w; });
+    if (!bad) { over = true; m.className = 'vmsg good'; m.innerHTML = '¡Perfecto! Todos los cuadros están bien.'; sfx.good(); $('#vok', stage).disabled = true; setTimeout(() => vAnim(nEl, hist[0] || now, 20, 180), 300); setTimeout(win, 2400); return; }
+    sfx.bad(); tries++; actCtx.strikes = tries; triesUI();
+    if (tries >= TRIES) { m.className = 'vmsg bad'; m.innerHTML = 'Se acabaron las oportunidades. Mira la respuesta:'; explain(); vAgain(stage, lv, 'Esta vez no hay premio. ¡Con otra figura lo logras!'); }
+    else { m.className = 'vmsg bad'; m.innerHTML = `Hay ${bad} cuadro${bad > 1 ? 's' : ''} con borde rojo que no ${bad > 1 ? 'están' : 'está'} bien. Cuenta sus vecinos otra vez (también las esquinas). Te queda 1 oportunidad.`; } };
+  $('#vno', stage).onclick = () => { if (over) return; m.className = 'vmsg'; m.innerHTML = 'No pasa nada. Mira la respuesta y por qué:'; explain(); vAgain(stage, lv, 'Esta vez no hay premio ni subes de nivel. Prueba con otra figura.'); };
+};
+
+/* ---------- juego libre e introducción guiada ---------- */
+function vidaBoard(host, N, size) { const g = Array.from({ length: N }, () => Array(N).fill(0)); host.innerHTML = vGridHTML(g, size, 'draw big'); const el = host.firstChild; const B = { g, el, N, run: null, gen: 0, onTap: null, lock: false };
+  el.querySelectorAll('i').forEach(i => i.onpointerdown = (e) => { e.preventDefault(); if (B.lock) return; const r = +i.dataset.r, c = +i.dataset.c; B.g[r][c] ^= 1; i.classList.toggle('on', !!B.g[r][c]); snd('click', .25, B.g[r][c] ? 1.5 : 1.1); B.onTap && B.onTap(r, c); });
+  B.step = () => { const n = B.N, o = B.g.map(r => r.slice()); for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { let k = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) k += B.g[(r + dr + n) % n][(c + dc + n) % n]; o[r][c] = B.g[r][c] ? (k === 2 || k === 3 ? 1 : 0) : (k === 3 ? 1 : 0); } B.g = o; B.gen++; el.querySelectorAll('i').forEach(i => i.classList.toggle('on', !!o[+i.dataset.r][+i.dataset.c])); B.onStep && B.onStep(); };
+  B.play = (ms) => { B.stop(); B.run = setInterval(() => { if (!el.isConnected) return B.stop(); B.step(); }, ms || 220); }; B.stop = () => { clearInterval(B.run); B.run = null; };
+  B.clear = () => { B.stop(); B.gen = 0; B.g = Array.from({ length: N }, () => Array(N).fill(0)); el.querySelectorAll('i').forEach(i => i.className = ''); };
+  B.set = (cells) => { B.clear(); cells.forEach(([r, c]) => { B.g[r][c] = 1; vCell(el, r, c).classList.add('on'); }); };
+  B.glow = (cells) => { el.querySelectorAll('i').forEach(i => i.classList.remove('glow')); (cells || []).forEach(([r, c]) => vCell(el, r, c).classList.add('glow')); };
+  return B; }
+const V_INTRO = [
+  { t: 'Este es un mundo de cuadritos. Cada cuadrito puede estar <b>vivo</b> (pintado) o <b>vacío</b>.<br>Toca los <b>3 cuadritos que brillan</b> para darles vida.', cells: [[6, 5], [6, 6], [6, 7]], after: '¡Muy bien! Ahora toca <b>▶ Play</b> y mira qué hacen.', see: 'Se llama <b>el parpadeador</b>: se acuesta y se para, una y otra vez. Nadie lo mueve: cada cuadrito solo mira cuántos <b>vecinos vivos</b> tiene alrededor.', n: 9 },
+  { t: 'Ahora arma una <b>cruz</b>: toca los 5 cuadritos que brillan.', cells: [[5, 6], [6, 5], [6, 6], [6, 7], [7, 6]], after: 'Dale <b>▶ Play</b>. ¿Qué crees que va a pasar?', see: '¡Explotó como una flor y terminó en <b>cuatro parpadeadores</b>! Reglas muy simples pueden hacer cosas que nadie espera.', n: 12 },
+  { t: 'El último es el más famoso: <b>el planeador</b>. Toca los 5 que brillan.', cells: [[1, 2], [2, 3], [3, 1], [3, 2], [3, 3]], after: 'Dale <b>▶ Play</b> y no le quites el ojo.', see: '¡Camina solo! El planeador cambia de forma 4 veces y vuelve a ser el mismo, pero un cuadrito más allá.', n: 30 },
+];
+function vidaIntro(done) {
+  const m = openModal(`<div class="act vintro"><header class="bar"><button class="back" aria-label="Volver">${backIcon}</button><h1>Juego de la Vida</h1><span class="pill" id="vist">1 de 4</span></header>
+    <div class="tip" style="max-width:860px"><span id="vit"></span></div><div class="vihost" id="vih"></div>
+    <div class="vbtns"><button class="btn" id="vip" disabled>▶ Play</button><button class="btn ghost sm" id="vinx" hidden>Siguiente →</button><button class="btn ghost sm" id="visk">Saltar la introducción</button></div><div id="virules" hidden>${V_RULES}</div></div>`, 'full');
+  const sz = Math.max(24, Math.min(44, Math.floor((Math.min(innerWidth, innerHeight * 1.25) - 60) / 13 - 3), Math.floor((innerHeight - 330) / 13 - 3)));
+  const B = vidaBoard($('#vih', m), 13, sz), T = $('#vit', m), bp = $('#vip', m), bn = $('#vinx', m); let st = 0, played = false;
+  const end = () => { B.stop(); S.vidaIntro = 1; save(); closeModal(); done && done(); };
+  $('.back', m).onclick = () => { B.stop(); closeModal(); done && done(true); }; $('#visk', m).onclick = () => { sfx.tap(); end(); };
+  const stage = () => { $('#vist', m).textContent = `${st + 1} de 4`; played = false; bn.hidden = true; B.clear();
+    if (st >= V_INTRO.length) { B.lock = false; B.glow(); B.onTap = null; $('#virules', m).hidden = false; T.innerHTML = 'Ahora tú: <b>dibuja lo que quieras</b> y dale Play. Estas son las 3 reglas que siguen todos los cuadritos. En los ejercicios vas a adivinar qué pasa en el siguiente paso.'; bp.disabled = false; bp.textContent = '▶ Play'; bn.hidden = false; bn.textContent = '¡A los ejercicios! →'; $('#visk', m).hidden = true; return; }
+    const I = V_INTRO[st]; T.innerHTML = I.t; bp.disabled = true; bp.textContent = '▶ Play'; B.lock = false; B.glow(I.cells);
+    B.onTap = (r, c) => { const want = I.cells.some(([a, b]) => a === r && b === c); if (!want) { B.g[r][c] = 0; vCell(B.el, r, c).classList.remove('on'); sfx.bad(); return; } if (!B.g[r][c]) { B.g[r][c] = 1; vCell(B.el, r, c).classList.add('on'); }
+      if (I.cells.every(([a, b]) => B.g[a][b])) { B.glow(); B.lock = true; T.innerHTML = I.after; bp.disabled = false; sfx.good(); } }; };
+  bp.onclick = () => { sfx.tap(); if (st >= V_INTRO.length) { if (B.run) { B.stop(); bp.textContent = '▶ Play'; } else { B.play(200); bp.textContent = '■ Parar'; } return; }
+    if (played) return; played = true; bp.disabled = true; const I = V_INTRO[st]; let k = 0; B.play(st === 2 ? 170 : 420); B.onStep = () => { if (++k >= I.n) { B.stop(); B.onStep = null; T.innerHTML = I.see; bn.hidden = false; bn.textContent = 'Siguiente →'; } }; };
+  bn.onclick = () => { sfx.tap(); if (st >= V_INTRO.length) return end(); st++; stage(); };
+  stage();
+}
+/* juego libre (se abre desde el computador) */
+function vidaSandbox() {
+  let o = $('#vsand'); if (o) o.remove(); o = document.createElement('div'); o.id = 'vsand';
+  o.innerHTML = `<div class="rbtop"><div class="rbtt"><b>Juego de la Vida</b><small>Toca cuadritos para darles vida y dale Play · generación <span id="vsg">0</span></small></div><button class="xbtn" id="vsx" aria-label="Cerrar">✕</button></div>
+    <div class="vsbody"><div class="vihost" id="vsh"></div><div class="vside"><button class="btn" id="vsp">▶ Play</button><button class="btn ghost sm" id="vs1">Un paso</button><button class="btn ghost sm" id="vsc">Borrar</button>
+    <label class="vspd">Velocidad<input type="range" id="vsv" min="1" max="10" value="5"></label><small>Figuras para probar</small>${[['parpadeador', 'Parpadeador'], ['planeador', 'Planeador'], ['cruz', 'Cruz'], ['sapo', 'Sapo'], ['linea4', 'Línea'], ['rpent', 'La R (¡caos!)'], ['nave', 'Nave'], ['azar', 'Al azar']].map(([k, n]) => `<button class="btn ghost sm" data-p="${k}">${n}</button>`).join('')}
+    ${V_RULES}</div></div>`;
+  document.body.appendChild(o); const N = innerWidth > innerHeight ? 22 : 18, sz = Math.max(16, Math.floor(Math.min((innerWidth - (innerWidth > innerHeight ? 330 : 30)) / N, (innerHeight - (innerWidth > innerHeight ? 110 : 420)) / N) - 3));
+  const B = vidaBoard($('#vsh', o), N, sz), bp = $('#vsp', o); B.onStep = () => { $('#vsg', o).textContent = B.gen; };
+  const ms = () => 620 - (+$('#vsv', o).value) * 56, stop = () => { B.stop(); bp.textContent = '▶ Play'; };
+  bp.onclick = () => { if (B.run) stop(); else { B.play(ms()); bp.textContent = '■ Parar'; } }; $('#vsv', o).oninput = () => { if (B.run) B.play(ms()); };
+  $('#vs1', o).onclick = () => { stop(); B.step(); }; $('#vsc', o).onclick = () => { stop(); B.clear(); $('#vsg', o).textContent = 0; }; $('#vsx', o).onclick = () => { B.stop(); o.remove(); };
+  const EX = { rpent: ['.##', '##.', '.#.'], nave: ['.#..#', '#....', '#...#', '####.'] };
+  o.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { stop(); const k = b.dataset.p, c = Math.floor(N / 2); let cells = [];
+    if (k === 'azar') { for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) if (Math.random() < .28) cells.push([r, q]); }
+    else { const pat = EX[k] || LIFE_PAT[k]; pat.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') cells.push([c - 1 + r, c - 2 + q]); })); }
+    B.set(cells); $('#vsg', o).textContent = 0; });
+}
+
+/* ---------- entrada en el mundo: un portal de cuadritos, antes de Secuencias ---------- */
+const VIDA_X = SX(460) - 270;
+ACTS.push({ g: VIDA_GI, kind: 'vida', x: VIDA_X, y: 0, label: 'Entrar' });
+function vidaOpen() { if (modalOpen()) return; const go = () => { actCtx = { gi: VIDA_GI, upside: false }; showLevelGrid(); }; if (!S.vidaIntro) vidaIntro((back) => { if (!back) go(); }); else go(); }
+const VIDA_PORTAL = `<svg viewBox="-80 -200 160 200" width="160" height="200" style="left:-80px;top:-200px"><rect x="-70" y="-10" width="140" height="10" rx="4" fill="#3a2a1e"/>
+  <path d="M-62 -6 V-130 Q-62 -192 0 -192 Q62 -192 62 -130 V-6 Z" fill="#1b1416" stroke="#2b1d16" stroke-width="6"/>
+  <g class="vpcells">${[[0, 1], [1, 2], [2, 0], [2, 1], [2, 2], [4, 3], [4, 4], [5, 3], [0, 4], [5, 0]].map(([r, c], i) => `<rect x="${-50 + c * 21}" y="${-150 + r * 22}" width="17" height="18" rx="3" fill="${['#8ff0e0', '#ffd23f', '#ff7eb6'][i % 3]}" style="animation-delay:${-i * .37}s"/>`).join('')}</g>
+  ${Array.from({ length: 6 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${-50 + c * 21}" y="${-150 + r * 22}" width="17" height="18" rx="3" fill="none" stroke="#fbf8f1" stroke-opacity=".14"/>`).join('')).join('')}
+  <path d="M-62 -6 V-130 Q-62 -192 0 -192 Q62 -192 62 -130 V-6" fill="none" stroke="#e2b64e" stroke-width="5"/></svg>`;
+function vidaMount() { if (!elWorld || MAP !== 'world') return; const old = $('#vidaS'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'spr tap vportal'; d.id = 'vidaS'; d.style.transform = `translate(${VIDA_X}px, 0px)`; d.innerHTML = VIDA_PORTAL;
+  d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); if (Math.abs(P.x - VIDA_X) < 420 && P.y > -200) vidaOpen(); else toast('Acércate al portal de cuadritos'); }; elWorld.appendChild(d); }
+{ const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { vidaMount(); } catch (e) { } }; }
+{ const _w3 = w3Triggers; w3Triggers = function (g) { _w3(g); try { if (g && P.grav > 0 && Math.abs(P.x - VIDA_X) < 70 && Math.abs(P.y) < 30 && !actionFn) setAction('Juego de la Vida', vidaOpen); } catch (e) { } }; }
+/* se recuerda qué actividades y banderas ya conoce el jugador (para el mapa y el computador) */
+setInterval(() => { try { if (!S.cpSeen) S.cpSeen = [0]; if (S.cpSeen.indexOf(S.cp) < 0) { S.cpSeen.push(S.cp); save(); } } catch (e) { } }, 700);
+{ const _oa = openActivity; openActivity = function (gi, upside, onClose) { try { if (!S.actSeen) S.actSeen = {}; if (!S.actSeen[GAMES[gi].id]) { S.actSeen[GAMES[gi].id] = 1; save(); } } catch (e) { } if (gi === VIDA_GI) { actCtx = { gi, upside: false, onClose }; if (!S.vidaIntro) return vidaIntro((back) => { if (back) { const c = actCtx; actCtx = null; c && c.onClose && c.onClose(); } else showLevelGrid(); }); return showLevelGrid(); } return _oa.apply(this, arguments); }; }
+try { if (typeof elWorld !== 'undefined' && elWorld) vidaMount(); } catch (e) { }
+/* lista de actividades (desde el computador): se puede jugar cualquiera que ya conozcas */
+function actListOpen() { let o = $('#actlist'); if (o) o.remove(); o = document.createElement('div'); o.id = 'actlist'; const seen = S.actSeen || {};
+  const L = GAMES.map((g, gi) => ({ g, gi, n: gNum(gi) })).sort((a, b) => a.n - b.n);
+  o.innerHTML = `<div class="rbtop"><div class="rbtt"><b>Actividades</b><small>Toca una para jugarla desde aquí. Las grises se abren cuando llegues caminando a ellas.</small></div><button class="xbtn" id="alx" aria-label="Cerrar">✕</button></div>
+    <div class="algrid">${L.map(({ g, gi, n }) => { const ok = seen[g.id] || g.id === 'vida', d = doneSet(g.id).size; return `<button class="alc${ok ? '' : ' lock'}" data-gi="${gi}"><span class="aln" style="background:${PLAT_COL[gi % 6]}">${n}</span><b>${g.name}</b><small>${ok ? d + ' de 50' : '🔒 Aún no la conoces'}</small><i style="width:${d * 2}%"></i></button>`; }).join('')}</div>`;
+  document.body.appendChild(o); $('#alx', o).onclick = () => o.remove();
+  o.querySelectorAll('.alc').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { toast('Primero llega caminando a esa actividad'); return; } const gi = +b.dataset.gi; o.remove(); try { pcClose(); } catch (e) { } setTimeout(() => openActivity(gi, false), 80); }); }
+window.__vida = { acts: actListOpen, intro: vidaIntro, sand: vidaSandbox, open: vidaOpen };
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
