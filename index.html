@@ -11847,7 +11847,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '252'; let updChk = 0, updBusy = false;
+const BUILD_ID = '253'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15900,8 +15900,9 @@ RENDER.odd = function (stage, P, win) { const cars = P.cars; let st, moves = 0, 
 
 /* ===== v251: las mesas empiezan vacías. Cada aparato tiene un precio alto, pero llegan OFERTAS que lo bajan muchísimo por unos minutos ===== */
 const DK = { pc: { n: 'Computador', e: '💻', x: -130, full: 400, off: 8, lab: 'Computador 💻' }, drum: { n: 'Caja de ritmos', e: '🥁', x: 40, full: 300, off: 6, lab: 'Caja de ritmos 🥁' }, key: { n: 'Teclado', e: '🎹', x: 190, full: 350, off: 7, lab: 'Teclado 🎹' }, mix: { n: 'Mezclador', e: '🎧', x: 345, full: 450, off: 9, lab: 'Mezclador 🎧' }, cam: { n: 'Cámara Luz Sonora', e: '📷', x: 490, full: 250, off: 5, lab: 'Luz Sonora 📷' } };
-const DK_IDS = Object.keys(DK), DK_MIN = 5 * 60 * 1000;
-function dkSt() { if (!S.dk) { const all = () => ({ pc: 1, drum: 1, key: 1, mix: 1, cam: 1 }); S.dk = (S.tut || Object.keys(S.done || {}).some(k => (S.done[k] || []).length)) ? { inicio: all(), pueblo: all() } : {}; S.dkOf = {}; S.dkT = 0; S.dkNext = 12; S.dkN = 0; }
+const DK_IDS = Object.keys(DK), DK_MIN = 60 * 1000, DK_WAIT = 180;   /* v253: la oferta dura 1 minuto; se esperan 3 minutos de juego antes de la primera y entre una y otra */
+function dkSt() { if (!S.dk) { const all = () => ({ pc: 1, drum: 1, key: 1, mix: 1, cam: 1 }); S.dk = (S.tut || Object.keys(S.done || {}).some(k => (S.done[k] || []).length)) ? { inicio: all(), pueblo: all() } : {}; S.dkOf = {}; S.dkT = 0; S.dkNext = DK_WAIT; S.dkN = 0; }
+  if (S.dkV !== 2) { S.dkV = 2; S.dkNext = (S.dkT || 0) + DK_WAIT; }
   if (!S.dkOf) S.dkOf = {}; return S.dk; }
 const dkHas = (b, d) => { const s = dkSt(); return !!(s[b] && s[b][d]); };
 const dkOffer = (d) => { dkSt(); return (S.dkOf[d] || 0) > Date.now(); };
@@ -15911,18 +15912,18 @@ function dkPaint() { if (typeof elWorld === 'undefined' || !elWorld) return; elW
       if (has) { g.innerHTML = g._orig; return; } const D = DK[d], p = dkPrice(d), cam = d === 'cam';
       g.innerHTML = `<g transform="translate(${D.x} 0)">${cam ? `<path d="M0 209 V112" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/><path d="M0 209 V112" stroke="#9c6a3c" stroke-width="3" stroke-linecap="round"/>` : `<rect x="-48" y="70" width="96" height="40" rx="9" fill="#fff" fill-opacity=".25" stroke="#2b1d16" stroke-width="3" stroke-dasharray="8 6" opacity=".6"/>`}
         <g transform="translate(0 ${cam ? 78 : 56})" class="${of ? 'dktag of' : 'dktag'}"><rect x="-50" y="-30" width="100" height="56" rx="10" fill="${of ? '#ffd23f' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-9" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="${of ? '#c0392b' : '#6b5646'}">${of ? '¡OFERTA!' : D.n.split(' ')[0].toUpperCase()}</text><text x="0" y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="${of ? 22 : 19}" fill="#2b1d16">${p === 0 ? 'GRATIS' : '🪙 ' + p}</text></g></g>`; }); }); }
-function dkBuy(b, d) { const D = DK[d], of = dkOffer(d), p = dkPrice(d), can = S.coins >= p, left = of ? Math.max(1, Math.ceil(((S.dkOf[d] || 0) - Date.now()) / 60000)) : 0;
+function dkBuy(b, d) { const D = DK[d], of = dkOffer(d), p = dkPrice(d), can = S.coins >= p, left = of ? Math.max(1, Math.ceil(((S.dkOf[d] || 0) - Date.now()) / 1000)) : 0;
   const m = openModal(`<div class="sheet dkbuy"><div class="shead"><b>${D.e} ${D.n}</b><button class="xbtn" id="dkx" aria-label="Cerrar">✕</button></div><div class="dkb">
-    ${of ? `<p class="dkof">📢 ¡OFERTA LOCA! Te quedan ${left} min</p><p class="dkp"><s>🪙 ${D.full}</s> <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></p>` : `<p class="dkp"><b>🪙 ${D.full}</b></p><p class="dkh">Es carísimo… pero cada rato llegan <b>ofertas</b> que bajan el precio a casi nada. Sigue jugando y pon atención a los avisos 📢.</p>`}
+    ${of ? `<p class="dkof">📢 ¡OFERTA LOCA! Te quedan ${left} segundos</p><p class="dkp"><s>🪙 ${D.full}</s> <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></p>` : `<p class="dkp"><b>🪙 ${D.full}</b></p><p class="dkh">Es carísimo… pero cada rato llegan <b>ofertas</b> que bajan el precio a casi nada. Sigue jugando y pon atención a los avisos 📢.</p>`}
     <p class="dkh">Tienes 🪙 ${S.coins}. ${can ? 'Se pone en esta mesa y queda para siempre.' : 'Te faltan 🪙 ' + (p - S.coins) + (of ? '. Gana monedas en una actividad, ¡rápido!' : '.')}</p>
     <div class="wbtns"><button class="btn ghost" id="dkn">Ahora no</button>${can ? `<button class="btn" id="dky">Comprar</button>` : ''}</div></div></div>`, 'center');
   $('#dkx', m).onclick = $('#dkn', m).onclick = () => closeModal();
   if (can) $('#dky', m).onclick = () => { const s = dkSt(); if (!s[b]) s[b] = {}; s[b][d] = 1; S.coins -= p; if (S.dkFree === d) S.dkFree = null; save(); updateHUD(); closeModal(); dkPaint(); sfx.ok(); toast(`${D.e} ¡${D.n} en la mesa! Acércate y úsalo.`); }; }
 { const LAB = {}; DK_IDS.forEach(d => LAB[DK[d].lab] = d); const _sa = setAction; setAction = function (label, fn) { const d = label && LAB[label]; if (d && MAP === 'world') { const c = pcNear(); if (c && !dkHas(c.b.id, d)) { const p = dkPrice(d); return _sa(`Comprar ${DK[d].n} · ${p === 0 ? 'GRATIS' : '🪙 ' + p}`, () => dkBuy(c.b.id, d)); } } return _sa(label, fn); }; }
-function dkAnnounce(d) { const D = DK[d], p = dkPrice(d); let o = $('#dkoff'); if (o) o.remove(); o = document.createElement('button'); o.id = 'dkoff'; o.innerHTML = `<span class="dko1">📢 ¡OFERTA LOCA!</span><span class="dko2">${D.e} ${D.n}: <s>🪙 ${D.full}</s> → <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></span><span class="dko3">Solo por 5 minutos · en cualquier mesa</span>`; document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 9000); try { snd('magic', .5) || tone(988, .12, 'triangle', .08); } catch (e) { } }
+function dkAnnounce(d) { const D = DK[d], p = dkPrice(d); let o = $('#dkoff'); if (o) o.remove(); o = document.createElement('button'); o.id = 'dkoff'; o.innerHTML = `<span class="dko1">📢 ¡OFERTA LOCA!</span><span class="dko2">${D.e} ${D.n}: <s>🪙 ${D.full}</s> → <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></span><span class="dko3">Solo por 1 minuto · en cualquier mesa</span>`; document.body.appendChild(o); o.onclick = () => o.remove(); setTimeout(() => o.isConnected && o.remove(), 9000); try { snd('magic', .5) || tone(988, .12, 'triangle', .08); } catch (e) { } }
 function dkTick() { try { if (typeof MAP === 'undefined' || MAP !== 'world' || !S.char || modalOpen() || document.hidden) return; dkSt(); S.dkT = (S.dkT || 0) + 1;
     const exp = DK_IDS.some(d => S.dkOf[d] && S.dkOf[d] <= Date.now()); if (exp) { DK_IDS.forEach(d => { if (S.dkOf[d] && S.dkOf[d] <= Date.now()) { delete S.dkOf[d]; if (S.dkFree === d) S.dkFree = null; } }); dkPaint(); }
-    if (S.dkT >= (S.dkNext || 12)) { const cand = DK_IDS.filter(d => dkMissing(d) && !dkOffer(d)); S.dkNext = S.dkT + 50; if (cand.length) { const d = cand[(S.dkN || 0) % cand.length]; if (!S.dkN && d === 'pc') S.dkFree = 'pc'; S.dkN = (S.dkN || 0) + 1; S.dkOf[d] = Date.now() + DK_MIN; dkPaint(); dkAnnounce(d); } save(); }
+    if (S.dkT >= (S.dkNext || DK_WAIT)) { const cand = DK_IDS.filter(d => dkMissing(d) && !dkOffer(d)); S.dkNext = S.dkT + 60 + DK_WAIT; if (cand.length) { const d = cand[(S.dkN || 0) % cand.length]; if (!S.dkN && d === 'pc') S.dkFree = 'pc'; S.dkN = (S.dkN || 0) + 1; S.dkOf[d] = Date.now() + DK_MIN; dkPaint(); dkAnnounce(d); } save(); }
     else if (S.dkT % 10 === 0) save(); } catch (e) { } }
 setInterval(dkTick, 1000);
 { const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { if (MAP === 'world') dkPaint(); } catch (e) { console.warn(e); } }; }
