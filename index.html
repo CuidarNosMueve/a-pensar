@@ -2178,6 +2178,10 @@ body.in-mar #player .pupsvg,body.in-mar #friend .pupsvg{animation:mzswim 1.6s ea
 @keyframes dkin{from{transform:translateX(-50%) translateY(-60px) scale(.6);opacity:0}}
 .dko1{font:400 20px "Archivo Black";color:#c0392b}.dko2{font:900 19px Nunito,system-ui;color:#2b1d16}.dko2 s{color:#8a6f55}.dko2 b{font-family:"Archivo Black";color:#c0392b;font-size:22px}.dko3{font:800 14px Nunito,system-ui;color:#5e4a3a}
 body.modal #dkoff,body.arcade #dkoff{display:none}
+/* v254: lo que está fuera de pantalla no se anima */
+#world .offs, #world .offs *{animation-play-state:paused!important}
+#world .offs, #world .offs *{filter:none!important}
+body.modal #world *, body.arcade #world *{animation-play-state:paused!important}
 
 </style>
 </head>
@@ -3559,10 +3563,26 @@ function makeTiles(content, x0, y0, x1, y1, cls) {
   const L = { content, x0, y0, nx: Math.ceil((x1 - x0) / TILE), ny: Math.ceil((y1 - y0) / TILE), urls: {}, imgs: {}, el: document.createElement('div') };
   L.el.className = 'tiles ' + cls; return L;
 }
+/* v254: cada baldosa lleva solo los dibujos que la tocan (antes llevaba el mundo entero: 250 KB de SVG por baldosa) */
+function tileIndex(L) {
+  if (L.parts) return; L.parts = [];
+  try {
+    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:visible;visibility:hidden;pointer-events:none;contain:strict';
+    host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1" style="position:absolute;left:0;top:0;overflow:visible"><g id="tix">${L.content}</g></svg>`;
+    host.style.contain = 'none'; document.body.appendChild(host);
+    const g = host.querySelector('#tix'), o = host.firstChild.getBoundingClientRect(), NR = /^(defs|style|clipPath|linearGradient|radialGradient|pattern|mask|symbol|filter|marker|title|desc)$/;
+    for (const el of g.children) { const html = el.outerHTML; if (NR.test(el.tagName)) { L.parts.push([null, html]); continue; } const r = el.getBoundingClientRect(); if (!(r.width > 0 || r.height > 0)) { if (el.querySelector && el.querySelector('defs,linearGradient,radialGradient,clipPath,pattern,mask,filter')) L.parts.push([null, html]); continue; } L.parts.push([[r.left - o.left - 60, r.top - o.top - 60, r.right - o.left + 60, r.bottom - o.top + 60], html]); }
+    host.remove();
+  } catch (e) { L.parts = null; L.noIndex = true; }
+}
+function tilePart(L, x, y) {
+  if (L.noIndex) return L.content; tileIndex(L); if (!L.parts || !L.parts.length) return L.content;
+  let s = ''; const x1 = x + TILE, y1 = y + TILE; for (const [b, html] of L.parts) if (!b || (b[0] < x1 && b[2] > x && b[1] < y1 && b[3] > y)) s += html; return s;
+}
 function tileURL(L, i, j) {
   const k = i + ',' + j; if (L.urls[k]) return L.urls[k];
   const x = L.x0 + i * TILE, y = L.y0 + j * TILE;
-  const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${TILE}" height="${TILE}" viewBox="${x} ${y} ${TILE} ${TILE}">${tileDefs()}${L.content}</svg>`;
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${TILE}" height="${TILE}" viewBox="${x} ${y} ${TILE} ${TILE}">${tileDefs()}${tilePart(L, x, y)}</svg>`;
   return (L.urls[k] = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })));
 }
 function tilesUpdate(L, cx, cy, vw, vh) {
@@ -11847,7 +11867,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '253'; let updChk = 0, updBusy = false;
+const BUILD_ID = '254'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15896,7 +15916,7 @@ RENDER.odd = function (stage, P, win) { const cars = P.cars; let st, moves = 0, 
   set('diff', { name: 'Figura girada', gen: genGirada, tip: 'Gira la figura en tu mente: ¿cuál es la misma?' });
   set('clas', { name: 'Descubre la regla', gen: genRegla, tip: 'Mira los ejemplos y descubre la regla secreta' });
   set('odd', { name: 'Hora pico', gen: genRush, tip: 'Mueve los vehículos para sacar el carro rojo' });
-  try { BINFO.odd.name = 'El Rey del Trancón'; BINFO.diff.name = 'Camaleón Giratorio'; BINFO.clas.lesson = 'Descubre la regla: apunta al color correcto.'; } catch (e) { } }
+  try { BINFO.odd.name = 'Rey del Trancón'; BINFO.diff.name = 'Camaleón Giratorio'; BINFO.clas.lesson = 'Descubre la regla: apunta al color correcto.'; } catch (e) { } }
 
 /* ===== v251: las mesas empiezan vacías. Cada aparato tiene un precio alto, pero llegan OFERTAS que lo bajan muchísimo por unos minutos ===== */
 const DK = { pc: { n: 'Computador', e: '💻', x: -130, full: 400, off: 8, lab: 'Computador 💻' }, drum: { n: 'Caja de ritmos', e: '🥁', x: 40, full: 300, off: 6, lab: 'Caja de ritmos 🥁' }, key: { n: 'Teclado', e: '🎹', x: 190, full: 350, off: 7, lab: 'Teclado 🎹' }, mix: { n: 'Mezclador', e: '🎧', x: 345, full: 450, off: 9, lab: 'Mezclador 🎧' }, cam: { n: 'Cámara Luz Sonora', e: '📷', x: 490, full: 250, off: 5, lab: 'Luz Sonora 📷' } };
@@ -16152,6 +16172,17 @@ function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" dat
   </div></div>`, 'center'); $('#npc', m).onclick = () => closeModal();
   m.querySelectorAll('.mitem').forEach(b => b.onclick = () => { sfx.tap(); const k = b.dataset.k; if (k === 'mar' || k === 'cielo') { closeModal(); if (MAP !== 'world') { const h = $('#mzhud'); if (h) h.remove(); } setTimeout(() => goMap(k, MAPS[k].spawn), 60); return; }
     if (k[0] === 'a') { const a = ACTS[+k.slice(1)]; npJump(a.x, a.y, !!a.upside); } else { const c = CPS[+k.slice(1)]; npJump(c.x, c.y, !!c.up); } }); }
+
+/* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
+   Medido: con las ~190 animaciones infinitas del mundo andando a la vez (casi todas fuera de pantalla) el mundo iba a menos de la mitad
+   de cuadros. Cada objeto del mundo se observa y, si está lejos de la pantalla, sus animaciones y sombras se pausan. */
+(function () { if (!('IntersectionObserver' in window)) return; const seen = new WeakSet();
+  const io = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle('offs', !e.isIntersecting); }, { root: null, rootMargin: '260px 420px 260px 420px' });
+  const LAYERS = '#world > *, #w3L > *, #enL > *, #secL > *, #mzL > *, #rbL > *, #tilesB ~ div > .spr';
+  function scan() { try { const w = document.getElementById('world'); if (!w) return; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile')) return; seen.add(el); io.observe(el); }); } catch (e) { } }
+  const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); setTimeout(scan, 60); setTimeout(scan, 900); };
+  setInterval(scan, 2500); setTimeout(scan, 300);
+  window.__perfScan = scan; })();
 
 /* Revisión de solapes REAL: mide cajas de todo lo dibujado (fondo estático + objetos vivos) */
 window.__layout = function (GAP) {
