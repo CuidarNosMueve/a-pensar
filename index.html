@@ -2183,6 +2183,12 @@ body.modal #dkoff,body.arcade #dkoff{display:none}
 #world .offs, #world .offs *{filter:none!important}
 body.modal #world *, body.arcade #world *{animation-play-state:paused!important}
 
+/* v256: el lago y el cielo dentro del mundo; malos lejanos apagados */
+.en.zfar{display:none!important}
+.mzplane.park{z-index:2}
+body.in-cielo #player .pupsvg{transform:scale(.8) translateY(-6px)}
+#mzL{position:absolute;left:0;top:0}
+
 </style>
 </head>
 <body>
@@ -3585,7 +3591,9 @@ function tileURL(L, i, j) {
   return (L.urls[k] = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })));
 }
 function tilesUpdate(L, cx, cy, vw, vh) {
-  const i0 = Math.max(0, Math.floor((cx - vw / 2 - L.x0) / TILE) - 1), i1 = Math.min(L.nx - 1, Math.floor((cx + vw / 2 - L.x0) / TILE) + 1);
+  /* v256: hacia donde va el jugador se carga una baldosa más, para que la zona siguiente ya esté lista al llegar */
+  const la = (typeof P !== 'undefined' && Math.abs(P.vx) > 60) ? Math.sign(P.vx) : 0;
+  const i0 = Math.max(0, Math.floor((cx - vw / 2 - L.x0) / TILE) - 1 - (la < 0 ? 1 : 0)), i1 = Math.min(L.nx - 1, Math.floor((cx + vw / 2 - L.x0) / TILE) + 1 + (la > 0 ? 1 : 0));
   const j0 = Math.max(0, Math.floor((cy - vh / 2 - L.y0) / TILE) - 1), j1 = Math.min(L.ny - 1, Math.floor((cy + vh / 2 - L.y0) / TILE) + 1);
   const want = {};
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
@@ -3618,19 +3626,22 @@ const DEF = (id) => KIDDEF.find(k => k.id === id);
 /* ---------- mapas ---------- */
 /* ===== ESPACIADO: puntos donde se insertó espacio horizontal (x, píxeles). SX(x) = posición nueva.
    REGLA: toda coordenada x nueva del mundo principal pasa por SX() y luego se corre tools_check/layout.js (build2.py lo hace solo). ===== */
-const SPREAD = [[460, 2250],   /* v252: +300 para la puerta del jefe de la Vida */   /* v244: +800 para la zona del Juego de la Vida */ [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 2433], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 2451], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 2341], [2903, 27], [3391, 2522], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 2317], [4378, 108], [4470, 220]];
+const SPREAD = [[460, 2250],   /* v252: +300 para la puerta del jefe de la Vida */   /* v244: +800 para la zona del Juego de la Vida */ [821, 46], [1168, 275], [1241, 172], [1307, 160], [1369, 2433], [1472, 145], [1790, 95], [1841, 105], [2018, 76], [2120, 2451], [2213, 257], [2375, 105], [2416, 222], [2429, 187], [2461, 171], [2794, 2341], [2903, 27], [3391, 7000],   /* v256: +7000 para el Gran Lago (con el Cielo de Cometas encima) */ [3391, 2522], [3432, 217], [3476, 112], [3938, 72], [4096, 47], [4209, 193], [4277, 2317], [4378, 108], [4470, 220]];
 /* v245: en cada zona de piso se abrió un bloque de 2300 px (mesa propia + terreno para sus malos). ZB(p) = donde empieza ese bloque. */
 const ZONE_P = { seq: 1369, clas: 2120, ana: 2794, odd: 3391, maze: 4277 }, ZONE_W = 2300;
 function SX(x) { let d = 0; for (const [p, v] of SPREAD) if (x >= p) d += v; return x + d; }
 const ZB = (id) => SX(ZONE_P[id]) - ZONE_W;
 const SXD = (x) => SX(x) - x, PONDX = SXD(3680);
+/* v256: el Gran Lago va en el mundo principal, justo antes de la zona de Hora pico. x0 = orilla izquierda, a..b = agua, d = profundidad */
+const LAGO = { x0: ZB('odd') - 7000, w: 7000, d: 1400, surf: 16 }; LAGO.a = LAGO.x0 + 700; LAGO.b = LAGO.x0 + 6300;
 const GROUND = '#9c6a3c', GROUND_TOP = '#e0b07a';
 const MAPS = {
   world: {
-    bounds: [-3600, -3700, SX(14080), 500], spawn: [270, 0],
+    bounds: [-3600, -3700, SX(14080), 1700], spawn: [270, 0],
     solids: [
-      { x: -3600, y: 0, w: SX(2240) + 3600, h: 500 }, { x: SX(2360), y: 0, w: PONDX + 3500 - SX(2360), h: 500 }, { x: PONDX + 3860, y: 0, w: SX(14000) - PONDX - 3860, h: 500 },
+      { x: -3600, y: 0, w: SX(2240) + 3600, h: 500 }, { x: SX(2360), y: 0, w: LAGO.a - SX(2360), h: 500 }, { x: PONDX + 3860, y: 0, w: SX(14000) - PONDX - 3860, h: 500 },
       { x: -3600, y: -2600, w: 60, h: 2600 }, { x: -2550, y: -2300, w: SX(2900) + 2550 + 860 + 300, h: 40, id: 'walk' }, { x: -2550, y: -2280, w: 50, h: 2280, id: 'pozoL' }, { x: -2200, y: -2280, w: 50, h: 2280, id: 'pozoR' }, { x: -2480, y: -780, w: 100, h: 18, oneway: true, id: 'pozoA' }, { x: -2370, y: -1480, w: 100, h: 18, oneway: true, id: 'pozoB' }, { x: -2720, y: -190, w: 120, h: 18, oneway: true, id: 'subeA' }, { x: -2920, y: -350, w: 120, h: 18, oneway: true, id: 'subeB' }, { x: -2720, y: -510, w: 120, h: 18, oneway: true, id: 'subeC' }, { x: SX(14000), y: -3400, w: 80, h: 3900 },
+      { x: LAGO.b, y: 0, w: PONDX + 3500 - LAGO.b, h: 500, gnd2: 1 },
       { x: SX(930) - 50, y: -130, w: 100, h: 130, id: 'tube' },
       { x: SX(1480), y: -2360, w: 60, h: 60, id: 'pasob' }, { x: SX(1610), y: -2360, w: 60, h: 60, id: 'pasob' }, { x: SX(1610), y: -2420, w: 60, h: 60, id: 'pasob' },
       { x: PONDX + 3530, y: -14, w: 150, h: 24, id: 'boat', oneway: true },
@@ -3688,7 +3699,7 @@ function worldStaticSVG() {
   // telón izquierdo
   fg.push(`<g transform="translate(-3100 0) scale(1 1.73)"><path d="M-500 -1500 L-380 -1500 Q-400 -800 -360 0 L-500 0Z" fill="#8a1f28"/><path d="M-470 -1500 Q-480 -700 -440 0" stroke="#7e1b24" stroke-width="10" fill="none"/></g>`);
   // suelo
-  for (const s of M.solids.slice(0, 3)) o.push(shd(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#f7f2ea"/><rect x="${s.x}" y="0" width="${s.w}" height="20" rx="10" fill="#ffffff"/><path d="M${s.x + 12} 20 H${s.x + s.w - 12}" stroke="#e1d7c6" stroke-width="2"/>${Array.from({ length: Math.floor(s.w / 260) }, (_, i) => { const xx = s.x + 40 + i * 260; return `<rect x="${xx}" y="52" width="44" height="44" rx="12" fill="${PLAT_COL[i % 6]}" opacity=".85"/><rect x="${xx + 60}" y="58" width="${110 + (i * 37) % 60}" height="12" rx="6" fill="#d9cfbf"/><rect x="${xx + 60}" y="80" width="${70 + (i * 23) % 50}" height="10" rx="5" fill="#e8e0d2"/><path d="M${xx} 124 H${xx + 240}" stroke="#ece4d6" stroke-width="2"/>`; }).join('')}`, 0, 8));
+  for (const s of M.solids.slice(0, 3).concat(M.solids.filter(q => q.gnd2))) o.push(shd(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#f7f2ea"/><rect x="${s.x}" y="0" width="${s.w}" height="20" rx="10" fill="#ffffff"/><path d="M${s.x + 12} 20 H${s.x + s.w - 12}" stroke="#e1d7c6" stroke-width="2"/>${Array.from({ length: Math.floor(s.w / 260) }, (_, i) => { const xx = s.x + 40 + i * 260; return `<rect x="${xx}" y="52" width="44" height="44" rx="12" fill="${PLAT_COL[i % 6]}" opacity=".85"/><rect x="${xx + 60}" y="58" width="${110 + (i * 37) % 60}" height="12" rx="6" fill="#d9cfbf"/><rect x="${xx + 60}" y="80" width="${70 + (i * 23) % 50}" height="10" rx="5" fill="#e8e0d2"/><path d="M${xx} 124 H${xx + 240}" stroke="#ece4d6" stroke-width="2"/>`; }).join('')}`, 0, 8));
   for (const [x0, y] of [[1480, -2360], [1610, -2360], [1610, -2420]]) { const x = SX(x0); o.push(shd(`<g><rect x="${x}" y="${y}" width="60" height="60" rx="10" fill="#6b5a8a" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 10}" y="${y + 10}" width="40" height="14" rx="5" fill="#a89bd0"/><circle cx="${x + 20}" cy="${y + 42}" r="5" fill="#a89bd0"/><circle cx="${x + 40}" cy="${y + 42}" r="5" fill="#a89bd0"/></g>`, 0, 5)); }
   for (const [x, y] of [[-2720, -190], [-2920, -350], [-2720, -510]]) o.push(shd(`<g><rect x="${x}" y="${y}" width="120" height="18" rx="8" fill="#c58f57" stroke="#2b1d16" stroke-width="4"/><rect x="${x + 14}" y="${y + 18}" width="12" height="26" fill="#9c6a3c"/><rect x="${x + 94}" y="${y + 18}" width="12" height="26" fill="#9c6a3c"/></g>`, 0, 5));
   // pozo de paredes: se sube saltando de pared a pared
@@ -3741,8 +3752,9 @@ function worldStaticSVG() {
   for (let i = 0; i < 22; i++) { const x = SX(2200) + 120 + i * 280; if (x > SX(5400) - 60) break; o.push(`<circle cx="${x + 20}" cy="-3094" r="13" fill="#7a6aa0"/><circle cx="${x + 20}" cy="-3097" r="6" fill="#c3b6e0"/>`); }
 
   // carteles
-  const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3300, 0, 3], [3460, 0, 4], [4895, -860, 5, false, 1], [4840, -1900, 6, false, 1], [4905, -2350, 7, false, 1], [4100, -3100, 8, true], [2560, -2300, 9]];
+  const signs = [[770, 0, 0], [1290, 0, 1], [2390, 0, 2], [3460, 0, 4], [4895, -860, 5, false, 1], [4840, -1900, 6, false, 1], [4905, -2350, 7, false, 1], [4100, -3100, 8, true], [2560, -2300, 9]];
   for (const [x, y, n, up, sm] of signs) o.push(signSVG(SX(x), y, n, GAMES[n].name, up, !!sm));
+  o.push(signSVG(ZB('odd') + 150, 0, 3, GAMES[3].name));   /* v256: el letrero de Hora pico va al otro lado del lago, en su zona */
   { const vi = GAMES.findIndex(g => g.id === 'vida'); if (vi >= 0) o.push(signSVG(SX(460) - 530, 0, vi, 'Juego de la Vida')); }
   o.push(`<g filter="url(#stk)" transform="translate(${SXD(5700)} 0)"><rect x="5635" y="-292" width="130" height="36" rx="18" fill="#2b4a63"/><text x="5700" y="-267" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="17" fill="#fff">Escritorio</text></g>`);
   for (const [x, y, up] of M.plates) o.push(plateSVG(x, y, up));
@@ -3855,7 +3867,7 @@ function physics(dt) {
   else if (keys.j && (P.dj || 0) < (has(2) ? 1 : 0) + (has(8) ? 1 : 0)) { P.dj = (P.dj || 0) + 1; P.vy = -JUMP * 0.85 * P.grav; snd('jump', .35, 1.3); puff(P.x, P.y); }
   keys.j = false;
   P.vy += G * P.grav * dt;
-  if (typeof MAPX !== 'undefined' && MAPX[MAP]) MAPX[MAP].phys(dt);
+  if (typeof zonePhys === 'function') zonePhys(dt);   /* v256: nadar en el lago y volar en el avión, dentro del mismo mundo */
   { const gl = has(9) && keys.jh && !P.ground && P.vy * P.grav > 0; if (gl && P.vy * P.grav > 230) P.vy = 230 * P.grav; if (elPlayer) elPlayer.classList.toggle('glide', !!gl); }
   /* v237: jetpack (permiso de papá): mantener saltar en el aire empuja hacia arriba */
   { const jt = !!S.jet && keys.jh && !P.ground && !P.wet; if (jt) { P.vy -= 2700 * P.grav * dt; if (P.vy * P.grav < -640) P.vy = -640 * P.grav; if (Math.random() < .5) puff(P.x - P.face * 14, P.y + 6 * P.grav); } if (elPlayer) elPlayer.classList.toggle('jet', jt); }
@@ -3961,7 +3973,7 @@ function render() {
   if (typeof CAMOVR !== 'undefined' && CAMOVR && P.t < CAMOVR.t) { tx = CAMOVR.x; ty = CAMOVR.y; cl = .06; cl2 = .06; }
   camX += (tx - camX) * cl; camY += (ty - camY) * cl2;
   camX = clampN(camX, x0 + VW / 2 / Z, Math.max(x0 + VW / 2 / Z, x1 - VW / 2 / Z));
-  if (MAP === 'world') camY = Math.min(camY, -0.3 * VH / Z); else camY = clampN(camY, y0 + VH / 2 / Z, y1 - VH / 2 / Z + 40);
+  if (MAP === 'world') { const cm = (P.y > 40 && P.x > LAGO.a - 60 && P.x < LAGO.b + 60) ? LAGO.d + 70 - VH / 2 / Z : -0.3 * VH / Z; render.cm = render.cm == null ? cm : render.cm + (cm - render.cm) * .12; camY = Math.min(camY, render.cm); } else camY = clampN(camY, y0 + VH / 2 / Z, y1 - VH / 2 / Z + 40);
   elWorld.style.transform = `translate(${VW / 2 - camX * Z}px, ${VH / 2 - camY * Z}px) scale(${Z})`;
   if (TL && (render.tk = (render.tk || 0) + 1) % 6 === 1) { tilesUpdate(TL, camX, camY, VW / Z, VH / Z); if (TF) tilesUpdate(TF, camX, camY, VW / Z, VH / Z); }
   // fondo
@@ -4145,7 +4157,7 @@ function triggers0() {
   if (P.grav > 0 && Math.hypot(P.x - SX(5300), P.y - 50 - -2860) < 70) { P.grav = -1; P.y -= P.h; P.vy = -300; tone(200, .5, 'sine', .1); tone(400, .5, 'sine', .08, .1); }
   if (P.grav < 0 && Math.hypot(P.x - SX(3900), P.y + 50 - -3040) < 70) enterAct(8);
   if (P.grav < 0 && P.y < -3600) fallToStart();
-  if (P.y > 900) { HP--; heartsUI(); if (HP <= 0) die(); else { const c = CPS[S.cp] || CPS[0]; P.x = c.x; P.y = c.y - 10; P.grav = c.up ? -1 : 1; P.vy = 0; INV = P.t + 1.5; } }
+  if (P.y > 900 && !(P.x > LAGO.a - 80 && P.x < LAGO.b + 80)) { HP--; heartsUI(); if (HP <= 0) die(); else { const c = CPS[S.cp] || CPS[0]; P.x = c.x; P.y = c.y - 10; P.grav = c.up ? -1 : 1; P.vy = 0; INV = P.t + 1.5; } }
 }
 function babyBusy() { return MAP === 'world' && (BABY.state === 'cry' || BABY.state === 'chaos'); }
 let nagT = 0;
@@ -5798,14 +5810,13 @@ const finalArt = () => { let d = ''; for (let i = 0; i < 26; i++) { const a = i 
 const GAME_BOSS = ['de las Secuencias', 'de las Clasificaciones', 'de las Analogías', 'de los Intrusos', 'del Laberinto', 'de las Diferencias', 'del Tangram', 'de los Acertijos', 'de la Deducción'];
 /* ---------- mundo ---------- */
 /* banderas: x original pasa por SX(); dx = ajuste fino para que no toque nada (revisado con tools_check/layout.js) */
-const CPS = [[270, 0], [1300, 0, 0, 175], [2395, 0, 0, 193], [4195, 0, 0, 193], [5030, -280], [4960, -1150], [4760, -2500], [4800, -3100, 1], [3650, -3100, 1]].map(([x, y, up, dx], i) => ({ x: i === 0 ? 530 : SX(x) + (dx || 0), y, up: !!up }));
+const CPS = [[270, 0], [1300, 0, 0, 175], [2395, 0, 0, 193], [4195, 0, 0, 193], [5030, -280], [4960, -1150], [4760, -2500], [4800, -3100, 1], [3650, -3100, 1]].map(([x, y, up, dx], i) => ({ x: i === 0 ? 530 : SX(x) + (dx || 0), y, up: !!up })).concat([{ x: LAGO.x0 + 6345, y: 0, up: false }]);   /* v256: bandera de la orilla derecha del lago */
 const ENEMY_DEF = [
   ['punto', 700, 870, 0],
   ['pez', 3600, 3600, 30], ['pez', 3760, 3760, 30],
   // el pozo de paredes: aquí sí hay malos
   ['chispa', -2470, -2290, -540], ['bolita', -2470, -2290, -1180], ['chispa', -2470, -2290, -1740], ['cubo', -2470, -2290, -2120],
-  ['borron', 4640, 4900, -3100, 1], ['tijereta', 4630, 4790, -2950, 1], ['espejo', 4950, 5250, -3100, 1],
-  ['bolita', 3480, 3620, -3100, 1], ['punto', 2860, 3020, -3100, 1], ['pincho', 2300, 2440, -3100, 1], ['chispa', 3700, 4100, -2960, 1],
+  /* v256: los malos del techo ahora son la banda del Detective Sombra (ver zonas2 en mapas.js) */
   // la pasarela (zona oscura)
   ['punto', 2250, 2450, -2300], ['cubo', 1700, 1900, -2300], ['pincho', 1100, 1300, -2300], ['espejo', 400, 700, -2300],
   ['bolita', -300, -50, -2300], ['borron', -900, -600, -2300], ['camaleon', -1700, -1400, -2300], ['tijereta', -100, 300, -2450],
@@ -9721,7 +9732,7 @@ window.__getS = (k) => S[k];
 /* ===== Obstáculos con poderes prestados + lugares secretos ===== */
 if (!S.secrets) S.secrets = {}; if (!S.secB) S.secB = {};
 const LEND = [
-  { mb: 'seq', k: 15, x0: SX(1700), x1: SX(2300) }, { mb: 'clas', k: 14, x0: SX(2500), x1: SX(2950) }, { mb: 'ana', k: 16, x0: SX(2950), x1: SX(3420) },
+  { mb: 'seq', k: 15, x0: SX(1700), x1: SX(2300) }, { mb: 'clas', k: 14, x0: SX(2500), x1: SX(2950) }, { mb: 'ana', k: 16, x0: SX(2950), x1: SX(3290) + 420 },
   { mb: 'odd', k: 17, x0: SX(4100), x1: SX(4500) }, { mb: 'maze', k: 20, x0: SX(4450), x1: SX(4900) },
 ];
 window.__lend = (n) => { if (typeof MAP === 'undefined' || MAP !== 'world') return false; if (typeof ARENA !== 'undefined' && ARENA.on) return false; return LEND.some(z => z.k === n && S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1); };
@@ -11865,7 +11876,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '255'; let updChk = 0, updBusy = false;
+const BUILD_ID = '256'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -15641,21 +15652,17 @@ Object.assign(ETIPS, { tuerca: 'Tuerca suelta de Chatarrón: rueda sin parar', r
     { const w = 4000; let s = ''; for (let i = 0; i < 9; i++) { const x = 220 + i * 440, r = 70 + (i % 3) * 26, y = -330 - (i % 2) * 60; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#b08a5c" stroke-width="${(r * .36).toFixed(0)}" stroke-dasharray="${(r * .5).toFixed(0)} ${(r * .29).toFixed(0)}"/><circle cx="${x}" cy="${y}" r="${(r * .6).toFixed(0)}" fill="#cdb08a"/><circle cx="${x}" cy="${y}" r="${(r * .18).toFixed(0)}" fill="#8a6a44"/>`; }
       s += `<path d="M0 -150 H${w}" stroke="#8a6a44" stroke-width="26" opacity=".5"/>${Array.from({ length: Math.floor(w / 130) }, (_, i) => `<circle cx="${60 + i * 130}" cy="-150" r="9" fill="#5e4628" opacity=".6"/>`).join('')}`; grp(SX(1800) - 1900, Y, w, s); }
     { const w = 3900; let s = ''; for (let i = 0; i < Math.floor(w / 430); i++) { const x = 60 + i * 430; s += `<rect x="${x}" y="-500" width="350" height="300" rx="16" fill="#1a1f36" opacity=".8"/>${[0, 1, 2, 3, 4, 5].map(j => `<rect x="${x + 26 + [0, 28, 56, 56, 28, 0][j]}" y="${-468 + j * 42}" width="${90 + ((i * 3 + j * 5) % 5) * 34}" height="15" rx="7" fill="${['#7a4fd6', '#3fd66b', '#5fb3dc', '#ffd23f'][(i + j) % 4]}"/>`).join('')}`; } grp(SX(2700) + 260, Y, w, s); }
-    { const X = SX(5040) - 560, w = 1010; let s = `<rect x="0" y="-560" width="${w}" height="560" fill="#d9f2d0"/>`; for (let i = 0; i < 12; i++) { const x = 90 + (i % 4) * 250, y = -470 + Math.floor(i / 4) * 180; s += `<g transform="translate(${x} ${y}) rotate(${i * 90})"><path d="M-34 12 A36 36 0 1 1 20 30" fill="none" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><path d="M34 34 L8 44 L22 18Z" fill="#3f9a4a"/></g>`; } grp(X, -1040, w, s); }
+    { const X = SX(5040) - 560, w = 1010; let s = `<rect x="0" y="-560" width="${w}" height="1000" fill="#d9f2d0"/>`; for (let i = 0; i < 20; i++) { const x = 90 + (i % 4) * 250, y = -470 + Math.floor(i / 4) * 180; s += `<g transform="translate(${x} ${y}) rotate(${i * 90})"><path d="M-34 12 A36 36 0 1 1 20 30" fill="none" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><path d="M34 34 L8 44 L22 18Z" fill="#3f9a4a"/></g>`; } grp(X, -1040, w, s); }
     { const X = SX(5040) - 560, w = 1010; let s = `<rect x="0" y="-560" width="${w}" height="560" fill="#ffe6c9"/>`; for (let i = 0; i < 28; i++) { const x = 20 + (i % 7) * 144, y = -540 + Math.floor(i / 7) * 138, c = ['#e5483a', '#f29e4c', '#ffd23f', '#2aa58c', '#2f7cf6'][i % 5]; s += i % 2 ? `<path d="M${x} ${y + 120} L${x + 120} ${y + 120} L${x} ${y}Z" fill="${c}" opacity=".7"/>` : `<path d="M${x} ${y} H${x + 120} L${x + 60} ${y + 60}Z" fill="${c}" opacity=".7"/><rect x="${x + 36}" y="${y + 70}" width="48" height="48" fill="${c}" opacity=".45" transform="rotate(45 ${x + 60} ${y + 94})"/>`; } grp(X, -1640, w, s); }
     { const X = SX(5040) - 560, w = 1010; let s = `<rect x="0" y="-460" width="${w}" height="460" fill="#24463c"/>`; ['7 + ? = 12', '3 × ★ = 15', '● + ● = 8', '20 − ? = 6', '? × 4 = 28', '★ + 9 = 14', '18 ÷ ? = 3', '● × ● = 49'].forEach((t, i) => { s += `<text x="${70 + (i % 2) * 500}" y="${-380 + Math.floor(i / 2) * 105}" font-family="Archivo Black,Arial Black" font-size="54" fill="#eaf6ef" opacity=".7" transform="rotate(${(i % 3) - 1} ${70 + (i % 2) * 500} ${-380 + Math.floor(i / 2) * 105})">${t}</text>`; }); grp(X, -2300, w, s); }
     return [o.join('') + b, f]; }; }
 
-/* ===== v246: dos mapas propios — el Arrecife de Papel (zona acuática) y el Cielo de Cometas (zona del avión) =====
+/* ===== v256: el Gran Lago y el Cielo de Cometas, DENTRO del mundo principal (antes, v246, eran dos mapas propios — el Arrecife de Papel (zona acuática) y el Cielo de Cometas (zona del avión) =====
    Se entra por una escotilla (zona del Laberinto) y por un hangar (zona de Analogías). Allá no se pierden corazones:
    si un bicho te toca, te empuja y pierdes un instante. Las perlas y los aros dan monedas una vez al día. */
 const MZK = '#14142a', MZL = `stroke="${MZK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-const MAR_W = 5600, MAR_H = 1400, CIE_W = 7200, CIE_H = 1300;
+const MAR_W = 5600, MAR_H = LAGO.d, CIE_W = LAGO.w, CIE_H = 1650, CIE_Y = -150;   /* v256: ya no son mapas aparte: son el Gran Lago y el cielo que tiene encima */
 const MAR_ROCK = [[620, -430, 190, 430], [1250, -1400, 210, 600], [1720, -280, 430, 280], [2450, -860, 170, 860], [3080, -1400, 230, 780], [3560, -250, 520, 250], [4380, -1400, 190, 520], [4660, -540, 210, 540]];
-MAPS.mar = { bounds: [0, -MAR_H, MAR_W, 160], spawn: [220, -900], plates: [],
-  solids: [{ x: -200, y: 0, w: MAR_W + 400, h: 400 }, { x: -200, y: -MAR_H - 200, w: 200, h: MAR_H + 400 }, { x: MAR_W, y: -MAR_H - 200, w: 200, h: MAR_H + 400 }, { x: -200, y: -MAR_H - 60, w: MAR_W + 400, h: 250 }, ...MAR_ROCK.map(([x, y, w, h]) => ({ x, y, w, h, id: 'roca' }))] };
-MAPS.cielo = { bounds: [0, -CIE_H, CIE_W, 160], spawn: [260, -40], plates: [],
-  solids: [{ x: -200, y: 0, w: CIE_W + 400, h: 400 }, { x: -200, y: -CIE_H - 200, w: 200, h: CIE_H + 400 }, { x: CIE_W, y: -CIE_H - 200, w: 200, h: CIE_H + 400 }, { x: -200, y: -CIE_H - 60, w: CIE_W + 400, h: 250 }] };
 const mzDay = () => new Date().toDateString();
 function mzSt(m) { if (!S.zmap) S.zmap = {}; const d = mzDay(); if (!S.zmap[m] || S.zmap[m].d !== d) S.zmap[m] = { d, got: [], prize: 0 }; return S.zmap[m]; }
 const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -15677,10 +15684,9 @@ const mzEnt = (k, sz) => { const a = MZ_ART[k]; return `<svg viewBox="-100 -110 
 
 /* ---------- paisaje del Arrecife ---------- */
 function marSVG() { const W = MAR_W, H = MAR_H, o = [];
-  o.push(`<defs><linearGradient id="marg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3f0"/><stop offset=".35" stop-color="#3fb6d8"/><stop offset=".75" stop-color="#1f6fa8"/><stop offset="1" stop-color="#153e75"/></linearGradient><linearGradient id="marr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2b0"/><stop offset="1" stop-color="#d9b877"/></linearGradient></defs>`);
-  o.push(`<rect x="-260" y="${-H - 260}" width="${W + 520}" height="${H + 700}" fill="url(#marg)"/>`);
-  for (let i = 0; i < 16; i++) { const x = 120 + i * 370 + rnd(i) * 120, w = 70 + rnd(i, 2) * 90; o.push(`<path d="M${x} ${-H - 60} L${x + w} ${-H - 60} L${x + w - 260} ${-H + 1050} L${x - 330} ${-H + 1050}Z" fill="url(#marr)"/>`); }
-  o.push(`<path d="M-260 ${-H - 60} ${Array.from({ length: Math.ceil(W / 120) + 5 }, (_, i) => `q30 ${i % 2 ? -18 : 18} 60 0 t60 0`).join(' ')} V${-H - 260} H-260Z" fill="#e9fbff" opacity=".8"/>`);
+  o.push(`<defs><clipPath id="marclip"><rect x="0" y="${-H}" width="${W}" height="${H + 320}"/></clipPath><linearGradient id="marg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3f0"/><stop offset=".35" stop-color="#3fb6d8"/><stop offset=".75" stop-color="#1f6fa8"/><stop offset="1" stop-color="#153e75"/></linearGradient><linearGradient id="marr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2b0"/><stop offset="1" stop-color="#d9b877"/></linearGradient></defs>`);
+  o.push(`<rect x="0" y="${-H}" width="${W}" height="${H + 300}" fill="url(#marg)"/>`);
+  for (let i = 0; i < 16; i++) { const x = 120 + i * 370 + rnd(i) * 120, w = 70 + rnd(i, 2) * 90; o.push(`<path d="M${x} ${-H} L${x + w} ${-H} L${x + w - 260} ${-H + 1050} L${x - 330} ${-H + 1050}Z" fill="url(#marr)"/>`); }
   /* montes lejanos, cardumen y barco hundido */
   o.push(`<path d="M-260 0 ${Array.from({ length: 14 }, (_, i) => `Q${-60 + i * 440} ${-520 - rnd(i, 3) * 380} ${180 + i * 440} ${-120 - rnd(i, 4) * 120}`).join(' ')} L${W + 260} 0Z" fill="#1a5a94" opacity=".45"/>`);
   o.push(`<path d="M-260 0 ${Array.from({ length: 20 }, (_, i) => `Q${-140 + i * 310} ${-260 - rnd(i, 5) * 240} ${20 + i * 310} ${-60 - rnd(i, 6) * 80}`).join(' ')} L${W + 260} 0Z" fill="#174a80" opacity=".5"/>`);
@@ -15702,93 +15708,198 @@ function marSVG() { const W = MAR_W, H = MAR_H, o = [];
         : t === 3 ? `<ellipse cx="${x}" cy="-8" rx="${16 + rnd(i) * 16}" ry="10" fill="#b99a66" ${MZL}/>` : `<circle cx="${x}" cy="-9" r="8" fill="#fff" ${MZL}/><circle cx="${x + 16}" cy="-6" r="5" fill="#fff" ${MZL}/>`); }
   /* cofre y burbuja de salida */
   o.push(`<g transform="translate(${W - 260} 0)"><rect x="-64" y="-66" width="128" height="62" rx="6" fill="#8a5a2b" ${MZL}/><path d="M-64 -66 Q-64 -116 0 -116 Q64 -116 64 -66Z" fill="#a8733c" ${MZL}/><path d="M-64 -66 H64 M-30 -112 V-6 M30 -112 V-6" stroke="#e2b64e" stroke-width="7"/><rect x="-13" y="-80" width="26" height="30" rx="5" fill="#e2b64e" ${MZL}/><circle cx="0" cy="-66" r="5" fill="${MZK}"/><circle cx="-40" cy="-124" r="9" fill="#ffd23f" ${MZL}/><circle cx="-14" cy="-134" r="9" fill="#ffd23f" ${MZL}/><circle cx="18" cy="-130" r="9" fill="#ffd23f" ${MZL}/><circle cx="42" cy="-122" r="7" fill="#fff" ${MZL}/></g>`);
-  o.push(`<g transform="translate(220 0)"><rect x="-70" y="-14" width="140" height="14" rx="6" fill="#c9d2da" ${MZL}/><circle cx="0" cy="-110" r="86" fill="#e9fbff" fill-opacity=".28" ${MZL}/><path d="M-50 -150 Q-20 -182 20 -176" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/><text x="0" y="-216" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="26" fill="#fff" stroke="${MZK}" stroke-width="5" paint-order="stroke">SALIDA</text></g>`);
-  return [o.join(''), '']; }
-/* ---------- paisaje del Cielo ---------- */
-function cieloSVG() { const W = CIE_W, H = CIE_H, o = [];
+  return o; }
+/* ---------- paisaje del Cielo (un mural encima del lago, en trozos de ~1000 px para que cada baldosa cargue solo lo suyo) ---------- */
+function cieloSVG() { const W = CIE_W, H = CIE_H, big = [], ch = Array.from({ length: Math.ceil(W / 1000) }, () => []);
+  const add = (x, s) => ch[clampN(Math.floor(x / 1000), 0, ch.length - 1)].push(s);
   const cloud = (x, y, s, c = '#fff', op = 1) => `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" opacity="${op}"><path d="M-90 20 Q-120 -10 -80 -26 Q-74 -64 -30 -56 Q-4 -88 34 -62 Q80 -70 84 -28 Q116 -8 84 20Z" fill="${c}"/></g>`;
-  o.push(`<defs><linearGradient id="cieg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fe0"/><stop offset=".55" stop-color="#9fd3f5"/><stop offset=".85" stop-color="#ffe9c7"/><stop offset="1" stop-color="#ffd0b0"/></linearGradient><radialGradient id="cies"><stop offset="0" stop-color="#fff7c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>`);
-  o.push(`<rect x="-260" y="${-H - 260}" width="${W + 520}" height="${H + 700}" fill="url(#cieg)"/><circle cx="${W * .62}" cy="${-H + 260}" r="330" fill="url(#cies)"/><circle cx="${W * .62}" cy="${-H + 260}" r="96" fill="#fff3b0"/>`);
-  o.push(`<g opacity=".55" fill="none" stroke-width="26">${['#e5483a', '#f29e4c', '#ffd23f', '#3f9a4a', '#2f7cf6', '#7a4fd6'].map((c, i) => `<path d="M1300 0 A${1100 - i * 26} ${900 - i * 26} 0 0 1 ${3500 - i * 52 + i * 26 * 2} 0" stroke="${c}" transform="translate(${i * 26} 0)"/>`).join('')}</g>`);
-  o.push(`<path d="M-260 0 ${Array.from({ length: 12 }, (_, i) => `L${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${240 + i * 680} 0`).join(' ')}Z" fill="#8fb0d6" opacity=".55"/><path d="M-260 0 ${Array.from({ length: 12 }, (_, i) => `L${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${-30 + i * 680} ${-230 - rnd(i, 21) * 250} L${-150 + i * 680} ${-250 - rnd(i, 21) * 260}Z M${240 + i * 680} 0`).join(' ')}" fill="#fff" opacity=".7"/>`);
-  for (let i = 0; i < 44; i++) o.push(cloud(rnd(i, 22) * W, -H + 120 + rnd(i, 23) * (H - 420), .7 + rnd(i, 24) * 1.5, '#fff', .5 + rnd(i, 25) * .35));
-  for (let i = 0; i < 9; i++) { const x = 500 + i * 760 + rnd(i, 26) * 200, y = -H + 180 + rnd(i, 27) * 500, c = ['#e5483a', '#ffd23f', '#2aa58c', '#7a4fd6'][i % 4]; o.push(`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(-20 + rnd(i, 28) * 40).toFixed(0)})" opacity=".8"><path d="M0 -40 L24 0 L0 40 L-24 0Z" fill="${c}" ${MZL}/><path d="M0 40 q-12 24 4 44 q12 18 -4 40" stroke="${MZK}" stroke-width="3" fill="none"/></g>`); }
-  /* pistas y hangar */
+  big.push(`<defs><clipPath id="cieclip"><rect x="20" y="${-H}" width="${W - 40}" height="${H}" rx="46"/></clipPath><linearGradient id="cieg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fe0"/><stop offset=".55" stop-color="#9fd3f5"/><stop offset=".85" stop-color="#ffe9c7"/><stop offset="1" stop-color="#ffd0b0"/></linearGradient><radialGradient id="cies"><stop offset="0" stop-color="#fff7c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>`);
+  big.push(`<rect x="20" y="${-H}" width="${W - 40}" height="${H}" rx="46" fill="url(#cieg)" opacity=".93"/>`);
+  big.push(`<g clip-path="url(#cieclip)"><g opacity=".55" fill="none" stroke-width="26">${['#e5483a', '#f29e4c', '#ffd23f', '#3f9a4a', '#2f7cf6', '#7a4fd6'].map((c, i) => `<path d="M${1700 + i * 26} 0 A${1100 - i * 26} ${900 - i * 26} 0 0 1 ${3900 - i * 26} 0" stroke="${c}"/>`).join('')}</g></g>`);
+  big.push(`<g clip-path="url(#cieclip)"><path d="M-260 0 ${Array.from({ length: 12 }, (_, i) => `L${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${240 + i * 680} 0`).join(' ')}Z" fill="#8fb0d6" opacity=".55"/><path d="${Array.from({ length: 12 }, (_, i) => `M${-100 + i * 680} ${-300 - rnd(i, 21) * 320} L${-30 + i * 680} ${-230 - rnd(i, 21) * 250} L${-150 + i * 680} ${-250 - rnd(i, 21) * 260}Z`).join(' ')}" fill="#fff" opacity=".7"/></g>`);
+  add(W * .62, `<circle cx="${W * .62}" cy="${-H + 260}" r="330" fill="url(#cies)"/><circle cx="${W * .62}" cy="${-H + 260}" r="96" fill="#fff3b0"/>`);
+  for (let i = 0; i < 44; i++) { const x = 220 + rnd(i, 22) * (W - 440); add(x, cloud(x, -H + 150 + rnd(i, 23) * (H - 560), .7 + rnd(i, 24) * 1.3, '#fff', .5 + rnd(i, 25) * .35)); }
+  for (let i = 0; i < 9; i++) { const x = 500 + i * 720 + rnd(i, 26) * 200, y = -H + 200 + rnd(i, 27) * 500, c = ['#e5483a', '#ffd23f', '#2aa58c', '#7a4fd6'][i % 4]; add(x, `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(-20 + rnd(i, 28) * 40).toFixed(0)})" opacity=".8"><path d="M0 -40 L24 0 L0 40 L-24 0Z" fill="${c}" ${MZL}/><path d="M0 40 q-12 24 4 44 q12 18 -4 40" stroke="${MZK}" stroke-width="3" fill="none"/></g>`); }
+  /* las dos pistas, una en cada orilla */
   const strip = (x, t) => `<g transform="translate(${x} 0)"><rect x="-240" y="-22" width="480" height="26" rx="6" fill="#57527a" ${MZL}/><path d="M-210 -9 H210" stroke="#fff" stroke-width="5" stroke-dasharray="34 26"/><path d="M-250 -60 V-22 M-250 -60 l42 10 l-42 12" fill="#f29e4c" stroke="${MZK}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-250" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="28" fill="#fff" stroke="${MZK}" stroke-width="5" paint-order="stroke">${t}</text></g>`;
-  o.push(strip(300, 'SALIDA') + strip(W - 360, 'META'));
-  o.push(`<g transform="translate(${W - 150} 0)"><path d="M-110 0 V-120 Q-110 -200 0 -200 Q110 -200 110 -120 V0Z" fill="#c9d2da" ${MZL}/><path d="M-80 0 V-110 Q-80 -166 0 -166 Q80 -166 80 -110 V0Z" fill="#3a3560" ${MZL}/><circle cx="0" cy="-70" r="34" fill="#ffd23f" ${MZL}/><path d="M-14 -70 l10 12 l20 -24" stroke="${MZK}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`);
-  /* piso de nubes */
-  o.push(`<path d="M-260 400 V-10 ${Array.from({ length: Math.ceil(W / 150) + 4 }, (_, i) => `q38 ${-28 - (i % 3) * 12} 75 0 t75 0`).join(' ')} V400Z" fill="#fff" ${MZL}/><path d="M-260 400 V34 ${Array.from({ length: Math.ceil(W / 190) + 4 }, (_, i) => `q48 ${-20 - (i % 2) * 10} 95 0 t95 0`).join(' ')} V400Z" fill="#e6effa"/>`);
-  return [o.join(''), '']; }
+  add(MZ_STRIP[0], strip(MZ_STRIP[0], 'PISTA DEL AVIÓN')); add(MZ_STRIP[1], strip(MZ_STRIP[1], 'META'));
+  /* las islas: la punta de las rocas que salen del agua, con pasto y una palmera */
+  MAR_ROCK.forEach(([x, y, w], k) => { if (y > -MAR_H + 10) return; const X = 700 + x; add(X, `<path d="M${X - 8} 16 V8 Q${X - 8} -8 ${X + 14} -8 H${X + w - 14} Q${X + w + 8} -8 ${X + w + 8} 8 V16Z" fill="#7cc46a" ${MZL}/><g transform="translate(${X + w / 2 + (k % 2 ? 30 : -30)} -6)"><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="${MZK}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="#b08a5c" stroke-width="9" fill="none" stroke-linecap="round"/>${[-150, -110, -70, -30, 10].map(a => `<path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="${MZK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="#3f9a4a" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}</g>`); });
+  return big.concat(ch.map((c, i) => `<g class="zbg"><rect x="${i * 1000}" y="${-H}" width="1010" height="2" fill="none"/>${c.join('')}</g>`)); }
+const MZ_STRIP = [300, CIE_W - 300];
 
-/* ---------- lo que se mueve ---------- */
-const MZ = { ents: [], pick: [], el: null, hitT: 0, t: 0, plane: null };
+/* ---------- el lago y el cielo se pintan dentro del mundo ---------- */
+MAPS.world.solids.push(
+  { x: LAGO.a - 300, y: 400, w: 300, h: LAGO.d + 300 - 400, id: 'lagoW' }, { x: LAGO.b, y: 400, w: 300, h: LAGO.d + 300 - 400, id: 'lagoW' },
+  { x: LAGO.a - 300, y: LAGO.d, w: MAR_W + 600, h: 300, id: 'lagoF' },
+  ...MAR_ROCK.map(([x, y, w, h]) => ({ x: LAGO.a + x, y: MAR_H + y, w, h, id: 'roca', isla: y <= -MAR_H + 10 })));
+const LAGO_SURF = { x: LAGO.a, y: 56, w: MAR_W, h: 12, oneway: true, id: 'lago' };   /* el agua sostiene: uno flota con el agua a la cintura */
+MAPS.world.solids.push(LAGO_SURF);
+{ const _ws = worldStaticSVG; worldStaticSVG = function () { const [b, f] = _ws(); const o = [], A = LAGO.a, B = LAGO.b, D = LAGO.d;
+    /* tierra a los lados del lago, por debajo del piso */
+    o.push(`<rect x="${A - 900}" y="470" width="900" height="${D + 400 - 470}" fill="#e9dfcf"/><rect x="${B}" y="470" width="900" height="${D + 400 - 470}" fill="#e9dfcf"/>`);
+    const sky = cieloSVG().map(s => s.startsWith('<defs') ? s : `<g transform="translate(${LAGO.x0} 0)">${s}</g>`);
+    const sea = marSVG().map(s => s.startsWith('<defs') ? s : `<g transform="translate(${A} ${D})" clip-path="url(#marclip)">${s}</g>`);
+    /* por delante: la línea del agua (tapa las piernas del que flota) */
+    const fg = `<rect x="${A}" y="2" width="${MAR_W}" height="66" fill="#3fb6d8" opacity=".5"/><path d="M${A} 3 ${Array.from({ length: MAR_W / 80 }, (_, i) => `q20 ${i % 2 ? -9 : 9} 40 0 t40 0`).join(' ')}" stroke="#e9fbff" stroke-width="5" fill="none" opacity=".9"/>`;
+    return [sky.join('') + b + o.join('') + sea.join(''), f + fg]; }; }
+
+/* ---------- lo que se mueve (se monta solo cuando el jugador se acerca, y por tandas) ---------- */
+const MZ = { ents: [], pick: [], el: null, hitT: 0, t: 0, plane: null, park: [], q: null, kT: 0 };
 function mzPick(m) { const L = [];
-  if (m === 'mar') { for (let i = 0; i < 26; i++) { const x = 520 + i * 186, y = -260 - 520 * (.5 + .5 * Math.sin(i * .9)) - (i % 4) * 30; L.push({ x, y }); } L.forEach(p => { MAR_ROCK.forEach(([rx, ry, rw, rh]) => { if (p.x > rx - 40 && p.x < rx + rw + 40 && p.y > ry - 40 && p.y < ry + rh + 40) p.y = ry > -MAR_H + 10 ? ry - 110 : ry + rh + 110; }); }); }
-  else for (let i = 0; i < 20; i++) L.push({ x: 900 + i * 290, y: -330 - 360 * (.5 + .5 * Math.sin(i * .75)) - (i % 3) * 60 });
+  if (m === 'mar') { for (let i = 0; i < 26; i++) { const x = 520 + i * 186, y = -260 - 520 * (.5 + .5 * Math.sin(i * .9)) - (i % 4) * 30; L.push({ x, y }); } L.forEach(p => { MAR_ROCK.forEach(([rx, ry, rw, rh]) => { if (p.x > rx - 40 && p.x < rx + rw + 40 && p.y > ry - 40 && p.y < ry + rh + 40) p.y = ry > -MAR_H + 10 ? ry - 110 : ry + rh + 110; }); }); L.forEach(p => { p.x += LAGO.a; p.y += MAR_H; }); }
+  else for (let i = 0; i < 20; i++) L.push({ x: LAGO.x0 + 900 + i * 280, y: CIE_Y - 330 - 360 * (.5 + .5 * Math.sin(i * .75)) - (i % 3) * 60 });
   return L; }
 function mzDef(m) { const E = [];
   if (m === 'mar') { [[980, -700], [1560, -420], [2250, -980], [2800, -620], [3380, -330], [4130, -900], [5000, -760]].forEach(([x, y], i) => E.push({ k: 'medusa', x, y, by: y, ph: i * 1.3, amp: 170 }));
     [[1000, 1600, -1040], [2700, 3050, -1080], [3400, 4300, -640]].forEach(([a, b, y], i) => E.push({ k: 'globo', x: a, x0: a, x1: b, y, by: y, dir: 1, sp: 70, ph: i }));
     [[900, 1200], [2180, 2420], [4120, 4620], [4900, 5200]].forEach(([a, b]) => E.push({ k: 'cangrejo', x: a, x0: a, x1: b, y: -4, dir: 1, sp: 95 }));
     [[1480, 2400, -560], [3340, 4360, -1150]].forEach(([a, b, y], i) => E.push({ k: 'anguila', x: a, x0: a, x1: b, y, dir: 1, sp: 0, ph: i * 2, dart: 1 }));
-    E.push({ k: 'tiburon', x: 2300, x0: 1900, x1: 4300, y: -1180, by: -1180, dir: 1, sp: 120, big: 1 });
-    E.push({ k: 'caballito', x: 420, y: -520, by: -520, ph: 0, amp: 40, pal: 1 }, { k: 'caballito', x: 470, y: -480, by: -480, ph: .6, amp: 40, pal: 1 }); }
-  else { [[1200, -420], [1900, -820], [2700, -300], [3400, -700], [4100, -980], [4800, -380], [5500, -760], [6100, -480]].forEach(([x, y], i) => E.push({ k: 'nubarron', x, y, by: y, ph: i, amp: 46, big: 1 }));
-    [[900, 2400, -640], [2200, 3900, -1080], [3600, 5200, -520], [4800, 6500, -900], [1400, 3000, -220]].forEach(([a, b, y], i) => E.push({ k: 'gaviota', x: a, x0: a, x1: b, y, by: y, dir: 1, sp: 150 + i * 14, ph: i, amp: 34, bob: 1 }));
-    [[1600, -560], [3050, -940], [4450, -660], [5850, -940]].forEach(([x, y], i) => E.push({ k: 'cometa', x, y, by: y, ph: i * 1.7, amp: 120 })); }
+    E.push({ k: 'tiburon', x: 2300, x0: 1900, x1: 4300, y: -1150, by: -1150, dir: 1, sp: 120, big: 1 });
+    E.push({ k: 'caballito', x: 420, y: -520, by: -520, ph: 0, amp: 40, pal: 1 }, { k: 'caballito', x: 470, y: -480, by: -480, ph: .6, amp: 40, pal: 1 });
+    E.forEach(e => { e.m = 'mar'; e.x += LAGO.a; if (e.x0 != null) { e.x0 += LAGO.a; e.x1 += LAGO.a; } e.y += MAR_H; if (e.by != null) e.by += MAR_H; }); }
+  else { [[1200, -420], [1900, -820], [2700, -300], [3400, -700], [4100, -980], [4800, -380], [5500, -760], [6000, -480]].forEach(([x, y], i) => E.push({ k: 'nubarron', x, y, by: y, ph: i, amp: 46, big: 1 }));
+    [[900, 2400, -640], [2200, 3900, -1080], [3600, 5200, -520], [4800, 6300, -900], [1400, 3000, -220]].forEach(([a, b, y], i) => E.push({ k: 'gaviota', x: a, x0: a, x1: b, y, by: y, dir: 1, sp: 150 + i * 14, ph: i, amp: 34, bob: 1 }));
+    [[1600, -560], [3050, -940], [4450, -660], [5750, -940]].forEach(([x, y], i) => E.push({ k: 'cometa', x, y, by: y, ph: i * 1.7, amp: 120 }));
+    E.forEach(e => { e.m = 'cielo'; e.x += LAGO.x0; if (e.x0 != null) { e.x0 += LAGO.x0; e.x1 += LAGO.x0; } e.y += CIE_Y; if (e.by != null) e.by += CIE_Y; }); }
   return E; }
-function mzMount() { const m = MAP; MZ.ents = []; MZ.pick = []; MZ.plane = null; if (!MAPX[m] || !elWorld) return; const st = mzSt(m);
-  const L = document.createElement('div'); L.id = 'mzL'; elWorld.insertBefore(L, elPlayer); MZ.el = L;
-  mzPick(m).forEach((p, i) => { if (st.got.indexOf(i) >= 0) return; const d = document.createElement('div'); d.className = 'spr mzpick ' + m; d.style.transform = `translate(${p.x}px, ${p.y}px)`;
-    d.innerHTML = m === 'mar' ? `<svg viewBox="-30 -30 60 60" width="60" height="60" style="left:-30px;top:-30px"><path d="M-22 4 Q-24 -18 0 -20 Q24 -18 22 4Z" fill="#ffd9e8" ${MZL}/><path d="M-22 4 Q0 22 22 4Z" fill="#f6b8cf" ${MZL}/><circle cx="0" cy="2" r="9" fill="#fff" ${MZL}/><circle cx="-3" cy="-1" r="3" fill="#e9fbff"/></svg>`
-      : `<svg viewBox="-50 -50 100 100" width="100" height="100" style="left:-50px;top:-50px"><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="${MZK}" stroke-width="13"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 14"/></svg>`;
-    L.appendChild(d); MZ.pick.push({ i, x: p.x, y: p.y, el: d }); });
-  mzDef(m).forEach(e => { const d = document.createElement('div'); d.className = 'spr mzent mz-' + e.k; d.innerHTML = mzEnt(e.k, e.k === 'tiburon' ? 1.25 : 1); L.appendChild(d); e.el = d; e.t = (e.ph || 0); MZ.ents.push(e); });
-  if (m === 'mar') for (let i = 0; i < 26; i++) { const d = document.createElement('div'); d.className = 'spr mzbub'; d.style.cssText = `transform:translate(${(200 + rnd(i, 31) * (MAR_W - 400)).toFixed(0)}px, ${(-40 - rnd(i, 32) * 200).toFixed(0)}px);--d:${(rnd(i, 33) * -9).toFixed(1)}s;--s:${(8 + rnd(i, 34) * 16).toFixed(0)}px`; d.innerHTML = '<i></i>'; L.appendChild(d); }
-  if (m === 'cielo') { const d = document.createElement('div'); d.className = 'spr mzplane'; d.innerHTML = MZ_PLANE; elWorld.appendChild(d); MZ.plane = d; }
-  mzHud(); }
-function mzHud() { let h = $('#mzhud'); const m = MAP; if (!MAPX[m]) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'mzhud'; document.body.appendChild(h); }
-  const st = mzSt(m), n = mzPick(m).length; h.innerHTML = `<b>${MAPX[m].name}</b><span>${m === 'mar' ? '🦪 Perlas' : '⭕ Aros'} ${st.got.length}/${n}</span>${st.prize ? '<span>🏆 Premio de hoy: listo</span>' : ''}<button id="mzout">Salir</button>`;
+const mzNear = (d) => MAP === 'world' && P.x > LAGO.x0 - d && P.x < LAGO.x0 + LAGO.w + d;
+function mzUnmount() { if (MZ.el) MZ.el.remove(); if (MZ.plane) MZ.plane.remove(); MZ.el = null; MZ.plane = null; MZ.ents = []; MZ.pick = []; MZ.park = []; MZ.q = null; }
+/* la zona se arma en una cola: unas pocas piezas por cuadro, para que el juego no se detenga */
+function mzMount() { if (!elWorld || MZ.el) return; const L = document.createElement('div'); L.id = 'mzL'; elWorld.insertBefore(L, elPlayer); MZ.el = L; MZ.ents = []; MZ.pick = []; MZ.park = []; const Q = MZ.q = [];
+  ['mar', 'cielo'].forEach(m => { const st = mzSt(m);
+    mzPick(m).forEach((p, i) => { if (st.got.indexOf(i) >= 0) return; Q.push(() => { const d = document.createElement('div'); d.className = 'spr mzpick ' + m; d.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        d.innerHTML = m === 'mar' ? `<svg viewBox="-30 -30 60 60" width="60" height="60" style="left:-30px;top:-30px"><path d="M-22 4 Q-24 -18 0 -20 Q24 -18 22 4Z" fill="#ffd9e8" ${MZL}/><path d="M-22 4 Q0 22 22 4Z" fill="#f6b8cf" ${MZL}/><circle cx="0" cy="2" r="9" fill="#fff" ${MZL}/><circle cx="-3" cy="-1" r="3" fill="#e9fbff"/></svg>`
+          : `<svg viewBox="-50 -50 100 100" width="100" height="100" style="left:-50px;top:-50px"><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="${MZK}" stroke-width="13"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="0" cy="0" rx="20" ry="42" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 14"/></svg>`;
+        L.appendChild(d); MZ.pick.push({ m, i, x: p.x, y: p.y, el: d }); }); });
+    mzDef(m).forEach(e => Q.push(() => { const d = document.createElement('div'); d.className = 'spr mzent mz-' + e.k; d.innerHTML = mzEnt(e.k, e.k === 'tiburon' ? 1.25 : 1); d.style.transform = `translate(${e.x}px, ${e.y}px)`; L.appendChild(d); e.el = d; e.t = (e.ph || 0); MZ.ents.push(e); })); });
+  for (let i = 0; i < 26; i++) Q.push(() => { const d = document.createElement('div'); d.className = 'spr mzbub'; d.style.cssText = `transform:translate(${(LAGO.a + 200 + rnd(i, 31) * (MAR_W - 400)).toFixed(0)}px, ${(LAGO.d - 40 - rnd(i, 32) * 200).toFixed(0)}px);--d:${(rnd(i, 33) * -9).toFixed(1)}s;--s:${(8 + rnd(i, 34) * 16).toFixed(0)}px`; d.innerHTML = '<i></i>'; L.appendChild(d); });
+  MZ_STRIP.forEach((sx, k) => Q.unshift(() => { const d = document.createElement('div'); d.className = 'spr mzplane park'; d.innerHTML = MZ_PLANE; d.style.transform = `translate(${LAGO.x0 + sx}px, -24px) scale(${k ? -1 : 1}, 1)`; L.appendChild(d); MZ.park[k] = d; }));
+  Q.unshift(() => { const d = document.createElement('div'); d.className = 'spr mzplane'; d.innerHTML = MZ_PLANE; d.style.display = 'none'; elWorld.appendChild(d); MZ.plane = d; }); }
+function mzHud() { let h = $('#mzhud'); const m = P.fly ? 'cielo' : P.dive ? 'mar' : null; if (!m || MAP !== 'world') { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'mzhud'; document.body.appendChild(h); }
+  const st = mzSt(m), n = mzPick(m).length, k = m + st.got.length + st.prize; if (h.dataset.k === k) return; h.dataset.k = k;
+  h.innerHTML = `<b>${m === 'mar' ? 'Arrecife de Papel' : 'Cielo de Cometas'}</b><span>${m === 'mar' ? '🦪 Perlas' : '⭕ Aros'} ${st.got.length}/${n}</span>${st.prize ? '<span>🏆 Premio de hoy: listo</span>' : ''}<button id="mzout">${m === 'mar' ? 'Subir' : 'Aterrizar'}</button>`;
   $('#mzout', h).onclick = () => mzLeave(); }
-function mzLeave() { const m = MAP; if (!MAPX[m]) return; const x = MAPX[m].door(); goMap('world', [x - 150, 0]); const h = $('#mzhud'); if (h) h.remove(); document.body.classList.remove('in-mar', 'in-cielo'); }
+/* botón de ayuda: lo deja a uno parado en la orilla más cercana */
+function mzLeave() { const right = P.x > LAGO.x0 + LAGO.w / 2; P.dive = 0; P.fly = 0; P.x = right ? LAGO.b + 60 : LAGO.a - 80; P.y = -10; P.vx = 0; P.vy = 0; mzState(); }
+function mzState() { const S0 = MAPS.world.solids, i = S0.indexOf(LAGO_SURF), want = !P.dive && !P.fly; if (want && i < 0) S0.push(LAGO_SURF); if (!want && i >= 0) S0.splice(i, 1);
+  document.body.classList.toggle('in-mar', !!P.dive); document.body.classList.toggle('in-cielo', !!P.fly);
+  if (MZ.plane) MZ.plane.style.display = P.fly ? '' : 'none'; MZ.park.forEach((d, k) => { if (d) d.style.display = P.fly && MZ.from === k ? 'none' : ''; }); mzHud(); }
+function mzDive() { if (P.dive || P.fly) return; P.dive = 1; mzState(); P.y = LAGO_SURF.y + 44; P.vy = 180; P.ground = null; splash(); if (!S.lagoHi) { S.lagoHi = 1; save(); } toast('🤿 Mantén oprimido SALTAR para nadar hacia arriba. Busca las perlas y el cofre.'); }
+function mzFlyOn(k) { if (P.dive || P.fly) return; P.fly = 1; MZ.from = k; mzState(); P.vy = -420; P.ground = null; toast('✈️ Mantén oprimido SALTAR para subir y suelta para bajar. Pasa por los aros y aterriza en la otra orilla.'); }
+function mzFlyOff() { P.fly = 0; mzState(); }
 function mzBump(e) { if (MZ.t < MZ.hitT) return; MZ.hitT = MZ.t + 1.1; const kx = Math.sign(P.x - e.x) || 1; MZ.kx = kx; MZ.kT = MZ.t + .32; P.vy = -260; setMood(P, 'sad', 1.2); tone(180, .18, 'square', .06); elPlayer.classList.add('blink'); setTimeout(() => elPlayer && elPlayer.classList.remove('blink'), 1000); }
-function mzFrame(dt) { const m = MAP; if (!MAPX[m] || !MZ.el || !MZ.el.isConnected || modalOpen()) return; MZ.t += dt; if (MZ.t < MZ.kT) { P.x = clampN(P.x + MZ.kx * 620 * dt, 60, MAPS[m].bounds[2] - 60); P.vx = 0; } const t = MZ.t, st = mzSt(m), pb = box(), px = P.x, py = P.y - P.h / 2;
-  for (const p of MZ.pick) { if (p.done) continue; if (Math.abs(px - p.x) < (m === 'mar' ? 56 : 48) && Math.abs(py - p.y) < (m === 'mar' ? 66 : 70)) { p.done = 1; p.el.classList.add('got'); setTimeout(() => p.el.remove(), 400); st.got.push(p.i); S.coins++; save(); updateHUD(); mzHud(); snd('coin', .5, 1 + st.got.length * .02) || tone(1180, .09, 'triangle', .07);
+/* física de la zona: se llama desde physics() */
+function zonePhys(dt) { if (MAP !== 'world' || (!P.dive && !P.fly)) return;
+  if (P.dive) { P.vy -= G * .74 * dt; if (keys.jh) P.vy -= 1500 * dt; P.vy = clampN(P.vy, -400, 250); P.dj = 0; return; }
+  P.vy -= G * .8 * dt; if (keys.jh) P.vy -= 2000 * dt; P.vy = clampN(P.vy, -540, 330); P.dj = 0; if (!P.ground && Math.abs(P.vx) > 20) P.vx *= 1 + dt * .5; P.vx = clampN(P.vx, -760, 760);
+  if (P.x < LAGO.x0 + 70) { P.x = LAGO.x0 + 70; P.vx = 0; } if (P.x > LAGO.x0 + LAGO.w - 70) { P.x = LAGO.x0 + LAGO.w - 70; P.vx = 0; }
+  if (P.y < -CIE_H + 60 && P.vy < 0) P.vy = 140;
+  if (P.x > LAGO.a && P.x < LAGO.b && P.y > -34 && P.vy > 0 && !MAPS.world.solids.some(s => s.isla && P.x > s.x - 20 && P.x < s.x + s.w + 20)) { P.vy = -430; if (MZ.t > (MZ.spT || 0)) { MZ.spT = MZ.t + .6; splash(); } } }
+function mzFrame(dt) { if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld || !elPlayer) return; MZ.t += dt;
+  if (MZ.el && !MZ.el.isConnected) { MZ.el = null; MZ.plane = null; MZ.q = null; MZ.ents = []; MZ.pick = []; MZ.park = []; }
+  /* cargar y descargar la zona según la distancia */
+  if (!MZ.el && mzNear(2600)) mzMount(); else if (MZ.el && !mzNear(4800) && !P.dive && !P.fly) mzUnmount();
+  if (MZ.q && MZ.q.length) { for (let i = 0; i < 5 && MZ.q.length; i++) MZ.q.shift()(); if (!MZ.q.length) mzState(); }
+  const inX = P.x > LAGO.a - 30 && P.x < LAGO.b + 30;
+  /* estados: flotar, bucear, volar */
+  if (!mzNear(200)) { if (P.dive || P.fly) { P.dive = 0; P.fly = 0; mzState(); } return; }
+  if (modalOpen() || P.lock) return;
+  if (P.dive && (!inX || P.y < LAGO_SURF.y + 14)) { P.dive = 0; mzState(); if (inX) { P.y = LAGO_SURF.y - 2; P.vy = 0; splash(); } }
+  else if (!P.dive && !P.fly && inX && P.y > LAGO_SURF.y + 30 && P.grav > 0) { P.dive = 1; mzState(); }
+  if (P.grav < 0 && (P.dive || P.fly)) { P.dive = 0; P.fly = 0; mzState(); }
+  /* flotando: al llegar a una orilla o a una isla, sube solo */
+  if (P.ground === LAGO_SURF) { const d = Math.abs(P.vx) > 20 ? Math.sign(P.vx) : 0, px = P.x + d * (P.w / 2 + 12); if (d && (px < LAGO.a || px > LAGO.b || MAPS.world.solids.some(s => s.isla && px > s.x && px < s.x + s.w))) { P.y = -2; P.vy = 0; P.ground = null; } }
+  if (MZ.t < MZ.kT) { P.x = clampN(P.x + MZ.kx * 620 * dt, LAGO.x0 + 60, LAGO.x0 + LAGO.w - 60); P.vx = 0; }
+  const t = MZ.t, pb = box(), px = P.x, py = P.y - P.h / 2;
+  for (const p of MZ.pick) { if (p.done) continue; const m = p.m, st = mzSt(m); if (Math.abs(px - p.x) < (m === 'mar' ? 56 : 48) && Math.abs(py - p.y) < (m === 'mar' ? 66 : 70)) { p.done = 1; p.el.classList.add('got'); setTimeout(() => p.el.remove(), 400); st.got.push(p.i); S.coins++; save(); updateHUD(); mzHud(); snd('coin', .5, 1 + st.got.length * .02) || tone(1180, .09, 'triangle', .07);
       if (st.got.length === mzPick(m).length) { S.coins += 10; save(); updateHUD(); toast(m === 'mar' ? '🦪 ¡Todas las perlas! +10 monedas' : '⭕ ¡Todos los aros! +10 monedas'); } } }
-  for (const e of MZ.ents) { e.t += dt; const A = MZ_ART[e.k];
+  for (const e of MZ.ents) { e.t += dt; const A = MZ_ART[e.k]; if (Math.abs(e.x - camX) > VW / Z + 900 && e.x0 == null) continue;
     if (e.k === 'anguila') { const c = e.t % 5; if (c < 1.3) { e.x += e.dir * 760 * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; e.t = 1.3; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; e.t = 1.3; } } }
-    else if (e.x0 != null) { let sp = e.sp; if (e.k === 'tiburon' && Math.abs(py - e.y) < 260 && Math.abs(px - e.x) < 620) { sp = 230; e.dir = Math.sign(px - e.x) || e.dir; } e.x += e.dir * sp * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } }
+    else if (e.x0 != null) { let sp = e.sp; if (e.k === 'tiburon' && P.dive && Math.abs(py - e.y) < 260 && Math.abs(px - e.x) < 620) { sp = 230; e.dir = Math.sign(px - e.x) || e.dir; } e.x += e.dir * sp * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; } }
     if (e.amp && e.by != null) e.y = e.by + Math.sin(t * (e.k === 'medusa' ? .9 : e.k === 'cometa' ? .7 : 1.6) + e.ph) * e.amp;
     if (e.pal) { e.x += Math.sin(t * .5 + e.ph) * 14 * dt; e.dir = Math.sin(t * .5 + e.ph) > 0 ? 1 : -1; }
     const near = e.k === 'globo' && Math.hypot(px - e.x, py - (e.y - 28)) < 260; if (e.k === 'globo') e.el.classList.toggle('puffed', near);
-    if (Math.abs(e.x - camX) < VW / Z + 300) e.el.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) scale(${e.dir === -1 ? -1 : 1}, 1)`;
+    if (Math.abs(e.x - camX) < VW / Z + 300 && Math.abs(e.y - camY) < VH / Z + 300) e.el.style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px) scale(${e.dir === -1 ? -1 : 1}, 1)`;
     if (!e.pal) { const k = (near ? 1.5 : 1) * (e.big ? 1.2 : 1), bw = A.w * k * .8, bh = A.h * k * .8; if (hit(pb, { x: e.x - bw / 2, y: e.y - bh - (A.h * k - bh) / 2, w: bw, h: bh })) mzBump(e); } }
-  if (MZ.plane) { const tilt = clampN(P.vy / 14, -24, 24) * (P.face || 1); MZ.plane.style.transform = `translate(${P.x.toFixed(1)}px, ${P.y.toFixed(1)}px) scale(${P.face < 0 ? -1 : 1}, 1) rotate(${tilt.toFixed(1)}deg)`; }
+  if (MZ.plane && P.fly) { const tilt = clampN(P.vy / 14, -24, 24) * (P.face || 1); MZ.plane.style.transform = `translate(${P.x.toFixed(1)}px, ${P.y.toFixed(1)}px) scale(${P.face < 0 ? -1 : 1}, 1) rotate(${tilt.toFixed(1)}deg)`; }
+  /* v256: los malos del mundo que están lejos no se dibujan (cada zona «se enciende» al acercarse) */
+  if (((MZ.fc = (MZ.fc || 0) + 1) % 20) === 0 && typeof EN !== 'undefined') for (const e of EN) { if (!e.el) continue; const far = Math.abs(e.x - P.x) > 2600 || Math.abs(e.y - P.y) > 1700; if (far !== !!e.zf) { e.zf = far; e.el.classList.toggle('zfar', far); } }
 }
-var MAPX = {
-  mar: { name: 'Arrecife de Papel', hi: '🤿 Mantén oprimido SALTAR para nadar hacia arriba. Busca las perlas y el cofre.', svg: marSVG, door: () => ZB('maze') + 2040,
-    phys(dt) { P.vy -= G * .74 * dt; if (keys.jh) P.vy -= 1500 * dt; P.vy = clampN(P.vy, -400, 250); P.dj = 0; },
-    trig(g) { if (Math.abs(P.x - 220) < 90 && P.y > -230) setAction('Salir a la superficie', mzLeave);
-      if (Math.abs(P.x - (MAR_W - 260)) < 120 && P.y > -220) { const st = mzSt('mar'); if (!st.prize) setAction('Abrir el cofre', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡El tesoro del arrecife! +20 monedas. Mañana se vuelve a llenar.'); }); } } },
-  cielo: { name: 'Cielo de Cometas', hi: '✈️ Mantén oprimido SALTAR para subir y suelta para bajar. Pasa por los aros y aterriza en la META.', svg: cieloSVG, door: () => ZB('ana') + 1900,
-    phys(dt) { P.vy -= G * .8 * dt; if (keys.jh) P.vy -= 2000 * dt; P.vy = clampN(P.vy, -540, 330); P.dj = 0; if (!P.ground && Math.abs(P.vx) > 20) P.vx *= 1 + dt * .5; P.vx = clampN(P.vx, -760, 760); },
-    trig(g) { if (g && Math.abs(P.x - 300) < 240) setAction('Bajar del avión', mzLeave);
-      if (g && Math.abs(P.x - (CIE_W - 360)) < 260) { const st = mzSt('cielo'); if (!st.prize) setAction('Recoger el premio', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡Aterrizaje perfecto! +20 monedas. Mañana hay premio otra vez.'); }); else setAction('Bajar del avión', mzLeave); } } },
-};
-{ const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { document.body.classList.toggle('in-mar', MAP === 'mar'); document.body.classList.toggle('in-cielo', MAP === 'cielo'); mzMount(); mzHud(); if (MAP === 'world') mzDoors(); } catch (e) { console.warn(e); } }; }
-{ let last = performance.now(); const loop = (nw) => { const dt = Math.min(.05, (nw - last) / 1000); last = nw; try { if (!document.hidden) mzFrame(dt); } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+var MAPX = {};   /* ya no hay mapas aparte */
+{ const _bw = buildWorld; buildWorld = function () { _bw.apply(this, arguments); try { MZ.el = null; MZ.plane = null; MZ.q = null; MZ.ents = []; MZ.pick = []; MZ.park = []; if (typeof EN !== 'undefined') EN.forEach(e => e.zf = 0); mzState(); } catch (e) { console.warn(e); } }; }
+{ let last = performance.now(); const loop = (nw) => { const dt = Math.min(.05, (nw - last) / 1000); last = nw; try { if (!document.hidden) mzFrame(dt); } catch (e) { if (!loop.w) { loop.w = 1; console.warn(e); } } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+/* acciones: bucear, abrir el cofre, subir y bajar del avión */
+{ const _w3 = w3Triggers; w3Triggers = function (g) { _w3(g); try { if (P.grav < 0 || !mzNear(0)) return;
+      if (P.fly) { if (g && g.y === 0) { const st = mzSt('cielo'); if (P.x > LAGO.b && !st.prize) setAction('Recoger el premio 🏆', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡Aterrizaje perfecto! +20 monedas. Mañana hay premio otra vez.'); }); else setAction('Bajar del avión', mzFlyOff); } return; }
+      if (P.dive) { if (Math.abs(P.x - (LAGO.a + MAR_W - 260)) < 130 && P.y > LAGO.d - 230) { const st = mzSt('mar'); if (!st.prize) setAction('Abrir el cofre', () => { st.prize = 1; S.coins += 20; save(); updateHUD(); mzHud(); sfx.ok(); toast('🏆 ¡El tesoro del arrecife! +20 monedas. Mañana se vuelve a llenar.'); }); } return; }
+      if (actionFn) return;
+      if (g === LAGO_SURF) setAction('Bucear 🤿', mzDive);
+      else if (g && g.y === 0) MZ_STRIP.forEach((sx, k) => { if (Math.abs(P.x - (LAGO.x0 + sx)) < 190) setAction('Volar en el avión ✈️', () => mzFlyOn(k)); });
+    } catch (e) { } }; }
+window.__mz = { dive: mzDive, fly: mzFlyOn, leave: mzLeave, MZ };
+/* el lago y el cielo también salen en el mapa */
+{ const _om = openMap; openMap = function () { const r = _om.apply(this, arguments); try { const sv = document.querySelector('#modal svg[viewBox^="-10 -10"]'); if (sv) { const [x0, y0, x1] = MAPS.world.bounds, sc = 1000 / (x1 - x0), X = (x) => ((x - x0) * sc).toFixed(1), Y = (y) => ((y - y0) * sc).toFixed(1);
+      sv.insertAdjacentHTML('afterbegin', `<g pointer-events="none"><rect x="${X(LAGO.x0)}" y="${Y(-CIE_H)}" width="${(LAGO.w * sc).toFixed(1)}" height="${(CIE_H * sc).toFixed(1)}" rx="4" fill="#9fd3f5" opacity=".55"/><rect x="${X(LAGO.a)}" y="${Y(0)}" width="${(MAR_W * sc).toFixed(1)}" height="${(LAGO.d * sc).toFixed(1)}" rx="3" fill="#3fb6d8" opacity=".75"/><text x="${X(LAGO.x0 + LAGO.w / 2)}" y="${Y(-CIE_H / 2)}" text-anchor="middle" font-size="10" font-weight="900" fill="#2b5c8a">✈ Cielo</text><text x="${X(LAGO.x0 + LAGO.w / 2)}" y="${(+Y(LAGO.d / 2) + 3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">Gran Lago</text></g>`); } } catch (e) { } return r; }; }
 
-/* ---------- las dos entradas en el mundo ---------- */
-const MZ_DOOR = {
-  mar: `<svg viewBox="-100 -210 200 210" width="200" height="210" style="left:-100px;top:-210px"><rect x="-86" y="-12" width="172" height="12" rx="5" fill="#3a2a1e"/><path d="M-70 -10 V-110 Q-70 -180 0 -180 Q70 -180 70 -110 V-10Z" fill="#2f7cb8" ${MZL}/><path d="M-70 -70 q18 -14 35 0 t35 0 t35 0 t35 0 V-10 H-70Z" fill="#1f5f96"/><circle cx="0" cy="-108" r="40" fill="#bfe6ff" ${MZL}/><circle cx="0" cy="-108" r="29" fill="#3fb6d8" ${MZL}/><path d="M-14 -104 Q0 -116 14 -104 Q0 -94 -14 -104Z M-14 -104 L-22 -111 L-22 -97Z" fill="#ff9e4c" stroke="${MZK}" stroke-width="2"/><circle cx="-30" cy="-150" r="5" fill="#e9fbff"/><circle cx="34" cy="-60" r="6" fill="#e9fbff"/><rect x="-58" y="-208" width="116" height="30" rx="10" fill="#fffdf7" ${MZL}/><text x="0" y="-187" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="15" fill="#1f5f96">ARRECIFE</text></svg>`,
-  cielo: `<svg viewBox="-100 -210 200 210" width="200" height="210" style="left:-100px;top:-210px"><rect x="-90" y="-12" width="180" height="12" rx="5" fill="#57527a"/><path d="M-76 -10 V-96 Q-76 -168 0 -168 Q76 -168 76 -96 V-10Z" fill="#c9d2da" ${MZL}/><path d="M-54 -10 V-90 Q-54 -138 0 -138 Q54 -138 54 -90 V-10Z" fill="#9fd3f5" ${MZL}/><g transform="translate(0 -62) scale(.42)"><path d="M-96 -6 Q-60 -34 20 -30 Q80 -28 92 -6 Q80 16 20 18 Q-60 20 -96 -6Z" fill="#e5483a" stroke="${MZK}" stroke-width="7"/><path d="M-30 -2 L-58 34 L26 34 L40 -2Z" fill="#ffd23f" stroke="${MZK}" stroke-width="7"/><path d="M-92 -8 L-104 -44 L-78 -44 L-58 -14Z" fill="#c0392b" stroke="${MZK}" stroke-width="7"/></g><path d="M82 -150 V-10" stroke="${MZK}" stroke-width="5"/><path d="M82 -150 l-40 10 l40 12Z" fill="#f29e4c" ${MZL}/><rect x="-52" y="-208" width="104" height="30" rx="10" fill="#fffdf7" ${MZL}/><text x="0" y="-187" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="15" fill="#3a3560">AVIÓN</text></svg>` };
-function mzEnter(m) { if (modalOpen() || P.lock) return; goMap(m, MAPS[m].spawn); }
-function mzDoors() { if (!elWorld) return; ['mar', 'cielo'].forEach(m => { const old = $('#mzd-' + m); if (old) old.remove(); const x = MAPX[m].door(), d = document.createElement('div'); d.className = 'spr tap mzdoor'; d.id = 'mzd-' + m; d.style.transform = `translate(${x}px, 0px)`; d.innerHTML = MZ_DOOR[m];
-    d.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); if (Math.abs(P.x - x) < 420 && P.y > -200) mzEnter(m); else toast('Acércate para entrar'); }; elWorld.appendChild(d); }); }
-{ const _w3 = w3Triggers; w3Triggers = function (g) { _w3(g); try { if (g && P.grav > 0 && !actionFn) for (const m of ['mar', 'cielo']) if (Math.abs(P.x - MAPX[m].door()) < 80 && Math.abs(P.y) < 30) setAction(m === 'mar' ? 'Bucear en el arrecife' : 'Volar en el avión', () => mzEnter(m)); } catch (e) { } }; }
-try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') mzDoors(); } catch (e) { }
-window.__mz = { enter: mzEnter, leave: mzLeave };
+/* ===== v256: las zonas que faltaban. Cada actividad tiene su zona con sus propios malos pequeños, parientes de su jefe:
+   Figura girada (Camaleón Gigante), Tangram (Golem de Piezas), Acertijos (Profe Signo) y Deducción (Detective Sombra, en el techo). ===== */
+Object.assign(EART, {
+  /* Figura girada: lo que ronda al Camaleón */
+  mosquita: { w: 46, h: 36, s: `<g class="zflap"><ellipse cx="-8" cy="-34" rx="15" ry="7" fill="#e9fbff" opacity=".9" ${ZL}/><ellipse cx="8" cy="-34" rx="15" ry="7" fill="#e9fbff" opacity=".9" ${ZL}/></g><ellipse cx="0" cy="-20" rx="15" ry="12" fill="#4a4a5e" ${ZL}/><circle cx="-7" cy="-22" r="7" fill="#e5483a" ${ZL}/><circle cx="7" cy="-22" r="7" fill="#e5483a" ${ZL}/><circle cx="-6" cy="-23" r="2.4" fill="#fff"/><circle cx="8" cy="-23" r="2.4" fill="#fff"/><path d="M0 -10 v7" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/>` },
+  ojoloco: { w: 46, h: 46, s: `<g class="zspin"><path d="M0 -46 A23 23 0 0 1 23 -23" fill="none" stroke="#2e9c5c" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 7"/><path d="M0 0 A23 23 0 0 1 -23 -23" fill="none" stroke="#2e9c5c" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 7"/></g><circle cx="0" cy="-23" r="19" fill="#7fd08a" ${ZL}/><circle cx="0" cy="-23" r="13" fill="#57c27f" ${ZL}/><circle cx="3" cy="-23" r="7" fill="#fff" stroke="${ZK}" stroke-width="2"/><circle cx="5" cy="-23" r="3.4" fill="#111"/>` },
+  hojita: { w: 50, h: 38, s: `<g class="zflap"><path d="M-26 -18 Q-6 -46 26 -22 Q4 2 -26 -18Z" fill="#8fd16a" ${ZL}/><path d="M-22 -18 Q0 -24 22 -22 M-6 -21 l6 -9 M4 -21 l7 -7 M-4 -20 l6 8" stroke="#3f8a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>${zEyes(-4, 8, -22, 4)}<path d="M-26 -18 l-9 5" stroke="${ZK}" stroke-width="4" stroke-linecap="round"/>` },
+  /* Tangram: las piezas sueltas del Golem */
+  triangulin: { w: 50, h: 44, s: `<path d="M0 -46 L26 -4 H-26Z" fill="#f29e4c" ${ZL}/><path d="M0 -36 L8 -22 H-8Z" fill="#ffd39a"/>${zEyes(-7, 7, -18, 4.5)}${zBrow(-7, 7, -26)}` },
+  cuadradin: { w: 46, h: 46, s: `<path d="M0 -48 L24 -24 L0 0 L-24 -24Z" fill="#2f7cf6" ${ZL}/><path d="M0 -40 L8 -32 L0 -24 L-8 -32Z" fill="#9cc4ff"/>${zEyes(-7, 7, -20, 4.5)}<path d="M-5 -10 h10" stroke="${ZK}" stroke-width="3" stroke-linecap="round"/>` },
+  romboide: { w: 60, h: 34, s: `<path d="M-30 -4 L-12 -36 H30 L12 -4Z" fill="#3f9a4a" ${ZL}/><path d="M-8 -30 H18 L12 -22 H-12Z" fill="#9fdc9f"/>${zEyes(-4, 10, -17, 4.2)}${zBrow(-4, 10, -25)}` },
+  /* Acertijos: los signos que se le escapan al Profe Signo */
+  signomas: { w: 44, h: 44, s: `<path d="M-8 -46 H8 V-31 H23 V-15 H8 V0 H-8 V-15 H-23 V-31 H-8Z" fill="#e5483a" ${ZL}/>${zEyes(-6, 6, -24, 4.2)}<path d="M-5 -13 q5 4 10 0" stroke="${ZK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+  signoigual: { w: 50, h: 38, s: `<rect x="-25" y="-40" width="50" height="15" rx="6" fill="#ffd23f" ${ZL}/><rect x="-25" y="-18" width="50" height="15" rx="6" fill="#ffd23f" ${ZL}/>${zEyes(-8, 8, -33, 3.6)}<path d="M-6 -10 h12" stroke="${ZK}" stroke-width="2.5" stroke-linecap="round"/>` },
+  interrogante: { w: 40, h: 56, s: `<path d="M-14 -40 Q-14 -58 2 -58 Q18 -58 18 -42 Q18 -32 8 -27 Q4 -25 4 -17 H-6 Q-7 -30 2 -35 Q7 -38 7 -43 Q7 -48 2 -48 Q-4 -48 -4 -40Z" fill="#7a4fd6" ${ZL}/><circle cx="-1" cy="-6" r="7" fill="#7a4fd6" ${ZL}/><circle cx="-3" cy="-7" r="2.2" fill="#fff"/><circle cx="2" cy="-7" r="2.2" fill="#fff"/>` },
+  /* Deducción: la banda del Detective Sombra */
+  sombrerito: { w: 56, h: 40, s: `<ellipse cx="0" cy="-6" rx="22" ry="8" fill="#2b2440" ${ZL}/>${zEyes(-7, 7, -9, 4)}<ellipse cx="0" cy="-16" rx="28" ry="7" fill="#5a4a3a" ${ZL}/><path d="M-17 -18 Q-17 -42 0 -42 Q17 -42 17 -18Z" fill="#6b5a45" ${ZL}/><path d="M-17 -22 H17" stroke="#c0392b" stroke-width="5"/>` },
+  lupa: { w: 46, h: 54, s: `<path d="M10 -18 L24 -2" stroke="${ZK}" stroke-width="11" stroke-linecap="round"/><path d="M10 -18 L24 -2" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><circle cx="-2" cy="-32" r="20" fill="#d6f1f6" ${ZL}/><circle cx="-2" cy="-32" r="20" fill="none" stroke="#e2b64e" stroke-width="4"/><circle cx="-2" cy="-32" r="10" fill="#fff" stroke="${ZK}" stroke-width="2"/><circle cx="1" cy="-31" r="5" fill="#111"/><path d="M-14 -44 q6 -6 12 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  sombrita: { w: 44, h: 60, s: `<path d="M-20 0 Q-24 -30 -14 -44 Q-12 -60 0 -60 Q12 -60 14 -44 Q24 -30 20 0 Q10 -6 0 0 Q-10 -6 -20 0Z" fill="#2b2440" fill-opacity=".85" ${ZL}/><circle cx="-6" cy="-42" r="4.5" fill="#fff"/><circle cx="6" cy="-42" r="4.5" fill="#fff"/><path d="M-22 -50 H22" stroke="${ZK}" stroke-width="5" stroke-linecap="round"/><path d="M-12 -52 Q-12 -66 0 -66 Q12 -66 12 -52Z" fill="#2b2440" ${ZL}/>` },
+  huella: { w: 40, h: 46, s: `<path d="M-12 -4 Q-18 -22 -8 -32 Q4 -40 12 -30 Q20 -16 10 -2 Q0 4 -12 -4Z" fill="#8a6a45" ${ZL}/><circle cx="-14" cy="-38" r="5" fill="#8a6a45" ${ZL}/><circle cx="-3" cy="-44" r="5" fill="#8a6a45" ${ZL}/><circle cx="9" cy="-42" r="5" fill="#8a6a45" ${ZL}/><circle cx="18" cy="-34" r="4" fill="#8a6a45" ${ZL}/>${zEyes(-4, 6, -18, 4)}` },
+  pista: { w: 42, h: 46, s: `<path d="M-19 -44 H12 L19 -37 V-2 H-19Z" fill="#fffdf7" ${ZL}/><path d="M12 -44 V-37 H19" fill="#e8e0d2" ${ZL}/><path d="M-12 -34 H6 M-12 -27 H10" stroke="#b9ad9a" stroke-width="3" stroke-linecap="round"/><text x="8" y="-6" font-family="Archivo Black,Arial Black" font-size="15" fill="#c0392b">?</text>${zEyes(-8, 2, -15, 3.6)}` },
+  trampa: { w: 52, h: 30, s: `<rect x="-26" y="-8" width="52" height="8" rx="3" fill="#8a5a2b" ${ZL}/><path d="M-24 -8 L-19 -28 L-13 -8 L-7 -28 L-1 -8 L5 -28 L11 -8 L17 -28 L23 -8Z" fill="#c9d2da" ${ZL}/><circle cx="0" cy="-4" r="3" fill="#e5483a"/>` },
+  linterna: { w: 50, h: 40, s: `<path d="M22 -34 L42 -44 V-4 L22 -14Z" fill="#fff3b0" opacity=".8"/><rect x="-26" y="-32" width="34" height="16" rx="5" fill="#3a3560" ${ZL}/><path d="M8 -36 H22 V-12 H8Z" fill="#c9d2da" ${ZL}/><rect x="-16" y="-36" width="10" height="5" rx="2" fill="#e5483a" ${ZL}/>${zEyes(-16, -4, -24, 3.2)}` },
+});
+Object.assign(ETIPS, {
+  mosquita: 'Mosquita: es la merienda del Camaleón. Salta encima o tírale algo',
+  ojoloco: 'Ojo loco: el Camaleón mira para todos lados. Písalo',
+  hojita: 'Hojita disfrazada: se esconde como el Camaleón. Písala',
+  triangulin: 'Triangulín: una pieza suelta del Golem. Písala',
+  cuadradin: 'Cuadradín: otra pieza del Golem que anda volando',
+  romboide: 'Romboide: la pieza más rara del tangram',
+  signomas: 'Signo más: se le escapó al Profe Signo. Písalo',
+  signoigual: 'Signo igual: flota buscando su cuenta',
+  interrogante: 'Interrogante: es la pregunta sin responder del Profe Signo',
+  sombrerito: 'Sombrerito: el ayudante del Detective Sombra',
+  lupa: 'Lupa curiosa: te está investigando. Tírale algo',
+  sombrita: 'Sombrita: copia todo lo que haces, pero al revés',
+  huella: 'Huella que camina: es una pista del Detective',
+  pista: 'Pista saltarina: guarda un secreto',
+  trampa: 'Trampa del Detective: ¡no la pises! Sáltala',
+  linterna: 'Linterna: suelta chispas de luz. No te quedes debajo',
+});
+{ const _ez = ENEMY_ZONE; ENEMY_ZONE = function () { const L = _ez(), T = (a, x0, x1, y, amp) => L.push({ b: 'tijereta', a, x0: SX(x0), x1: SX(x1), y, amp: amp || 34 });
+    /* la torre: un piso por actividad */
+    T('mosquita', 4620, 5040, -720); T('ojoloco', 4640, 5150, -1250); T('hojita', 4620, 5100, -1480);
+    T('triangulin', 4780, 5150, -1740); T('cuadradin', 4760, 5150, -1960); T('romboide', 4620, 5000, -2080);
+    T('signomas', 4600, 4900, -2390); T('signoigual', 4620, 4770, -2510, 20); T('interrogante', 4600, 4770, -2700, 26);
+    /* el techo: la banda del Detective Sombra (mismos sitios de antes, ahora con cara propia) */
+    [['borron', 'sombrerito', 4640, 4900, -3100], ['tijereta', 'lupa', 4630, 4790, -2950], ['espejo', 'sombrita', 4950, 5250, -3100], ['bolita', 'huella', 3480, 3620, -3100], ['punto', 'pista', 2860, 3020, -3100], ['pincho', 'trampa', 2300, 2440, -3100], ['chispa', 'linterna', 3700, 4100, -2960]]
+      .forEach(([b, a, x0, x1, y]) => { const d = SXD((x0 + x1) / 2); L.push({ b, a, x0: x0 + d, x1: x1 + d, y, up: 1 }); });
+    return L; }; }
+/* fondo de Deducción: cuelga del techo (lámparas, huellas y preguntas) */
+{ const _ws = worldStaticSVG; worldStaticSVG = function () { const [b, f] = _ws(); const X0 = SX(3620), w = SX(5380) - X0; let s = `<rect x="0" y="0" width="${w}" height="2" fill="none"/>`;
+    for (let i = 0; i < Math.floor(w / 300); i++) { const x = 150 + i * 300, t = i % 3;
+      s += t === 0 ? `<path d="M${x} 0 V44" stroke="#2b2440" stroke-width="5"/><path d="M${x - 30} 74 Q${x} 30 ${x + 30} 74Z" fill="#2b2440"/><path d="M${x - 26} 74 L${x - 86} 216 H${x + 86} L${x + 26} 74Z" fill="#fff3b0" opacity=".35"/><circle cx="${x}" cy="78" r="9" fill="#ffe27a"/>`
+        : t === 1 ? [0, 1, 2, 3].map(j => `<g transform="translate(${x - 70 + j * 46} ${30 + (j % 2) * 26}) rotate(${j % 2 ? 196 : 164})"><ellipse cx="0" cy="0" rx="10" ry="15" fill="#6b5a86"/><circle cx="-8" cy="-19" r="3.5" fill="#6b5a86"/><circle cx="0" cy="-22" r="3.5" fill="#6b5a86"/><circle cx="8" cy="-19" r="3.5" fill="#6b5a86"/></g>`).join('')
+          : `<text x="${x}" y="150" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="150" fill="#6b5a86" opacity=".55" transform="rotate(180 ${x} 100)">?</text><circle cx="${x + 90}" cy="70" r="34" fill="none" stroke="#6b5a86" stroke-width="9" opacity=".6"/><path d="M${x + 114} 94 L${x + 140} 122" stroke="#6b5a86" stroke-width="11" stroke-linecap="round" opacity=".6"/>`; }
+    return [`<g class="zbg" transform="translate(${Math.round(X0)} -3100)" opacity=".6">${s}</g>` + b, f]; }; }
 
 /* ===== v250: renovación de actividades con lo investigado =====
    · Diferencias  → «¿Cuál es la misma, girada?» (rotación mental)
@@ -16164,11 +16275,11 @@ function npJump(x, y, up) { closeModal(); const go = () => { P.grav = up ? -1 : 
 function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" data-k="${k}"><span class="mic"><span class="aln" style="background:${c}">${e}</span></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   const A = ACTS.map((a, i) => ({ a, i, n: gNum(a.g) })).sort((p, q) => p.n - q.n);
   const m = openModal(`<div class="sheet menu"><div class="shead"><b>Viajar a cualquier lugar</b><button class="xbtn" id="npc" aria-label="Cerrar">✕</button></div><div class="mlist">
-    ${it('mar', '#1f6fa8', '≈', 'Arrecife de Papel', 'La zona acuática')}${it('cielo', '#4a8fe0', '✈', 'Cielo de Cometas', 'La zona del avión')}
+    ${it('mar', '#1f6fa8', '≈', 'El Gran Lago', 'Orilla del lago: el arrecife está abajo')}${it('cielo', '#4a8fe0', '✈', 'Cielo de Cometas', 'La pista del avión, junto al lago')}
     ${A.map(({ a, i, n }) => it('a' + i, PLAT_COL[a.g % 6], n, GAMES[a.g].name, 'Ir a la entrada de la actividad')).join('')}
     ${CPS.map((c, i) => it('c' + i, '#3f9a4a', '⚑', 'Bandera ' + (i + 1), c.up ? 'En el techo, de cabeza' : c.y < -400 ? 'En lo alto' : 'En el piso')).join('')}
   </div></div>`, 'center'); $('#npc', m).onclick = () => closeModal();
-  m.querySelectorAll('.mitem').forEach(b => b.onclick = () => { sfx.tap(); const k = b.dataset.k; if (k === 'mar' || k === 'cielo') { closeModal(); if (MAP !== 'world') { const h = $('#mzhud'); if (h) h.remove(); } setTimeout(() => goMap(k, MAPS[k].spawn), 60); return; }
+  m.querySelectorAll('.mitem').forEach(b => b.onclick = () => { sfx.tap(); const k = b.dataset.k; if (k === 'mar') { npJump(LAGO.a - 120, 0); return; } if (k === 'cielo') { npJump(LAGO.x0 + 300, 0); return; }
     if (k[0] === 'a') { const a = ACTS[+k.slice(1)]; npJump(a.x, a.y, !!a.upside); } else { const c = CPS[+k.slice(1)]; npJump(c.x, c.y, !!c.up); } }); }
 
 /* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
