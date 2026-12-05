@@ -2190,7 +2190,7 @@ body.in-cielo #player .pupsvg{transform:scale(.8) translateY(-6px)}
 #mzL{position:absolute;left:0;top:0}
 
 /* v257: lo que está lejos de la pantalla no se dibuja (antes solo se pausaba y seguía gastando capas de dibujo) */
-body:not(.measure) #world .offs > *{display:none!important}
+body:not(.measure) #world .offs:not(.tiles) > *{display:none!important}
 #world .offs{will-change:auto}
 
 /* v257: el avión y el nado */
@@ -2199,16 +2199,26 @@ body.in-cielo #player{visibility:hidden}
 .mzplane:not(.on) .mzprop{animation:none}
 .mzplane.hitp svg{animation:plHit .15s linear 6}@keyframes plHit{50%{opacity:.4}}
 #mzspd{display:flex;align-items:center;gap:4px}#mzspd em{display:block;width:90px;height:12px;border:2.5px solid #2b1d16;border-radius:8px;overflow:hidden;background:#eee}#mzspd i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9a4a,#ffd23f,#e5483a)}
-#player.swim .pupsvg{transform-origin:82px 120px;rotate:84deg;animation:swimBob 1.5s ease-in-out infinite}
+#player.swim .pupsvg{transform-origin:82px 120px;rotate:calc(84deg + var(--st, 0deg));animation:swimBob 1.5s ease-in-out infinite}
 #player.swimS .pupsvg,#friend.swimS .pupsvg{translate:0 58px}
 #friend.swim .pupsvg{transform-origin:82px 120px;rotate:84deg;animation:swimBob 1.5s ease-in-out infinite}
-@keyframes swimBob{50%{rotate:79deg}}
+@keyframes swimBob{50%{transform:translateY(-4px) rotate(-3deg)}}
 .mzcrash i{position:absolute;left:-50px;top:-90px;animation:mzCr 2.4s cubic-bezier(.3,.1,.7,1) forwards}
 .mzcrash i svg{display:block;overflow:visible}
 @keyframes mzCr{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(calc(var(--x)*.6),-70px) rotate(calc(var(--r)*.4))}100%{transform:translate(var(--x),260px) rotate(var(--r));opacity:0}}
 
 .mzwave{z-index:7;pointer-events:none}
 .mzwave .wvA{animation:wvA 1.1s linear infinite}@keyframes wvA{to{transform:translateX(60px)}}
+
+/* v258: salpicón */
+.mzsplash{z-index:8;pointer-events:none}
+.mzsplash b{position:absolute;left:-60px;top:-14px;width:120px;height:28px;border:5px solid #e9fbff;border-radius:50%;animation:mzRing .8s ease-out forwards}
+.mzsplash i{position:absolute;left:calc(var(--s) / -2);top:calc(var(--s) / -2);width:var(--s);height:var(--s);border-radius:50% 50% 50% 0;background:#bfefff;border:3px solid #fff;animation:mzDrop .85s cubic-bezier(.2,.6,.5,1) forwards}
+@keyframes mzRing{from{transform:scale(.3);opacity:1}to{transform:scale(1.8);opacity:0}}
+@keyframes mzDrop{0%{transform:translate(0,0) scale(.6)}55%{transform:translate(calc(var(--dx) * .75),var(--dy)) scale(1)}100%{transform:translate(var(--dx),20px) scale(.5);opacity:0}}
+
+.mzfront{z-index:7;pointer-events:none;will-change:auto}
+.mzsplash i{background:#7fd6f0}
 
 </style>
 </head>
@@ -3164,10 +3174,10 @@ function puppetSVG(d, eq = {}, opt = {}) {
 
 const NOOP_EL = { setAttribute() { } };
 /* v257: nadando. El cuerpo va acostado (lo gira el CSS); brazos estirados adelante que reman por turnos, piernas que patean */
-function swimPose(q, t, moving, surf) { const sp = moving ? 1 : .5, a = t * 6 * sp, k = t * 10 * sp;
+function swimPose(q, t, moving, surf, ak = 1.3) { const sp = moving ? 1 : .5, a = t * 6 * sp, k = t * 10 * sp;
   /* brazos estirados hacia adelante que reman por turnos; piernas estiradas que patean */
-  q('.armF').setAttribute('transform', `translate(42 58) rotate(${(-160 + Math.sin(a) * 34).toFixed(1)}) scale(1 1.18)`);
-  q('.armB').setAttribute('transform', `translate(62 58) rotate(${(-172 - Math.sin(a) * 34).toFixed(1)}) scale(1 1.18)`);
+  q('.armF').setAttribute('transform', `translate(44 40) rotate(${(-160 + Math.sin(a) * 34).toFixed(1)}) scale(1 ${ak.toFixed(2)})`);
+  q('.armB').setAttribute('transform', `translate(60 40) rotate(${(-172 - Math.sin(a) * 34).toFixed(1)}) scale(1 ${ak.toFixed(2)})`);
   q('.legF').setAttribute('transform', `translate(44 108) rotate(${(Math.sin(k) * 15 - 3).toFixed(1)})`);
   q('.legB').setAttribute('transform', `translate(59 108) rotate(${(-Math.sin(k) * 15 - 3).toFixed(1)})`);
   /* en la superficie, cada 2,6 s saca la cabeza para respirar (gira la cara hacia arriba, fuera de la ola) */
@@ -3183,7 +3193,7 @@ function posePuppet(root, t, moving, air, run) {
   /* al nadar, el brazo de adelante pasa por detrás de la cabeza (si no, se monta encima de la cara) */
   const swim = !!(root.classList && root.classList.contains('swim'));
   if (swim !== !!C.sw && C.pup) { const aF = C.pup.querySelector('.armF'), hd = C.pup.querySelector('.head'); if (aF && hd) { if (swim) C.pup.insertBefore(aF, hd); else C.pup.appendChild(aF); } C.sw = swim; }
-  if (swim) { swimPose(q, t, moving, root.classList.contains('swimS')); return; }
+  if (swim) { if (C.ht == null) { try { C.ht = C.pup.querySelector('.head').getBBox().y; } catch (e) { C.ht = 0; } } swimPose(q, t, moving, root.classList.contains('swimS'), clampN((40 - C.ht + 16) / 54, 1.3, 1.9)); return; }
   if (root.classList && root.classList.contains('curl')) {
     q('.legF').setAttribute('transform', 'translate(44 104) rotate(-84)');
     q('.legB').setAttribute('transform', 'translate(59 104) rotate(-104)');
@@ -11924,7 +11934,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '257'; let updChk = 0, updBusy = false;
+const BUILD_ID = '258'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13272,7 +13282,7 @@ window.__ext = { EXT, extOpen, extClose };
   const keep = () => {
     setPlayback();
     try {
-      if (navigator.audioSession) { } else if (!el) { el = document.createElement('audio'); el.src = WAV; el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; el.style.display = 'none'; document.body.appendChild(el); }
+      if (!el) { el = document.createElement('audio'); el.dataset.keep = '1'; el.src = WAV; el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; el.style.display = 'none'; document.body.appendChild(el); }
       if (el && el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { }); }
     } catch (e) { }
     // 3) el contexto de audio se "interrumpe" al cambiar de app o tras un rato: despertarlo
@@ -13288,7 +13298,7 @@ window.__ext = { EXT, extOpen, extClose };
 { const BP = window.BaseAudioContext ? BaseAudioContext.prototype : (window.AudioContext || window.webkitAudioContext).prototype;
   const d = Object.getOwnPropertyDescriptor(BP, 'destination');
   const MS = new WeakMap();
-  window.sndMasterSet = function (on) { window.__mutedAll = !on; try { for (const k of (window.__masters || [])) { k.gain.cancelScheduledValues(0); k.gain.value = on ? 1 : 0; } } catch (e) { } try { document.querySelectorAll('audio,video').forEach(a => a.muted = !on); } catch (e) { } };
+  window.sndMasterSet = function (on) { window.__mutedAll = !on; try { for (const k of (window.__masters || [])) { k.gain.cancelScheduledValues(0); k.gain.value = on ? 1 : 0; } } catch (e) { } try { document.querySelectorAll('audio,video').forEach(a => { if (!a.dataset.keep) a.muted = !on; }); } catch (e) { } };
   if (d && d.get) {
     Object.defineProperty(BP, 'destination', { configurable: true, get() {
       let m = MS.get(this);
@@ -15788,10 +15798,14 @@ MAPS.world.solids.push(LAGO_SURF);
     const sky = cieloSVG().map(s => s.startsWith('<defs') ? s : `<g transform="translate(${LAGO.x0} 0)">${s}</g>`);
     const sea = marSVG().map(s => s.startsWith('<defs') ? s : `<g transform="translate(${A} ${D})" clip-path="url(#marclip)">${s}</g>`);
     /* por delante: la línea del agua (tapa las piernas del que flota) */
-    const fg = `<rect x="${A}" y="2" width="${MAR_W}" height="66" fill="#3fb6d8" opacity=".5"/><path d="M${A} 3 ${Array.from({ length: MAR_W / 80 }, (_, i) => `q20 ${i % 2 ? -9 : 9} 40 0 t40 0`).join(' ')}" stroke="#e9fbff" stroke-width="5" fill="none" opacity=".9"/>`;
+    /* v258: el agua del lago por delante, fija en todo el lago: tapa la mitad del cuerpo del que nada */
+    const crest = `M${A} 50 ${Array.from({ length: Math.ceil(MAR_W / 60) }, () => 'q15 -12 30 0 t30 0').join(' ')}`;
+    MZ_FRONT = `<svg viewBox="${A} -10 ${MAR_W} 110" width="${MAR_W}" height="110" style="left:0;top:0"><path d="${crest} V100 H${A}Z" fill="#3fb6d8" fill-opacity=".8"/><path d="${crest}" stroke="#e9fbff" stroke-width="4" fill="none"/></svg>`;
+    const fg = '';
     return [sky.join('') + b + o.join('') + sea.join(''), f + fg]; }; }
 
 /* ---------- lo que se mueve (se monta solo cuando el jugador se acerca, y por tandas) ---------- */
+let MZ_FRONT = '';
 const MZ = { ents: [], pick: [], el: null, hitT: 0, t: 0, planes: null, cur: 0, q: null, kT: 0 };
 function mzPick(m) { const L = [];
   if (m === 'mar') { for (let i = 0; i < 26; i++) { const x = 520 + i * 186, y = -260 - 520 * (.5 + .5 * Math.sin(i * .9)) - (i % 4) * 30; L.push({ x, y }); } L.forEach(p => { MAR_ROCK.forEach(([rx, ry, rw, rh]) => { if (p.x > rx - 40 && p.x < rx + rw + 40 && p.y > ry - 40 && p.y < ry + rh + 40) p.y = ry > -MAR_H + 10 ? ry - 110 : ry + rh + 110; }); }); L.forEach(p => { p.x += LAGO.a; p.y += MAR_H; }); }
@@ -15822,6 +15836,7 @@ function mzMount() { if (!elWorld || MZ.el) return; const L = document.createEle
     mzDef(m).forEach(e => Q.push(() => { const d = document.createElement('div'); d.className = 'spr mzent mz-' + e.k; d.innerHTML = mzEnt(e.k, e.k === 'tiburon' ? 1.25 : 1); d.style.transform = `translate(${e.x}px, ${e.y}px)`; L.appendChild(d); e.el = d; e.t = (e.ph || 0); MZ.ents.push(e); })); });
   for (let i = 0; i < 26; i++) Q.push(() => { const d = document.createElement('div'); d.className = 'spr mzbub'; d.style.cssText = `transform:translate(${(LAGO.a + 200 + rnd(i, 31) * (MAR_W - 400)).toFixed(0)}px, ${(LAGO.d - 40 - rnd(i, 32) * 200).toFixed(0)}px);--d:${(rnd(i, 33) * -9).toFixed(1)}s;--s:${(8 + rnd(i, 34) * 16).toFixed(0)}px`; d.innerHTML = '<i></i>'; L.appendChild(d); });
   Q.unshift(() => mzPlanesMount(L));
+  Q.unshift(() => { const d = document.createElement('div'); d.className = 'spr mzfront'; d.style.cssText = `transform:translate(${LAGO.a}px,-10px);width:${MAR_W}px;height:110px`; d.innerHTML = MZ_FRONT; L.appendChild(d); });   /* el agua de adelante, por encima del que nada */
   }
 function mzHud() { let h = $('#mzhud'); const m = P.fly ? 'cielo' : P.dive ? 'mar' : null; if (!m || MAP !== 'world') { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'mzhud'; document.body.appendChild(h); }
   const st = mzSt(m), n = mzPick(m).length, k = m + st.got.length + st.prize; if (h.dataset.k === k) return; h.dataset.k = k;
@@ -15843,6 +15858,7 @@ function zonePhys(dt) { if (MAP !== 'world' || (!P.dive && !P.fly)) return;
 function mzFrame(dt) { if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld || !elPlayer) return; MZ.t += dt;
   if (MZ.el && !MZ.el.isConnected) { MZ.el = null; MZ.planes = null; MZ.q = null; MZ.ents = []; MZ.pick = []; }
   mzSwimCls();
+  if (P.ground === LAGO_SURF && MZ.lg !== LAGO_SURF && (MZ.pvy || 0) > 260) splash(); MZ.lg = P.ground; MZ.pvy = P.vy;
   /* cargar y descargar la zona según la distancia */
   if (!MZ.el && mzNear(2600)) mzMount(); else if (MZ.el && !mzNear(4800) && !P.dive && !P.fly) mzUnmount();
   if (MZ.q && MZ.q.length) { for (let i = 0; i < 5 && MZ.q.length; i++) MZ.q.shift()(); if (!MZ.q.length) mzState(); }
@@ -15999,16 +16015,16 @@ function mzFlyOn(k) { if (P.dive || P.fly || !MZ.planes) return; const pl = MZ.p
   if (!S.avionHi) { S.avionHi = 1; save(); toast('✈️ Flecha hacia adelante: más rápido. Hacia atrás: más lento (en el aire nunca se detiene). Mantén SALTAR para despegar y subir. Si vas lento y subes, se cae: déjalo bajar para coger velocidad. ¡No toques el agua!', 9000); }
   else toast('✈️ Acelera y mantén SALTAR para despegar'); }
 function mzFlyOff() { const pl = MZ.planes && MZ.planes[MZ.cur]; P.fly = 0; if (pl) { const st = plSt()[MZ.cur]; st.x = P.x; st.y = P.y; st.dir = pl.dir; save(); plUnboard(pl); plPlace(pl, st.x, st.y, st.dir, 0); plWings(pl, .12); P.x -= pl.dir * 10; } P.vx = 0; mzState(); }
-function mzCrash() { const k = MZ.cur, pl = MZ.planes && MZ.planes[k]; if (!pl) return; const x = P.x, y = P.y, dir = pl.dir;
+function mzCrash(isla) { const k = MZ.cur, pl = MZ.planes && MZ.planes[k]; if (!pl) return; const x = P.x, y = P.y, dir = pl.dir;
   P.fly = 0; plUnboard(pl); pl.el.style.display = 'none'; mzState(); P.vx = dir * 120; P.vy = 120; P.ground = null;
-  splash(); tone(90, .5, 'sawtooth', .08); setMood(P, 'scared', 2);
+  if (isla) { puff(x, y - 40); P.vy = -200; P.vx = 0; } else splash(); tone(90, .5, 'sawtooth', .08); setMood(P, 'scared', 2);
   const d = document.createElement('div'); d.className = 'spr mzcrash'; d.style.transform = `translate(${x}px, ${y}px) scale(${dir}, 1)`;
   d.innerHTML = `<i style="--x:70px;--r:140deg"><svg viewBox="-40 -40 120 80" width="120" height="80"><path d="M-30 -20 L60 -22 Q80 -16 82 0 Q76 16 60 16 L-30 12 L-20 -2Z" fill="#e5483a" stroke="${MZK}" stroke-width="4"/><path d="M8 -20 Q14 -40 32 -40 Q46 -38 52 -21Z" fill="#bfe6ff" stroke="${MZK}" stroke-width="4"/></svg></i>`
     + `<i style="--x:-90px;--r:-200deg"><svg viewBox="-60 -60 90 80" width="90" height="80"><path d="M-50 -10 L-56 -50 L-40 -50 L-10 -12 L20 -8 L16 10 L-40 8Z" fill="#c0392b" stroke="${MZK}" stroke-width="4"/></svg></i>`
     + `<i style="--x:10px;--r:300deg"><svg viewBox="-40 -10 80 70" width="80" height="70"><path d="${PL_WING}" fill="#ffd23f" stroke="${MZK}" stroke-width="4" transform="scale(.9 .7)"/></svg></i>`;
   MZ.el.appendChild(d); setTimeout(() => d.remove(), 2600);
   const h = plHome(k); plSt()[k] = { x: h.x, y: h.y, dir: h.dir }; save(); MZ.broken = MZ.broken || {}; MZ.broken[k] = MZ.t + 6;
-  toast('💥 ¡El avión tocó el agua y se rompió! Lo están arreglando en su pista.');
+  toast(isla ? '💥 ¡El avión cayó en la isla y se rompió! Lo están arreglando en su pista.' : '💥 ¡El avión tocó el agua y se rompió! Lo están arreglando en su pista.');
   setTimeout(() => { if (!MZ.planes || MZ.planes[k] !== pl) return; plPlace(pl, h.x, h.y, h.dir, 0); plWings(pl, .12); pl.el.style.display = ''; puff(h.x, h.y - 60); toast('🔧 El avión LA-' + (k + 1) + ' ya está arreglado en su pista.'); }, 6000); }
 function mzBump(e) { if (MZ.t < MZ.hitT) return; MZ.hitT = MZ.t + 1.1; setMood(P, 'sad', 1.2); tone(180, .18, 'square', .06);
   if (P.fly) { const pl = MZ.planes && MZ.planes[MZ.cur]; if (pl) { pl.v *= .75; P.vy = Math.max(P.vy, 180); pl.el.classList.add('hitp'); setTimeout(() => pl.el.classList.remove('hitp'), 900); } return; }
@@ -16022,6 +16038,7 @@ function plPhys(dt) { const pl = MZ.planes && MZ.planes[MZ.cur]; if (!pl) { P.fl
     if (fwd > .15) pl.v += 420 * fwd * dt; else pl.v -= 320 * dt;
     pl.v = clampN(pl.v, 0, AVV.max); pl.stall = 0;
     if (fwd < -.15 && pl.v < 20) { pl.turnT += dt; if (pl.turnT > .35) { pl.dir = -pl.dir; pl.turnT = 0; } } else pl.turnT = 0;
+    if (P.ground && P.ground.isla) { mzCrash(1); return; }
     if (keys.jh && pl.v >= AVV.takeoff) { P.vy = -320; P.ground = null; }
     P.vy += 520 * dt; }
   else { const lift = clampN((pl.v - 220) / 200, 0, 1.3);
@@ -16054,7 +16071,7 @@ function plFrame(dt) { const pl = MZ.planes && MZ.planes[MZ.cur]; if (!pl || !P.
 function mzSwimCls() { const sw = MAP === 'world' && !P.fly && (!!P.dive || P.ground === LAGO_SURF); if (sw !== !!MZ.sw) { MZ.sw = sw; elPlayer.classList.toggle('swim', sw); }
   const sf = sw && !P.dive; if (sf !== !!MZ.sf) { MZ.sf = sf; elPlayer.classList.toggle('swimS', sf); }
   mzFriendSwim();
-  mzWave(elPlayer, !!MZ.sf, P.x); if (typeof F !== 'undefined') mzWave(elFriend, !!MZ.ff, F.x);
+  { const st = P.dive ? clampN(Math.atan2(P.vy, Math.abs(P.vx) + 60) * 57.3 * .85, -55, 55) : 0; const a0 = MZ.stA || 0; MZ.stA = a0 + (st - a0) * .15; const r = Math.round(MZ.stA); if (r !== MZ.stR) { MZ.stR = r; elPlayer.style.setProperty('--st', r + 'deg'); } }
   const dg = !!P.dive && mzGear(); if (dg !== !!window.__dg) { window.__dg = dg; dressAll(); MZ.sw = MZ.sf = MZ.fw = MZ.ff = null; } }
 /* el amigo también nada cuando está en el lago */
 /* la ola que tapa la mitad del cuerpo del que nada en la superficie */
@@ -16062,6 +16079,11 @@ function mzWave(el, on, x) { let w = el._wave; if (on && !w) { w = el._wave = do
   if (!w) return; if (on && w.parentNode !== elWorld) elWorld.appendChild(w); if (!on) { if (w.parentNode) w.remove(); return; } w.style.transform = `translate(${x.toFixed(1)}px, 40px)`; }
 function mzFriendSwim() { if (typeof F === 'undefined' || !elFriend) return; const inW = MAP === 'world' && F.x > LAGO.a && F.x < LAGO.b && F.y > 30, sf = inW && F.y < 90;
   if (inW !== !!MZ.fw) { MZ.fw = inW; elFriend.classList.toggle('swim', inW); } if (sf !== !!MZ.ff) { MZ.ff = sf; elFriend.classList.toggle('swimS', sf); } }
+/* salpicón: gotas y anillo donde cae algo al lago */
+function mzSplashFx(x) { if (!elWorld) return; const d = document.createElement('div'); d.className = 'spr mzsplash'; d.style.transform = `translate(${x.toFixed(0)}px, 36px)`;
+  d.innerHTML = '<b></b>' + Array.from({ length: 9 }, (_, i) => `<i style="--dx:${((i - 4) * 22 + (i % 2 ? 6 : -6)).toFixed(0)}px;--dy:${(-70 - (4 - Math.abs(i - 4)) * 26).toFixed(0)}px;--s:${(10 + (i % 3) * 5)}px"></i>`).join('');
+  elWorld.appendChild(d); setTimeout(() => d.remove(), 900); }
+{ const _sp = splash; splash = function () { _sp.apply(this, arguments); try { if (MAP === 'world' && P.x > LAGO.a - 40 && P.x < LAGO.b + 40) mzSplashFx(P.x); } catch (e) { } }; }
 window.__av = { plSt, MZ, AVV };
 
 /* ===== v250: renovación de actividades con lo investigado =====
