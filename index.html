@@ -2220,6 +2220,16 @@ body.in-cielo #player{visibility:hidden}
 .mzfront{z-index:7;pointer-events:none;will-change:auto}
 .mzsplash i{background:#7fd6f0}
 
+/* v259: piernas de los jefes al caminar */
+.aboss .bleg{transform-box:fill-box;transform-origin:50% 0}
+.aboss.st-walk .bl0{animation:bLeg .62s ease-in-out infinite}
+.aboss.st-walk .bl1{animation:bLeg .62s ease-in-out infinite reverse}
+@keyframes bLeg{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+/* bloque de pregunta golpeado desde abajo */
+.qmb.bump .qmin{animation:qmBump .26s ease-out}
+@keyframes qmBump{40%{transform:translateY(-16px)}}
+#joy.down #joyk{box-shadow:0 0 0 4px #ffd23f}
+
 </style>
 </head>
 <body>
@@ -3184,6 +3194,21 @@ function swimPose(q, t, moving, surf, ak = 1.3) { const sp = moving ? 1 : .5, a 
   let hr = -8 + Math.sin(a * 2) * 3, hx = 8, hy = 10; if (surf) { const c = t % 2.6; if (c < .8) { const e = Math.sin(c / .8 * Math.PI); hr -= 52 * e; hx -= 16 * e; hy -= 4 * e; } }
   q('.head').setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${hr.toFixed(1)} 52 62)`);
   q('.torso').setAttribute('transform', `translate(0 ${(Math.sin(a * 2) * 1.5).toFixed(1)})`); }
+function lowPose(q, t, moving, slide) {
+  if (slide) { const dy = 30, L = (a, b) => `translate(0 ${dy}) rotate(-28 48 108) ${a}`;
+    q('.legF').setAttribute('transform', `translate(50 ${108 + dy}) rotate(-86)`);
+    q('.legB').setAttribute('transform', `translate(56 ${108 + dy}) rotate(-62)`);
+    q('.torso').setAttribute('transform', L(''));
+    q('.head').setAttribute('transform', L(`translate(-2 0) rotate(${(14 + Math.sin(t * 30) * 2).toFixed(1)} 52 62)`));
+    q('.armF').setAttribute('transform', L('translate(36 72) rotate(-92)'));
+    q('.armB').setAttribute('transform', L('translate(68 72) rotate(64)')); return; }
+  const dy = 40, c = moving ? Math.sin(t * 9) : 0, L = (a) => `translate(0 ${dy}) rotate(10 48 108) ${a}`;
+  q('.legF').setAttribute('transform', `translate(44 ${108 + dy}) rotate(${(-74 + c * 10).toFixed(1)})`);
+  q('.legB').setAttribute('transform', `translate(59 ${108 + dy}) rotate(${(64 - c * 10).toFixed(1)})`);
+  q('.torso').setAttribute('transform', L(''));
+  q('.head').setAttribute('transform', L(`rotate(${(-6 + Math.sin(t * 2.2) * 2).toFixed(1)} 52 62)`));
+  q('.armF').setAttribute('transform', L(`translate(36 72) rotate(${(-38 + c * 22).toFixed(1)})`));
+  q('.armB').setAttribute('transform', L(`translate(68 72) rotate(${(-26 - c * 22).toFixed(1)})`)); }
 /* Pose: walk 0..1 fase, moving bool, air bool */
 function posePuppet(root, t, moving, air, run) {
   /* v257: las piezas se buscan una sola vez y se guardan; y solo se escribe un transform si cambió */
@@ -3194,6 +3219,8 @@ function posePuppet(root, t, moving, air, run) {
   const swim = !!(root.classList && root.classList.contains('swim'));
   if (swim !== !!C.sw && C.pup) { const aF = C.pup.querySelector('.armF'), hd = C.pup.querySelector('.head'); if (aF && hd) { if (swim) C.pup.insertBefore(aF, hd); else C.pup.appendChild(aF); } C.sw = swim; }
   if (swim) { if (C.ht == null) { try { C.ht = C.pup.querySelector('.head').getBBox().y; } catch (e) { C.ht = 0; } } swimPose(q, t, moving, root.classList.contains('swimS'), clampN((40 - C.ht + 16) / 54, 1.3, 1.9)); return; }
+  /* v259: agachado (de rodillas) y barrida (sentado hacia atrás, una pierna adelante) */
+  if (root.classList && (root.classList.contains('crouch') || root.classList.contains('slide'))) { lowPose(q, t, moving, root.classList.contains('slide')); return; }
   if (root.classList && root.classList.contains('curl')) {
     q('.legF').setAttribute('transform', 'translate(44 104) rotate(-84)');
     q('.legB').setAttribute('transform', 'translate(59 104) rotate(-104)');
@@ -3926,6 +3953,7 @@ function physics(dt) {
   keys.j = false;
   P.vy += G * P.grav * dt;
   if (typeof zonePhys === 'function') zonePhys(dt);   /* v256: nadar en el lago y volar en el avión, dentro del mismo mundo */
+  if (typeof lowPhys === 'function') lowPhys(dt);   /* v259: agacharse, barrida y bajar de las mesas */
   { const gl = has(9) && keys.jh && !P.ground && P.vy * P.grav > 0; if (gl && P.vy * P.grav > 230) P.vy = 230 * P.grav; if (elPlayer) elPlayer.classList.toggle('glide', !!gl); }
   /* v237: jetpack (permiso de papá): mantener saltar en el aire empuja hacia arriba */
   { const jt = !!S.jet && keys.jh && !P.ground && !P.wet; if (jt) { P.vy -= 2700 * P.grav * dt; if (P.vy * P.grav < -640) P.vy = -640 * P.grav; if (Math.random() < .5) puff(P.x - P.face * 14, P.y + 6 * P.grav); } if (elPlayer) elPlayer.classList.toggle('jet', jt); }
@@ -3964,7 +3992,8 @@ function platePress(px, py) {
   d.style.transform = `translate(${px}px, ${py - 10}px)`;
   elWorld.appendChild(d); setTimeout(() => d.remove(), 420);
 }
-function bumpHead(s) { if (s.id === 'block') { blockHits++; sfx.tap(); tone(300 + blockHits * 120, .12, 'square', .08); $('#blockG').style.transform = `translateY(-${8}px)`; setTimeout(() => $('#blockG') && ($('#blockG').style.transform = ''), 120); if (blockHits >= 3) { blockHits = 0; enterAct(7); } } }
+function bumpHead(s) { if (s.qm != null) { const d = document.getElementById('btb' + s.qm); if (d && !d.classList.contains('bump')) { d.classList.add('bump'); setTimeout(() => d.classList.remove('bump'), 260); snd('pop', .5, 1.1) || tone(420, .1, 'square', .07); if (typeof qmShow === 'function') setTimeout(() => qmShow(s.qm), 230); } return; }
+  if (s.id === 'block') { blockHits++; sfx.tap(); tone(300 + blockHits * 120, .12, 'square', .08); $('#blockG').style.transform = `translateY(-${8}px)`; setTimeout(() => $('#blockG') && ($('#blockG').style.transform = ''), 120); if (blockHits >= 3) { blockHits = 0; enterAct(7); } } }
 let blockHits = 0;
 function landed() {
   P.land = P.t; if (P.vyLand > 500) snd('land', Math.min(.6, P.vyLand / 2000), .9 + Math.random() * .2);
@@ -4856,14 +4885,16 @@ function bindControls() {
     knob.style.background = `linear-gradient(180deg,rgb(${jmix(c, [255, 255, 255], .25).join(',')}),rgb(${c.join(',')}))`;
     joy.classList.toggle('on', v !== 0); joy.classList.toggle('fast', a > 0.85);
   };
-  const jmv = (e) => { if (e.pointerId !== jid) return; let v = clampN((e.clientX - jx) / 62, -1, 1); if (Math.abs(v) < 0.12) v = 0; jset(v); };
+  let jy = 0;
+  const jmv = (e) => { if (e.pointerId !== jid) return; let v = clampN((e.clientX - jx) / 62, -1, 1); if (Math.abs(v) < 0.12) v = 0; jset(v); const dy = clampN((e.clientY - jy) / 62, 0, 1); keys.jdn = dy > .5; knob.style.transform = `translate(${v * 62}px, ${(dy * 30).toFixed(0)}px)`; joy.classList.toggle('down', !!keys.jdn); };
   const grab = (e, el, float) => {
     e.preventDefault(); ac(); jid = e.pointerId; try { el.setPointerCapture(jid); } catch (er) { }
     if (float) { joy.classList.add('float'); joy.style.left = (e.clientX - 120) + 'px'; joy.style.top = (e.clientY - 65) + 'px'; joy.style.bottom = 'auto'; jx = e.clientX; }
     else { const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; }
+    jy = e.clientY;
     jmv(e);
   };
-  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(0); joy.classList.remove('float'); joy.style.left = joy.style.top = joy.style.bottom = ''; } };
+  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(0); keys.jdn = false; joy.classList.remove('down'); joy.classList.remove('float'); joy.style.left = joy.style.top = joy.style.bottom = ''; } };
   joy.addEventListener('pointerdown', (e) => grab(e, joy, false));
   zone.addEventListener('pointerdown', (e) => {
     zone.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); zone.style.pointerEvents = '';
@@ -4871,8 +4902,8 @@ function bindControls() {
     grab(e, zone, true);
   });
   [joy, zone].forEach(el => { el.addEventListener('pointermove', jmv); el.addEventListener('pointerup', jup); el.addEventListener('pointercancel', jup); });
-  addEventListener('keydown', (e) => { if (e.key === 'Shift') keys.shift = true; if (e.target.tagName !== 'INPUT' && (e.key === 'ArrowDown' || e.key === 'Enter')) keys.enter = true; });
-  addEventListener('keyup', (e) => { if (e.key === 'Shift') keys.shift = false; });
+  addEventListener('keydown', (e) => { if (e.key === 'Shift') keys.shift = true; if (e.target.tagName !== 'INPUT' && e.key === 'Enter') keys.enter = true; if (e.target.tagName !== 'INPUT' && e.key === 'ArrowDown') keys.kdn = true; });
+  addEventListener('keyup', (e) => { if (e.key === 'Shift') keys.shift = false; if (e.key === 'ArrowDown') keys.kdn = false; });
   $('#bj').addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); keys.j = true; keys.jh = true; });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#bj').addEventListener(ev, () => { keys.jh = false; }));
   addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') keys.jh = true; });
@@ -5518,7 +5549,7 @@ const QM_FIX = [[20, -270], [-60, -280], [0, -140], [-450, -140], [0, -140], [0,
 const QM_POS = BT_SPOTS.map((p, i) => p.up ? { x: p.x, top: p.y + 86 } : QM_FIX[i] ? { x: p.x + QM_FIX[i][0], top: QM_FIX[i][1] } : { x: p.x, top: p.y - 150 });
 const QM_TOP = (p) => QM_POS[BT_SPOTS.indexOf(p)].top;
 /* bloques sólidos de un solo sentido: se atraviesan desde abajo y uno se puede parar encima */
-BT_SPOTS.forEach((p, i) => { if (!p.up) MAPS.world.solids.push({ x: QM_POS[i].x - 36, y: QM_POS[i].top, w: 72, h: 22, oneway: true, qm: i }); });
+BT_SPOTS.forEach((p, i) => { if (!p.up) MAPS.world.solids.push({ x: QM_POS[i].x - 36, y: QM_POS[i].top, w: 72, h: 58, qm: i, nowall: true }); });   /* v259: sólidos por arriba, por los lados y por debajo */
 function qmShow(i) {
   const t = QM_TXT[i % QM_TXT.length]; if (modalOpen()) return; snd('pop', .6, 1.3);
   const m = openModal(`<div class="sheet qmw" style="align-items:center;max-width:480px"><div class="shead"><b>❓ ${t[0]}</b></div>
@@ -6638,7 +6669,7 @@ function bEyes(x1, x2, y, r, st, look = 0) {
   return [x1, x2].map((x, i) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#fff" ${OK3}/><circle cx="${x + look * r * .35}" cy="${y + 2}" r="${r * .48}" fill="#1a1216"/><circle cx="${x + look * r * .35 - r * .18}" cy="${y - r * .14}" r="${r * .17}" fill="#fff"/><path d="M${x - r * 1.1} ${y - r * (i ? 1.05 : 1.45)} L${x + r * 1.1} ${y - r * (i ? 1.45 : 1.05)}" stroke="#2b1d16" stroke-width="6" stroke-linecap="round"/>`).join('');
 }
 const stars = (y) => [0, 1, 2].map(i => `<g class="bstar" style="--i:${i}"><path d="M0 ${y - 8} L3 ${y - 2} L9 ${y - 1} L4 ${y + 3} L6 ${y + 9} L0 ${y + 5} L-6 ${y + 9} L-4 ${y + 3} L-9 ${y - 1} L-3 ${y - 2}Z" fill="#f2c14e" stroke="#2b1d16" stroke-width="2"/></g>`).join('');
-const legs = (x1, x2, top, c = '#2b1d16', shoe = '#2b1d16') => [x1, x2].map(x => `<path d="M${x} ${top} L${x} -14" stroke="${c}" stroke-width="10" stroke-linecap="round"/><ellipse cx="${x + (x > 0 ? 8 : -8)}" cy="-9" rx="20" ry="10" fill="${shoe}" ${OK3}/><path d="M${x - 10} -4 H${x + 26 * (x > 0 ? 1 : -1)}" stroke="#fff" stroke-width="3" opacity=".7"/>`).join('');
+const legs = (x1, x2, top, c = '#2b1d16', shoe = '#2b1d16') => [x1, x2].map((x, i) => `<g class="bleg bl${i}"><path d="M${x} ${top} L${x} -14" stroke="${c}" stroke-width="10" stroke-linecap="round"/><ellipse cx="${x + (x > 0 ? 8 : -8)}" cy="-9" rx="20" ry="10" fill="${shoe}" ${OK3}/><path d="M${x - 10} -4 H${x + 26 * (x > 0 ? 1 : -1)}" stroke="#fff" stroke-width="3" opacity=".7"/></g>`).join('');
 
 const BOSS_ART = {
   /* 1. Tic-Tac, el Reloj Ordenado */
@@ -7148,7 +7179,8 @@ BOSS_SETUP.ana = (A) => {
 };
 BOSS_FRAME.ana = (A, dt) => {
   const B = A.B, k = A.k, E = A.extra, wt = E.wt, p = A.p; B.t += dt; B.cd -= dt;
-  B.x += (clampN(A.W - p.x, 80 * k, A.W - 80 * k) - B.x) * Math.min(1, dt * 7); B.look = -toward(B, A);
+  { const x0 = B.x; B.x += (clampN(A.W - p.x, 80 * k, A.W - 80 * k) - B.x) * Math.min(1, dt * 7); const mv = Math.abs(B.x - x0) / Math.max(dt, .001); if (B.st === 'idle' || B.st === 'walk' || !B.st) { if (mv > 40 * k) { B.st = 'walk'; B.wT = B.t; } else if (B.t - (B.wT || 0) > .25) B.st = 'idle'; } B.face = B.x - x0 > 1 ? 1 : B.x - x0 < -1 ? -1 : (B.face || 1); }
+  B.look = -toward(B, A);
   if (B.cd <= 0) { B.cd = 3.4; const d = toward(B, A); aHz({ kind: 'light', x: B.x + d * 60 * k, y: A.FY - 26 * k, vx: d * 380 * k / .72, r: 20, floor: true }); snd('sling', .4, 1.8); }
   const bp = A.plats[E.btn], bx = bp.x + bp.w / 2;
   E.bEl.style.cssText = `left:${bx - 26 * k}px;top:${bp.y - 16 * k}px;width:${52 * k}px;height:${16 * k}px;${wt.st !== 'hang' ? 'transform:scaleY(.4);transform-origin:bottom' : ''}`;
@@ -11934,7 +11966,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '258'; let updChk = 0, updBusy = false;
+const BUILD_ID = '259'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -16244,6 +16276,39 @@ setInterval(dkTick, 1000);
 { const _el = extraLeft; extraLeft = function () { let n = 0; try { BOARDS.forEach(b => DK_IDS.forEach(d => { if (!dkHas(b.id, d)) n += DK[d].off; })); } catch (e) { } return _el() + n; }; }
 try { if (typeof elWorld !== 'undefined' && elWorld && MAP === 'world') dkPaint(); } catch (e) { }
 window.__dk = { st: dkSt, paint: dkPaint, tick: dkTick, buy: dkBuy };
+
+/* ===== v259: agacharse, barrida, mesas para pararse y aparatos sólidos =====
+   - Palanca hacia abajo (o flecha abajo): quieto o caminando = se agacha y avanza gateando; corriendo = barrida.
+   - Agachado, el personaje es más bajito: pasa por debajo de las cosas. Se levanta solo si hay espacio arriba.
+   - Las mesas sostienen: uno se puede parar en la parte vacía. El computador, la caja de ritmos, el teclado y el mezclador
+     son sólidos: no se puede atravesarlos. Para pasar: bajarse de la mesa agachándose, o saltar por encima. */
+const LOW = { h0: null };
+const keysDn = () => !!(keys.jdn || keys.kdn);
+const DESK_OBJ = { pc: [-192, -68, 4], drum: [-4, 84, 52], key: [126, 254, 56], mix: [287, 403, 58] };   /* [x0, x1, arriba] en la mesa (y de la mesa = 112) */
+function deskSolids() { if (typeof MAPS === 'undefined' || typeof COMPUTERS === 'undefined') return; const W = MAPS.world.solids;
+  for (let i = W.length - 1; i >= 0; i--) if (W[i].deskS) W.splice(i, 1);
+  COMPUTERS.forEach(c => { W.push({ x: c.x - 266, y: c.y + 112, w: 682, h: 18, oneway: true, deskS: 1, desk: c.b.id });
+    Object.entries(DESK_OBJ).forEach(([d, [x0, x1, top]]) => { if (typeof dkHas === 'function' && !dkHas(c.b.id, d)) return; W.push({ x: c.x + x0, y: c.y + top, w: x1 - x0, h: 110 - top, deskS: 1, nowall: true, dkObj: d }); }); }); }
+deskSolids();
+{ const _dp = dkPaint; dkPaint = function () { _dp.apply(this, arguments); try { deskSolids(); } catch (e) { } }; }
+const lowRoom = (h) => { const b = { x: P.x - P.w / 2 + 2, y: P.y - h, w: P.w - 4, h: h - 2 }; return !solids().some(s => !s.oneway && hit(b, s)); };
+function lowSet(k) { if (LOW.k === k) return; if (LOW.h0 == null) LOW.h0 = P.h; LOW.k = k; P.h = k === 'slide' ? Math.round(LOW.h0 * .55) : k === 'crouch' ? Math.round(LOW.h0 * .64) : LOW.h0; if (!k) LOW.h0 = null;
+  if (elPlayer) { elPlayer.classList.toggle('crouch', k === 'crouch'); elPlayer.classList.toggle('slide', k === 'slide'); } }
+function lowPhys(dt) { if (MAP !== 'world' && MAP !== 'desk') { if (LOW.k) lowSet(null); return; }
+  const busy = P.fly || P.dive || P.lock || P.grav < 0 || (typeof LAGO_SURF !== 'undefined' && P.ground === LAGO_SURF);
+  const dn = keysDn() && !busy;
+  /* bajarse de una mesa o plataforma: agacharse estando quieto sobre ella */
+  if (dn && P.ground && P.ground.oneway && (P.ground.desk || P.ground.plat || P.ground.prop) && !P.ground.ui && Math.abs(P.vx) < 160 && !LOW.k) { P.y = P.ground.y + 3; P.ground = null; P.vy = 120; return; }
+  if (LOW.k === 'slide') { LOW.t -= dt; LOW.v = Math.max(0, LOW.v - 820 * dt); P.vx = LOW.dir * LOW.v; P.face = LOW.dir;
+    if (Math.random() < .5) puff(P.x - LOW.dir * 30, P.y - 4);
+    if (!P.ground || LOW.t <= 0 || LOW.v < 140) { if (lowRoom(LOW.h0 || 100)) lowSet(dn && P.ground ? 'crouch' : null); else lowSet('crouch'); } return; }
+  if (!P.ground) { if (LOW.k && lowRoom(LOW.h0 || 100)) lowSet(null); return; }
+  if (dn && !LOW.k && Math.abs(P.vx) > 300) { lowSet('slide'); LOW.t = .62; LOW.v = Math.max(Math.abs(P.vx) * 1.15, 560); LOW.dir = Math.sign(P.vx); snd('swoosh', .4, 1.2) || tone(260, .16, 'sawtooth', .05); return; }
+  if (dn) { lowSet('crouch'); P.vx = clampN(P.vx, -120, 120); return; }
+  if (LOW.k) { if (lowRoom(LOW.h0 || 100)) lowSet(null); else P.vx = clampN(P.vx, -120, 120); } }
+/* el muñeco necesita saber si se mueve agachado (gateo) */
+{ const _bw = buildWorld; buildWorld = function () { const k = LOW.k; if (k) { P.h = LOW.h0 || P.h; LOW.k = null; LOW.h0 = null; } _bw.apply(this, arguments); try { deskSolids(); } catch (e) { } }; }
+window.__low = { LOW, deskSolids, lowSet };
 
 /* ===== v249: Programar = Rodo, el carro robot visto desde arriba =====
    Avanzar siempre es hacia donde miran sus luces. El programa es una LISTA que se arma arrastrando fichas.
