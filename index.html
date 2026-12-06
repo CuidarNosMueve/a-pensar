@@ -785,7 +785,7 @@ body.night #game::after{content:"";position:absolute;inset:0;background:rgba(20,
 #bshoot:not(.tool)::after{content:attr(data-ammo);position:absolute;right:-4px;top:-4px;min-width:26px;height:26px;border-radius:13px;background:#2b1d16;color:#fff;font:900 14px/26px Nunito,system-ui;text-align:center;padding:0 4px}
 #bshoot.noammo{opacity:.55}#bshoot.noammo::after{background:#e5483a}
 /* poderes activos */
-#pwbar{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 4px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);display:flex;flex-direction:column-reverse;gap:8px;z-index:3}
+#pwbar{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 4px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 240px);display:flex;flex-direction:column-reverse;gap:8px;z-index:3}
 .pwb{position:relative;width:60px;height:60px;border-radius:50%;background:#fffcf6;border:3px solid #2b1d16;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
 .pwb svg{position:relative;z-index:1}.pwb .pcd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(43,29,22,.45);z-index:2}
 .pwb.cool{opacity:.7}
@@ -2360,6 +2360,27 @@ body.painting #btool,body.modal #btool,body.arena #btool{display:none!important}
 #blk{display:none!important}
 #joy.locked #joyk{box-shadow:0 0 0 5px #ffd23f,0 4px 10px rgba(26,14,4,.35)}
 #joy.locked::after{content:'🔒';position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:20px;pointer-events:none}
+/* v267: aviso importante (poder prestado): más grande y más tiempo */
+#toasts .toast.big{font-size:20px;line-height:1.3;padding:16px 24px;max-width:min(620px,86vw);background:#fff6c8;border:4px solid #2b1d16}
+/* v268: puntería del gancho */
+#hookcatch{position:absolute;inset:0;z-index:30;touch-action:none;cursor:crosshair}
+#hookcatch .hkhint{position:absolute;left:50%;top:110px;transform:translateX(-50%);background:#fff6c8;border:4px solid #2b1d16;border-radius:16px;padding:10px 18px;font:900 19px Nunito,system-ui,sans-serif;color:#2b1d16;pointer-events:none;box-shadow:0 8px 20px rgba(26,14,4,.3)}
+.pwb.on{background:#ffd23f!important;box-shadow:0 0 0 4px rgba(255,210,63,.5)}
+/* v268: botones de poderes en diagonal junto al de saltar (los pone pwPlace) */
+#pwbar{position:absolute!important;inset:0!important;right:auto;bottom:auto;display:block!important;pointer-events:none;z-index:3}
+#pwbar .pwb{position:absolute;pointer-events:auto}
+body.painting #pwbar,body.mg #pwbar{display:none!important}
+/* v268: pared de papel quemándose */
+.secw.burning svg{animation:wburn 1.3s forwards}@keyframes wburn{0%{filter:none}40%{filter:sepia(1) saturate(3) hue-rotate(-20deg) brightness(.9)}100%{filter:brightness(.25) saturate(.3)}}
+.secw.crumble svg{animation:wburn2 .01s forwards,wcrumb .7s ease-in forwards;transform-origin:50% 100%;transform-box:fill-box}@keyframes wburn2{to{filter:brightness(.25) saturate(.3)}}@keyframes wcrumb{to{transform:scaleY(.08);opacity:.2}}
+.burnfx{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .8s}.burnL.out .burnfx,.burnfx.out{opacity:0}
+.burnfx .fl{position:absolute;width:34px;height:52px;margin:-52px 0 0 -17px;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 75%,#fff6a8 0 18%,#ffd23f 30%,#f2862e 60%,rgba(229,72,58,0) 75%);opacity:0;transform-origin:50% 100%;animation:flUp .35s ease-out forwards,flFlick .22s ease-in-out infinite alternate}
+@keyframes flUp{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes flFlick{from{transform:scale(1,1) rotate(-4deg)}to{transform:scale(.85,1.2) rotate(5deg)}}
+.burnfx .sm{position:absolute;top:0;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:rgba(90,84,80,.55);opacity:0;animation:smUp 1.6s ease-out forwards}
+@keyframes smUp{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:.8}100%{opacity:0;transform:translateY(-220px) scale(2.2)}}
+.ember i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #f2862e;animation:emb 1.1s ease-out forwards}@keyframes emb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.ashpile .ashg{animation:ashg 1.4s ease-in-out infinite alternate}@keyframes ashg{from{opacity:1}to{opacity:.15}}
 
 </style>
 </head>
@@ -4473,10 +4494,14 @@ function openModal(html, cls = '') {
 }
 function closeModal() { const m = elModal(); m.innerHTML = ''; m.classList.remove('on'); document.body.classList.remove('modal'); if (window.autoUpd) setTimeout(() => autoUpd('screen'), 900); }
 const TOASTH = { f: null };
-function toast(t) {
+function toast(t, opt) {
   if (TOASTH.f && TOASTH.f(t)) return;
-  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('#toasts').appendChild(d);
-  setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
+  /* v267: si ya hay un letrero igual, se quita el viejo (no se apilan repetidos); el tiempo depende de lo largo del texto */
+  const box = $('#toasts'); box.querySelectorAll('.toast').forEach(o => { if (o.dataset.t === String(t)) o.remove(); });
+  const d = document.createElement('div'); d.className = 'toast' + (opt && opt.big ? ' big' : ''); d.dataset.t = String(t); d.textContent = t; box.appendChild(d);
+  while (box.querySelectorAll('.toast').length > 3) box.querySelector('.toast').remove();
+  const ms = (opt && opt.ms) || Math.min(8000, Math.max(2600, String(t).length * 70));
+  setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);
 }
 const coinSVG = (s = 26) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#b98a30"/><circle cx="20" cy="20" r="14" fill="#e2b64e"/><path d="M20 10 V30 M14 15 Q20 10 26 15" stroke="#fff0b0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 function updateHUD() {
@@ -8696,6 +8721,82 @@ function powersFrame() {
   elPlayer.classList.toggle('flying', has(19) && keys.jh && !P.ground);
 }
 
+/* ===== v268: Gancho con puntería: se toca el botón, se apunta tocando la pantalla y se pega a lo que encuentre (plataformas, paredes, bloques, techos) ===== */
+const HK = { aim: false, el: null, line: null, tx: 0, ty: 0 };
+function hkWorld(cx, cy) { return { x: (cx - VW / 2) / Z + camX, y: (cy - VH / 2) / Z + camY }; }
+function hkRay(x0, y0, x1, y1, max = 700) {
+  /* se pega a lo que tocaste (o a lo que está a menos de 60 px); las plataformas que se atraviesan saltando no estorban en el camino, lo sólido sí */
+  const SS = solids().filter(s => s.w > 8 && s.h > 6 && !(P.thru && P.thru.has(s)) && !s.nohook), dist = (s) => Math.hypot(Math.max(s.x - x1, 0, x1 - s.x - s.w), Math.max(s.y - y1, 0, y1 - s.y - s.h));
+  let tgt = null, best = 61; for (const s of SS) { const d = dist(s); if (d < best && !(s.w > 3000 && y1 < s.y - 30)) { best = d; tgt = s; } }
+  let tx1 = x1, ty1 = y1; if (tgt) { tx1 = clampN(x1, tgt.x + 2, tgt.x + tgt.w - 2); ty1 = clampN(y1, tgt.y + 2, tgt.y + tgt.h - 2); }
+  const dx = tx1 - x0, dy = ty1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, lim = Math.min(max, tgt ? L + 2 : max);
+  for (let d = 30; d <= lim; d += 8) { const x = x0 + ux * d, y = y0 + uy * d; for (const s of SS) if ((s === tgt || !s.oneway) && x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) return { s, x, y, d }; }
+  if (tgt && L <= max) return { s: tgt, x: tx1, y: ty1, d: L };
+  return null;
+}
+function hkDraw(tx, ty, hit) {
+  if (!HK.line) { HK.line = document.createElement('div'); HK.line.className = 'spr hookaim'; elWorld.appendChild(HK.line); }
+  const x0 = P.x, y0 = P.y - 70 * P.grav, ex = hit ? hit.x : tx, ey = hit ? hit.y : ty;
+  HK.line.innerHTML = `<svg style="left:0;top:0;overflow:visible" width="1" height="1"><path d="M${x0} ${y0} L${ex} ${ey}" stroke="${hit ? '#3f9a4a' : '#e5483a'}" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${hit ? 13 : 9}" fill="none" stroke="${hit ? '#3f9a4a' : '#e5483a'}" stroke-width="5"/>${hit ? '' : `<path d="M${ex - 7} ${ey - 7} L${ex + 7} ${ey + 7} M${ex + 7} ${ey - 7} L${ex - 7} ${ey + 7}" stroke="#e5483a" stroke-width="4"/>`}</svg>`;
+}
+function hkAimEnd() { HK.aim = false; if (HK.el) HK.el.remove(); HK.el = null; if (HK.line) HK.line.remove(); HK.line = null; const b = document.querySelector('.pwb[data-k="15"]'); if (b) b.classList.remove('on'); }
+function hkAimStart() {
+  if (HK.aim) { hkAimEnd(); return false; }
+  if (P.grav < 0) { toast('Aquí no se puede lanzar el gancho'); return false; }
+  HK.aim = true; const b = document.querySelector('.pwb[data-k="15"]'); if (b) b.classList.add('on');
+  const o = document.createElement('div'); o.id = 'hookcatch'; o.innerHTML = '<div class="hkhint">🪝 Toca donde quieres lanzar el gancho</div>'; $('#app').appendChild(o); HK.el = o;
+  const mv = (e) => { const w = hkWorld(e.clientX, e.clientY), h = hkRay(P.x, P.y - 70, w.x, w.y); HK.tx = w.x; HK.ty = w.y; hkDraw(w.x, w.y, h); };
+  const onBtn = (e) => { o.style.pointerEvents = 'none'; const u = document.elementFromPoint(e.clientX, e.clientY); o.style.pointerEvents = ''; return u && u.closest && u.closest('.pwb[data-k="15"]'); };
+  HK.down = false;
+  o.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (onBtn(e)) { HK.cancel = true; return; } HK.cancel = false; HK.down = true; mv(e); });
+  o.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mv(e); });
+  o.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); if (HK.cancel) { HK.cancel = false; hkAimEnd(); snd('pop', .4, .9); return; } if (!HK.down) return; HK.down = false; const w = hkWorld(e.clientX, e.clientY); hkAimEnd(); hkFire(w.x, w.y); });
+  snd('click', .4, 1.5); return false;
+}
+function hkFire(wx, wy) {
+  const x0 = P.x, y0 = P.y - 70, h = hkRay(x0, y0, wx, wy);
+  const r = document.createElement('div'); r.className = 'spr hookr'; elWorld.appendChild(r); snd('sling', .6, .5);
+  const rope = (ax, ay, bx, by, ok) => r.innerHTML = `<svg style="left:0;top:0;overflow:visible" width="1" height="1"><path d="M${ax} ${ay} L${bx} ${by}" stroke="#9c6a3c" stroke-width="4" stroke-dasharray="8 5"/><circle cx="${bx}" cy="${by}" r="8" fill="${ok ? '#6b6f80' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="3"/></svg>`;
+  if (!h) { /* no alcanzó nada: el gancho sale y vuelve */
+    const L = Math.hypot(wx - x0, wy - y0) || 1, ex = x0 + (wx - x0) / L * Math.min(L, 700), ey = y0 + (wy - y0) / L * Math.min(L, 700);
+    tween(.35, p => { const k = p < .5 ? p * 2 : 2 - p * 2; rope(P.x, P.y - 70, P.x + (ex - P.x) * k, P.y - 70 + (ey - P.y + 70) * k, false); }, () => { r.remove(); toast('El gancho no alcanzó nada'); });
+    PCD[15] = P.t + .6; return;
+  }
+  const s = h.s, onTop = s.oneway || h.y - s.y < 90 || s.hookTop;   /* cerca del borde de arriba: se sube encima */
+  /* arriba de algo: queda parado encima. De lado o por debajo: queda colgado junto al punto y sale impulsado hacia arriba */
+  let tx, ty, after;
+  if (onTop) { tx = clampN(h.x, s.x + 14, s.x + s.w - 14); ty = s.y; after = () => { P.vy = 0; P.y = ty; }; }
+  else if (h.y >= s.y + s.h - 10) { tx = h.x; ty = s.y + s.h + P.h + 4; after = () => { P.vy = 0; }; }
+  else { const left = x0 < s.x + s.w / 2; tx = left ? s.x - P.w / 2 - 2 : s.x + s.w + P.w / 2 + 2; ty = Math.min(h.y + 60, s.y + s.h); after = () => { P.vy = -JUMP * (s.y > ty - P.h - 140 ? .75 : .6); P.vx = left ? 160 : -160; P.dj = 0; }; }
+  const px0 = P.x, py0 = P.y; P.lock = true; P.ground = null; PCD[15] = P.t + PCOOL[15];
+  tween(.18, p => rope(P.x, P.y - 70, x0 + (h.x - x0) * p, y0 + (h.y - y0) * p, true), () => {
+    tween(.42, p => { const e = 1 - Math.pow(1 - p, 3); P.x = px0 + (tx - px0) * e; P.y = py0 + (ty - py0) * e; rope(P.x, P.y - 70, h.x, h.y, true); }, () => { P.lock = false; r.remove(); after(); snd('click', .6, 1.2); });
+  });
+}
+/* el botón del Gancho ahora abre la puntería (el gancho automático queda para la tecla) */
+{ const _uP = usePower; usePower = function (k) { if (k === 15 && !(typeof ARENA !== 'undefined' && ARENA.on) && !modalOpen()) { if (P.t < (PCD[15] || 0)) return; hkAimStart(); return; } return _uP.apply(this, arguments); }; }
+setInterval(() => { if (HK.aim && (modalOpen() || typeof MAP === 'undefined' || MAP !== 'world' || P.lock)) hkAimEnd(); }, 300);
+
+/* v268: aviso grande y legible cada vez que se consigue un poder (comprado, de premio o ganado), cuando ya se está jugando otra vez */
+{ let known = new Set((S.pw || []).slice()); const Q = [];
+  setInterval(() => { try {
+    (S.pw || []).forEach(k => { if (!known.has(k)) { known.add(k); Q.push(k); } });
+    if (!Q.length || modalOpen() || (typeof ARENA !== 'undefined' && ARENA.on) || typeof MAP === 'undefined' || MAP !== 'world' || document.body.classList.contains('mg')) return;
+    const k = Q.shift(), p = POWERS[k - 1]; if (!p) return;
+    toast(`⚡ Nuevo poder: «${p.n}». ${p.d}. ${ACT_POW.includes(k) ? 'Su botón está junto al de saltar.' : 'Funciona solo, no necesita botón.'}`.replace('..', '.'), { big: 1, ms: 8000 });
+    snd('magic', .5, 1.3);
+  } catch (e) { } }, 700);
+}
+
+/* v268: los botones de poderes van en diagonal (45° hacia la izquierda y arriba) alrededor del botón de saltar, entre Agacharse y la piedra */
+function pwPlace() { try {
+  const bar = $('#pwbar'), bj = $('#bj'); if (!bar || !bj) return; const r = bj.getBoundingClientRect(); if (!r.width) return;
+  const hr = $('#hud').getBoundingClientRect(), cx = r.left + r.width / 2 - hr.left, cy = r.top + r.height / 2 - hr.top, k = r.width / 104;
+  bar.querySelectorAll('.pwb').forEach((b, i) => { const R = (170 + i * 96) * k, w = b.offsetWidth || 60; b.style.left = (cx - R * .7071 - w / 2).toFixed(0) + 'px'; b.style.top = (cy - R * .7071 - w / 2).toFixed(0) + 'px'; });
+} catch (e) { } }
+{ const _pb = pwBar; pwBar = function () { const b = $('#pwbar'), s0 = b && b.dataset.s; _pb.apply(this, arguments); const b2 = $('#pwbar'); if (b2 && (b2.dataset.s !== s0 || !b2.dataset.pl)) { b2.dataset.pl = 1; pwPlace(); } }; }
+addEventListener('resize', () => setTimeout(pwPlace, 120)); setInterval(pwPlace, 1000);
+
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
   { id: 'inicio', name: 'Tablero de la cuna', x: -110, y: -210, root: 60, bpm: 96 },
@@ -10124,7 +10225,19 @@ function secMount() {
     SEC.chests.push({ r, el: c });
   });
 }
+function secBurn(w) {
+  /* v268: la pared de papel se quema de verdad: llamas que suben, se pone negra, chispas y humo, y queda un montón de ceniza */
+  S.secB[w.o.id] = 1; save(); const el = w.el, o = w.o, y0 = w.s.y, i = SEC.walls.indexOf(w); if (i >= 0) SEC.walls.splice(i, 1);
+  el.classList.add('burning'); snd('rocket', .5, .5) || tone(180, .5, 'sawtooth', .06);
+  const fx = secBox(o.x, y0, 0, 0, `<div class="burnfx" style="width:${o.w}px;height:${o.h}px">${Array.from({ length: Math.ceil(o.h / 46) * 2 }, (_, k) => `<i class="fl" style="left:${(k % 2 ? 55 : 10) + Math.random() * 20}%;top:${100 - (Math.floor(k / 2) * 46 / o.h * 100)}%;animation-delay:${(Math.floor(k / 2) * .07).toFixed(2)}s,${(Math.random() * .3).toFixed(2)}s"></i>`).join('')}${Array.from({ length: 10 }, (_, k) => `<b class="sm" style="left:${Math.random() * 100}%;animation-delay:${(.2 + k * .12).toFixed(2)}s"></b>`).join('')}</div>`, 'burnL');
+  const emb = setInterval(() => { for (let k = 0; k < 3; k++) { const d = document.createElement('div'); d.className = 'spr ember'; d.innerHTML = '<i></i>'; d.style.transform = `translate(${o.x + Math.random() * o.w}px, ${y0 + Math.random() * o.h}px)`; d.firstChild.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); d.firstChild.style.setProperty('--dy', (-120 - Math.random() * 160) + 'px'); elWorld.appendChild(d); setTimeout(() => d.remove(), 1200); } }, 90);
+  setTimeout(() => { secDel(w.s); el.classList.add('crumble'); snd('crack', .5, .7); }, 1300);
+  setTimeout(() => { clearInterval(emb); el.remove(); fx.classList.add('out'); setTimeout(() => fx.remove(), 900);
+    secBox(o.x + o.w / 2, 0, 0, 0, `<svg viewBox="-60 -30 120 30" width="120" height="30" style="left:-60px;top:-30px"><path d="M-56 0 Q-40 -22 -18 -16 Q0 -30 20 -18 Q42 -24 56 0Z" fill="#5b5550" stroke="#2b1d16" stroke-width="3"/><circle cx="-14" cy="-10" r="3" fill="#f2862e" class="ashg"/><circle cx="16" cy="-8" r="2.5" fill="#f2862e" class="ashg"/></svg>`, 'ashpile');
+    toast('🔥 ¡La pared de papel se quemó!'); }, 2000);
+}
 function secBreak(w, how) {
+  if (how === 'fire') return secBurn(w);
   S.secB[w.o.id] = 1; save(); secDel(w.s); const el = w.el; el.classList.add('boom'); setTimeout(() => el.remove(), 700);
   const i = SEC.walls.indexOf(w); if (i >= 0) SEC.walls.splice(i, 1);
   for (let k = 0; k < 14; k++) { const d = document.createElement('div'); d.className = 'spr secsh'; d.style.transform = `translate(${w.o.x + Math.random() * w.o.w}px, ${w.s.y + Math.random() * w.o.h}px)`; d.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px'); d.style.setProperty('--dy', (-80 - Math.random() * 200) + 'px'); SEC.L.appendChild(d); setTimeout(() => d.remove(), 900); }
@@ -10136,6 +10249,8 @@ function secFrame() {
   /* v266: el botón «¡No tocar!» también se activa caminando contra él desde un costado */
   if (MAP === 'world' && P.ground && !P.ground.prop && P.grav > 0 && typeof PROPS !== 'undefined') { const rb = PROPS.find(q => q.k === 'redbtn'); if (rb && Math.abs(P.y - (rb.base || 0)) < 6 && P.x + P.w / 2 > rb.x + 8 && P.x - P.w / 2 < rb.x + rb.w - 8) propHit(rb); }
   const pb = { x: P.x - P.w / 2, y: P.y - P.h, w: P.w, h: P.h };
+  /* v268: el fueguito también prende la dinamita (¡Peligro!) */
+  if (typeof PROPS !== 'undefined') for (const s of SHOTS) if (s.tool === 'fire' && !s.dead) { const tn = PROPS.find(q => q.k === 'tnt' && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, q)); if (tn) { s.dead = true; propCool = 0; propHit(tn); } }
   for (const w of SEC.walls.slice()) {
     const o = w.o; if (o.t === 'fire') { for (const s of SHOTS) if (s.tool === 'fire' && !s.dead && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, { x: o.x - 10, y: w.s.y, w: o.w + 20, h: o.h })) { s.dead = true; secBreak(w, 'fire'); break; } }
     else if (o.t === 'dash' && (P.dashT > P.t || P.giantT > P.t) && sOv(pb, { x: o.x - 34, y: w.s.y, w: o.w + 68, h: o.h })) secBreak(w, 'dash');
@@ -10149,7 +10264,7 @@ function secFrame() {
   for (const c of SEC.chests) { if (S.secrets[c.r.id]) continue; if (Math.abs(P.x - (c.r.ch.x + c.r.ch.w - 52)) < 70 && Math.abs(P.y - c.r.ch.y) < 30) secFound(c); }
   // poderes prestados: aviso al entrar
   const z = LEND.find(z => S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1 && (typeof ARENA === 'undefined' || !ARENA.on));
-  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: ya tienes su botón. Úsalo en ${({ 15: 'la pared alta', 14: 'la pared de papel', 16: 'la valla láser', 17: 'la pared de cajas', 20: 'el ojo guardián' })[z.k] || 'el obstáculo'} que está adelante`); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
+  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: ya tienes su botón. Úsalo en ${({ 15: 'la pared alta', 14: 'la pared de papel', 16: 'la valla láser', 17: 'la pared de cajas', 20: 'el ojo guardián' })[z.k] || 'el obstáculo'} que está adelante`, { big: 1, ms: 7000 }); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
   // traje de estrellas
   const all = SECR.every(r => S.secrets[r.id]); if (elPlayer) elPlayer.classList.toggle('starsuit', all);
   if (all && P.t - SEC.tt > .07 && (Math.abs(P.vx) > 40 || !P.ground)) { SEC.tt = P.t; const d = document.createElement('div'); d.className = 'spr sstar'; d.textContent = ['⭐', '✨', '💫'][Math.random() * 3 | 0]; d.style.transform = `translate(${P.x + (Math.random() - .5) * 30}px, ${P.y - 20 - Math.random() * 90}px)`; elWorld.appendChild(d); setTimeout(() => d.remove(), 800); }
@@ -12249,7 +12364,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '267'; let updChk = 0, updBusy = false;
+const BUILD_ID = '268'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -17032,7 +17147,7 @@ function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" dat
   function box(el) { try { if (el instanceof SVGElement) return el;   /* v262: dentro de un SVG una caja HTML no ocupa lugar y el objeto quedaba oculto siempre */ const r0 = el.getBoundingClientRect(), z = (typeof Z === 'number' && Z > 0) ? Z : 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const c of el.children) { if (c.classList.contains('iob')) continue; const r = c.getBoundingClientRect(); if (!r.width && !r.height) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
       if (x0 > x1) return el; const i = document.createElement('i'); i.className = 'iob'; i.style.cssText = `left:${((x0 - r0.left) / z - 30).toFixed(0)}px;top:${((y0 - r0.top) / z - 30).toFixed(0)}px;width:${((x1 - x0) / z + 60).toFixed(0)}px;height:${((y1 - y0) / z + 60).toFixed(0)}px`; el.appendChild(i); i._own = el; if (!i.getBoundingClientRect().width) { i.remove(); return el; } return i; } catch (e) { return el; } }
-  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV' && el.children.length > 3)) return; seen.add(el); L.push(el); });
+  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.classList.contains('hookaim') || el.classList.contains('hookr') || el.classList.contains('ember') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV' && el.children.length > 3)) return; seen.add(el); L.push(el); });
       L.forEach(el => { const i = box(el); OBS.push([el, i]); io.observe(i); });
       /* v262: si un objeto se volvió a dibujar (compra en la mesa, cambio de estado) su caja invisible se pierde: se mide otra vez */
       for (const pr of OBS) { const [el, i] = pr; if (i !== el && !i.isConnected && el.isConnected) { io.unobserve(i); el.classList.remove('offs'); const n = box(el); pr[1] = n; io.observe(n); } } } catch (e) { } }
