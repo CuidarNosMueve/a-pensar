@@ -6180,7 +6180,7 @@ function enemiesMount() {
   (typeof ENEMY_ZONE === 'function' ? ENEMY_ZONE() : []).forEach((z, k) => { const i = EN.length; EN.push({ t: z.b, a: z.a, x0: z.x0, x1: z.x1, y: z.y, by: z.y, up: !!z.up, x: (z.x0 + z.x1) / 2, dir: i % 2 ? 1 : -1, alive: true, ph: i, el: null, hp: z.hp || 1, vy: 0, tt: i * .37, sp0: z.sp, lead: z.lead != null ? EN[i + z.lead] : null, off: z.off || 0, amp: z.amp }); });
   if (!S.seenE) S.seenE = {};
   const L = document.createElement('div'); L.id = 'enL'; elWorld.appendChild(L);
-  EN.forEach(e => { e.el = document.createElement('div'); e.el.className = 'spr en en-' + e.t + (e.a ? ' ena-' + e.a : ''); e.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="120" height="90" style="left:-60px;top:-80px;overflow:visible">${EART[e.a || e.t].s}</svg>`; L.appendChild(e.el); });
+  EN.forEach(e => { e.el = document.createElement('div'); e.el.className = 'spr en en-' + e.t + (e.a ? ' ena-' + e.a : ''); e.el.innerHTML = `<svg viewBox="-60 -80 120 90" width="120" height="90" style="left:-60px;top:-80px;overflow:visible">${EART[e.a || e.t].s}</svg>`; e.el.style.transform = `translate(${e.x}px, ${e.y}px) scale(${-e.dir}, ${e.up ? -1 : 1})`; L.appendChild(e.el); });   /* v274: cada malo empieza en su sitio (antes los lejanos quedaban todos amontonados en el punto 0, junto al tablero) */
   CPS.forEach((c, i) => { const d = document.createElement('div'); d.className = 'spr cp' + (i <= S.cp ? ' on' : ''); d.id = 'cp' + i; d.style.transform = `translate(${c.x}px, ${c.y}px) scale(1, ${c.up ? -1 : 1})`; d.innerHTML = `<svg viewBox="0 0 60 130" width="60" height="130" style="left:-8px;top:-130px"><rect x="4" y="0" width="7" height="130" rx="3" fill="#8a7a68"/><path class="cpf" d="M11 6 L56 20 L11 34Z"/><circle cx="7.5" cy="4" r="6" fill="#e2b64e"/></svg>`; L.appendChild(d); });
   if (false) { FINAL = { x: 3150, y: -3100, hp: 10, max: 10, vx: 0, t: 0, inv: 0, drops: [] }; const d = document.createElement('div'); d.className = 'spr boss final'; d.innerHTML = `<div class="bname">El Gran Garabato</div><div class="bhp"><i></i></div><svg viewBox="-130 -280 260 290" width="260" height="290" style="left:-130px;top:-280px">${finalArt()}</svg>`; L.appendChild(d); FINAL.el = d; } else FINAL = null;
   heartsUI();
@@ -12491,7 +12491,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '273'; let updChk = 0, updBusy = false;
+const BUILD_ID = '274'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
