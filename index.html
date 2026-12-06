@@ -2355,6 +2355,11 @@ body.painting #btool,body.modal #btool,body.arena #btool{display:none!important}
 #acthow{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 150px);transform:translate(-50%,-10px);background:#fffaf0;border:4px solid #2b1d16;border-radius:16px;padding:8px 16px;font:900 16px Nunito,system-ui,sans-serif;color:#3a2a1e;box-shadow:0 6px 0 rgba(0,0,0,.2);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;max-width:min(560px,86vw);text-align:center}#acthow.on{opacity:1;transform:translate(-50%,0)}body.modal #acthow,body.arena #acthow{display:none}
 .secsign{white-space:normal;width:230px;font-size:13.5px;line-height:1.2;bottom:0;top:auto;transform:none}
 #btool{right:calc(max(18px,env(safe-area-inset-right)) + 210px)!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 4px)!important}   /* v265: al lado de la piedra, en fila */
+#joy.up #joyk{box-shadow:0 0 0 4px #2f7cf6}
+/* v266: ya no hay botón de candado: la palanca se fija empujándola más allá del borde */
+#blk{display:none!important}
+#joy.locked #joyk{box-shadow:0 0 0 5px #ffd23f,0 4px 10px rgba(26,14,4,.35)}
+#joy.locked::after{content:'🔒';position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:20px;pointer-events:none}
 
 </style>
 </head>
@@ -5032,9 +5037,16 @@ function bindControls() {
     joy.classList.toggle('on', v !== 0); joy.classList.toggle('fast', a > 0.85);
   };
   let jy = 0;
-  const jmv = (e) => { if (e.pointerId !== jid) return; let v = clampN((e.clientX - jx) / 62, -1, 1); if (Math.abs(v) < 0.12) v = 0; if (lockV && v * lockV < 0 && Math.abs(v) > .3) lockSet(0); jset(v); const dy = clampN((e.clientY - jy) / 62, 0, 1); keys.jdn = dy > .5; knob.style.transform = `translate(${v * 62}px, ${(dy * 30).toFixed(0)}px)`; joy.classList.toggle('down', !!keys.jdn); };
+  const jmv = (e) => { if (e.pointerId !== jid) return; const raw = (e.clientX - jx) / 62; let v = clampN(raw, -1, 1);
+    /* v266: sin botón aparte: empujar la palanca más allá del borde la deja fija (sigue corriendo sola); se suelta tocando la palanca otra vez */
+    if (Math.abs(raw) > 1.7 && !lockV) { lockSet(Math.sign(raw)); joy.classList.add('locked'); snd('click', .4, 1.4); if (!S.lockTip) { S.lockTip = 1; save(); toast('🔒 Corriendo solo. Toca la palanca para parar.'); } } if (Math.abs(v) < 0.12) v = 0; if (lockV && v * lockV < 0 && Math.abs(v) > .3) lockSet(0); jset(v); const dyr = clampN((e.clientY - jy) / 62, -1, 1), dy = Math.max(0, dyr); keys.jdn = dy > .5;
+    /* v266: empujar el control hacia arriba también salta (mantenerlo arriba = mantener el salto) */
+    if (dyr < -.5 && !jupOn) { jupOn = true; keys.j = true; keys.jh = true; joy.classList.add('up'); } else if (dyr > -.3 && jupOn) { jupOn = false; keys.jh = false; joy.classList.remove('up'); }
+    knob.style.transform = `translate(${v * 62}px, ${(dyr * 30).toFixed(0)}px)`; joy.classList.toggle('down', !!keys.jdn); };
+  let jupOn = false;
   const grab = (e, el, float) => {
-    e.preventDefault(); ac(); jid = e.pointerId; try { el.setPointerCapture(jid); } catch (er) { }
+    e.preventDefault(); ac(); if (lockV) { lockSet(0); joy.classList.remove('locked'); }
+    jid = e.pointerId; try { el.setPointerCapture(jid); } catch (er) { }
     if (float) { joy.classList.add('float'); joy.style.left = (e.clientX - 120) + 'px'; joy.style.top = (e.clientY - 65) + 'px'; joy.style.bottom = 'auto'; jx = e.clientX; }
     else { const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; }
     jy = e.clientY;
@@ -5042,12 +5054,12 @@ function bindControls() {
   };
   /* v261: candado. Fija la dirección y la velocidad: el personaje sigue caminando o corriendo solo hasta quitarlo (o empujar al otro lado) */
   let lockV = 0; const blk = $('#blk');
-  const lockSet = (v) => { lockV = v; if (blk) { blk.classList.toggle('on', !!v); blk.querySelector('b').textContent = v ? 'Soltar' : 'Fijar'; } if (jid === null) jset(v); };
+  const lockSet = (v) => { lockV = v; joy.classList.toggle('locked', !!v); if (blk) { blk.classList.toggle('on', !!v); blk.querySelector('b').textContent = v ? 'Soltar' : 'Fijar'; } if (jid === null) jset(v); };
   window.lockSet = lockSet;
   if (blk) blk.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); ac(); if (lockV) { lockSet(0); return; } const v = Math.abs(keys.ax || 0) > .1 ? keys.ax : (P.face || 1) * .6; lockSet(v); toast(Math.abs(v) > .85 ? '🔒 Corriendo solo. Toca Soltar o empuja al otro lado para parar.' : '🔒 Caminando solo. Toca Soltar o empuja al otro lado para parar.'); });
   addEventListener('keydown', (e) => { if ((e.key === 'l' || e.key === 'L') && e.target.tagName !== 'INPUT' && !modalOpen()) { if (lockV) lockSet(0); else lockSet(Math.abs(keys.ax || 0) > .1 ? keys.ax : (P.face || 1) * .6); } });
   setInterval(() => { if (lockV && (modalOpen() || P.lock || MAP !== 'world')) lockSet(0); }, 300);
-  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(lockV); keys.jdn = false; joy.classList.remove('down'); joy.classList.remove('float'); joy.style.left = joy.style.top = joy.style.bottom = ''; } };
+  const jup = (e) => { if (e.pointerId === jid) { jid = null; jset(lockV); keys.jdn = false; if (jupOn) { jupOn = false; keys.jh = false; joy.classList.remove('up'); } joy.classList.remove('down'); joy.classList.remove('float'); joy.style.left = joy.style.top = joy.style.bottom = ''; } };
   joy.addEventListener('pointerdown', (e) => grab(e, joy, false));
   zone.addEventListener('pointerdown', (e) => {
     zone.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); zone.style.pointerEvents = '';
@@ -5702,7 +5714,7 @@ const qmSVG = () => `<svg viewBox="0 0 72 66" width="72" height="66"><rect x="3"
    Algunos se corren un poco para no quedar pegados a letreros o botones (regla de 40 px). */
 /* posiciones revisadas con la regla de 40 px (tools_check/layout.js): 140–170 px sobre el piso que tienen debajo */
 /* [corrimiento en x respecto a su sitio, altura]: así se mueven con el mapa cuando se agranda */
-const QM_FIX = [[300, -200], [-60, -330], [0, -200], [-450, -200], [0, -200], [0, -2500], [0, -320], [1400, -340], [0, -690], [-200, -1060]];
+const QM_FIX = [[300, -200], [-1150, -200], [-1060, -200],   /* v266: lejos de la pared alta y de la de papel: no sirven de escalón para saltarse los poderes */ [-450, -200], [0, -200], [0, -2500], [0, -320], [1400, -340], [0, -690], [-200, -1060]];
 const QM_POS = BT_SPOTS.map((p, i) => p.up ? { x: p.x, top: p.y + 86 } : QM_FIX[i] ? { x: p.x + QM_FIX[i][0], top: QM_FIX[i][1] } : { x: p.x, top: p.y - 200 });   /* v262: más altos: se pasa caminando por debajo y se golpean saltando */
 const QM_TOP = (p) => QM_POS[BT_SPOTS.indexOf(p)].top;
 /* bloques sólidos de un solo sentido: se atraviesan desde abajo y uno se puede parar encima */
@@ -5886,8 +5898,8 @@ function sceneGame(kind, win, cancel) {
   const L = 'stroke="#3b2416" stroke-width="3" stroke-linejoin="round"';
   if (kind === 'door') {
     MG.key = Math.floor(Math.random() * 3);
-    [1555, 1715, 1795].map(x => x + SXD(1635)).forEach((x, i) => {
-      const s = mgSprite(`<svg viewBox="0 0 120 150" width="96" height="120" style="left:-48px;top:-120px"><g class="pot"><path d="M20 60 L100 60 L90 148 L30 148Z" fill="#d4573a" ${L}/><rect x="14" y="50" width="92" height="18" rx="6" fill="#e8705f" ${L}/>${[[-26, 0], [0, -14], [26, 0]].map(([dx, dy]) => `<ellipse cx="${60 + dx}" cy="${30 + dy}" rx="12" ry="26" fill="#3f9a4a" ${L}/>`).join('')}</g></svg>`, x, 0, 'tap');
+    [1536, 1648, 1760].map(x => x + SXD(1635)).forEach((x, i) => {
+      const s = mgSprite(`<svg viewBox="0 0 120 150" width="72" height="90" style="left:-36px;top:-90px"><g class="pot"><path d="M20 60 L100 60 L90 148 L30 148Z" fill="#d4573a" ${L}/><rect x="14" y="50" width="92" height="18" rx="6" fill="#e8705f" ${L}/>${[[-26, 0], [0, -14], [26, 0]].map(([dx, dy]) => `<ellipse cx="${60 + dx}" cy="${30 + dy}" rx="12" ry="26" fill="#3f9a4a" ${L}/>`).join('')}</g></svg>`, x, 0, 'tap');
       s.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); if (MG && !MG.done) potTap(s, i, x); });
     });
   }
@@ -6000,6 +6012,20 @@ const ACT_HOW = { tube: '⬇ Para entrar: quédate quieto encima del tubo verde'
     const t = best ? ACT_HOW[best.a.kind] : null; let c = document.getElementById('acthow');
     if (!t) { if (c) c.classList.remove('on'); cur = null; return; }
     if (!c) { c = document.createElement('div'); c.id = 'acthow'; document.body.appendChild(c); } if (cur !== t) { cur = t; c.textContent = t; } c.classList.add('on'); } catch (e) { } }, 300); }
+/* v266: las materas de la llave se quedan siempre a la vista (antes solo salían durante el reto y después desaparecían) */
+function potsStatic() {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld) return;
+  let W = $('#potS'); if (W) W.remove(); W = document.createElement('div'); W.id = 'potS'; elWorld.appendChild(W);
+  const L = 'stroke="#3b2416" stroke-width="3" stroke-linejoin="round"';
+  [1536, 1648, 1760].map(x => x + SXD(1635)).forEach((x) => {
+    const d = document.createElement('div'); d.className = 'spr potst'; d.style.transform = `translate(${x}px, 0px)`;
+    d.innerHTML = `<svg viewBox="0 0 120 150" width="72" height="90" style="left:-36px;top:-90px"><g><path d="M20 60 L100 60 L90 148 L30 148Z" fill="#d4573a" ${L}/><rect x="14" y="50" width="92" height="18" rx="6" fill="#e8705f" ${L}/>${[[-26, 0], [0, -14], [26, 0]].map(([dx, dy]) => `<ellipse cx="${60 + dx}" cy="${30 + dy}" rx="12" ry="26" fill="#3f9a4a" ${L}/>`).join('')}</g></svg>`;
+    W.appendChild(d);
+  });
+}
+{ const _bwP = buildWorld; buildWorld = function () { _bwP.apply(this, arguments); try { potsStatic(); } catch (e) { } }; }
+{ const _sg = sceneGame; sceneGame = function (kind) { if (kind === 'door') { const W = $('#potS'); if (W) W.hidden = true; } return _sg.apply(this, arguments); }; }
+{ const _me = mgEnd; mgEnd = function () { const W = $('#potS'); if (W) W.hidden = false; return _me.apply(this, arguments); }; }
 
 /* ===== Los Borrones del Desorden: enemigos, corazones, puntos de control y poderes ===== */
 if (!S.cp) S.cp = 0; if (!S.boss) S.boss = {}; if (S.lvlSeen == null) S.lvlSeen = 1;
@@ -8395,7 +8421,7 @@ function funFrame(dt) {
   const bd = FUN.bird;
   if (bd) {
     bd.t += dt;
-    const tx = P.x + 6, ty = P.y - (P.grav > 0 ? 168 : -168);
+    if (bd.ht == null) bd.ht = funHeadTop(); const tx = P.x + 6, ty = P.y - (P.grav > 0 ? bd.ht : -bd.ht);
     if (!bd.on) { const k = Math.min(1, bd.t / 1.4); bd.x = (bd.x ?? P.x - 300) + (tx - (bd.x ?? P.x - 300)) * Math.min(1, dt * 4); bd.y = (bd.y ?? P.y - 500) + (ty - (bd.y ?? P.y - 500)) * Math.min(1, dt * 4); if (k >= 1 && Math.abs(bd.x - tx) < 20) { bd.on = true; bd.t = 0; funSay('P', '¿Hay algo en mi cabeza? 🤔'); if (friendHere()) later(1.2, () => funSay('F', '¡Tienes una paloma de sombrero!')); } }
     else { bd.x = tx; bd.y = ty; if (Math.random() < .01) funSay([bd.x, bd.y + 60, 1], 'cu-currú', 1); if (bd.t > 7 || !P.ground) { bd.gone = (bd.gone || 0) + dt; bd.y -= 500 * dt; bd.x += 300 * dt; if (bd.gone > 1.5) { bd.el.remove(); FUN.bird = null; } } }
     if (FUN.bird) bd.el.style.transform = `translate(${bd.x}px, ${bd.y}px)`;
@@ -8430,6 +8456,13 @@ function funOn(ev) {
   const k = r[1][Math.floor(Math.random() * r[1].length)];
   setTimeout(() => { try { FUN_EVENTS[k](); } catch (e) { } }, 400);
 }
+
+/* v266: la paloma se para en el pelo (antes quedaba a la misma altura para todos y a Leandro le tapaba la cara) */
+function funHeadTop() {
+  try { const sv = elPlayer && elPlayer.querySelector('.pupsvg'); if (!sv || P.grav < 0) return 168; let m = 1e9;
+    sv.querySelectorAll('path,ellipse,circle,rect,polygon').forEach(q => { const r = q.getBoundingClientRect(); if (r.height > 0 && r.width > 0) m = Math.min(m, r.top); });
+    const ay = (P.y - camY) * Z + VH / 2, h = (ay - m) / Z;
+    return (h > 80 && h < 420) ? Math.round(h - 14) : 168; } catch (e) { return 168; } }
 
 /* ===== Música de verdad: una canción por sección (hecha con Python) ===== */
 const SONGS = { inicio: 'Cuna y lecturas · Marimba de Chonta', pueblo: 'El pueblo · Tambor y Coro', puerto: 'El puerto · Selva de Neón', torre: 'La torre · Trance del Guembri', techo: 'Mundo de cabeza · Arpa al revés', oscura: 'Zona oscura · Sombras de Lagos', garabato: 'El Gran Garabato · Cuatro Continentes', jefe: '¡Pelea! · Caravana de Medianoche', arcade: 'Juegos especiales · Metales del Sinú', escritorio: 'El escritorio · Arpa suave' };
@@ -10028,6 +10061,8 @@ const LEND = [
   { mb: 'seq', k: 15, x0: SX(1700), x1: SX(2300) }, { mb: 'clas', k: 14, x0: SX(2500), x1: SX(2950) }, { mb: 'ana', k: 16, x0: SX(2950), x1: SX(3290) + 420 },
   { mb: 'odd', k: 17, x0: SX(4100), x1: SX(4500) }, { mb: 'maze', k: 20, x0: SX(4450), x1: SX(4900) },
 ];
+/* v266: el poder prestado empieza justo al salir de la puerta del malo (antes había que caminar un trecho y parecía que no lo daba) */
+LEND.forEach(z => { const g = (typeof GATES !== 'undefined') && GATES.find(g => g.id === z.mb); if (g && g.x - 160 < z.x0) z.x0 = g.x - 160; });
 window.__lend = (n) => { if (typeof MAP === 'undefined' || MAP !== 'world') return false; if (typeof ARENA !== 'undefined' && ARENA.on) return false; return LEND.some(z => z.k === n && S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1); };
 /* piezas del mundo: paredes que se rompen, ganchos, vallas */
 const SECW = [
@@ -10096,6 +10131,8 @@ function secBreak(w, how) {
 const sOv = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 function secFrame() {
   if (MAP !== 'world' || !SEC.L || P.lock) return;
+  /* v266: el botón «¡No tocar!» también se activa caminando contra él desde un costado */
+  if (MAP === 'world' && P.ground && !P.ground.prop && P.grav > 0 && typeof PROPS !== 'undefined') { const rb = PROPS.find(q => q.k === 'redbtn'); if (rb && Math.abs(P.y - (rb.base || 0)) < 6 && P.x + P.w / 2 > rb.x + 8 && P.x - P.w / 2 < rb.x + rb.w - 8) propHit(rb); }
   const pb = { x: P.x - P.w / 2, y: P.y - P.h, w: P.w, h: P.h };
   for (const w of SEC.walls.slice()) {
     const o = w.o; if (o.t === 'fire') { for (const s of SHOTS) if (s.tool === 'fire' && !s.dead && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, { x: o.x - 10, y: w.s.y, w: o.w + 20, h: o.h })) { s.dead = true; secBreak(w, 'fire'); break; } }
@@ -10110,7 +10147,7 @@ function secFrame() {
   for (const c of SEC.chests) { if (S.secrets[c.r.id]) continue; if (Math.abs(P.x - (c.r.ch.x + c.r.ch.w - 52)) < 70 && Math.abs(P.y - c.r.ch.y) < 30) secFound(c); }
   // poderes prestados: aviso al entrar
   const z = LEND.find(z => S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1 && (typeof ARENA === 'undefined' || !ARENA.on));
-  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: úsalo aquí`); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
+  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: ya tienes su botón. Úsalo en ${({ 15: 'la pared alta', 14: 'la pared de papel', 16: 'la valla láser', 17: 'la pared de cajas', 20: 'el ojo guardián' })[z.k] || 'el obstáculo'} que está adelante`); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
   // traje de estrellas
   const all = SECR.every(r => S.secrets[r.id]); if (elPlayer) elPlayer.classList.toggle('starsuit', all);
   if (all && P.t - SEC.tt > .07 && (Math.abs(P.vx) > 40 || !P.ground)) { SEC.tt = P.t; const d = document.createElement('div'); d.className = 'spr sstar'; d.textContent = ['⭐', '✨', '💫'][Math.random() * 3 | 0]; d.style.transform = `translate(${P.x + (Math.random() - .5) * 30}px, ${P.y - 20 - Math.random() * 90}px)`; elWorld.appendChild(d); setTimeout(() => d.remove(), 800); }
@@ -12210,7 +12247,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '265'; let updChk = 0, updBusy = false;
+const BUILD_ID = '266'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13471,7 +13508,7 @@ window.__leo = { pin: leoPin };
 { const _pf = pasosFrame; pasosFrame = function () { if (S.char === 'c') return; return _pf(); }; }
 { const _bb = babyBusy; babyBusy = function () { if (S.char === 'c') return false; return _bb(); }; }
 { const _dz = dzSleep; dzSleep = function () { if (S.char === 'c') { DZ.last = performance.now(); return; } return _dz(); }; }
-{ const _ht = hurt; hurt = function (kx) { if (S.char === 'c') return; return _ht(kx); }; }
+/* v266: Leandro ya no es invencible: los malos también le quitan corazones */
 /* v265: Leandro también tiene que pasar los obstáculos de los poderes prestados (antes las paredes desaparecían para él): solo con el poder que presta cada malo, no comprado */
 { const _h = has; has = (n) => (S.char === "c" && [14, 15, 16, 17, 20].includes(n)) ? !!(window.__lend && window.__lend(n)) : _h(n); }
 /* con Leandro el bebé sigue dormido */
@@ -17065,6 +17102,7 @@ window.__layout0 = function (GAP) {
     if (a.x0 === b.x0 && a.x1 === b.x1 && r.gy >= 0) continue; // cajas apiladas a propósito
     { const thin = (q) => (q.y1 - q.y0) <= 60; if ((thin(b) && Math.abs(a.y1 - b.y0) <= 25 && a.y1 <= b.y0 + 25 && a.x0 >= b.x0 - 10 && a.x1 <= b.x1 + 10) || (thin(a) && Math.abs(b.y1 - a.y0) <= 25 && b.x0 >= a.x0 - 10 && b.x1 <= a.x1 + 10)) continue; } // de pie sobre una tabla
     if ((/\bsecs\b/.test(a.t) && /secw|secf/.test(b.t) || /\bsecs\b/.test(b.t) && /secw|secf/.test(a.t)) && Math.abs((a.x0 + a.x1) - (b.x0 + b.x1)) < 200) continue; // letrero de su propia pared
+    if ((/potst/.test(a.t) && /^fondo:/.test(b.t)) || (/potst/.test(b.t) && /^fondo:/.test(a.t))) continue; // materas en la entrada de la casa de la puerta (a propósito)
     if (ALLOW.some(([p, q]) => (a.t.includes(p) && b.t.includes(q)) || (a.t.includes(q) && b.t.includes(p)))) continue;
     if (/\+?(LEER)/.test(a.t) && /LEER/.test(b.t) && !(r.gx < 0 && r.gy < 0)) continue; // fila de botones de lectura
     out.push({ a: a.t, b: b.t, gx: r.gx, gy: r.gy, A: [a.x0, a.y0, a.x1, a.y1].map(Math.round), B: [b.x0, b.y0, b.x1, b.y1].map(Math.round) });
