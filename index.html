@@ -2381,6 +2381,7 @@ body.painting #pwbar,body.mg #pwbar{display:none!important}
 @keyframes smUp{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:.8}100%{opacity:0;transform:translateY(-220px) scale(2.2)}}
 .ember i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #f2862e;animation:emb 1.1s ease-out forwards}@keyframes emb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .ashpile .ashg{animation:ashg 1.4s ease-in-out infinite alternate}@keyframes ashg{from{opacity:1}to{opacity:.15}}
+.secs.gone{transition:opacity .5s;opacity:0}
 
 </style>
 </head>
@@ -10211,7 +10212,7 @@ function secMount() {
     const s = secSolid({ x: o.x, y, w: o.w, h: o.h, nowall: true, id: o.id });
     const el = secBox(o.x - (o.t === 'hook' ? 35 : 0), y - (o.t === 'hook' ? 40 : 0), 0, 0, art, 'secw ' + o.t);
     if (o.t === 'hook') secSolid({ x: o.x - 40, y: -o.h, w: o.w + 80, h: 20, oneway: true, id: o.id + 'l', hookTop: true });
-    SEC.walls.push({ o, s, el }); if (!o.sec) ground(o.x, o.say);
+    const w = { o, s, el }; SEC.walls.push(w); if (!o.sec) w.sign = ground(o.x, o.say);   /* v269: se guarda el letrero para quitarlo cuando la pared ya no está */
   };
   SECW.forEach(mkWall);
   SECR.forEach(r => {
@@ -10226,6 +10227,7 @@ function secMount() {
   });
 }
 function secBurn(w) {
+  if (w.sign) { w.sign.classList.add('gone'); setTimeout(() => w.sign && w.sign.remove(), 600); }
   /* v268: la pared de papel se quema de verdad: llamas que suben, se pone negra, chispas y humo, y queda un montón de ceniza */
   S.secB[w.o.id] = 1; save(); const el = w.el, o = w.o, y0 = w.s.y, i = SEC.walls.indexOf(w); if (i >= 0) SEC.walls.splice(i, 1);
   el.classList.add('burning'); snd('rocket', .5, .5) || tone(180, .5, 'sawtooth', .06);
@@ -10238,6 +10240,7 @@ function secBurn(w) {
 }
 function secBreak(w, how) {
   if (how === 'fire') return secBurn(w);
+  if (w.sign) { w.sign.classList.add('gone'); setTimeout(() => w.sign && w.sign.remove(), 600); }
   S.secB[w.o.id] = 1; save(); secDel(w.s); const el = w.el; el.classList.add('boom'); setTimeout(() => el.remove(), 700);
   const i = SEC.walls.indexOf(w); if (i >= 0) SEC.walls.splice(i, 1);
   for (let k = 0; k < 14; k++) { const d = document.createElement('div'); d.className = 'spr secsh'; d.style.transform = `translate(${w.o.x + Math.random() * w.o.w}px, ${w.s.y + Math.random() * w.o.h}px)`; d.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px'); d.style.setProperty('--dy', (-80 - Math.random() * 200) + 'px'); SEC.L.appendChild(d); setTimeout(() => d.remove(), 900); }
@@ -12364,7 +12367,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '268'; let updChk = 0, updBusy = false;
+const BUILD_ID = '269'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13906,13 +13909,15 @@ partyHit = function (k) {
 
 /* v189: el interruptor FIESTA va en un poste alto (antes quedaba tapado por el personaje) */
 partySwitchSVG = function (on) {
-  return `<svg viewBox="-36 -200 72 200" width="72" height="200" style="left:-36px;top:-200px;overflow:visible">
+  /* v269: el dibujo es siempre el de colores; al prender o apagar solo se mueve la palanca (antes se cambiaba todo el dibujo y parpadeaba) */
+  return `<svg viewBox="-36 -200 72 200" width="72" height="200" style="left:-36px;top:-200px;overflow:visible" class="pswsvg">
     <rect x="-4" y="-130" width="8" height="130" fill="#6b5a4a"/>
-    <rect x="-34" y="-196" width="68" height="78" rx="12" fill="${on ? '#3a1d4a' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/>
-    <rect x="-12" y="${on ? -186 : -166}" width="24" height="26" rx="6" fill="${on ? '#ffd23f' : '#9aa3ad'}" stroke="#2b1d16" stroke-width="3"/>
-    ${on ? '<circle cx="-23" cy="-180" r="5" fill="#e5483a"/><circle cx="23" cy="-180" r="5" fill="#2f7cf6"/><circle cx="-23" cy="-160" r="5" fill="#3f9a4a"/><circle cx="23" cy="-160" r="5" fill="#ffd23f"/>' : ''}
-    <text x="0" y="-126" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="${on ? '#ffd23f' : '#5b2a6e'}">FIESTA</text></svg>`;
+    <rect x="-34" y="-196" width="68" height="78" rx="12" fill="#3a1d4a" stroke="#2b1d16" stroke-width="4"/>
+    <rect x="-12" y="-186" width="24" height="26" rx="6" fill="#ffd23f" stroke="#2b1d16" stroke-width="3" class="pswlev" style="transform:translateY(${on ? 0 : 20}px);transition:transform .18s"/>
+    <circle cx="-23" cy="-180" r="5" fill="#e5483a"/><circle cx="23" cy="-180" r="5" fill="#2f7cf6"/><circle cx="-23" cy="-160" r="5" fill="#3f9a4a"/><circle cx="23" cy="-160" r="5" fill="#ffd23f"/>
+    <text x="0" y="-126" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#ffd23f">FIESTA</text></svg>`;
 };
+partyRefresh = function () { COMPUTERS.forEach((c, i) => { const d = $('#psw' + i); if (!d) return; const l = d.querySelector('.pswlev'); if (l) l.style.transform = `translateY(${S.party ? 0 : 20}px)`; else d.innerHTML = partySwitchSVG(!!S.party); }); };
 
 /* ===== v189: Cámara de verdad. En el computador muestra la cámara del iPad en la pantalla y guarda las fotos en Fotos ===== */
 const CAM = { st: null, face: 'user', key: 'apensar_fotos' };
