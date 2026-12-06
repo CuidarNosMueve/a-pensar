@@ -12367,7 +12367,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '269'; let updChk = 0, updBusy = false;
+const BUILD_ID = '270'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13785,6 +13785,20 @@ function sndPopToggle(b) {
   setTimeout(() => document.addEventListener('pointerdown', function cl(e) { if (!p.isConnected) return document.removeEventListener('pointerdown', cl, true); if (!p.contains(e.target) && e.target.id !== 'hSnd' && !e.target.closest('#hSnd')) { sndPopClose(); document.removeEventListener('pointerdown', cl, true); } }, true), 0);
 }
 setInterval(() => { try { sndBtnMount(); const b = document.getElementById('hSnd'); if (b && b.classList.contains('off') !== (!!S.mute || (!sndVol().mOn && !sndVol().eOn))) sndBtnPaint(); } catch (e) { } }, 600);
+
+/* v270: al salir de la app (cambiar de app, ir al inicio, bloquear el iPad) se apaga toda la música; al volver sigue donde iba */
+(function () {
+  let was = [];
+  const off = () => {
+    try { if (typeof AC !== 'undefined' && AC && AC.state === 'running') AC.suspend(); } catch (e) { }
+    was = [];
+    document.querySelectorAll('audio, video').forEach(m => { try { if (!m.paused && !m.srcObject) { if (!m.dataset.keep) was.push(m); m.pause(); } } catch (e) { } });
+    document.querySelectorAll('iframe').forEach(f => { try { const w = f.contentWindow; if (w && w.__puPanic) w.__puPanic(); w && w.document.querySelectorAll('audio').forEach(a => a.pause()); } catch (e) { } });
+  };
+  const on = () => { was.forEach(m => { try { const p = m.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }); was = []; };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) off(); else on(); });
+  window.addEventListener('pagehide', off); window.addEventListener('blur', () => { if (document.hidden) off(); });
+})();
 
 /* ===== Fiesta v2: tres pasos de baile que elige el jugador + luces livianas que prenden con cada instrumento ===== */
 const DANCE = { step: 0, names: ['', 'Salto', 'Giro', 'Robot'] };
@@ -16830,7 +16844,7 @@ const dkPrice = (d) => dkOffer(d) ? (S.dkFree === d ? 0 : DK[d].off) : DK[d].ful
 const dkMissing = (d) => BOARDS.some(b => !dkHas(b.id, d));
 function dkPaint() { if (typeof elWorld === 'undefined' || !elWorld) return; elWorld.querySelectorAll('.pcS[data-b]').forEach(el => { const b = el.dataset.b; el.querySelectorAll('[data-dk]').forEach(g => { const d = g.dataset.dk, has = dkHas(b, d), of = dkOffer(d), key = has ? 'has' : of ? 'of' + dkPrice(d) : 'no'; if (g.dataset.s === key) return; if (!g._orig) g._orig = g.innerHTML; g.dataset.s = key;
       if (has) { g.innerHTML = g._orig; return; } const D = DK[d], p = dkPrice(d), cam = d === 'cam';
-      g.innerHTML = `<g transform="translate(${D.x} 0)">${cam ? `<path d="M0 209 V112" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/><path d="M0 209 V112" stroke="#9c6a3c" stroke-width="3" stroke-linecap="round"/>` : `<rect x="-48" y="70" width="96" height="40" rx="9" fill="#fff" fill-opacity=".25" stroke="#2b1d16" stroke-width="3" stroke-dasharray="8 6" opacity=".6"/>`}
+      g.innerHTML = `<g transform="translate(${D.x} 0)">${cam ? `<path d="M0 209 V100" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/><path d="M0 209 V100" stroke="#9c6a3c" stroke-width="3" stroke-linecap="round"/>` : `<rect x="-48" y="70" width="96" height="40" rx="9" fill="#fff" fill-opacity=".25" stroke="#2b1d16" stroke-width="3" stroke-dasharray="8 6" opacity=".6"/>`}
         <g transform="translate(0 ${cam ? 78 : 56})" class="${of ? 'dktag of' : 'dktag'}"><rect x="-50" y="-30" width="100" height="56" rx="10" fill="${of ? '#ffd23f' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-9" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="${of ? '#c0392b' : '#6b5646'}">${of ? '¡OFERTA!' : D.n.split(' ')[0].toUpperCase()}</text><text x="0" y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="${of ? 22 : 19}" fill="#2b1d16">${p === 0 ? 'GRATIS' : '🪙 ' + p}</text></g></g>`; }); }); }
 function dkBuy(b, d) { const D = DK[d], of = dkOffer(d), p = dkPrice(d), can = S.coins >= p, left = of ? Math.max(1, Math.ceil(((S.dkOf[d] || 0) - Date.now()) / 1000)) : 0;
   const m = openModal(`<div class="sheet dkbuy"><div class="shead"><b>${D.e} ${D.n}</b><button class="xbtn" id="dkx" aria-label="Cerrar">✕</button></div><div class="dkb">
