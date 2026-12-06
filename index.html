@@ -2382,6 +2382,30 @@ body.painting #pwbar,body.mg #pwbar{display:none!important}
 .ember i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #f2862e;animation:emb 1.1s ease-out forwards}@keyframes emb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .ashpile .ashg{animation:ashg 1.4s ease-in-out infinite alternate}@keyframes ashg{from{opacity:1}to{opacity:.15}}
 .secs.gone{transition:opacity .5s;opacity:0}
+/* v271: materas que se corren para buscar la llave */
+.potst svg{transition:transform .35s cubic-bezier(.34,1.4,.64,1)}
+.potst.potgo:not(.moved) svg{animation:potwig 1.6s ease-in-out infinite}@keyframes potwig{0%,80%,100%{transform:none}88%{transform:rotate(-4deg)}94%{transform:rotate(4deg)}}
+.potst.tap{cursor:pointer}
+.keyshow svg{animation:keyup .5s ease-out both}@keyframes keyup{from{transform:translateY(20px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* v271: aviso de ataque hacia arriba */
+.aawarn .aaw{position:absolute;left:-22px;top:-44px;width:44px;height:44px;border-radius:50%;background:#e5483a;color:#fff;font:900 30px/44px "Archivo Black",Arial Black,sans-serif;text-align:center;border:3px solid #2b1d16;animation:aaw .45s ease-in-out}
+@keyframes aaw{0%{transform:scale(.3)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* v271: disfraz de zombi y pestaña Disfraces */
+.zcost .pupsvg{filter:hue-rotate(62deg) saturate(.75) brightness(.92)}
+.sitem.soon{opacity:.6;filter:grayscale(.6)}.sitem.soon .tag{background:#9a8f80;color:#fff}
+.disfinfo{grid-column:1/-1;margin:0 0 6px;font-weight:900;color:#3b2416;background:#eaf4dd;border:3px solid #2b1d16;border-radius:14px;padding:10px 14px}
+/* v271: lava del Laberinto */
+.lavapool .lavab{position:absolute;left:0;top:0;height:470px;background:linear-gradient(180deg,#ffd23f 0,#f2862e 10px,#e5483a 60px,#8e1f12 100%);border-top:4px solid #2b1d16;box-shadow:0 -8px 24px rgba(242,134,46,.8);animation:lavaG 1.6s ease-in-out infinite alternate}
+@keyframes lavaG{from{filter:brightness(1)}to{filter:brightness(1.18) saturate(1.2)}}
+.lavafw{position:absolute;left:0;top:-300px;height:300px;pointer-events:none}
+.lavafw i{position:absolute;bottom:0;width:26px;height:280px;border-radius:50% 50% 30% 30%/30% 30% 10% 10%;background:linear-gradient(0deg,rgba(229,72,58,.85),rgba(242,134,46,.7) 45%,rgba(255,210,63,.35) 80%,rgba(255,246,168,0));transform-origin:50% 100%;animation:lavaF .5s ease-in-out infinite alternate;transition:opacity .25s}
+.lavafw i.off{opacity:0}
+@keyframes lavaF{from{transform:scale(.85,.9)}to{transform:scale(1.1,1.05)}}
+.lavasign .lavat{position:absolute;left:-90px;top:-120px;width:180px;background:#fff3c4;border:4px solid #2b1d16;border-radius:12px;padding:6px 8px;font:900 14px/1.2 Nunito,system-ui,sans-serif;color:#8e1f12;text-align:center}
+.metalboat svg{filter:grayscale(1) brightness(1.05) contrast(1.1)}
+#lavaL{position:absolute;left:0;top:0;z-index:3;pointer-events:none}#boatS{z-index:4}
+.pwb[data-k="17"]::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:#2f7cf6;color:#fff;font:900 13px/22px Nunito,system-ui,sans-serif;text-align:center;border:2px solid #2b1d16}
+.pwb[data-k="17"][data-n=""]::after{display:none}
 
 </style>
 </head>
@@ -3121,6 +3145,7 @@ const CATS = [
   { id: 'sucio', name: 'Ensuciar', tool: 'dirt' },
   { id: 'limpio', name: 'Limpiar', tool: 'clean' },
   { id: 'arreglo', name: 'Arreglar', tool: 'fix' },
+  { id: 'disfraz', name: 'Disfraces', slot: 'disfraz' },   /* v271 */
 ];
 // p = precio. Los baratos salen más en las sorpresas; los "esp" son especiales.
 const ITEMS = [
@@ -3176,12 +3201,14 @@ const ITEMS = [
   { id: 'pegamento', cat: 'arreglo', name: 'Pegamento', p: 25 },
   { id: 'grapadora', cat: 'arreglo', name: 'Grapadora', p: 45 },
   { id: 'kit', cat: 'arreglo', name: 'Kit de reparación', p: 160, esp: 1 },
+  { id: 'disf_zombi', cat: 'disfraz', name: 'Disfraz de zombi', p: 250, c: '#8fb86c', noGift: 1 },   /* v271: los zombis creen que eres uno de ellos */
 ];
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const TOTAL_PRICE = ITEMS.reduce((s, i) => s + i.p, 0);
 
 const shirt = (c, extra = '') => `<path d="M30 22 L42 16 Q50 24 58 16 L70 22 L86 36 L76 48 L68 42 L68 86 L32 86 L32 42 L24 48 L14 36Z" fill="${c}"/>${extra}`;
 const ICONS2 = {
+  disf_zombi: () => `<rect x="30" y="16" width="40" height="36" rx="10" fill="#9bc47a" stroke="#2b1d16" stroke-width="4"/><circle cx="41" cy="32" r="6" fill="#fffbe0" stroke="#2b1d16" stroke-width="2"/><circle cx="41" cy="33" r="2.4" fill="#c0392b"/><circle cx="58" cy="32" r="4.5" fill="#fffbe0" stroke="#2b1d16" stroke-width="2"/><path d="M40 44 h20" stroke="#2b1d16" stroke-width="3"/><path d="M26 56 L74 56 L78 92 L22 92Z" fill="#7a8a6a" stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"/><path d="M22 80 L32 74 L40 82 L50 74 L60 82 L70 74 L78 80" stroke="#2b1d16" stroke-width="3" fill="none"/><path d="M30 18 Q40 8 52 14 Q60 6 70 18" stroke="#3a2a1e" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   cam_roja: (i) => shirt(i.c),
   cam_rayas: (i) => shirt('#fbf8f1', `<g fill="${i.c}"><rect x="32" y="40" width="36" height="7"/><rect x="32" y="56" width="36" height="7"/><rect x="32" y="72" width="36" height="7"/></g>`),
   chaqueta: (i) => shirt(i.c, `<path d="M50 24 L50 86" stroke="#1e7f74" stroke-width="3"/><circle cx="54" cy="44" r="2.5" fill="#fbf8f1"/><circle cx="54" cy="58" r="2.5" fill="#fbf8f1"/>`),
@@ -4667,7 +4694,7 @@ function rewardModal(gi, lv) {
   const base = Math.round((N <= 0 ? 0 : left <= 1 ? N : Math.max(1, Math.round(N / left))) * (S.up && S.up.alcancia ? 1.25 : 1));
   const coinsAward0 = base <= 0 ? 0 : Math.max(1, Math.round(base / 3 * (.08 + .92 * Math.pow(clampN((lv - 1) / 49, 0, 1), 1.6))));
   const coinsAward = typeof actReward === 'function' ? actReward(gi, lv, coinsAward0) : coinsAward0;
-  const unowned = ITEMS.filter(i => !owned().has(i.id));
+  const unowned = ITEMS.filter(i => !owned().has(i.id) && !i.noGift);
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡EUREKA!')}</div><p class="dmsg">Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}
     <button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} ${coinsAward === 1 ? 'moneda' : 'monedas'}</b></button></div></div>`, 'center');
@@ -5481,7 +5508,7 @@ function btReward(i) {
   if (S.bt.includes(i)) { const m = openModal(`${conf}<div class="sheet" style="align-items:center"><div class="shead"><b>¡Lo resolviste otra vez!</b></div><p class="pinfo">Los premios salen la primera vez que resuelves cada acertijo.</p><div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div></div>`, 'center'); $('#ok', m).onclick = closeModal; return; }
   const left = TOTAL_LEVELS - totalDone(), N = neededLeft();
   const coinsAward = N <= 0 ? 0 : Math.max(1, Math.round((left <= 1 ? N : Math.max(1, Math.round(N / left))) / 3 * (.08 + .92 * Math.pow(clampN(i / Math.max(1, BT_SPOTS.length - 1), 0, 1), 1.6))));
-  const unowned = ITEMS.filter(x => !owned().has(x.id));
+  const unowned = ITEMS.filter(x => !owned().has(x.id) && !x.noGift);
   const m = openModal(`${conf}<div class="wbox" id="rw"><div class="eureka">${tiles('¡GENIAL!')}</div><p class="dmsg">Pensaste distinto. Elige tu premio</p>
     <div class="choose">${unowned.length ? `<button class="pick2" id="cg">${GIFT}<b>Sorpresa</b></button>` : ''}<button class="pick2" id="cc">${coinSVG(96)}<b>+${coinsAward} monedas</b></button></div></div>`, 'center');
   const fin = () => { S.bt.push(i); save(); updateHUD(); done(); if (typeof dailyWin === 'function') dailyWin(); $('#rw', m).insertAdjacentHTML('beforeend', `<div class="wbtns"><button class="btn" id="ok">Seguir jugando</button></div>`); $('#ok', m).onclick = closeModal; };
@@ -5937,7 +5964,7 @@ function sceneGame(kind, win, cancel) {
   }
   if (kind === 'tele') {
     MG.tgt = 0.15 + Math.random() * 0.7; MG.f = MG.tgt > .5 ? .02 : .98; MG.hold = 0;
-    MG.lens = mgSprite(`<div class="mglensw"><svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#1f2a4a"/><circle cx="130" cy="70" r="28" fill="#f4efe6"/>${[[40, 40], [80, 150], [160, 160], [30, 120], [170, 30], [110, 120]].map(([x, y]) => `<polygon points="${starPts(10, 4, x, y)}" fill="#ffd23f"/>`).join('')}</svg></div>`, 5040, -1020);
+    MG.lens = mgSprite(`<div class="mglensw"><svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#1f2a4a"/><circle cx="130" cy="70" r="28" fill="#f4efe6"/>${[[40, 40], [80, 150], [160, 160], [30, 120], [170, 30], [110, 120]].map(([x, y]) => `<polygon points="${starPts(10, 4, x, y)}" fill="#ffd23f"/>`).join('')}</svg></div>`, (ACTS.find(a => a.kind === 'tele') || { x: 5040 }).x, (ACTS.find(a => a.kind === 'tele') || { y: -690 }).y - 290);   /* v271: el lente sale encima del telescopio (antes quedaba en un lugar viejo y no se veía) */
   }
   if (kind === 'balloon') { MG.s = .35; MG.bal = mgSprite(`<div class="mgzonew"></div><div class="mgbalw"></div>`, SX(4669), -2190); }
   if (kind === 'swirl') {
@@ -6050,8 +6077,27 @@ function potsStatic() {
   });
 }
 { const _bwP = buildWorld; buildWorld = function () { _bwP.apply(this, arguments); try { potsStatic(); } catch (e) { } }; }
-{ const _sg = sceneGame; sceneGame = function (kind) { if (kind === 'door') { const W = $('#potS'); if (W) W.hidden = true; } return _sg.apply(this, arguments); }; }
-{ const _me = mgEnd; mgEnd = function () { const W = $('#potS'); if (W) W.hidden = false; return _me.apply(this, arguments); }; }
+/* v271: el reto de la llave usa estas mismas materas (no desaparecen nunca). Al tocarlas se corren un poco hacia un lado y se ve si la llave está debajo */
+{ const _sg = sceneGame; sceneGame = function (kind) {
+    const r = _sg.apply(this, arguments);
+    if (kind === 'door' && MG && MG.kind === 'door') {
+      MG.sprites.filter(sp => sp.querySelector('.pot')).forEach(sp => { sp.remove(); MG.sprites.splice(MG.sprites.indexOf(sp), 1); });
+      const ps = [...document.querySelectorAll('#potS .potst')];
+      ps.forEach((el, i) => { el.classList.add('tap', 'potgo'); el.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); ac(); if (MG && MG.kind === 'door' && !MG.done) potSlide(el, i); }; });
+    }
+    return r; }; }
+function potSlide(el, i) {
+  if (el.classList.contains('moved')) return; el.classList.add('moved');
+  const dir = i === 0 ? -1 : i === 2 ? 1 : (Math.random() < .5 ? -1 : 1), x = [1536, 1648, 1760][i] + SXD(1635);
+  el.querySelector('svg').style.transform = `translateX(${dir * 52}px) rotate(${dir * 6}deg)`; snd('pop', .45, .8);
+  if (i === MG.key) {
+    mgSprite(`<svg viewBox="0 0 100 100" width="62" height="62" style="left:-31px;top:-50px">${drawItem({ k: 'key', c: '#e2b64e' })}</svg>`, x, -6, 'keyshow');
+    toast('¡Ahí está la llave!'); setTimeout(() => { snd('bell', .6); mgWin(); }, 900);
+  } else { sfx.bad(); toast('Aquí no está…'); }
+}
+{ const _me = mgEnd; mgEnd = function () {
+    document.querySelectorAll('#potS .potst').forEach(el => { el.classList.remove('tap', 'potgo'); el.onpointerdown = null; setTimeout(() => { el.classList.remove('moved'); const sv = el.querySelector('svg'); if (sv) sv.style.transform = ''; }, 1200); });
+    return _me.apply(this, arguments); }; }
 
 /* ===== Los Borrones del Desorden: enemigos, corazones, puntos de control y poderes ===== */
 if (!S.cp) S.cp = 0; if (!S.boss) S.boss = {}; if (S.lvlSeen == null) S.lvlSeen = 1;
@@ -6165,12 +6211,14 @@ function enemiesFrame(dt) {
     if (e.t === 'chispa' && e.tt > 2.6 && Math.abs(P.x - e.x) < 500) { e.tt = 0; e.sp = { x: e.x, y: e.y, vy: 0 }; }
     if (e.sp) { e.sp.vy += 900 * dt; e.sp.y += e.sp.vy * dt; if (!e.spEl) { e.spEl = document.createElement('div'); e.spEl.className = 'spr drop'; e.spEl.innerHTML = '<svg viewBox="-12 -12 24 24" width="24" height="24" style="left:-12px;top:-12px"><polygon points="0,-11 3,-3 11,0 3,3 0,11 -3,3 -11,0 -3,-3" fill="#ffd23f" stroke="#c0392b" stroke-width="1.5"/></svg>'; $('#enL').appendChild(e.spEl); } e.spEl.style.transform = `translate(${e.sp.x}px, ${e.sp.y}px)`; if (hit(box(), { x: e.sp.x - 10, y: e.sp.y - 10, w: 20, h: 20 })) { hurt(Math.sign(P.x - e.sp.x)); e.sp.y = 9999; } if (e.sp.y > e.by + 900) { e.sp = null; e.spEl.remove(); e.spEl = null; } }
     const vis = e.t !== 'camaleon' || Math.sin(e.tt * 1.4) > -0.2;
-    e.el.style.opacity = e.t === 'camaleon' ? (vis ? 1 : .12) : '';
+    e.el.style.opacity = e.t === 'camaleon' ? (vis ? 1 : .38) : '';   /* v271: invisible pero se alcanza a ver un poco */
     const far = Math.abs(e.x - camX) > VW / Z;
     if (!far) {
       const ek = e.a || e.t; if (!modalOpen() && !S.seenE[ek] && ETIPS[ek] && P.t > (enemiesFrame.tip || 0) && Math.abs(e.x - P.x) < 380 && Math.abs(e.y - P.y) < 260 && e.up === (P.grav < 0)) { S.seenE[ek] = 1; enemiesFrame.tip = P.t + 4; save(); toast(ETIPS[ek]); }
       e.el.style.transform = `translate(${e.x}px, ${e.y}px) scale(${-e.dir}, ${e.up ? -1 : 1})`;
       const inWater = e.t === 'pez' && e.y > e.by + 20;
+      /* v271: la Embestida (y el Gigante) tumban a cualquier malo pequeño que toquen */
+      if (e.up === (P.grav < 0) && (P.dashT > P.t || P.giantT > P.t)) { const bb = box(), sw = Math.abs(P.vx || 0) / 50; if (hit({ x: bb.x - sw, y: bb.y, w: bb.w + 2 * sw, h: bb.h }, ebox(e))) { killEnemy(e); snd('boom_small', .4, 1.3); continue; } }
       if (vis && !inWater && e.up === (P.grav < 0)) { if (NOSTOMP[e.t]) { if (hit(box(), ebox(e))) hurt(Math.sign(P.x - e.x)); } else stompOrHurt(ebox(e), e.up ? e.y + EART[e.a || e.t].h : e.y - EART[e.a || e.t].h, () => dmgEnemy(e), Math.sign(P.x - e.x)); }
       for (const s of SHOTS) if (vis && !s.dead && hit({ x: s.x - 12, y: s.y - 8, w: 24, h: 16 }, ebox(e))) { if (s.tool !== 'fire') s.dead = true; s.tool === 'minican' || s.tool === 'fire' ? killEnemy(e) : dmgEnemy(e); }
     }
@@ -6853,6 +6901,7 @@ function surprisePool(tab) {
   if (tab === 'poderes') { const l = POW_ORDER.filter(k => !has(k) && k !== 19 && !(POW_REQ[k] && !has(POW_REQ[k]))); if (!l.length) return null; return { price: Math.round(l.reduce((s, k) => s + POW_PRICE[k], 0) / l.length * .85), kind: 'pow', list: l }; }
   if (tab === 'mejoras') { const l = UPG.filter(u => !upg(u.id) && !(u.req && !upg(u.req))); if (!l.length) return null; return { price: Math.round(l.reduce((s, u) => s + u.p, 0) / l.length * .85), kind: 'upg', list: l }; }
   if (tab === 'album') return { price: 70, kind: 'gold' };
+  if (tab === 'disfraz') return null;   /* v271: los disfraces solo se compran, sin caja sorpresa */
   const o = owned(), l = ITEMS.filter(i => i.cat === tab && !o.has(i.id)); if (!l.length) return null;
   return { price: Math.round(l.reduce((s, i) => s + i.p, 0) / l.length * .7), kind: 'item', list: l };
 }
@@ -7303,6 +7352,7 @@ function arenaFrame(dt) {
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
     BOSS_FRAME[A.id](A, dt);
+    try { aAntiAir(A, dt); } catch (e) { }
     aSideTouch(A);
     try { aHints(A); } catch (e) { }
     // proyectiles
@@ -7892,6 +7942,24 @@ function finalParty(jet) {
   setTimeout(() => d.remove(), 6000);
 }
 
+/* v271: si te quedas saltando encima del malo, se defiende hacia arriba: los que disparan, disparan hacia arriba; los que golpean, golpean hacia arriba */
+function aAntiAir(A, dt) {
+  const B = A.B, p = A.p; if (!B || B.x == null || !B.bw || B.ceil || p.grav < 0 || A.done || !A.started || B.st === 'hurt' || A.hp <= 0) { A.aaT = 0; return; }
+  const k = A.BK * (B.sc || 1), top = B.y - B.bh * k, half = B.bw * k / 2 + 24 * A.k;
+  const above = Math.abs(p.x - B.x) < half && p.y < top + 12 && p.y > top - 340 * A.k;
+  A.aaT = above ? (A.aaT || 0) + dt : Math.max(0, (A.aaT || 0) - dt * 2);
+  if ((A.aaCool || 0) > P.t || A.aaT < 1.1) return;
+  A.aaT = 0; A.aaCool = P.t + 2.8;
+  const shooter = !!BOSS_SHOT[A.id], kk = A.k;
+  /* aviso: el malo se pone rojo y sale un «!» encima medio segundo antes */
+  const w = aEnt('aawarn', `<div class="aaw">${shooter ? '⇡' : '!'}</div>`); w.style.transform = `translate(${B.x}px, ${top - 30 * kk}px)`; snd('click', .5, 1.8);
+  if (!A.aaSaid) { A.aaSaid = 1; aSay('¡Cuidado! Si te quedas encima, ataca hacia arriba', 2); }
+  setTimeout(() => { try { w.remove(); if (!A.on || A.done) return; const B2 = A.B; if (!B2) return; const t2 = B2.y - B2.bh * A.BK * (B2.sc || 1);
+    if (shooter) { [-1, 0, 1].forEach(d => aHz({ kind: A.id === 'ana' ? 'light' : A.id === 'maze' ? 'rock' : 'ink', x: B2.x + d * 18 * kk, y: t2 - 10 * kk, vx: d * 170 * kk, vy: -1050 * kk, g: .5, r: 16, life: 3 })); snd('sling', .5, 1.3); }
+    else { aHz({ kind: 'cone', x: B2.x, y: t2 - 6 * kk, vy: -1350 * kk, g: .55, r: 24, life: 2.5 }); snd('rocket', .45, 1.5); }
+  } catch (e) { } }, 450);
+}
+
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
 if (S.glassBroken == null) S.glassBroken = false;
 const GLASS = { x: -3540, y: -520, w: 990, h: 24, id: 'glass' };
@@ -7903,7 +7971,7 @@ const GATES = [
   { id: 'seq', x: SX(1447), y: 0 }, { id: 'clas', x: SX(2160), y: 0 }, { id: 'ana', x: SX(2855), y: 0 }, { id: 'odd', x: SX(3391) - 240, y: 0 }, { id: 'maze', x: SX(4420), y: 0 },
   { id: 'diff', x: SX(5275), y: -1000 }, { id: 'tan', x: SX(5310), y: -2200 }, { id: 'eq', x: SX(5035), y: -2650 }, { id: 'ded', x: SX(4360), y: -3100, up: true },
 ];
-const SWITCHES = [[-330, 0], [-3510, 0], [SX(3885), 0]];
+const SWITCHES = [[-330, 0], [-3510, 0], [SX(3885) + 50, 0]];   /* v271: el tercero se corre para no quedar en el borde de la lava */
 function glassSet(on) { const M = MAPS.world.solids, i = M.indexOf(GLASS); if (on && i < 0) M.push(GLASS); if (!on && i >= 0) M.splice(i, 1); }
 glassSet(!S.glassBroken);
 CPS.push({ x: SX(2600) + 130, y: -2300, up: false }, { x: -2660, y: -190, up: false }); // sobre la plataforma 'sube'
@@ -8797,6 +8865,17 @@ function pwPlace() { try {
 } catch (e) { } }
 { const _pb = pwBar; pwBar = function () { const b = $('#pwbar'), s0 = b && b.dataset.s; _pb.apply(this, arguments); const b2 = $('#pwbar'); if (b2 && (b2.dataset.s !== s0 || !b2.dataset.pl)) { b2.dataset.pl = 1; pwPlace(); } }; }
 addEventListener('resize', () => setTimeout(pwPlace, 120)); setInterval(pwPlace, 1000);
+
+/* v271: Embestida más larga (atraviesa más) y se puede usar hasta 3 veces seguidas; después descansa 4 segundos */
+const DASH3 = { n: 3, rest: 0 };
+{ const _uP2 = usePower; usePower = function (k) {
+    if (k !== 17 || (typeof ARENA !== 'undefined' && ARENA.on)) return _uP2.apply(this, arguments);
+    if (P.t < DASH3.rest) return; if (DASH3.n <= 0) DASH3.n = 3;
+    DASH3.n--; P.dashT = P.t + .55; P.vx = P.face * 1500; snd('rocket', .5, 1.4);
+    PCD[17] = DASH3.n > 0 ? P.t + .35 : (DASH3.rest = P.t + 4, P.t + 4); if (DASH3.n <= 0) setTimeout(() => { DASH3.n = 3; }, 4000);
+    const b = document.querySelector('.pwb[data-k="17"]'); if (b) b.dataset.n = DASH3.n || '';
+  }; }
+setInterval(() => { const b = document.querySelector('.pwb[data-k="17"]'); if (b) b.dataset.n = P.t < DASH3.rest ? '' : DASH3.n; }, 400);
 
 /* ===== Tableros de cada sección: dibujar (los dos a la vez) y caja de ritmos ===== */
 const BOARDS = [
@@ -10289,7 +10368,7 @@ window.__up = (k) => usePower(k); window.__keys = keys;
 /* ===== v263: Sección zombi (zona de Espejón, antes de la valla láser).
    Los zombis caminan despacio; si te ven te persiguen. Invisible, no te ven: pasas entre ellos.
    No se pueden vencer: si les saltas encima rebotas. Al final hay un cofre de monedas cada día. ===== */
-const ZOMB = { x0: 13420, x1: 13960, list: [], el: null };
+const ZOMB = { x0: 13420, x1: 13900, list: [], el: null };   /* v271: cueva de techo bajito; se pasa con el disfraz de zombi (te lo regalan al llegar) o invisible */
 const zombiSVG = (k) => { const c = ['#9bc47a', '#a9c98d', '#8fb86c'][k % 3];
   return `<svg viewBox="-40 -130 80 134" width="80" height="134" style="left:-40px;top:-130px;overflow:visible"><g class="zbody">
   <g class="zl zl0"><path d="M-8 -40 L-10 -4" stroke="#4a4a6a" stroke-width="12" stroke-linecap="round"/><ellipse cx="-12" cy="-3" rx="12" ry="6" fill="#2b1d16"/></g>
@@ -10301,23 +10380,29 @@ const zombiSVG = (k) => { const c = ['#9bc47a', '#a9c98d', '#8fb86c'][k % 3];
   <path d="M-16 -92 h18" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/><path d="M-12 -92 v4 M-6 -92 v4" stroke="#fff" stroke-width="2.5"/><path d="M12 -98 l6 6" stroke="#6a8a4a" stroke-width="3" stroke-linecap="round"/></g>
   <g class="zalert"><text x="0" y="-136" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="26" fill="#e5483a" stroke="#fff" stroke-width="4" paint-order="stroke">!</text></g></g></svg>`; };
 function zombisMount() { if (MAP !== 'world' || !elWorld) return;
-  ZOMB.list = [[13540, 0], [13700, 1], [13860, 2]].map(([x, k]) => { const d = document.createElement('div'); d.className = 'spr zombi'; d.innerHTML = zombiSVG(k); d.style.transform = `translate(${x}px, 0px)`; elWorld.appendChild(d);
+  ZOMB.list = [[13500, 0], [13640, 1], [13780, 2]].map(([x, k]) => { const d = document.createElement('div'); d.className = 'spr zombi'; d.innerHTML = zombiSVG(k); d.style.transform = `translate(${x}px, 0px)`; elWorld.appendChild(d);
     return { x, home: x, k, dir: k % 2 ? 1 : -1, t: k * 1.3, chase: 0, el: d }; });
   const s = document.createElement('div'); s.className = 'spr zsign'; s.style.transform = `translate(${ZOMB.x0 - 80}px, 0px)`;
   s.innerHTML = `<svg viewBox="-60 -190 120 190" width="120" height="190" style="left:-60px;top:-190px"><path d="M0 0 V-120" stroke="#6b4a2b" stroke-width="8"/><rect x="-54" y="-186" width="108" height="72" rx="8" fill="#3a4a2a" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-158" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="17" fill="#c6f08a">🧟 ZOMBIS</text><text x="0" y="-134" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="11" fill="#fff">pasa invisible</text></svg>`;
   elWorld.appendChild(s);
   const c = document.createElement('div'); c.className = 'spr zchest'; c.style.transform = `translate(${ZOMB.x1 + 40}px, 0px)`;
   c.innerHTML = `<svg viewBox="-36 -50 72 50" width="72" height="50" style="left:-36px;top:-50px"><rect x="-30" y="-30" width="60" height="28" rx="4" fill="#8a5a2b" stroke="#2b1d16" stroke-width="3.5"/><path d="M-30 -30 Q-30 -48 0 -48 Q30 -48 30 -30Z" fill="#a8733c" stroke="#2b1d16" stroke-width="3.5"/><rect x="-6" y="-36" width="12" height="14" rx="3" fill="#e2b64e" stroke="#2b1d16" stroke-width="2.5"/></svg>`;
-  elWorld.appendChild(c); ZOMB.chest = c; }
+  elWorld.appendChild(c); ZOMB.chest = c;
+  /* v271: cueva de techo bajito: no se puede saltar por encima de los zombis */
+  if (ZOMB.roof) { const M = MAPS.world.solids, i = M.indexOf(ZOMB.roof); if (i >= 0) M.splice(i, 1); }
+  ZOMB.roof = { x: ZOMB.x0 + 30, y: -262, w: ZOMB.x1 - ZOMB.x0 - 10, h: 34, id: 'zroof', nohook: true }; MAPS.world.solids.push(ZOMB.roof);
+  const r = document.createElement('div'); r.className = 'spr zroof'; r.style.transform = `translate(${ZOMB.x0 + 30}px, -262px)`;
+  const W = ZOMB.x1 - ZOMB.x0 - 10; r.innerHTML = `<svg viewBox="0 -10 ${W} 70" width="${W}" height="70" style="left:0;top:-10px;overflow:visible"><rect x="0" y="0" width="${W}" height="34" rx="6" fill="#4a4f3e" stroke="#2b1d16" stroke-width="4"/>${Array.from({ length: Math.floor(W / 46) }, (_, i) => `<path d="M${20 + i * 46} 34 q6 ${12 + (i % 3) * 7} 12 0" fill="#3b4a2e" stroke="#2b1d16" stroke-width="2.5"/>`).join('')}<path d="M0 -6 H${W}" stroke="#6b8a4a" stroke-width="5" stroke-linecap="round"/></svg>`;
+  elWorld.appendChild(r); }
 function zombisFrame(dt) { if (MAP !== 'world' || !ZOMB.list.length || P.grav < 0) return; if (Math.abs(P.x - (ZOMB.x0 + ZOMB.x1) / 2) > 1800) return;
-  const inv = P.invisT > P.t, pb = box();
+  const inv = P.invisT > P.t || zDisf(), pb = box();
   for (const z of ZOMB.list) { z.t += dt;
     const sees = !inv && Math.abs(P.x - z.x) < 420 && P.y > -260 && P.y < 60;
     if (sees && !z.chase) { z.chase = 1; snd('cry', .3, .55) || tone(120, .25, 'sawtooth', .05); } if (!sees) z.chase = 0;
-    let sp; if (z.chase) { z.dir = Math.sign(P.x - z.x) || z.dir; sp = 150; } else { sp = 38; if (Math.abs(z.x - z.home) > 120) z.dir = Math.sign(z.home - z.x); else if (Math.sin(z.t * .7 + z.k) > .97) z.dir = -z.dir; }
-    z.x = clampN(z.x + z.dir * sp * dt, ZOMB.x0 + 30, ZOMB.x1 - 30);
+    let sp; if (z.chase) { z.dir = Math.sign(P.x - z.x) || z.dir; sp = 210; } else { sp = 55; if (Math.abs(z.x - z.home) > 70) z.dir = Math.sign(z.home - z.x); else if (Math.sin(z.t * .7 + z.k) > .97) z.dir = -z.dir; }
+    z.x = clampN(z.x + z.dir * sp * dt, ZOMB.x0 + 70, ZOMB.x1 - 40);
     z.el.style.transform = `translate(${z.x.toFixed(1)}px, 0px) scale(${-z.dir}, 1)`; z.el.classList.toggle('chase', !!z.chase);
-    if (!inv && P.y > -140 && hit(pb, { x: z.x - 22, y: -124, w: 44, h: 124 })) { if (P.vy > 0 && P.y < -100) { P.vy = -JUMP * .6; P.ground = null; snd('pop', .5, .6); } else hurt(Math.sign(P.x - z.x) || 1); } }
+    if (!inv && hit(pb, { x: z.x - 24, y: -128, w: 48, h: 128 }) && P.t > (ZOMB.kick || 0)) { ZOMB.kick = P.t + .25; hurt(Math.sign(P.x - z.x) || 1); P.x = ZOMB.x0 - 90; P.vx = 0; P.vy = 0; camX = P.x; toast('🧟 ¡Los zombis te atraparon y te sacaron de la cueva! Vuélvete invisible para pasar'); } }
   /* cofre al final: una vez al día */
   const day = new Date().toDateString(); if (ZOMB.chest && Math.abs(P.x - (ZOMB.x1 + 40)) < 60 && P.y > -40 && S.zombiDay !== day) { S.zombiDay = day; S.coins += 25; save(); updateHUD(); sfx.ok(); ZOMB.chest.classList.add('open'); toast('🧟 ¡Pasaste la sección zombi! +25 monedas. Mañana se vuelve a llenar.'); }
 }
@@ -10326,6 +10411,28 @@ function zombisFrame(dt) { if (MAP !== 'world' || !ZOMB.list.length || P.grav < 
 /* Espejón presta Invisible también en la sección zombi */
 try { const z = LEND.find(z => z.mb === 'ana'); if (z) z.x0 = Math.min(z.x0, ZOMB.x0 - 200); } catch (e) { }
 window.__zomb = ZOMB;
+
+/* v271: Disfraz de zombi (Tienda › Disfraces): los zombis creen que eres uno de ellos y no te persiguen ni te atrapan */
+function zDisf() { return ((S.eq && S.eq[S.char]) || {}).disfraz === 'disf_zombi'; }
+function zDisfPaint() { try { const f = (id, el) => el && el.classList.toggle('zcost', ((S.eq && S.eq[id]) || {}).disfraz === 'disf_zombi'); f(S.char, elPlayer); f(other(), elFriend); } catch (e) { } }
+{ const _da = dressAll; dressAll = function () { _da.apply(this, arguments); zDisfPaint(); }; }
+setInterval(zDisfPaint, 1500);
+/* pestaña Disfraces de la tienda: por ahora solo el de zombi; los demás dicen «Próximamente» */
+{ const _oS = openShop; openShop = function () { const r = _oS.apply(this, arguments); try { if (shopTab === 'disfraz') { const g = document.querySelector('.shop .sgrid'); if (g) {
+    g.insertAdjacentHTML('afterbegin', '<p class="disfinfo">🧟 Con el disfraz de zombi, los zombis creen que eres uno de ellos y te dejan pasar por su cueva.</p>');
+    ['Pirata', 'Astronauta', 'Dinosaurio', 'Superhéroe'].forEach(n => g.insertAdjacentHTML('beforeend', `<div class="sitem soon"><svg viewBox="0 0 100 100" class="sicon"><circle cx="50" cy="50" r="38" fill="#e9e1d2" stroke="#9a8f80" stroke-width="4" stroke-dasharray="8 6"/><text x="50" y="64" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="40" fill="#9a8f80">?</text></svg><b>${n}</b><span class="tag">Próximamente</span></div>`)); } } } catch (e) { } return r; }; }
+
+/* v271: al llegar a la cueva por primera vez te regalan el disfraz de zombi y te lo pones (también se compra en la Tienda › Disfraces) */
+setInterval(() => { try {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || modalOpen() || P.grav < 0) return;
+  if (P.x > ZOMB.x0 - 260 && P.x < ZOMB.x0 + 20 && P.y > -200 && P.y < 20) {
+    const o = S.owned || (S.owned = []); let gift = false;
+    if (!o.includes('disf_zombi')) { o.push('disf_zombi'); gift = true; }
+    if (gift || (!zDisf() && !(P.invisT > P.t) && !S.zDisfTip)) {
+      if (!gift) S.zDisfTip = 1;
+      const e = { ...(S.eq[S.char] || {}) }; e.disfraz = 'disf_zombi'; S.eq[S.char] = e; save(); dressAll(); updateHUD();
+      toast(gift ? '🎁🧟 ¡Te regalaron el DISFRAZ DE ZOMBI! Ya lo tienes puesto: los zombis creen que eres uno de ellos. Te lo puedes quitar en la Tienda › Disfraces' : '🧟 Te pusiste el disfraz de zombi para pasar la cueva', { big: 1, ms: 8000 }); snd('magic', .6, 1.1);
+    } } } catch (e) { } }, 500);
 
 /* ===== Zonas para construir: espacios vacíos donde los niños ponen cosas ===== */
 if (!S.build) S.build = [];
@@ -12367,7 +12474,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '270'; let updChk = 0, updBusy = false;
+const BUILD_ID = '271'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -16156,9 +16263,30 @@ const ZBG = {
     band(SX(460) - 1010, 1010, 'vida'); Object.keys(ZONE_P).forEach(id => band(ZB(id) + 20, ZONE_W - 40, id));
     return [o.join('') + b, f]; }; }
 /* v263: frente al regalo del Topo (Mirada de piedra) hay una horda de malos: así tiene sentido volverlos piedra a todos */
-{ const _ez = ENEMY_ZONE; ENEMY_ZONE = function () { const L = _ez(); try { const z = LEND.find(q => q.mb === 'maze'); if (z) { const gt = (typeof GATES !== 'undefined' && GATES.find(g => g.id === 'maze')) || null, a = Math.max(z.x0 + 80, gt ? gt.x + 260 : 0), w = z.x1 - 80 - a;
+{ const _ez = ENEMY_ZONE; ENEMY_ZONE = function () { const L = _ez(); try { const z = LEND.find(q => q.mb === 'maze'); if (z) { const gt = (typeof GATES !== 'undefined' && GATES.find(g => g.id === 'maze')) || null, a = Math.max(z.x0 + 80, gt ? gt.x + 320 : 0), w = z.x1 - 80 - a;
     [['cubo', 'topito', 0, .3], ['bolita', 'lombriz', .15, .55], ['cubo', 'topito', .35, .7], ['bolita', 'lombriz', .5, .95], ['cubo', 'topito', .65, 1], ['punto', 'topito', .1, .5], ['punto', 'topito', .55, .95]].forEach(([b, an, p0, p1]) => L.push({ b, a: an, x0: a + w * p0, x1: a + w * p1, y: 0 }));
     [['tijereta', 'libelula', 0, .5, -260], ['tijereta', 'libelula', .5, 1, -300]].forEach(([b, an, p0, p1, y]) => L.push({ b, a: an, x0: a + w * p0, x1: a + w * p1, y })); } } catch (e) { } return L; }; }
+
+/* v271: la zona al revés tenía tramos muy largos sin nada: ahora hay malos caminando por el techo y cosas colgadas (plantas, lámparas, carteles) */
+const REV_X = [11500, 12500, 13500, 15700, 16700, 17700, 18700, 19700, 20700, 21700, 22700, 23700];
+{ const _ez = ENEMY_ZONE; ENEMY_ZONE = function () { const L = _ez(); try {
+    const kinds = ['bolita', 'cubo', 'pincho', 'bolita', 'cubo', 'pincho'];
+    REV_X.forEach((x, i) => { if (i % 2) return; L.push({ b: kinds[(i / 2) % kinds.length], x0: x + 120, x1: x + 420, y: -3100, up: true }); });
+    [16200, 19200, 22200].forEach(x => L.push({ b: 'tijereta', x0: x, x1: x + 260, y: -2975, up: true, amp: 30 }));
+  } catch (e) { } return L; }; }
+function revDecor() {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld) return;
+  let L = $('#revL'); if (L) L.remove(); L = document.createElement('div'); L.id = 'revL'; elWorld.appendChild(L);
+  const st = 'stroke="#2b1d16" stroke-width="3.5" stroke-linejoin="round"';
+  const art = [
+    `<svg viewBox="-40 0 80 120" width="80" height="120" style="left:-40px;top:0"><path d="M-22 0 L22 0 L16 44 L-16 44Z" fill="#d4573a" ${st}/><rect x="-26" y="0" width="52" height="12" rx="4" fill="#e8705f" ${st}/>${[[-14, 0], [0, 10], [14, 0]].map(([dx, dy]) => `<ellipse cx="${dx}" cy="${70 + dy}" rx="8" ry="22" fill="#3f9a4a" ${st}/>`).join('')}</svg>`,
+    `<svg viewBox="-40 0 80 150" width="80" height="150" style="left:-40px;top:0"><path d="M0 0 V80" stroke="#2b1d16" stroke-width="5"/><path d="M-28 80 L28 80 L18 120 L-18 120Z" fill="#ffd23f" ${st}/><circle cx="0" cy="128" r="10" fill="#fff6a8" stroke="#2b1d16" stroke-width="3"/></svg>`,
+    `<svg viewBox="-60 0 120 120" width="120" height="120" style="left:-60px;top:0"><path d="M0 0 V50" stroke="#6b4a2b" stroke-width="8"/><rect x="-54" y="50" width="108" height="56" rx="8" fill="#fffcf6" ${st}/><text x="0" y="88" text-anchor="middle" transform="rotate(180 0 80)" font-family="Archivo Black,Arial Black" font-size="16" fill="#5b2a6e">¡AL REVÉS!</text></svg>`,
+    `<svg viewBox="-50 0 100 170" width="100" height="170" style="left:-50px;top:0"><rect x="-8" y="0" width="16" height="80" fill="#8a5a2b" ${st}/><circle cx="0" cy="110" r="44" fill="#3f9a4a" ${st}/><circle cx="-16" cy="100" r="8" fill="#e5483a"/><circle cx="14" cy="122" r="8" fill="#e5483a"/></svg>`,
+  ];
+  REV_X.forEach((x, i) => { if (!(i % 2)) return; const d = document.createElement('div'); d.className = 'spr revd'; d.style.transform = `translate(${x}px, -3100px)`; d.innerHTML = art[((i - 1) / 2) % art.length]; L.appendChild(d); });
+}
+{ const _bwR = buildWorld; buildWorld = function () { _bwR.apply(this, arguments); try { revDecor(); } catch (e) { } }; }
 
 /* ===== v252: tres jefes nuevos (Juego de la Vida, El Robot, Programar) con su puerta, y zonas propias en la pasarela y la torre ===== */
 Object.assign(BINFO, {
@@ -16464,7 +16592,8 @@ function mzFrame(dt) { if (typeof MAP === 'undefined' || MAP !== 'world' || !elW
   /* estados: flotar, bucear, volar */
   if (!mzNear(200)) { if (P.dive || P.fly) { P.dive = 0; P.fly = 0; mzState(); } return; }
   if (modalOpen() || P.lock) return;
-  if (P.dive && (!inX || P.y < LAGO_SURF.y + 14)) { P.dive = 0; mzState(); if (inX) { P.y = LAGO_SURF.y - 2; P.vy = 0; splash(); } }
+  if (P.dive && (!inX || P.y < LAGO_SURF.y + 14)) { P.dive = 0; mzState(); if (inX) { P.y = LAGO_SURF.y - 2; P.vy = 0; splash(); } else { /* v271: salió buceando por un lado: queda parado en la orilla, no nadando sobre la tierra */ P.x = P.x < LAGO.a ? Math.min(P.x, LAGO.a - 40) : Math.max(P.x, LAGO.b + 40); P.y = -2; P.vy = 0; P.ground = null; splash(); } }
+  if (P.ground === LAGO_SURF && (P.x < LAGO.a - 4 || P.x > LAGO.b + 4)) { P.y = -2; P.vy = 0; P.ground = null; }
   else if (!P.dive && !P.fly && inX && P.y > LAGO_SURF.y + 30 && P.grav > 0) { if (mzGear()) { P.dive = 1; mzState(); } else { P.y = LAGO_SURF.y - 1; P.vy = 0; P.ground = LAGO_SURF; } }
   if (P.grav < 0 && (P.dive || P.fly)) { P.dive = 0; P.fly = 0; mzState(); }
   /* flotando: al llegar a una orilla o a una isla, sube solo */
@@ -16672,7 +16801,7 @@ function plFrame(dt) { const pl = MZ.planes && MZ.planes[MZ.cur]; if (!pl || !P.
   const sp = $('#mzspd i'); if (sp) sp.style.width = (pl.v / AVV.max * 100).toFixed(0) + '%'; }
 
 /* ---------- nadar acostado ---------- */
-function mzSwimCls() { const sw = MAP === 'world' && !P.fly && (!!P.dive || !!P.pdive || P.ground === LAGO_SURF); if (sw !== !!MZ.sw) { MZ.sw = sw; elPlayer.classList.toggle('swim', sw); }
+function mzSwimCls() { const sw = MAP === 'world' && !P.fly && (!!P.dive || !!P.pdive || (P.ground === LAGO_SURF && P.x > LAGO.a - 4 && P.x < LAGO.b + 4)); if (sw !== !!MZ.sw) { MZ.sw = sw; elPlayer.classList.toggle('swim', sw); }
   const sf = sw && !P.dive && !P.pdive; if (sf !== !!MZ.sf) { MZ.sf = sf; elPlayer.classList.toggle('swimS', sf); }
   mzFriendSwim();
   { const st = (P.dive || P.pdive) ? clampN(Math.atan2(P.vy, Math.abs(P.vx) + 60) * 57.3 * .85, -55, 55) : 0; const a0 = MZ.stA || 0; MZ.stA = a0 + (st - a0) * .15; const r = Math.round(MZ.stA); if (r !== MZ.stR) { MZ.stR = r; elPlayer.style.setProperty('--st', r + 'deg'); } }
@@ -16697,14 +16826,32 @@ const PARA_SVG = `<svg viewBox="-90 -250 180 190" width="180" height="190" style
 function mzJump() { const k = MZ.cur, pl = MZ.planes && MZ.planes[k]; if (!pl || !P.fly || P.ground) return;
   const x = P.x, y = P.y, dir = pl.dir, ang = pl.ang || 0, v = pl.v; P.fly = 0; plUnboard(pl); mzState();
   P.para = 1; P.vy = -260; P.vx = dir * 120; P.ground = null; snd('swoosh', .5, .9) || tone(500, .2, 'sine', .05); setMood(P, 'laugh', 2);
-  let c = elPlayer.querySelector('.para'); if (!c) { c = document.createElement('div'); c.className = 'para'; c.innerHTML = PARA_SVG; elPlayer.appendChild(c); }
-  /* el avión sigue solo, se aleja y vuelve a su pista */
-  let t = 0, px = x, py = y; const fly = () => { t += 1 / 60; px += dir * Math.max(v, 260) / 60; py -= 40 / 60; plPlace(pl, px, py, dir, ang * (1 - t)); pl.el.style.opacity = Math.max(0, 1 - t / 1.6);
-    if (t < 1.6) requestAnimationFrame(fly); else { const h = plHome(k); plSt()[k] = { x: h.x, y: h.y, dir: h.dir }; save(); plPlace(pl, h.x, h.y, h.dir, 0); plWings(pl, .12); pl.el.style.opacity = ''; } }; requestAnimationFrame(fly);
-  if (!S.paraHi) { S.paraHi = 1; save(); toast('🪂 ¡Paracaídas! Bajas despacio. Muévete a los lados para escoger dónde caer. El avión vuelve solo a su pista.', 7000); } }
+  let c = elPlayer.querySelector('.para'); if (!c) { c = document.createElement('div'); c.className = 'para'; c.innerHTML = PARA_SVG; elPlayer.insertBefore(c, elPlayer.firstChild); }   /* v271: el paracaídas (y sus cuerdas) va detrás del personaje */
+  /* v271: el avión sin piloto sigue volando, va bajando y se estrella: se parte en dos, sale humo, y después vuelve a aparecer en su pista */
+  let t = 0, px = x, py = y, vy = 0, a0 = ang; const sp = Math.max(v, 280);
+  const topAt = (X, Y) => { let best = 1e9; for (const s of MAPS.world.solids) if (!s.oneway && s.w > 60 && X >= s.x && X <= s.x + s.w && s.y >= Y - 30 && s.y < best) best = s.y; if (typeof LAGO !== 'undefined' && LAGO && X > LAGO.a && X < LAGO.b && typeof LAGO_SURF !== 'undefined') best = Math.min(best, LAGO_SURF.y); return best; };
+  const fly = () => { const dt = 1 / 60; t += dt; vy = Math.min(vy + 260 * dt, 520); px += dir * sp * dt; py += vy * dt; const tilt = Math.min(38, t * 14);
+    plPlace(pl, px, py, dir, tilt);
+    if (Math.random() < .3) puff(px - dir * 70, py - 10);
+    const g = topAt(px, py); if (py + 20 >= g || t > 9) { plCrash(pl, k, px, Math.min(py, g - 4), dir); return; }
+    requestAnimationFrame(fly); }; requestAnimationFrame(fly);
+  if (!S.paraHi) { S.paraHi = 1; save(); toast('🪂 ¡Paracaídas! Bajas despacio. Muévete a los lados para escoger dónde caer. El avión sigue sin piloto… ¡y se estrella! Después aparece otro en la pista.', 7000); } }
 function paraPhys(dt) { if (!P.para) return; if (P.ground || P.dive || P.fly || MAP !== 'world') { P.para = 0; const c = elPlayer && elPlayer.querySelector('.para'); if (c) c.remove(); return; }
   if (P.vy > 110) P.vy = Math.max(110, P.vy - 3400 * dt); }
 window.__av = { plSt, MZ, AVV, mzJump };
+
+function plCrash(pl, k, x, y, dir) {
+  snd('boom_big', .7, .8) || tone(80, .5, 'sawtooth', .12); try { if (typeof FX !== 'undefined' && Math.abs(x - P.x) < 700) FX.use('dinamita', innerWidth / 2 + (x - camX) * Z, innerHeight / 2 + (y - camY) * Z); } catch (e) { }
+  pl.el.style.opacity = 0;
+  const parts = [0, 1].map(h => { const c = pl.el.cloneNode(true); c.style.opacity = 1; c.classList.add('plpart'); c.style.clipPath = h ? 'inset(0 0 0 50%)' : 'inset(0 50% 0 0)'; c.style.transition = 'none'; c.style.zIndex = 6; pl.el.parentNode.appendChild(c); return { c, x, y, vx: (h ? 1 : -1) * (180 + Math.random() * 80), vy: -420 - Math.random() * 120, r: 0, vr: (h ? 1 : -1) * (220 + Math.random() * 160), h }; });
+  for (let i = 0; i < 10; i++) setTimeout(() => puff(x + (Math.random() - .5) * 120, y - Math.random() * 60), i * 70);
+  let t = 0; const step = () => { const dt = 1 / 60; t += dt;
+    parts.forEach(q => { if (!q.rest) { q.vy += 1400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; if (q.y >= y - 26 && q.vy > 0) { q.y = y - 26; q.rest = 1; snd('crack', .4, .7); } }
+      q.c.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) scale(${dir < 0 ? -1 : 1}, 1) rotate(${q.r.toFixed(1)}deg)`; if (q.rest && Math.random() < .08) puff(q.x, q.y - 20); });
+    if (t > 2.6) parts.forEach(q => q.c.style.opacity = Math.max(0, 1 - (t - 2.6) / .8));
+    if (t < 3.4) requestAnimationFrame(step); else { parts.forEach(q => q.c.remove()); const hh = plHome(k); plSt()[k] = { x: hh.x, y: hh.y, dir: hh.dir }; save(); plPlace(pl, hh.x, hh.y, hh.dir, 0); plWings(pl, .12); pl.el.style.opacity = ''; } };
+  requestAnimationFrame(step);
+}
 
 /* ===== v250: renovación de actividades con lo investigado =====
    · Diferencias  → «¿Cuál es la misma, girada?» (rotación mental)
@@ -16932,6 +17079,35 @@ function pondPhys(dt) { if (MAP !== 'world' || P.x < POND.x0 - 20 || P.x > POND.
     <g transform="translate(${x + 250} ${B - 30})"><rect x="-30" y="-30" width="60" height="28" rx="4" fill="#8a5a2b" stroke="#2b1d16" stroke-width="3.5"/><path d="M-30 -30 Q-30 -48 0 -48 Q30 -48 30 -30Z" fill="#a8733c" stroke="#2b1d16" stroke-width="3.5"/><rect x="-6" y="-36" width="12" height="14" rx="3" fill="#e2b64e" stroke="#2b1d16" stroke-width="2.5"/></g>
     <path d="M${x + 60} ${B - 32} q10 -18 20 0Z M${x + 190} ${B - 32} q8 -14 16 0Z" fill="#ffd9e8" stroke="#2b1d16" stroke-width="2"/></g>`;
   return [b + art, f]; }; }
+
+/* ===== v271: en el Laberinto el estanque ahora es LAVA. Solo se cruza en el barco de metal; encima de la lava salen llamas, así que no se puede pasar de un salto ===== */
+const LAVA = { x0: POND.x0, x1: POND.x1, el: null };
+function lavaMount() {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld) return;
+  let L = $('#lavaL'); if (L) L.remove(); L = document.createElement('div'); L.id = 'lavaL'; elWorld.appendChild(L); LAVA.el = L;
+  const W = LAVA.x1 - LAVA.x0;
+  L.innerHTML = `<div class="spr lavapool" style="transform:translate(${LAVA.x0}px, 12px)"><div class="lavab" style="width:${W}px"></div></div>`
+    + `<div class="spr lavafl" style="transform:translate(${LAVA.x0}px, 0px)"><div class="lavafw" style="width:${W}px">${Array.from({ length: Math.floor(W / 30) }, (_, i) => `<i style="left:${i * 30 + 8}px;animation-delay:${((i * 37) % 100) / 100 * .9}s"></i>`).join('')}</div></div>`;
+  try { renderBoat(); } catch (e) { }
+}
+{ const _bwL = buildWorld; buildWorld = function () { _bwL.apply(this, arguments); try { lavaMount(); } catch (e) { } }; }
+/* barco de metal */
+{ const _rb = renderBoat; renderBoat = function () { _rb.apply(this, arguments); try { elBoat.classList.add('metalboat'); const sv = elBoat.querySelector('svg'); if (sv && !sv.querySelector('.rivets')) sv.insertAdjacentHTML('beforeend', `<g class="rivets">${[22, 34, 46, 58, 70, 82].map(x => `<circle cx="${x}" cy="74" r="2.2" fill="#d9dee3" stroke="#2b1d16" stroke-width=".8"/>`).join('')}</g>`); } catch (e) { } }; }
+function lavaBurn() {
+  if (P.t < (LAVA.cool || 0)) return; LAVA.cool = P.t + .8;
+  hurt(-1); P.x = LAVA.x0 - 70; P.y = 0; P.vy = 0; P.vx = 0; P.ground = null; P.wet = false; if (typeof pondDive === 'function') pondDive(false);
+  snd('rocket', .4, .5); toast('🔥 ¡Uy, la lava quema! Cruza en el barco de metal');
+}
+{ let last = performance.now(); const loop = (nw) => { const dt = Math.min(.05, (nw - last) / 1000); last = nw; try {
+    if (MAP === 'world' && !modalOpen() && !P.lock && P.grav > 0 && P.x > LAVA.x0 - 4 && P.x < LAVA.x1 + 4) {
+      const bt = solids().find(s => s.id === 'boat'), onBoat = bt && P.ground === bt, nearBoat = bt && P.x > bt.x - 30 && P.x < bt.x + bt.w + 30;
+      const inLava = P.y > -6 && !onBoat && (!P.ground || P.ground === WATERG || !!P.pdive);
+      const inFire = !onBoat && !nearBoat && P.y < -6 && P.y > -300;
+      if (inLava || inFire) lavaBurn();
+    }
+    /* las llamas no salen donde está el barco */
+    const bt = solids().find(s => s.id === 'boat'); if (bt && LAVA.el) LAVA.el.querySelectorAll('.lavafw i').forEach(f => { const x = LAVA.x0 + parseFloat(f.style.left); f.classList.toggle('off', x > bt.x - 26 && x < bt.x + bt.w + 26); });
+  } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
 /* ===== v249: Programar = Rodo, el carro robot visto desde arriba =====
    Avanzar siempre es hacia donde miran sus luces. El programa es una LISTA que se arma arrastrando fichas.
@@ -17166,7 +17342,7 @@ function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" dat
   function box(el) { try { if (el instanceof SVGElement) return el;   /* v262: dentro de un SVG una caja HTML no ocupa lugar y el objeto quedaba oculto siempre */ const r0 = el.getBoundingClientRect(), z = (typeof Z === 'number' && Z > 0) ? Z : 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const c of el.children) { if (c.classList.contains('iob')) continue; const r = c.getBoundingClientRect(); if (!r.width && !r.height) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
       if (x0 > x1) return el; const i = document.createElement('i'); i.className = 'iob'; i.style.cssText = `left:${((x0 - r0.left) / z - 30).toFixed(0)}px;top:${((y0 - r0.top) / z - 30).toFixed(0)}px;width:${((x1 - x0) / z + 60).toFixed(0)}px;height:${((y1 - y0) / z + 60).toFixed(0)}px`; el.appendChild(i); i._own = el; if (!i.getBoundingClientRect().width) { i.remove(); return el; } return i; } catch (e) { return el; } }
-  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.classList.contains('hookaim') || el.classList.contains('hookr') || el.classList.contains('ember') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV' && el.children.length > 3)) return; seen.add(el); L.push(el); });
+  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.id === 'boatS' || el.classList.contains('hookaim') || el.classList.contains('hookr') || el.classList.contains('ember') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV')) { el.classList.remove('offs'); return; }   /* v271: las capas (minijuegos, materas, etc.) nunca se ocultan: antes una capa vacía quedaba oculta y lo que se ponía después no se veía */ seen.add(el); L.push(el); });
       L.forEach(el => { const i = box(el); OBS.push([el, i]); io.observe(i); });
       /* v262: si un objeto se volvió a dibujar (compra en la mesa, cambio de estado) su caja invisible se pierde: se mide otra vez */
       for (const pr of OBS) { const [el, i] = pr; if (i !== el && !i.isConnected && el.isConnected) { io.unobserve(i); el.classList.remove('offs'); const n = box(el); pr[1] = n; io.observe(n); } } } catch (e) { } }
@@ -17239,6 +17415,7 @@ window.__layout0 = function (GAP) {
     { const thin = (q) => (q.y1 - q.y0) <= 60; if ((thin(b) && Math.abs(a.y1 - b.y0) <= 25 && a.y1 <= b.y0 + 25 && a.x0 >= b.x0 - 10 && a.x1 <= b.x1 + 10) || (thin(a) && Math.abs(b.y1 - a.y0) <= 25 && b.x0 >= a.x0 - 10 && b.x1 <= a.x1 + 10)) continue; } // de pie sobre una tabla
     if ((/\bsecs\b/.test(a.t) && /secw|secf/.test(b.t) || /\bsecs\b/.test(b.t) && /secw|secf/.test(a.t)) && Math.abs((a.x0 + a.x1) - (b.x0 + b.x1)) < 200) continue; // letrero de su propia pared
     if ((/potst/.test(a.t) && /^fondo:/.test(b.t)) || (/potst/.test(b.t) && /^fondo:/.test(a.t))) continue; // materas en la entrada de la casa de la puerta (a propósito)
+    if ((/lavapool|lavafl/.test(a.t) && /boatS|lavapool|lavafl/.test(b.t)) || (/lavapool|lavafl/.test(b.t) && /boatS/.test(a.t))) continue; // el barco va sobre la lava
     if (ALLOW.some(([p, q]) => (a.t.includes(p) && b.t.includes(q)) || (a.t.includes(q) && b.t.includes(p)))) continue;
     if (/\+?(LEER)/.test(a.t) && /LEER/.test(b.t) && !(r.gx < 0 && r.gy < 0)) continue; // fila de botones de lectura
     out.push({ a: a.t, b: b.t, gx: r.gx, gy: r.gy, A: [a.x0, a.y0, a.x1, a.y1].map(Math.round), B: [b.x0, b.y0, b.x1, b.y1].map(Math.round) });
