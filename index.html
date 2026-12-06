@@ -8217,6 +8217,8 @@ const MP = { on: false, conn: null, peer: null, code: '', rs: null, rname: '', r
 const MP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const MP_LOCAL = /mplocal/.test(location.search);
 const QUICK = ['¡Ven aquí!', '¡Ayuda!', '¡Lo logré!', 'Vamos al jefe', '¡Mira esto!', 'Espérame', '¡Bien hecho!', 'Ja ja ja'];
+/* v273: servidores para que los iPads se encuentren aunque el wifi sea complicado */
+const MP_CFG = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }] } };
 function mpCode() { return Array.from({ length: 4 }, () => MP_ABC[Math.floor(Math.random() * MP_ABC.length)]).join(''); }
 function loadPeer(cb) {
   if (window.Peer || MP_LOCAL) return cb(true);
@@ -8230,7 +8232,7 @@ function mpHost() {
     if (!ok) return mpStatus('No hay internet. Conéctate a internet para jugar juntos.', true);
     if (MP_LOCAL) { mpLocal(); return; }
     try { MP.peer && MP.peer.destroy(); } catch (e) { }
-    const peer = new Peer('apensar-' + MP.code); MP.peer = peer;
+    const peer = new Peer('apensar-' + MP.code, MP_CFG); MP.peer = peer; peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { } });
     peer.on('open', () => mpShowCode());
     peer.on('connection', c => mpSetup(c));
     peer.on('error', e => { if (e.type === 'unavailable-id') { MP.code = mpCode(); mpHost(); } else mpStatus('No se pudo conectar (' + e.type + '). Revisa el internet.', true); });
@@ -8244,7 +8246,7 @@ function mpJoin(code) {
     if (!ok) return mpStatus('No hay internet. Conéctate a internet para jugar juntos.', true);
     if (MP_LOCAL) { mpLocal(); return; }
     try { MP.peer && MP.peer.destroy(); } catch (e) { }
-    const peer = new Peer(); MP.peer = peer;
+    const peer = new Peer(MP_CFG); MP.peer = peer;
     peer.on('open', () => mpSetup(peer.connect('apensar-' + code, { reliable: true })));
     peer.on('error', e => mpStatus(e.type === 'peer-unavailable' ? 'No encontramos ese código. Revísalo y vuelve a intentar.' : 'No se pudo conectar (' + e.type + ').', true));
   });
@@ -8267,7 +8269,7 @@ function mpSetup(c) {
 function mpHello() { return { t: 'hi', name: S.names[S.char] || DEF(S.char).name, char: S.char, eq: S.eq[S.char] || {} }; }
 function mpSend(o) { try { MP.conn && MP.conn.send(o); } catch (e) { } }
 function mpData(d) {
-  if (!d || !d.t) return;
+  if (!d || !d.t) return; MP.lastRx = Date.now(); if (d.t === 'hb') return;
   if (d.t === 'ping') { mpSend(mpHello()); return; }
   if (d.t === 'hi') {
     const first = !MP.on; MP.on = true; MP.rname = d.name; MP.rchar = d.char; MP.req = d.eq || {};
@@ -8281,6 +8283,8 @@ function mpData(d) {
 }
 function mpLost(bye) {
   if (!MP.on && !MP.conn) return;
+  /* v273: si se cae la conexión (no porque el otro se salió), se intenta reconectar solo */
+  if (!bye && MP.on && MP.code && !MP.retrying) { MP.retrying = 1; MP.on = false; try { MP.conn && MP.conn.close(); } catch (e) { } MP.conn = null; toast('📶 Se cortó la conexión… reconectando'); mpRetry(0); return; }
   MP.on = false; MP.rs = null; try { MP.conn && MP.conn.close(); } catch (e) { } MP.conn = null;
   toast(bye ? `${MP.rname} se salió del juego` : `Se perdió la conexión con ${MP.rname || 'tu hermano'}`);
   dressAll(); mpUI(); const cp = $('#chatp'); if (cp) cp.hidden = true;
@@ -8422,6 +8426,19 @@ arenaFrame = function (dt) {
   e.style.transform = `translate(${e.x}px, ${e.y}px) scale(${r.f * k}, ${r.g * k})`; e.wp = (e.wp || 0) + dt; posePuppet(e, e.wp, !!r.m, !r.gr, false);
 };
 window.__mp = (d) => mpData(d); window.__as = (id) => arenaStart(id);
+
+function mpRetry(n) {
+  if (n > 12) { MP.retrying = 0; toast(`No se pudo reconectar con ${MP.rname || 'tu hermano'}. Vuelvan a abrir «Jugar juntos»`); dressAll(); mpUI(); return; }
+  setTimeout(() => { if (MP.on) { MP.retrying = 0; return; }
+    try { if (MP.isHost) { if (MP.peer && MP.peer.disconnected && !MP.peer.destroyed) MP.peer.reconnect(); }
+      else if (MP.peer && !MP.peer.destroyed && MP.peer.open) { mpSetup(MP.peer.connect('apensar-' + MP.code, { reliable: true })); }
+      else { mpJoin(MP.code); } } catch (e) { }
+    setTimeout(() => { if (!MP.on) mpRetry(n + 1); else { MP.retrying = 0; toast('📶 ¡Reconectados!'); } }, 2500);
+  }, 1500); }
+/* latido: si no llega nada en 10 segundos se considera cortado y se reconecta */
+setInterval(() => { try { if (MP.on && MP.conn) { mpSend({ t: 'hb' }); if (MP.lastRx && Date.now() - MP.lastRx > 10000) { MP.lastRx = Date.now(); try { MP.conn.close(); } catch (e) { } mpLost(false); } } } catch (e) { } }, 1000);
+/* mientras juegan juntos no se actualiza solo (antes una actualización recargaba el juego y cortaba la conexión) */
+setTimeout(() => { const _au = window.autoUpd; if (_au) window.autoUpd = function () { if (MP.on || MP.retrying) return; return _au.apply(this, arguments); }; }, 0);
 
 /* ===== Cosas chistosas que pasan de repente ===== */
 const FUN = { next: 25 + Math.random() * 20, busy: false, idle: 0, sleeping: false, bubs: [], peel: null, bird: null };
@@ -12474,7 +12491,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '272'; let updChk = 0, updBusy = false;
+const BUILD_ID = '273'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
