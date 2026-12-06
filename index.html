@@ -8677,6 +8677,8 @@ function hook() {
   const cands = solids().filter(s => !s.prop && s.w > 30 && s.y < P.y - 60 && s.y > P.y - 520 && (s.x + s.w > P.x - 120) && (s.x < P.x + 420) && (s.oneway || s.plat || s.ui || s.id === 'walk' || s.id === 'glass' || s.id === 'boat'));
   if (!cands.length || P.grav < 0) { toast('No hay dónde engancharse'); return false; }
   cands.sort((a, b) => Math.hypot(a.x + a.w / 2 - P.x, a.y - P.y) - Math.hypot(b.x + b.w / 2 - P.x, b.y - P.y));
+  /* v267: cerca de la pared alta el gancho se agarra de arriba de la pared (antes cogía la plataforma bajita de al lado) */
+  { const top = cands.find(s => s.hookTop); if (top) { cands.splice(cands.indexOf(top), 1); cands.unshift(top); } }
   const t = cands[0], tx = clampN(P.x + P.face * 80, t.x + 20, t.x + t.w - 20), ty = t.y;
   const r = document.createElement('div'); r.className = 'spr hookr'; elWorld.appendChild(r);
   const x0 = P.x, y0 = P.y; P.lock = true; snd('sling', .6, .5);
@@ -10107,7 +10109,7 @@ function secMount() {
     const art = wallArt(o.t, o.w, o.h), y = o.y != null ? o.y : -o.h;
     const s = secSolid({ x: o.x, y, w: o.w, h: o.h, nowall: true, id: o.id });
     const el = secBox(o.x - (o.t === 'hook' ? 35 : 0), y - (o.t === 'hook' ? 40 : 0), 0, 0, art, 'secw ' + o.t);
-    if (o.t === 'hook') secSolid({ x: o.x - 40, y: -o.h, w: o.w + 80, h: 20, oneway: true, id: o.id + 'l' });
+    if (o.t === 'hook') secSolid({ x: o.x - 40, y: -o.h, w: o.w + 80, h: 20, oneway: true, id: o.id + 'l', hookTop: true });
     SEC.walls.push({ o, s, el }); if (!o.sec) ground(o.x, o.say);
   };
   SECW.forEach(mkWall);
@@ -12247,7 +12249,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '266'; let updChk = 0, updBusy = false;
+const BUILD_ID = '267'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -17030,7 +17032,7 @@ function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" dat
   function box(el) { try { if (el instanceof SVGElement) return el;   /* v262: dentro de un SVG una caja HTML no ocupa lugar y el objeto quedaba oculto siempre */ const r0 = el.getBoundingClientRect(), z = (typeof Z === 'number' && Z > 0) ? Z : 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const c of el.children) { if (c.classList.contains('iob')) continue; const r = c.getBoundingClientRect(); if (!r.width && !r.height) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
       if (x0 > x1) return el; const i = document.createElement('i'); i.className = 'iob'; i.style.cssText = `left:${((x0 - r0.left) / z - 30).toFixed(0)}px;top:${((y0 - r0.top) / z - 30).toFixed(0)}px;width:${((x1 - x0) / z + 60).toFixed(0)}px;height:${((y1 - y0) / z + 60).toFixed(0)}px`; el.appendChild(i); i._own = el; if (!i.getBoundingClientRect().width) { i.remove(); return el; } return i; } catch (e) { return el; } }
-  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV' && el.children.length > 3)) return; seen.add(el); L.push(el); });
+  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV' && el.children.length > 3)) return; seen.add(el); L.push(el); });
       L.forEach(el => { const i = box(el); OBS.push([el, i]); io.observe(i); });
       /* v262: si un objeto se volvió a dibujar (compra en la mesa, cambio de estado) su caja invisible se pierde: se mide otra vez */
       for (const pr of OBS) { const [el, i] = pr; if (i !== el && !i.isConnected && el.isConnected) { io.unobserve(i); el.classList.remove('offs'); const n = box(el); pr[1] = n; io.observe(n); } } } catch (e) { } }
