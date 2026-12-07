@@ -6139,7 +6139,7 @@ let has = (n) => S.pw.includes(n) || !!(window.__lend && window.__lend(n));
 const POW_PRICE = { 2: 100, 4: 120, 3: 180, 5: 250, 6: 400, 7: 600, 8: 200, 9: 220, 10: 150, 11: 450, 12: 700, 13: 500 };
 const POW_REQ = { 7: 4, 8: 2, 12: 7, 13: 6 };
 const POW_ICON = { 2: 'M30 80 L40 50 L50 80 M50 80 L60 50 L70 80 M20 40 L40 20 L60 40 M40 40 L60 20 L80 40', 3: 'M50 15 L80 28 V52 Q80 75 50 88 Q20 75 20 52 V28Z', 4: 'M20 78 L70 28 L80 38 L30 88 Z M70 28 L78 20 L88 30 L80 38', 5: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z', 6: 'M22 60 L52 30 L78 56 L48 86Z M22 60 L48 86', 8: 'M20 84 L30 60 L40 84 M40 84 L50 60 L60 84 M60 84 L70 60 L80 84 M26 40 L50 16 L74 40', 9: 'M14 50 Q50 6 86 50 Q74 42 62 50 Q50 42 38 50 Q26 42 14 50Z M50 50 V80 Q50 88 42 86', 10: 'M30 20 H54 V62 L80 66 Q86 70 82 82 H30Z M18 88 Q34 80 50 88 Q66 96 82 88', 11: 'M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84Z M50 36 V64 M36 50 H64', 12: 'M14 30 L64 30 M14 50 L74 50 M14 70 L64 70 M64 24 L76 30 L64 36 M74 44 L86 50 L74 56 M64 64 L76 70 L64 76', 13: 'M22 60 L52 30 L78 56 L48 86Z M70 14 L62 30 L74 30 L64 46', 7: 'M50 12 C30 12 20 28 24 44 C27 54 36 58 36 68 L64 68 C64 58 73 54 76 44 C80 28 70 12 50 12Z M38 76 H62 M40 84 H60' };
-const maxHP = () => 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0) + (S.up && S.up.corazon1 ? 1 : 0) + (S.up && S.up.corazon2 ? 1 : 0) + (typeof albBonus === 'function' && albBonus(1) ? 1 : 0);
+const maxHP = () => (typeof ARENA !== 'undefined' && ARENA.on ? (ARENA.xhp || 0) : 0) + 5 + (has(5) ? 1 : 0) + (has(7) ? 1 : 0) + (S.up && S.up.corazon1 ? 1 : 0) + (S.up && S.up.corazon2 ? 1 : 0) + (typeof albBonus === 'function' && albBonus(1) ? 1 : 0);
 let HP = 5, INV = 0, SHIELD = 0, ERASE = 0, SHOTS = [];
 const L3 = 'stroke="#14142a" stroke-width="3" stroke-linejoin="round"';
 const eyesA = (x1, x2, y, r = 7) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x1 + 2}" cy="${y + 1}" r="${r * .45}" fill="#111"/><circle cx="${x2 + 2}" cy="${y + 1}" r="${r * .45}" fill="#111"/><path d="M${x1 - r} ${y - r - 2} L${x1 + r} ${y - r + 3} M${x2 + r} ${y - r - 2} L${x2 - r} ${y - r + 3}" stroke="#111" stroke-width="3" stroke-linecap="round"/>`;
@@ -7275,7 +7275,7 @@ function arenaStart(id) {
   const info = BINFO[id], A = ARENA; A.lvl = id === 'final' ? S.fWins : 0;
   A.max = A.hp = id === 'final' ? 12 : info.hp;
   /* v278: dificultad más baja si la pidieron después de perder 3 veces: menos vidas (no en el final) y todo más lento */
-  A.easy = Math.min(2, ((S.bEasy || {})[id]) || 0); A.slow = [1, .8, .65][A.easy]; if (A.easy && id !== 'final') A.max = A.hp = Math.max(1, A.hp - A.easy);
+  A.easy = Math.min(2, ((S.bEasy || {})[id]) || 0); A.slow = [1, .8, .65][A.easy]; if (A.easy && id !== 'final') A.max = A.hp = Math.max(1, A.hp - A.easy); A.xhp = A.easy * 2; if (A.xhp) { HP = maxHP(); try { heartsUI(); } catch (e) { } }   /* v279: en modo fácil también tienes corazones de más (2 o 4), solo durante esa pelea */
   P.lock = true; P.vx = 0; document.body.classList.add('arena');
   const a = arenaEnsure(); a.hidden = false; a.className = 'tearing';
   a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = ''; if ($('#aphp')) $('#aphp').hidden = true; a.querySelectorAll('.ahint').forEach(e => e.remove()); ARENA.hEl = [];
@@ -7315,7 +7315,7 @@ function arenaEnd(won, quit) {
       try {
         a.hidden = true; a.className = ''; A.on = false; document.body.classList.remove('arena'); P.lock = false; P.noDwell = 'boss' + id; P.dwellBlock = P.t + 2;
         $('#anoammo') && ($('#anoammo').hidden = true); A.paused = false;
-        if (!won) { HP = Math.max(HP, maxHP()); INV = P.t + 2; heartsUI(); }
+        if (!won) { HP = Math.max(HP, maxHP()); INV = P.t + 2; heartsUI(); } else heartsUI();
         if (won && id === 'final') { try { finalBroken(); } catch (e) { reportErr(e); } }
         if (typeof gatesRefresh === 'function') gatesRefresh();
       } catch (e) { reportErr(e); arenaForceClose(); }
@@ -7985,7 +7985,7 @@ function bossEasyOffer(id) {
   if (modalOpen() || ARENA.on) { setTimeout(() => bossEasyOffer(id), 1500); return; }
   const n = BINFO[id] ? BINFO[id].name : 'este malo', lv = (S.bEasy[id] || 0);
   const m = openModal(`<div class="wbox" style="max-width:440px;text-align:center"><div class="shead"><b>💪 ${n} está difícil</b><button class="xbtn" id="ezx">✕</button></div>
-    <p class="dmsg">Perdiste 3 veces contra ${n}.<br>¿Quieres que sea ${lv ? 'todavía ' : ''}un poco más fácil?<br><small>${id === 'final' ? 'Se moverá y atacará más despacio.' : 'Tendrá menos vidas y se moverá más despacio.'}</small></p>
+    <p class="dmsg">Perdiste 3 veces contra ${n}.<br>¿Quieres que sea ${lv ? 'todavía ' : ''}un poco más fácil?<br><small>Tendrás 2 corazones de más en la pelea${id === 'final' ? ' y él irá más despacio' : ', él tendrá menos vidas e irá más despacio'}.</small></p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="ezno">No, lo intento igual</button><button class="btn" id="ezsi" style="background:#3f9a4a;color:#fff">Sí, más fácil</button></div></div>`, 'center');
   const done = () => { S.bLoss[id] = 0; save(); closeModal(); };
   $('#ezx', m).onclick = $('#ezno', m).onclick = () => { sfx.tap(); done(); };
@@ -12542,7 +12542,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '278'; let updChk = 0, updBusy = false;
+const BUILD_ID = '279'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
