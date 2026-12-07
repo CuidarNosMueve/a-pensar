@@ -4452,7 +4452,7 @@ function triggers0() {
   /* v263: ya no voltea solo: junto al remolino aparece el botón «Caminar por el techo» */
   if (P.grav > 0 && P.ground && Math.hypot(P.x - SX(5300), P.y - 50 - -2860) < 130 && !actionFn) setAction('Caminar por el techo ⤒', () => { if (P.grav < 0) return; P.grav = -1; P.y -= P.h; P.vy = -300; P.ground = null; tone(200, .5, 'sine', .1); tone(400, .5, 'sine', .08, .1); });
   if (P.grav < 0 && Math.hypot(P.x - SX(3900), P.y + 50 - -3040) < 70) enterAct(8);
-  if (P.grav < 0 && P.y < -3600) fallToStart();
+  if (P.grav < 0 && P.y < -3600) { /* v277: ya no se teletransporta: la gravedad vuelve a la normal y cae derecho hacia abajo */ P.grav = 1; P.vy = 80; P.ground = null; toast('⬇ ¡Se acabó el techo! Caes hacia abajo'); }
   if (P.y > 900 && !(P.x > LAGO.a - 80 && P.x < LAGO.b + 80)) { HP--; heartsUI(); if (HP <= 0) die(); else { const c = CPS[S.cp] || CPS[0]; P.x = c.x; P.y = c.y - 10; P.grav = c.up ? -1 : 1; P.vy = 0; INV = P.t + 1.5; } }
 }
 function babyBusy() { return MAP === 'world' && (BABY.state === 'cry' || BABY.state === 'chaos'); }
@@ -8100,12 +8100,12 @@ function glassRepair() {
 
 /* ---------- oscuridad, linterna y luces ---------- */
 function darkLayer() { let d = $('#darkov'); if (!d) { d = document.createElement('div'); d.id = 'darkov'; d.innerHTML = '<div id="darkhole"></div><div id="lampHint" hidden></div>'; $('#game').appendChild(d); } return d; }
-function inDark() { return MAP === 'world' && P.x > DARK.x0 && P.x < DARK.x1 && P.y > DARK.y0 && P.y < DARK.y1; }
+function inDark() { return MAP === 'world' && P.grav > 0 && P.x > DARK.x0 && P.x < DARK.x1 && P.y > DARK.y0 && P.y < DARK.y1; }
 function w3Frame(dt) {
   if (!elWorld) return;
   const d = darkLayer(), inD = inDark(), off = !!S.lightsOff && MAP === 'world';
   // antes de que se apague la luz: la cámara muestra dónde está la linterna
-  if (inD && !S.linterna && !W3I.on && !W3I.done && !modalOpen()) {
+  if (inD && P.ground && !S.linterna && !W3I.on && !W3I.done && !modalOpen()) {
     W3I.on = 1; W3I.done = 1; P.lock = true; P.vx = 0;
     CAMOVR = { x: LAMP.x, y: LAMP.y - 60, t: P.t + 3.4 };
     toast('¡Mira! Allá adelante brilla la linterna. Ve por ella antes de que se apague la luz');
@@ -12523,7 +12523,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '276'; let updChk = 0, updBusy = false;
+const BUILD_ID = '277'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -16371,6 +16371,33 @@ function revDecor() {
   REV_X.forEach((x, i) => { if (!(i % 2)) return; const d = document.createElement('div'); d.className = 'spr revd'; d.style.transform = `translate(${x}px, -3100px)`; d.innerHTML = art[((i - 1) / 2) % art.length]; L.appendChild(d); });
 }
 { const _bwR = buildWorld; buildWorld = function () { _bwR.apply(this, arguments); try { revDecor(); } catch (e) { } }; }
+
+/* ===== v277: al final de la zona al revés hay una escalera que «sube» hacia abajo; al bajar del último escalón la gravedad vuelve a la normal y se cae derecho hacia abajo (ya no se teletransporta) ===== */
+const REV_ST = { x1: 10408, n: 6, w: 110, rise: 46, top: -3100 };
+REV_ST.steps = Array.from({ length: REV_ST.n }, (_, i) => ({ x: REV_ST.x1 - (i + 1) * REV_ST.w, y: REV_ST.top - 14, w: REV_ST.w + (i ? 0 : 2), h: 14 + (i + 1) * REV_ST.rise, id: 'revst' + i }));
+REV_ST.x0 = REV_ST.x1 - REV_ST.n * REV_ST.w; REV_ST.bot = REV_ST.top + REV_ST.n * REV_ST.rise;
+try { REV_ST.steps.forEach(s => MAPS.world.solids.push(s)); } catch (e) { }
+function revStairs() {
+  if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld) return;
+  let L = $('#revSt'); if (L) L.remove(); L = document.createElement('div'); L.id = 'revSt'; elWorld.appendChild(L);
+  const W = REV_ST.x1 - REV_ST.x0 + 20, st = 'stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"';
+  const blocks = REV_ST.steps.map((s, i) => { const x = s.x - REV_ST.x0, h = s.h; return `<rect x="${x}" y="0" width="${s.w}" height="${h}" fill="${i % 2 ? '#7d6aa6' : '#8b78b4'}" ${st}/><path d="M${x + 8} ${h - 10} H${x + s.w - 8}" stroke="#c9b8ec" stroke-width="5" stroke-linecap="round"/>`; }).join('');
+  const d = document.createElement('div'); d.className = 'spr revstairs'; d.style.transform = `translate(${REV_ST.x0}px, ${REV_ST.top - 14}px)`;
+  d.innerHTML = `<svg viewBox="0 0 ${W} ${REV_ST.n * REV_ST.rise + 30}" width="${W}" height="${REV_ST.n * REV_ST.rise + 30}" style="left:0;top:0;overflow:visible">${blocks}</svg>`;
+  L.appendChild(d);
+  /* flecha que avisa que ahí se cae hacia abajo */
+  const a = document.createElement('div'); a.className = 'spr revdrop'; a.style.transform = `translate(${REV_ST.x0 - 60}px, ${REV_ST.bot + 160}px)`;
+  a.innerHTML = `<svg viewBox="-40 -60 80 120" width="80" height="120" style="left:-40px;top:-60px"><path d="M0 -50 V30 M-24 8 L0 34 L24 8" stroke="#ffd23f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -50 V30 M-24 8 L0 34 L24 8" stroke="#2b1d16" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>`;
+  L.appendChild(a);
+}
+{ const _bwS = buildWorld; buildWorld = function () { _bwS.apply(this, arguments); try { revStairs(); } catch (e) { } }; }
+/* bajar del último escalón: la gravedad se voltea a la normal y se cae derecho hacia abajo, en el mismo sitio */
+{ let last = 0; const loop = () => { try {
+    if (typeof MAP !== 'undefined' && MAP === 'world' && P.grav < 0 && !P.lock && P.x < REV_ST.x0 - 6 && P.x > REV_ST.x0 - 400 && P.y > REV_ST.top - 200 && P.y < REV_ST.bot + 80 && performance.now() - last > 800) {
+      last = performance.now(); P.grav = 1; P.vy = 120; P.ground = null; P.x = Math.min(P.x, REV_ST.x0 - 30);
+      snd('jump', .45, .7); toast('⬇ ¡Se acabó el techo! Caes hacia abajo');
+      try { if (typeof F !== 'undefined' && F.grav < 0) { F.grav = 1; F.vy = 120; F.ground = null; } } catch (e) { }
+    } } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
 /* ===== v252: tres jefes nuevos (Juego de la Vida, El Robot, Programar) con su puerta, y zonas propias en la pasarela y la torre ===== */
 Object.assign(BINFO, {
