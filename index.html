@@ -2406,6 +2406,13 @@ body.painting #pwbar,body.mg #pwbar{display:none!important}
 #lavaL{position:absolute;left:0;top:0;z-index:3;pointer-events:none}#boatS{z-index:4}
 .pwb[data-k="17"]::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:#2f7cf6;color:#fff;font:900 13px/22px Nunito,system-ui,sans-serif;text-align:center;border:2px solid #2b1d16}
 .pwb[data-k="17"][data-n=""]::after{display:none}
+/* v275: sombra bajo los personajes y polvito al caer */
+.gshadow{opacity:0;will-change:transform;z-index:2}
+.gshadow i{position:absolute;left:-36px;top:-10px;width:72px;height:11px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(43,29,22,.55) 0,rgba(43,29,22,.3) 50%,rgba(43,29,22,0) 72%)}
+.dustp i{position:absolute;left:-7px;top:-12px;width:14px;height:14px;border-radius:50%;background:rgba(170,150,128,.9);animation:dustp .5s ease-out forwards}
+.dustp i:nth-child(1){--dx:-34px;--dy:-10px}.dustp i:nth-child(2){--dx:34px;--dy:-10px}.dustp i:nth-child(3){--dx:-18px;--dy:-22px}.dustp i:nth-child(4){--dx:18px;--dy:-22px}
+.dustp.big i{width:18px;height:18px}
+@keyframes dustp{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(var(--dx),var(--dy)) scale(1.5);opacity:0}}
 
 </style>
 </head>
@@ -8575,6 +8582,23 @@ function funHeadTop() {
     const ay = (P.y - camY) * Z + VH / 2, h = (ay - m) / Z;
     return (h > 80 && h < 420) ? Math.round(h - 14) : 168; } catch (e) { return 168; } }
 
+/* ===== v275: pulido visual barato (no baja la velocidad): sombra en el piso bajo los dos personajes y polvito al caer ===== */
+const POL = { sh: [], n: 0, land: null };
+function polMount() { try { POL.sh.forEach(e => e.remove()); POL.sh = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'spr gshadow'; d.innerHTML = '<i></i>'; if (elPlayer && elPlayer.parentNode === elWorld) elWorld.insertBefore(d, (typeof elFriend !== 'undefined' && elFriend && elFriend.parentNode === elWorld && (elFriend.compareDocumentPosition(elPlayer) & 4)) ? elFriend : elPlayer); else elWorld.appendChild(d); return d; }); } catch (e) { } }
+function polGround(a) { if (a.ground) return a.y; let best = null; const SS = solids(); for (let i = 0; i < SS.length; i++) { const s = SS[i]; if (a.x > s.x - 6 && a.x < s.x + s.w + 6 && s.y >= a.y - 4 && s.y - a.y < 520 && (best === null || s.y < best)) best = s.y; } return best; }
+function polDust(x, y, big) { try { const d = document.createElement('div'); d.className = 'spr dustp' + (big ? ' big' : ''); d.style.transform = `translate(${x}px, ${y}px)`; d.innerHTML = '<i></i><i></i><i></i><i></i>'; elWorld.appendChild(d); setTimeout(() => d.remove(), 520); } catch (e) { } }
+{ const _bwP2 = buildWorld; buildWorld = function () { _bwP2.apply(this, arguments); polMount(); }; }
+{ const loop = () => { try { POL.n++;
+    if (elWorld && POL.sh.length && (POL.n & 1)) [P, typeof F !== 'undefined' ? F : null].forEach((a, i) => { const el = POL.sh[i]; if (!el) return;
+      const hide = !a || a.grav < 0 || a.hidden || (i === 0 && (P.dive || P.pdive || P.wet || P.fly || P.invisT > P.t)) || (i === 1 && (F.swimMode || F.hidden || (typeof MP !== 'undefined' && MP.on && !MP.rs))) || (typeof LAGO !== 'undefined' && LAGO && a.x > LAGO.a && a.x < LAGO.b && a.y > -8);
+      const g = hide ? null : polGround(a); if (g === null) { if (el._on !== 0) { el._on = 0; el.style.opacity = 0; } return; }
+      const k = Math.max(.35, 1 - (g - a.y) / 520); el.style.transform = `translate(${a.x.toFixed(1)}px, ${g}px) scale(${k.toFixed(2)})`; const op = (.9 * k).toFixed(2); if (el._on !== op) { el._on = op; el.style.opacity = op; } });
+    /* polvito al caer de alto */
+    if (P.land != null && P.land !== POL.land) { const first = POL.land === null; POL.land = P.land; if (!first && P.grav > 0 && !P.wet && !P.dive && !P.pdive && (POL.vy || 0) > 520) polDust(P.x, P.y, (POL.vy || 0) > 900); }
+    POL.vy = P.ground ? 0 : P.vy;
+  } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+try { if (typeof elWorld !== 'undefined' && elWorld) polMount(); } catch (e) { }
+
 /* ===== Música de verdad: una canción por sección (hecha con Python) ===== */
 const SONGS = { inicio: 'Cuna y lecturas · Marimba de Chonta', pueblo: 'El pueblo · Tambor y Coro', puerto: 'El puerto · Selva de Neón', torre: 'La torre · Trance del Guembri', techo: 'Mundo de cabeza · Arpa al revés', oscura: 'Zona oscura · Sombras de Lagos', garabato: 'El Gran Garabato · Cuatro Continentes', jefe: '¡Pelea! · Caravana de Medianoche', arcade: 'Juegos especiales · Metales del Sinú', escritorio: 'El escritorio · Arpa suave' };
 const MUS = { cur: null, src: null, g: null, bufs: {}, loading: {}, dj: null, djT: 0 };
@@ -12491,7 +12515,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '274'; let updChk = 0, updBusy = false;
+const BUILD_ID = '275'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -16331,7 +16355,7 @@ function revDecor() {
   const art = [
     `<svg viewBox="-40 0 80 120" width="80" height="120" style="left:-40px;top:0"><path d="M-22 0 L22 0 L16 44 L-16 44Z" fill="#d4573a" ${st}/><rect x="-26" y="0" width="52" height="12" rx="4" fill="#e8705f" ${st}/>${[[-14, 0], [0, 10], [14, 0]].map(([dx, dy]) => `<ellipse cx="${dx}" cy="${70 + dy}" rx="8" ry="22" fill="#3f9a4a" ${st}/>`).join('')}</svg>`,
     `<svg viewBox="-40 0 80 150" width="80" height="150" style="left:-40px;top:0"><path d="M0 0 V80" stroke="#2b1d16" stroke-width="5"/><path d="M-28 80 L28 80 L18 120 L-18 120Z" fill="#ffd23f" ${st}/><circle cx="0" cy="128" r="10" fill="#fff6a8" stroke="#2b1d16" stroke-width="3"/></svg>`,
-    `<svg viewBox="-60 0 120 120" width="120" height="120" style="left:-60px;top:0"><path d="M0 0 V50" stroke="#6b4a2b" stroke-width="8"/><rect x="-54" y="50" width="108" height="56" rx="8" fill="#fffcf6" ${st}/><text x="0" y="88" text-anchor="middle" transform="rotate(180 0 80)" font-family="Archivo Black,Arial Black" font-size="16" fill="#5b2a6e">¡AL REVÉS!</text></svg>`,
+    `<svg viewBox="-60 0 120 120" width="120" height="120" style="left:-60px;top:0"><path d="M0 0 V50" stroke="#6b4a2b" stroke-width="8"/><rect x="-54" y="50" width="108" height="56" rx="8" fill="#fffcf6" ${st}/><text x="0" y="84" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="16" fill="#5b2a6e">¡AL REVÉS!</text></svg>`,
     `<svg viewBox="-50 0 100 170" width="100" height="170" style="left:-50px;top:0"><rect x="-8" y="0" width="16" height="80" fill="#8a5a2b" ${st}/><circle cx="0" cy="110" r="44" fill="#3f9a4a" ${st}/><circle cx="-16" cy="100" r="8" fill="#e5483a"/><circle cx="14" cy="122" r="8" fill="#e5483a"/></svg>`,
   ];
   REV_X.forEach((x, i) => { if (!(i % 2)) return; const d = document.createElement('div'); d.className = 'spr revd'; d.style.transform = `translate(${x}px, -3100px)`; d.innerHTML = art[((i - 1) / 2) % art.length]; L.appendChild(d); });
@@ -17042,7 +17066,7 @@ const dkMissing = (d) => BOARDS.some(b => !dkHas(b.id, d));
 function dkPaint() { if (typeof elWorld === 'undefined' || !elWorld) return; elWorld.querySelectorAll('.pcS[data-b]').forEach(el => { const b = el.dataset.b; el.querySelectorAll('[data-dk]').forEach(g => { const d = g.dataset.dk, has = dkHas(b, d), of = dkOffer(d), key = has ? 'has' : of ? 'of' + dkPrice(d) : 'no'; if (g.dataset.s === key) return; if (!g._orig) g._orig = g.innerHTML; g.dataset.s = key;
       if (has) { g.innerHTML = g._orig; return; } const D = DK[d], p = dkPrice(d), cam = d === 'cam';
       g.innerHTML = `<g transform="translate(${D.x} 0)">${cam ? `<path d="M0 209 V100" stroke="#2b1d16" stroke-width="8" stroke-linecap="round"/><path d="M0 209 V100" stroke="#9c6a3c" stroke-width="3" stroke-linecap="round"/>` : `<rect x="-48" y="70" width="96" height="40" rx="9" fill="#fff" fill-opacity=".25" stroke="#2b1d16" stroke-width="3" stroke-dasharray="8 6" opacity=".6"/>`}
-        <g transform="translate(0 ${cam ? 78 : 56})" class="${of ? 'dktag of' : 'dktag'}"><rect x="-50" y="-30" width="100" height="56" rx="10" fill="${of ? '#ffd23f' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-9" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="${of ? '#c0392b' : '#6b5646'}">${of ? '¡OFERTA!' : D.n.split(' ')[0].toUpperCase()}</text><text x="0" y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="${of ? 22 : 19}" fill="#2b1d16">${p === 0 ? 'GRATIS' : '🪙 ' + p}</text></g></g>`; }); }); }
+        <g transform="translate(0 ${cam ? 78 : 56})" class="${of ? 'dktag of' : 'dktag'}"><rect x="-50" y="-30" width="100" height="56" rx="10" fill="${of ? '#ffd23f' : '#fffdf7'}" stroke="#2b1d16" stroke-width="4"/><text x="0" y="-9" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" ${!of && D.n.split(' ')[0].length > 8 ? 'textLength="90" lengthAdjust="spacingAndGlyphs"' : ''} fill="${of ? '#c0392b' : '#6b5646'}">${of ? '¡OFERTA!' : D.n.split(' ')[0].toUpperCase()}</text><text x="0" y="16" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="${of ? 22 : 19}" fill="#2b1d16">${p === 0 ? 'GRATIS' : '🪙 ' + p}</text></g></g>`; }); }); }
 function dkBuy(b, d) { const D = DK[d], of = dkOffer(d), p = dkPrice(d), can = S.coins >= p, left = of ? Math.max(1, Math.ceil(((S.dkOf[d] || 0) - Date.now()) / 1000)) : 0;
   const m = openModal(`<div class="sheet dkbuy"><div class="shead"><b>${D.e} ${D.n}</b><button class="xbtn" id="dkx" aria-label="Cerrar">✕</button></div><div class="dkb">
     ${of ? `<p class="dkof">📢 ¡OFERTA LOCA! Te quedan ${left} segundos</p><p class="dkp"><s>🪙 ${D.full}</s> <b>${p === 0 ? 'GRATIS' : '🪙 ' + p}</b></p>` : `<p class="dkp"><b>🪙 ${D.full}</b></p><p class="dkh">Es carísimo… pero cada rato llegan <b>ofertas</b> que bajan el precio a casi nada. Sigue jugando y pon atención a los avisos 📢.</p>`}
@@ -17392,7 +17416,7 @@ function npTravel() { const it = (k, c, e, t, sub) => `<button class="mitem" dat
   function box(el) { try { if (el instanceof SVGElement) return el;   /* v262: dentro de un SVG una caja HTML no ocupa lugar y el objeto quedaba oculto siempre */ const r0 = el.getBoundingClientRect(), z = (typeof Z === 'number' && Z > 0) ? Z : 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const c of el.children) { if (c.classList.contains('iob')) continue; const r = c.getBoundingClientRect(); if (!r.width && !r.height) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
       if (x0 > x1) return el; const i = document.createElement('i'); i.className = 'iob'; i.style.cssText = `left:${((x0 - r0.left) / z - 30).toFixed(0)}px;top:${((y0 - r0.top) / z - 30).toFixed(0)}px;width:${((x1 - x0) / z + 60).toFixed(0)}px;height:${((y1 - y0) / z + 60).toFixed(0)}px`; el.appendChild(i); i._own = el; if (!i.getBoundingClientRect().width) { i.remove(); return el; } return i; } catch (e) { return el; } }
-  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.id === 'boatS' || el.classList.contains('hookaim') || el.classList.contains('hookr') || el.classList.contains('ember') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV')) { el.classList.remove('offs'); return; }   /* v271: las capas (minijuegos, materas, etc.) nunca se ocultan: antes una capa vacía quedaba oculta y lo que se ponía después no se veía */ seen.add(el); L.push(el); });
+  function scan() { try { const w = document.getElementById('world'); if (!w) return; const L = []; w.querySelectorAll(LAYERS).forEach(el => { if (seen.has(el) || el.id === 'player' || el.id === 'friend' || el.id === 'tilesB' || el.id === 'w3L' || el.id === 'enL' || el.id === 'secL' || el.id === 'mzL' || el.classList.contains('tile') || el.classList.contains('iob') || el.classList.contains('mzbub') || el.id === 'potS' || el.id === 'boatS' || el.classList.contains('hookaim') || el.classList.contains('gshadow') || el.classList.contains('dustp') || el.classList.contains('hookr') || el.classList.contains('ember') || el.id === 'bldL' || el.id === 'party' || (!el.classList.contains('spr') && el.tagName === 'DIV')) { el.classList.remove('offs'); return; }   /* v271: las capas (minijuegos, materas, etc.) nunca se ocultan: antes una capa vacía quedaba oculta y lo que se ponía después no se veía */ seen.add(el); L.push(el); });
       L.forEach(el => { const i = box(el); OBS.push([el, i]); io.observe(i); });
       /* v262: si un objeto se volvió a dibujar (compra en la mesa, cambio de estado) su caja invisible se pierde: se mide otra vez */
       for (const pr of OBS) { const [el, i] = pr; if (i !== el && !i.isConnected && el.isConnected) { io.unobserve(i); el.classList.remove('offs'); const n = box(el); pr[1] = n; io.observe(n); } } } catch (e) { } }
