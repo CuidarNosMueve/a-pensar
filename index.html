@@ -2413,6 +2413,10 @@ body.painting #pwbar,body.mg #pwbar{display:none!important}
 .dustp i:nth-child(1){--dx:-34px;--dy:-10px}.dustp i:nth-child(2){--dx:34px;--dy:-10px}.dustp i:nth-child(3){--dx:-18px;--dy:-22px}.dustp i:nth-child(4){--dx:18px;--dy:-22px}
 .dustp.big i{width:18px;height:18px}
 @keyframes dustp{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(var(--dx),var(--dy)) scale(1.5);opacity:0}}
+/* v276: los avisos van arriba, debajo de la barra, para no tapar al personaje; más compactos */
+#toasts{top:104px!important;bottom:auto!important;gap:6px}
+#toasts .toast{font-size:15px;padding:8px 16px;max-width:min(560px,80vw)}
+#toasts .toast.big{font-size:17px;padding:10px 18px;max-width:min(600px,84vw);border-width:3px}
 
 </style>
 </head>
@@ -4246,7 +4250,7 @@ const ease = (p) => 1 - Math.pow(1 - p, 3);
 function render() {
   VW = innerWidth; VH = innerHeight; Z = window.__zoom || clampN(Math.min(VW / 1100, VH / 760), 0.55, 1.1);
   const [x0, y0, x1, y1] = MAPS[MAP].bounds;
-  let tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -10) - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 120 : 0);
+  let tx = P.x, ty = P.y - (P.grav > 0 ? 90 : -170)   /* v276: al revés la cámara baja para ver al personaje y lo que cuelga del techo */ - (MAP === 'world' && P.x < -2250 && P.y > -300 ? 120 : 0);
   let cl = .35, cl2 = .12;
   if (typeof CAMOVR !== 'undefined' && CAMOVR && P.t < CAMOVR.t) { tx = CAMOVR.x; ty = CAMOVR.y; cl = .06; cl2 = .06; }
   camX += (tx - camX) * cl; camY += (ty - camY) * cl2;
@@ -4532,10 +4536,12 @@ const TOASTH = { f: null };
 function toast(t, opt) {
   if (TOASTH.f && TOASTH.f(t)) return;
   /* v267: si ya hay un letrero igual, se quita el viejo (no se apilan repetidos); el tiempo depende de lo largo del texto */
+  /* v276: el mismo aviso no se repite antes de 30 s (los importantes, 20 s) y nunca hay más de 2 a la vez */
+  { const k = String(t), now = Date.now(), L = toast.seen || (toast.seen = {}); if (!(opt && opt.force) && L[k] && now - L[k] < (opt && opt.big ? 20000 : 30000)) return; L[k] = now; }
   const box = $('#toasts'); box.querySelectorAll('.toast').forEach(o => { if (o.dataset.t === String(t)) o.remove(); });
   const d = document.createElement('div'); d.className = 'toast' + (opt && opt.big ? ' big' : ''); d.dataset.t = String(t); d.textContent = t; box.appendChild(d);
-  while (box.querySelectorAll('.toast').length > 3) box.querySelector('.toast').remove();
-  const ms = (opt && opt.ms) || Math.min(8000, Math.max(2600, String(t).length * 70));
+  while (box.querySelectorAll('.toast').length > 2) box.querySelector('.toast').remove();
+  const ms = Math.min(6500, (opt && opt.ms) || Math.max(2400, String(t).length * 55));
   setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);
 }
 const coinSVG = (s = 26) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#b98a30"/><circle cx="20" cy="20" r="14" fill="#e2b64e"/><path d="M20 10 V30 M14 15 Q20 10 26 15" stroke="#fff0b0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
@@ -10313,6 +10319,7 @@ const wallArt = (t, w, h) => {
   if (t === 'fire') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="6" fill="#e8d3a0" ${st}/>${Array.from({ length: Math.floor(h / 70) }, (_, i) => `<path d="M6 ${30 + i * 70} L${w / 2} ${14 + i * 70} L${w - 6} ${34 + i * 70}" stroke="#a98a56" stroke-width="3" fill="none"/>`).join('')}<text x="${w / 2}" y="${h - 14}" font-size="40" text-anchor="middle">🔥</text></svg>`;
   if (t === 'dash') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${Array.from({ length: Math.ceil(h / 62) }, (_, i) => `<rect x="${i % 2 ? 6 : 2}" y="${h - 62 - i * 62}" width="${w - 8}" height="58" rx="5" fill="${['#c58f57', '#d9a56b'][i % 2]}" ${st}/><path d="M${w / 2 - 14} ${h - 33 - i * 62} h28" stroke="#2b1d16" stroke-width="4"/>`).join('')}<text x="${w / 2}" y="40" font-size="34" text-anchor="middle">💥</text></svg>`;
   if (t === 'hook') return `<svg width="${w + 70}" height="${h + 40}" viewBox="-35 -40 ${w + 70} ${h + 40}"><rect x="0" y="0" width="${w}" height="${h}" fill="#8e8476" ${st}/>${Array.from({ length: Math.floor(h / 48) }, (_, i) => `<path d="M0 ${i * 48 + 24} H${w}" stroke="#6b6358" stroke-width="3"/>`).join('')}<path d="M-35 0 H${w + 35}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round"/><circle cx="-14" cy="-22" r="12" fill="none" stroke="#f3d23c" stroke-width="6"/></svg>`;
+  if (t === 'giant') return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M10 ${h} L4 ${h * .55} L22 ${h * .22} L${w * .45} 6 L${w - 20} ${h * .16} L${w - 4} ${h * .5} L${w - 10} ${h}Z" fill="#8f8a84" ${st}/><path d="M22 ${h * .22} L${w * .5} ${h * .4} L${w - 20} ${h * .16} M${w * .5} ${h * .4} L${w * .42} ${h * .78} M4 ${h * .55} L${w * .42} ${h * .78} L${w - 4} ${h * .5}" stroke="#2b1d16" stroke-width="3" fill="none" opacity=".55"/><path d="M${w * .2} ${h * .3} L${w * .4} ${h * .12}" stroke="#c9c4bd" stroke-width="7" stroke-linecap="round"/></svg>`;
   return '';
 };
 function secMount() {
@@ -10376,6 +10383,7 @@ function secFrame() {
   if (typeof PROPS !== 'undefined') for (const s of SHOTS) if (s.tool === 'fire' && !s.dead) { const tn = PROPS.find(q => q.k === 'tnt' && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, q)); if (tn) { s.dead = true; propCool = 0; propHit(tn); } }
   for (const w of SEC.walls.slice()) {
     const o = w.o; if (o.t === 'fire') { for (const s of SHOTS) if (s.tool === 'fire' && !s.dead && sOv({ x: s.x - 12, y: s.y - 10, w: 24, h: 20 }, { x: o.x - 10, y: w.s.y, w: o.w + 20, h: o.h })) { s.dead = true; secBreak(w, 'fire'); break; } }
+    else if (o.t === 'giant' && P.giantT > P.t && sOv(pb, { x: o.x - 60, y: w.s.y, w: o.w + 120, h: o.h })) { secBreak(w, 'dash'); toast('🪨 ¡El Gigante rompió la roca!'); }
     else if (o.t === 'dash' && (P.dashT > P.t || P.giantT > P.t) && sOv(pb, { x: o.x - 34, y: w.s.y, w: o.w + 68, h: o.h })) secBreak(w, 'dash');
   }
   for (const f of SEC.fences) {
@@ -10387,7 +10395,7 @@ function secFrame() {
   for (const c of SEC.chests) { if (S.secrets[c.r.id]) continue; if (Math.abs(P.x - (c.r.ch.x + c.r.ch.w - 52)) < 70 && Math.abs(P.y - c.r.ch.y) < 30) secFound(c); }
   // poderes prestados: aviso al entrar
   const z = LEND.find(z => S.mb && S.mb[z.mb] && P.x >= z.x0 && P.x <= z.x1 && (typeof ARENA === 'undefined' || !ARENA.on));
-  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: ya tienes su botón. Úsalo en ${({ 15: 'la pared alta', 14: 'la pared de papel', 16: 'la valla láser', 17: 'la pared de cajas', 20: 'el ojo guardián' })[z.k] || 'el obstáculo'} que está adelante`, { big: 1, ms: 7000 }); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
+  if ((z && z.k) !== (SEC.lendIn && SEC.lendIn.k)) { SEC.lendIn = z || null; if (z && !(S.lendSeen = S.lendSeen || {})[z.mb]) { S.lendSeen[z.mb] = 1; save(); toast(`🎁 ${BINFO[z.mb].name} te presta «${POWERS[z.k - 1].n}»: ya tienes su botón. Úsalo en ${({ 15: 'la pared alta', 14: 'la pared de papel', 16: 'la valla láser', 17: 'la pared de cajas', 20: 'el ojo guardián', 18: 'la roca enorme' })[z.k] || 'el obstáculo'} que está adelante`, { big: 1, ms: 7000 }); snd('magic', .5, 1.4) || tone(990, .12, 'sine', .08); } }
   // traje de estrellas
   const all = SECR.every(r => S.secrets[r.id]); if (elPlayer) elPlayer.classList.toggle('starsuit', all);
   if (all && P.t - SEC.tt > .07 && (Math.abs(P.vx) > 40 || !P.ground)) { SEC.tt = P.t; const d = document.createElement('div'); d.className = 'spr sstar'; d.textContent = ['⭐', '✨', '💫'][Math.random() * 3 | 0]; d.style.transform = `translate(${P.x + (Math.random() - .5) * 30}px, ${P.y - 20 - Math.random() * 90}px)`; elWorld.appendChild(d); setTimeout(() => d.remove(), 800); }
@@ -12515,7 +12523,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '275'; let updChk = 0, updBusy = false;
+const BUILD_ID = '276'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13006,11 +13014,11 @@ const FX = (() => {
     const rr = R(m.seed + 7), cx = m.pts ? m.pts[Math.floor(m.pts.length / 2)][0] : m.x, cy = m.pts ? m.pts[Math.floor(m.pts.length / 2)][1] : m.y;
     const r = m.pts ? Math.min(160, Math.hypot(m.pts[0][0] - m.pts[m.pts.length - 1][0], m.pts[0][1] - m.pts[m.pts.length - 1][1]) / 2 + 20) : m.r;
     if (m.pts && m.pts.length > 1) {
-      c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#e8dcc6'; c.lineWidth = 26; c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 4;
+      c.save(); c.globalAlpha = .3; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#e8dcc6'; c.lineWidth = 26; c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 4;
       c.beginPath(); m.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
       c.shadowBlur = 0; c.strokeStyle = 'rgba(140,120,96,.35)'; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.stroke(); c.restore();
     }
-    c.save(); c.translate(cx, cy);
+    c.save(); c.translate(cx, cy); c.globalAlpha = .3;   /* v276: los parches casi no tapan */
     if (!m.pts || m.t === 'burn') { const big = m.t === 'blast' ? 1.25 : m.t === 'crack' ? .75 : 1.05; c.save(); c.fillStyle = '#efe6d6'; c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 6; c.shadowOffsetY = 2; jag(c, 0, 0, r * big, rr); c.fill(); c.shadowBlur = 0; c.strokeStyle = 'rgba(160,136,110,.45)'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.stroke(); c.restore(); }
     const tape = (a, L, w, col) => { c.save(); c.rotate(a); c.fillStyle = col; c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 4; c.shadowOffsetY = 2; c.beginPath(); c.moveTo(-L, -w); for (let i = 0; i <= 6; i++) c.lineTo(L + (i % 2) * 4, -w + i * w / 3); for (let i = 0; i <= 6; i++) c.lineTo(-L - (i % 2) * 4, w - i * w / 3); c.closePath(); c.fill(); c.restore(); };
     const f = m.fix || 'cinta';
@@ -13795,7 +13803,7 @@ window.__leo = { pin: leoPin };
 { const _dz = dzSleep; dzSleep = function () { if (S.char === 'c') { DZ.last = performance.now(); return; } return _dz(); }; }
 /* v266: Leandro ya no es invencible: los malos también le quitan corazones */
 /* v265: Leandro también tiene que pasar los obstáculos de los poderes prestados (antes las paredes desaparecían para él): solo con el poder que presta cada malo, no comprado */
-{ const _h = has; has = (n) => (S.char === "c" && [14, 15, 16, 17, 20].includes(n)) ? !!(window.__lend && window.__lend(n)) : _h(n); }
+{ const _h = has; has = (n) => (S.char === "c" && [14, 15, 16, 17, 18, 20].includes(n)) ? !!(window.__lend && window.__lend(n)) : _h(n); }
 /* con Leandro el bebé sigue dormido */
 { const _bu = BABY.update; BABY.update = function (dt) {
     if (S.char !== 'c') return _bu.call(this, dt);
@@ -16345,8 +16353,8 @@ const ZBG = {
 const REV_X = [11500, 12500, 13500, 15700, 16700, 17700, 18700, 19700, 20700, 21700, 22700, 23700];
 { const _ez = ENEMY_ZONE; ENEMY_ZONE = function () { const L = _ez(); try {
     const kinds = ['bolita', 'cubo', 'pincho', 'bolita', 'cubo', 'pincho'];
-    REV_X.forEach((x, i) => { if (i % 2) return; L.push({ b: kinds[(i / 2) % kinds.length], x0: x + 120, x1: x + 420, y: -3100, up: true }); });
-    [16200, 19200, 22200].forEach(x => L.push({ b: 'tijereta', x0: x, x1: x + 260, y: -2975, up: true, amp: 30 }));
+    REV_X.forEach((x, i) => { L.push({ b: kinds[i % kinds.length], x0: x + (i % 2 ? 380 : 120), x1: x + (i % 2 ? 700 : 420), y: -3100, up: true }); });   /* v276: malos en todos los tramos */
+    [12200, 14200, 16200, 18200, 19200, 21200, 22200].forEach(x => L.push({ b: 'tijereta', x0: x, x1: x + 260, y: -2975, up: true, amp: 30 }));
   } catch (e) { } return L; }; }
 function revDecor() {
   if (typeof MAP === 'undefined' || MAP !== 'world' || !elWorld) return;
@@ -16358,6 +16366,8 @@ function revDecor() {
     `<svg viewBox="-60 0 120 120" width="120" height="120" style="left:-60px;top:0"><path d="M0 0 V50" stroke="#6b4a2b" stroke-width="8"/><rect x="-54" y="50" width="108" height="56" rx="8" fill="#fffcf6" ${st}/><text x="0" y="84" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="16" fill="#5b2a6e">¡AL REVÉS!</text></svg>`,
     `<svg viewBox="-50 0 100 170" width="100" height="170" style="left:-50px;top:0"><rect x="-8" y="0" width="16" height="80" fill="#8a5a2b" ${st}/><circle cx="0" cy="110" r="44" fill="#3f9a4a" ${st}/><circle cx="-16" cy="100" r="8" fill="#e5483a"/><circle cx="14" cy="122" r="8" fill="#e5483a"/></svg>`,
   ];
+  /* v276: la fábrica de la pasarela ahora tiene sentido: es la chatarrería de donde salen las tuercas de Chatarrón */
+  { const d = document.createElement('div'); d.className = 'spr revd chsign'; d.style.transform = `translate(${SX(1800) - 760}px, -2300px)`; d.innerHTML = `<svg viewBox="-120 -190 240 190" width="240" height="190" style="left:-120px;top:-190px"><path d="M-70 0 V-70 M70 0 V-70" stroke="#6b4a2b" stroke-width="9"/><rect x="-114" y="-184" width="228" height="116" rx="12" fill="#fffcf6" ${st}/><text x="0" y="-146" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="19" fill="#8a5a2b">🏭 CHATARRERÍA</text><text x="0" y="-118" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="13" fill="#3b2416">Aquí caen las tuercas y resortes</text><text x="0" y="-98" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="13" fill="#3b2416">que se le sueltan a Chatarrón.</text><text x="0" y="-78" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="13" fill="#3b2416">¡Písalos! Él vuela cerca de la META</text></svg>`; L.appendChild(d); }
   REV_X.forEach((x, i) => { if (!(i % 2)) return; const d = document.createElement('div'); d.className = 'spr revd'; d.style.transform = `translate(${x}px, -3100px)`; d.innerHTML = art[((i - 1) / 2) % art.length]; L.appendChild(d); });
 }
 { const _bwR = buildWorld; buildWorld = function () { _bwR.apply(this, arguments); try { revDecor(); } catch (e) { } }; }
@@ -16511,6 +16521,50 @@ BOSS_SHOT.odd = (A, s) => { const E = A.extra; for (const v of E.tr) { if (v.top
 try { BINFO.odd.hint = 'El carro rojo está atascado. Dispárales o sáltales encima a los camiones del carril para que suban y se quiten. Si un camión tiene un carro encima 🔒, quita primero ese carro. Con el carril libre, el carro rojo choca al Rey: ¡salta encima!'; BINFO.odd.lesson = 'Como en Hora pico: primero se mueve lo que estorba.'; } catch (e) { }
 try { HOWTO.vida = [['shoot', 'Quítale vecinas al centro'], ['look', 'Rojo muere, punteado nace'], ['jump', 'Centro solo: ¡salta encima!']]; HOWTO.diff = [['look', 'Busca el brillo'], ['shoot', 'Dispárale para pintarlo'], ['jump', 'Pintado: ¡salta rápido!']]; } catch (e) { }
 
+/* ===== v276: malos intermedios del lago y del cielo, con mecánicas propias ===== */
+/* --- Tintón, el Pulpo (lago): flota alto; hay que rebotar en las burbujas que suben para caerle encima --- */
+BINFO.pulpo = { name: 'Tintón, el Pulpo', hint: 'Flota muy alto y lanza tinta: esquívala. Del piso suben burbujas: salta sobre una y te impulsa hasta arriba para caerle encima.', lesson: 'Usa lo que hay alrededor para llegar más alto.', hp: 3 };
+BOSS_ART.pulpo = (B) => { const ko = B.st === 'hurt', lk = (B.look || 0) * 6;
+  return `${[-62, -38, -13, 13, 38, 62].map((x, i) => { const d = `M${x} -74 Q${x + (i % 2 ? 16 : -16)} -40 ${x + (i % 2 ? -6 : 6)} -6`; return `<path d="${d}" stroke="#2b1d16" stroke-width="21" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#b05fd6" stroke-width="12" fill="none" stroke-linecap="round"/>`; }).join('')}
+    <ellipse cx="0" cy="-138" rx="94" ry="82" fill="#c77dff" ${OK}/><ellipse cx="-34" cy="-182" rx="24" ry="12" fill="#ecd0ff" opacity=".75"/><circle cx="52" cy="-176" r="7" fill="#a04fd0"/><circle cx="66" cy="-150" r="5" fill="#a04fd0"/>
+    <circle cx="-32" cy="-128" r="21" fill="#fff" ${OK3}/><circle cx="32" cy="-128" r="21" fill="#fff" ${OK3}/>
+    ${ko ? '<path d="M-42 -138 L-22 -118 M-22 -138 L-42 -118 M22 -138 L42 -118 M42 -138 L22 -118" stroke="#2b1d16" stroke-width="5" stroke-linecap="round"/>' : `<circle cx="${-32 + lk}" cy="-124" r="9" fill="#2b1d16"/><circle cx="${32 + lk}" cy="-124" r="9" fill="#2b1d16"/><path d="M-54 -152 L-14 -144 M54 -152 L14 -144" stroke="#2b1d16" stroke-width="6" stroke-linecap="round"/>`}
+    <path d="M-18 -92 Q0 ${ko ? -104 : B.st === 'atk' ? -70 : -82} 18 -92" stroke="#2b1d16" stroke-width="6" fill="${B.st === 'atk' ? '#2b1d16' : 'none'}" stroke-linecap="round"/>`; };
+BOSS_BG.pulpo = () => `<rect width="1600" height="900" fill="#0f6a8a"/><rect width="1600" height="300" fill="#1f8fb4" opacity=".6"/>${Array.from({ length: 7 }, (_, i) => `<path d="M0 ${80 + i * 22} ${Array.from({ length: 9 }, (_, j) => `q100 ${j % 2 ? -18 : 18} 200 0`).join(' ')}" stroke="#bfe9f7" stroke-width="3" fill="none" opacity="${.25 - i * .03}"/>`).join('')}${Array.from({ length: 18 }, (_, i) => `<circle cx="${(i * 233) % 1600}" cy="${200 + (i * 151) % 600}" r="${6 + i % 4 * 4}" fill="none" stroke="#bfe9f7" stroke-width="3" opacity=".3"/>`).join('')}<path d="M0 900 V780 Q200 740 400 790 T800 770 T1200 800 T1600 760 V900Z" fill="#0b4f66"/>`;
+HZ_ART.bubble = (r) => `<svg viewBox="-30 -30 60 60" width="${2 * r}" height="${2 * r}" style="left:${-r}px;top:${-r}px"><circle r="26" fill="rgba(191,233,247,.45)" stroke="#eaf8ff" stroke-width="4"/><path d="M-14 -10 Q-12 -18 -2 -18" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+BOSS_SETUP.pulpo = (A) => { A.B = { x: A.W * .5, tx: A.W * .5, y: A.FY - 470 * A.k, st: 'idle', cd: 2, bub: .3, spd: 1, t: 0, slot: 1 }; };
+BOSS_FRAME.pulpo = (A, dt) => { const B = A.B, k = A.k, p = A.p; B.t += dt; B.cd -= dt; B.bub -= dt; B.look = toward(B, A);
+  B.bob = Math.sin(B.t * 2.2) * 9 * k; B.x += (B.tx - B.x) * Math.min(1, dt * 1.6);
+  if (B.bub <= 0) { B.bub = 1.05; aHz({ kind: 'bubble', x: 90 * k + Math.random() * (A.W - 180 * k), y: A.FY - 6 * k, vy: -150 * k, r: 36, harm: false, life: 7 }); }
+  for (const h of A.hz) if (h.kind === 'bubble' && h.life > 0) { if (h.y < A.FY - 520 * k) h.life = 0; else if (aStomp({ x: h.x - h.r * 1.1, y: h.y - h.r, w: h.r * 2.2, h: h.r * 2 })) { p.vy = -A.J * 1.22; h.life = 0; snd('pop', .6, 1.3); if (!B.said) { B.said = 1; aSay('¡Eso! Ahora cáele encima', 1.4); } } }
+  if (B.st === 'idle' && B.cd <= 0) { B.st = 'atk'; B.cd = .55; aSay('¡Tinta!', .7); }
+  else if (B.st === 'atk' && B.cd <= 0) { const T = 1.25 / B.spd, sx = B.x, sy = B.y - 50 * k; aHz({ kind: 'ink', x: sx, y: sy, vx: (p.x - sx) / T, vy: (p.y - 70 * k - sy) / T, r: 20, life: 4 }); snd('sling', .5, .8); B.st = 'idle'; B.cd = 2.3 / B.spd; }
+  else if (B.st === 'hurt' && B.cd <= 0) { B.st = 'idle'; B.cd = 1.4; }
+  B.bw = 170; B.bh = 150; const box = bBox(B, 170, 150);
+  if (P.t >= (B.inv || 0) && B.st !== 'hurt') { if (aStomp(box)) { aHit(B); B.st = 'hurt'; B.cd = .9; B.spd += .22; B.slot = (B.slot + 1 + Math.floor(Math.random() * 2)) % 3; B.tx = A.W * [.24, .5, .76][B.slot]; } else if (ov(pBox(), box)) aHurt(Math.sign(p.x - B.x) || 1); }
+  aBossEl(B); };
+/* --- Chatarrón (cielo): ahora vuela y deja caer tuercas; cuando se le acaba la pila cae al piso mareado --- */
+Object.assign(BINFO.rob, { hint: 'Vuela de lado a lado y deja caer tuercas: no te quedes debajo. Después de tres vueltas se le acaba la pila y cae al piso mareado: ¡salta encima!', lesson: 'Ten paciencia: espera el momento en que se queda sin pila.' });
+BOSS_SETUP.rob = (A) => { const fy = A.FY - 330 * A.k; A.B = { x: A.W * .78, y: fy, fy, st: 'walk', dir: -1, cd: 1, n: 0, spd: 1, t: 0 }; };
+BOSS_FRAME.rob = (A, dt) => { const B = A.B, k = A.k; B.t += dt; B.cd -= dt; B.look = toward(B, A);
+  if (B.st === 'walk') { B.y += (B.fy - B.y) * Math.min(1, dt * 3); B.bob = Math.sin(B.t * 5) * 6 * k; B.x += B.dir * 340 * k * B.spd * dt;
+    if (B.x < 140 * k) { B.x = 140 * k; B.dir = 1; B.n++; } if (B.x > A.W - 140 * k) { B.x = A.W - 140 * k; B.dir = -1; B.n++; }
+    if (B.cd <= 0 && B.y < B.fy + 30 * k) { B.cd = .5 / B.spd; aHz({ kind: 'gear', x: B.x, y: B.y - 8 * k, vy: 80 * k, g: .4, r: 22, life: 4 }); snd('click', .35, 1.6); }
+    if (B.n >= 3) { B.st = 'fall'; B.vy = 0; B.bob = 0; aSay('¡Se le acabó la pila! ¡Cuidado, que cae!', 1.5); snd('wrong', .5, .6); } }
+  else if (B.st === 'fall') { B.vy += 2100 * k * dt; B.y += B.vy * dt; if (B.y >= A.FY) { B.y = A.FY; B.st = 'dizzy'; B.vuln = true; B.cd = 2.8 / Math.sqrt(B.spd); shakeHUD(); snd('boom_big', .6, 1.2); aSay('¡Mareado! ¡Salta encima!', 1.6); } }
+  else if (B.st === 'dizzy' && B.cd <= 0) { B.st = 'walk'; B.vuln = false; B.n = 0; B.cd = 1.2; }
+  else if (B.st === 'hurt' && B.cd <= 0) { B.st = 'walk'; B.n = 0; B.cd = 1.2; }
+  B.dirty = true;
+  const r = stdStomp(A, B, 170, 200, '¡Todavía no! Espera a que se le acabe la pila');
+  if (r === 'hit') { B.st = 'hurt'; B.vuln = false; B.cd = .9; B.spd += .25; }
+  aBossEl(B); };
+GATES.push({ id: 'pulpo', x: LAGO.x0 + 700 + 3080 + 115, y: 0 }, { id: 'rob', x: 23560, y: 0 });
+try { HOWTO.pulpo = [['look', 'Esquiva la tinta'], ['jump', 'Salta sobre una burbuja'], ['jump', '¡Cáele encima desde arriba!']]; HOWTO.rob = [['look', 'No te quedes debajo'], ['wait', 'Tres vueltas y se le acaba la pila'], ['jump', 'Cae mareado: ¡salta encima!']]; } catch (e) { }
+/* --- Chatarrón presta el Gigante, y más adelante hay una roca enorme que solo un gigante rompe --- */
+try { LEND.push({ mb: 'rob', k: 18, x0: 23560 - 160, x1: 24090 }); SECW.push({ id: 'wGiant', t: 'giant', x: 23790, w: 170, h: 420, say: '🪨 Roca enorme: vuélvete Gigante (te lo presta Chatarrón) y rómpela' }); } catch (e) { }
+/* los malos pequeños que paseaban justo donde ahora están la puerta de Chatarrón y la roca se quitan de ahí */
+{ const _ezR = ENEMY_ZONE; ENEMY_ZONE = function () { return _ezR().filter(e => !(!e.up && e.y > -260 && e.x1 > 23400 && e.x0 < 24010)); }; }
+
 /* ===== v256: el Gran Lago y el Cielo de Cometas, DENTRO del mundo principal (antes, v246, eran dos mapas propios — el Arrecife de Papel (zona acuática) y el Cielo de Cometas (zona del avión) =====
    Se entra por una escotilla (zona del Laberinto) y por un hangar (zona de Analogías). Allá no se pierden corazones:
    si un bicho te toca, te empuja y pierdes un instante. Las perlas y los aros dan monedas una vez al día. */
@@ -16577,7 +16631,7 @@ function cieloSVG() { const W = CIE_W, H = CIE_H, big = [], ch = Array.from({ le
   const strip = (x, t) => `<g transform="translate(${x} 0)"><rect x="-240" y="-22" width="480" height="26" rx="6" fill="#57527a" ${MZL}/><path d="M-210 -9 H210" stroke="#fff" stroke-width="5" stroke-dasharray="34 26"/><path d="M-250 -60 V-22 M-250 -60 l42 10 l-42 12" fill="#f29e4c" stroke="${MZK}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-250" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="28" fill="#fff" stroke="${MZK}" stroke-width="5" paint-order="stroke">${t}</text></g>`;
   add(MZ_STRIP[0], strip(MZ_STRIP[0], 'PISTA DEL AVIÓN')); add(MZ_STRIP[1], strip(MZ_STRIP[1], 'META'));
   /* las islas: la punta de las rocas que salen del agua, con pasto y una palmera */
-  MAR_ROCK.forEach(([x, y, w], k) => { if (y > -MAR_H + 10) return; const X = 700 + x; add(X, `<path d="M${X - 8} 16 V8 Q${X - 8} -8 ${X + 14} -8 H${X + w - 14} Q${X + w + 8} -8 ${X + w + 8} 8 V16Z" fill="#7cc46a" ${MZL}/><g transform="translate(${X + w / 2 + (k % 2 ? 30 : -30)} -6)"><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="${MZK}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="#b08a5c" stroke-width="9" fill="none" stroke-linecap="round"/>${[-150, -110, -70, -30, 10].map(a => `<path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="${MZK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="#3f9a4a" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}</g>`); });
+  MAR_ROCK.forEach(([x, y, w], k) => { if (y > -MAR_H + 10) return; const X = 700 + x; add(X, `<path d="M${X - 8} 16 V8 Q${X - 8} -8 ${X + 14} -8 H${X + w - 14} Q${X + w + 8} -8 ${X + w + 8} 8 V16Z" fill="#7cc46a" ${MZL}/><g transform="translate(${X + w / 2 + (k % 2 ? 30 : -30)} -6)" ${k === 4 ? 'display="none"' : ''}><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="${MZK}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M0 0 Q${k % 2 ? -10 : 10} -60 0 -112" stroke="#b08a5c" stroke-width="9" fill="none" stroke-linecap="round"/>${[-150, -110, -70, -30, 10].map(a => `<path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="${MZK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M0 -112 q${(Math.cos(a * Math.PI / 180) * 34).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 34 - 16).toFixed(0)} ${(Math.cos(a * Math.PI / 180) * 68).toFixed(0)} ${(Math.sin(a * Math.PI / 180) * 68 + 10).toFixed(0)}" stroke="#3f9a4a" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}</g>`); });
   return big.concat(ch.map((c, i) => `<g class="zbg"><rect x="${i * 1000}" y="${-H}" width="1010" height="2" fill="none"/>${c.join('')}</g>`)); }
 const MZ_STRIP = [300, CIE_W - 300];
 
@@ -17162,6 +17216,8 @@ function lavaMount() {
   const W = LAVA.x1 - LAVA.x0;
   L.innerHTML = `<div class="spr lavapool" style="transform:translate(${LAVA.x0}px, 12px)"><div class="lavab" style="width:${W}px"></div></div>`
     + `<div class="spr lavafl" style="transform:translate(${LAVA.x0}px, 0px)"><div class="lavafw" style="width:${W}px">${Array.from({ length: Math.floor(W / 30) }, (_, i) => `<i style="left:${i * 30 + 8}px;animation-delay:${((i * 37) % 100) / 100 * .9}s"></i>`).join('')}</div></div>`;
+  /* v276: el cofrecito diario ya no está en el fondo (ahora es lava): queda en la otra orilla, para quien cruce en el barco */
+  L.insertAdjacentHTML('beforeend', `<div class="spr lavachest" style="transform:translate(${LAVA.x1 + 188}px, 0px)"><svg viewBox="-34 -52 68 52" width="68" height="52" style="left:-34px;top:-52px"><rect x="-28" y="-30" width="56" height="30" rx="5" fill="#b9793a" stroke="#2b1d16" stroke-width="4"/><path d="M-30 -30 Q-30 -50 0 -50 Q30 -50 30 -30Z" fill="#d79a52" stroke="#2b1d16" stroke-width="4"/><rect x="-6" y="-36" width="12" height="14" rx="3" fill="#ffd23f" stroke="#2b1d16" stroke-width="3"/></svg></div>`);
   try { renderBoat(); } catch (e) { }
 }
 { const _bwL = buildWorld; buildWorld = function () { _bwL.apply(this, arguments); try { lavaMount(); } catch (e) { } }; }
@@ -17179,6 +17235,7 @@ function lavaBurn() {
       const inFire = !onBoat && !nearBoat && P.y < -6 && P.y > -300;
       if (inLava || inFire) lavaBurn();
     }
+    if (MAP === 'world' && P.grav > 0 && Math.abs(P.x - (LAVA.x1 + 188)) < 46 && Math.abs(P.y) < 30) { const day = new Date().toDateString(); if (S.pondDay !== day) { S.pondDay = day; S.coins += 10; save(); updateHUD(); sfx.ok(); toast('🎁 ¡El cofrecito del barquero! +10 monedas. Mañana tiene más'); } }
     /* las llamas no salen donde está el barco */
     const bt = solids().find(s => s.id === 'boat'); if (bt && LAVA.el) LAVA.el.querySelectorAll('.lavafw i').forEach(f => { const x = LAVA.x0 + parseFloat(f.style.left); f.classList.toggle('off', x > bt.x - 26 && x < bt.x + bt.w + 26); });
   } catch (e) { } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
