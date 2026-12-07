@@ -4451,6 +4451,8 @@ function triggers0() {
   // remolino de gravedad
   /* v263: ya no voltea solo: junto al remolino aparece el botón «Caminar por el techo» */
   if (P.grav > 0 && P.ground && Math.hypot(P.x - SX(5300), P.y - 50 - -2860) < 130 && !actionFn) setAction('Caminar por el techo ⤒', () => { if (P.grav < 0) return; P.grav = -1; P.y -= P.h; P.vy = -300; P.ground = null; tone(200, .5, 'sine', .1); tone(400, .5, 'sine', .08, .1); });
+  /* v278: al pasar al mundo al revés se puede devolver: en el mismo sitio por donde se subió hay un botón para volver al piso */
+  if (P.grav < 0 && P.ground && Math.abs(P.x - SX(5300)) < 160 && P.y < -3000 && !actionFn) setAction('Volver al piso ⤓', () => { if (P.grav > 0) return; P.grav = 1; P.y += P.h; P.vy = 300; P.ground = null; tone(400, .5, 'sine', .1); tone(200, .5, 'sine', .08, .1); });
   if (P.grav < 0 && Math.hypot(P.x - SX(3900), P.y + 50 - -3040) < 70) enterAct(8);
   if (P.grav < 0 && P.y < -3600) { /* v277: ya no se teletransporta: la gravedad vuelve a la normal y cae derecho hacia abajo */ P.grav = 1; P.vy = 80; P.ground = null; toast('⬇ ¡Se acabó el techo! Caes hacia abajo'); }
   if (P.y > 900 && !(P.x > LAGO.a - 80 && P.x < LAGO.b + 80)) { HP--; heartsUI(); if (HP <= 0) die(); else { const c = CPS[S.cp] || CPS[0]; P.x = c.x; P.y = c.y - 10; P.grav = c.up ? -1 : 1; P.vy = 0; INV = P.t + 1.5; } }
@@ -7272,6 +7274,8 @@ function arenaStart(id) {
   Object.assign(ARENA, { on: true, id, W, H, k, BK: k * 1.15, FY: H - 150, CY: 150, J: 1000 * Math.sqrt(k / .72), hz: [], sh: [], tick: 0, started: false, done: false, closing: false, paused: false, endT: 0, ph: -1, winT: 0, plats: [], pads: [], extra: {} });
   const info = BINFO[id], A = ARENA; A.lvl = id === 'final' ? S.fWins : 0;
   A.max = A.hp = id === 'final' ? 12 : info.hp;
+  /* v278: dificultad más baja si la pidieron después de perder 3 veces: menos vidas (no en el final) y todo más lento */
+  A.easy = Math.min(2, ((S.bEasy || {})[id]) || 0); A.slow = [1, .8, .65][A.easy]; if (A.easy && id !== 'final') A.max = A.hp = Math.max(1, A.hp - A.easy);
   P.lock = true; P.vx = 0; document.body.classList.add('arena');
   const a = arenaEnsure(); a.hidden = false; a.className = 'tearing';
   a.querySelector('.aents').innerHTML = ''; a.querySelector('.ahz').innerHTML = ''; if ($('#aphp')) $('#aphp').hidden = true; a.querySelectorAll('.ahint').forEach(e => e.remove()); ARENA.hEl = [];
@@ -7318,7 +7322,11 @@ function arenaEnd(won, quit) {
     }, 700);
   };
   if (quit) return close();
-  if (!won) { aSay('¡Casi! Recupera tus corazones y vuelve a intentarlo', 2.5); snd('wrong', .5, .7); setTimeout(close, 1800); setTimeout(() => { if (A.on) arenaForceClose(); }, 4200); return; }
+  if (!won) { aSay('¡Casi! Recupera tus corazones y vuelve a intentarlo', 2.5); snd('wrong', .5, .7); setTimeout(close, 1800); setTimeout(() => { if (A.on) arenaForceClose(); }, 4200);
+    /* v278: después de perder 3 veces contra el mismo malo, se ofrece bajarle la dificultad */
+    try { S.bLoss = S.bLoss || {}; S.bEasy = S.bEasy || {}; S.bLoss[id] = (S.bLoss[id] || 0) + 1; save();
+      if (S.bLoss[id] >= 3 && (S.bEasy[id] || 0) < 2) setTimeout(() => bossEasyOffer(id), 3000); } catch (e) { }
+    return; }
   // ganó
   const info = BINFO[id], first = id !== 'final' && !S.mb[id];
   let flyWon = false; if (id === 'final') { S.fWins++; if (!S.pw.includes(19)) { S.pw.push(19); flyWon = true; } } else S.mb[id] = true;
@@ -7364,14 +7372,14 @@ function arenaFrame(dt) {
       s.el.style.transform = `translate(${s.x}px, ${s.y}px) scaleX(${Math.sign(s.vx)})`;
     }
     A.sh = A.sh.filter(s => { if (s.dead) s.el.remove(); return !s.dead; });
-    BOSS_FRAME[A.id](A, dt);
+    BOSS_FRAME[A.id](A, dt * (A.slow || 1));
     try { aAntiAir(A, dt); } catch (e) { }
     aSideTouch(A);
     try { aHints(A); } catch (e) { }
     // proyectiles
     const pb = pBox();
     for (const h of A.hz) {
-      h.vy += h.g * 2300 * dt * k; h.x += h.vx * dt; h.y += h.vy * dt; h.life -= dt;
+      const hd = dt * (A.slow || 1); h.vy += h.g * 2300 * hd * k; h.x += h.vx * hd; h.y += h.vy * hd; h.life -= hd;
       if (h.bounce && h.y > A.FY - h.r && h.vy > 0) { h.y = A.FY - h.r; h.vy = -h.vy * .75; }
       if (h.floor && h.y > A.FY - h.r) { h.y = A.FY - h.r; h.vy = 0; }
       if (h.x < -80 || h.x > W + 80 || h.y > A.H + 80 || h.y < -80) h.life = 0;
@@ -7971,6 +7979,17 @@ function aAntiAir(A, dt) {
     if (shooter) { [-1, 0, 1].forEach(d => aHz({ kind: A.id === 'ana' ? 'light' : A.id === 'maze' ? 'rock' : 'ink', x: B2.x + d * 18 * kk, y: t2 - 10 * kk, vx: d * 170 * kk, vy: -1050 * kk, g: .5, r: 16, life: 3 })); snd('sling', .5, 1.3); }
     else { aHz({ kind: 'cone', x: B2.x, y: t2 - 6 * kk, vy: -1350 * kk, g: .55, r: 24, life: 2.5 }); snd('rocket', .45, 1.5); }
   } catch (e) { } }, 450);
+}
+
+function bossEasyOffer(id) {
+  if (modalOpen() || ARENA.on) { setTimeout(() => bossEasyOffer(id), 1500); return; }
+  const n = BINFO[id] ? BINFO[id].name : 'este malo', lv = (S.bEasy[id] || 0);
+  const m = openModal(`<div class="wbox" style="max-width:440px;text-align:center"><div class="shead"><b>💪 ${n} está difícil</b><button class="xbtn" id="ezx">✕</button></div>
+    <p class="dmsg">Perdiste 3 veces contra ${n}.<br>¿Quieres que sea ${lv ? 'todavía ' : ''}un poco más fácil?<br><small>${id === 'final' ? 'Se moverá y atacará más despacio.' : 'Tendrá menos vidas y se moverá más despacio.'}</small></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="ezno">No, lo intento igual</button><button class="btn" id="ezsi" style="background:#3f9a4a;color:#fff">Sí, más fácil</button></div></div>`, 'center');
+  const done = () => { S.bLoss[id] = 0; save(); closeModal(); };
+  $('#ezx', m).onclick = $('#ezno', m).onclick = () => { sfx.tap(); done(); };
+  $('#ezsi', m).onclick = () => { sfx.tap(); S.bEasy[id] = Math.min(2, lv + 1); done(); toast(`💪 ${n} ahora es más fácil (nivel ${S.bEasy[id]} de 2)`); };
 }
 
 /* ===== El final que se une con el inicio: techo → pasarela oscura → vidrio del Gran Garabato → lecturas ===== */
@@ -12523,7 +12542,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '277'; let updChk = 0, updBusy = false;
+const BUILD_ID = '278'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -13830,7 +13849,7 @@ window.__leo = { pin: leoPin };
 }
 
 /* v272: el avance de Leandro va aparte. Lo que haga Leandro (actividades, malos vencidos, monedas, cosas, poderes…) no le aparece a Luc ni a Alex, y al revés */
-const LEO_PK = ['owned', 'done', 'mb', 'bt', 'pw', 'cp', 'cpSeen', 'fWins', 'secB', 'secrets', 'lendSeen', 'mbEx', 'mbPend', 'glassBroken', 'linterna', 'alb', 'up', 'ammo', 'uses', 'lvlSeen', 'daily', 'reads', 'zombiDay', 'pondDay', 'dk', 'dkN', 'dkFree', 'build', 'buildLay', 'pasos', 'final', 'boss', 'arc', 'arcLv', 'mxDone', 'mxStars', 'photos', 'btMap', 'btOff'];
+const LEO_PK = ['bLoss', 'bEasy', 'owned', 'done', 'mb', 'bt', 'pw', 'cp', 'cpSeen', 'fWins', 'secB', 'secrets', 'lendSeen', 'mbEx', 'mbPend', 'glassBroken', 'linterna', 'alb', 'up', 'ammo', 'uses', 'lvlSeen', 'daily', 'reads', 'zombiDay', 'pondDay', 'dk', 'dkN', 'dkFree', 'build', 'buildLay', 'pasos', 'final', 'boss', 'arc', 'arcLv', 'mxDone', 'mxStars', 'photos', 'btMap', 'btOff'];
 const LEO_DEF = () => ({ owned: [], done: {}, mb: {}, bt: [], pw: [], cp: 0, cpSeen: [], fWins: 0, secB: {}, secrets: {}, lendSeen: {} });
 function emptyLike(v) { if (Array.isArray(v)) return []; if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { const e = emptyLike(v[k]); if (Array.isArray(v[k]) || (v[k] && typeof v[k] === 'object') || typeof v[k] === 'number' || typeof v[k] === 'boolean') o[k] = e; } return ['mb', 'secB', 'secrets', 'lendSeen', 'done'].some(() => false) ? {} : o; } if (typeof v === 'number') return 0; if (typeof v === 'boolean') return false; return undefined; }
 function leoSwap() {
@@ -16391,6 +16410,7 @@ function revStairs() {
   L.appendChild(a);
 }
 { const _bwS = buildWorld; buildWorld = function () { _bwS.apply(this, arguments); try { revStairs(); } catch (e) { } }; }
+/* v278: el cartel de «volver» se quitó: quedaba encima de otras cosas. El botón «Volver al piso ⤓» sale solo en ese sitio */
 /* bajar del último escalón: la gravedad se voltea a la normal y se cae derecho hacia abajo, en el mismo sitio */
 { let last = 0; const loop = () => { try {
     if (typeof MAP !== 'undefined' && MAP === 'world' && P.grav < 0 && !P.lock && P.x < REV_ST.x0 - 6 && P.x > REV_ST.x0 - 400 && P.y > REV_ST.top - 200 && P.y < REV_ST.bot + 80 && performance.now() - last > 800) {
